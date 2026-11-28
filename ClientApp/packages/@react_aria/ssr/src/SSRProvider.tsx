@@ -12,13 +12,7 @@
 
 // We must avoid a circular dependency with @react-aria/utils, and this useLayoutEffect is
 // guarded by a check that it only runs on the client side.
-import React, {
-  useContext,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { use, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 
 // To support SSR, the auto incrementing id counter is stored in a context. This allows
@@ -59,7 +53,7 @@ export interface SSRProviderProps {
 
 // This is only used in React < 18.
 function LegacySSRProvider(props: Readonly<SSRProviderProps>): JSX.Element {
-  const cur = useContext(SSRContext);
+  const cur = use(SSRContext);
   const counter = useCounter(cur === defaultContext);
   const [isSSR, setIsSSR] = useState(true);
   const value: SSRContextValue = useMemo(
@@ -135,7 +129,7 @@ const reactWithInternals = React as ReactWithInternals;
 const componentIds = new WeakMap<ReactFiber, ComponentIdState>();
 
 function useCounter(isDisabled = false): number | null {
-  const ctx = useContext(SSRContext);
+  const ctx = use(SSRContext);
   const ref = useRef<number | null>(null);
   if (ref.current === null && !isDisabled) {
     // In strict mode, React renders components twice, and the ref will be reset to null on the second render.
@@ -174,7 +168,7 @@ function useCounter(isDisabled = false): number | null {
 }
 
 function useLegacySSRSafeId(defaultId?: string): string {
-  const ctx = useContext(SSRContext);
+  const ctx = use(SSRContext);
 
   // If we are rendering in a non-DOM environment, and there's no SSRProvider,
   // provide a warning to hint to the developer to add one.
@@ -240,7 +234,7 @@ export function useIsSSR(): boolean {
     );
   }
 
-  return useContext(IsSSRContext);
+  return use(IsSSRContext);
 }
 
 const useSSRLayoutEffect: typeof useLayoutEffect =

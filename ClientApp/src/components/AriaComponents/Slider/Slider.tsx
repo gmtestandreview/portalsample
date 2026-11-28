@@ -24,12 +24,12 @@ export interface SliderProps<T> extends AriaSliderProps<T> {
   fillOffset?: number;
 }
 
-export function Slider<T extends number | number[]>({
+export const Slider = <T extends number | number[]>({
   label,
   thumbLabels,
   fillOffset,
   ...props
-}: Readonly<SliderProps<T>>) {
+}: Readonly<SliderProps<T>>) => {
   return (
     <AriaSlider {...props}>
       {label && <Label>{label}</Label>}
@@ -63,4 +63,4 @@ export function Slider<T extends number | number[]>({
       </SliderTrack>
     </AriaSlider>
   );
-}
+};

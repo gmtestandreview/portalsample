@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, use } from 'react';
 import type { SyntheticEvent } from 'react';
 import type { SubmitMode } from './wizardYupResolver';
 
@@ -21,7 +21,7 @@ export const RhfFormApiContext = createContext<RhfFormApi | null>(null);
 
 /** Submit controls call this instead of writing flags into the form values. */
 export const useRhfFormApi = (): RhfFormApi => {
-  const api = useContext(RhfFormApiContext);
+  const api = use(RhfFormApiContext);
   if (!api) {
     throw new Error('useRhfFormApi must be used inside RhfForm');
   }

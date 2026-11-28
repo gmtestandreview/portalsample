@@ -3,7 +3,7 @@ import { Logger, InteractionStatus } from '@azure/msal-browser';
 import { MsalContext, type IMsalContext } from '@azure/msal-react';
 import {
   createContext,
-  useContext,
+  use,
   useEffect,
   useMemo,
   useState,
@@ -207,7 +207,7 @@ const PortalRouterRuntimeContext = createContext<PortalRouterRuntime | null>(
 );
 
 const StoryRoute = () => {
-  const runtime = useContext(PortalRouterRuntimeContext);
+  const runtime = use(PortalRouterRuntimeContext);
   if (!runtime) {
     throw new Error('StoryRoute must be rendered inside PortalStoryRouter.');
   }
@@ -217,7 +217,7 @@ const StoryRoute = () => {
 };
 
 const LocationObserver = () => {
-  const runtime = useContext(PortalRouterRuntimeContext);
+  const runtime = use(PortalRouterRuntimeContext);
   const location = useLocation();
   const matches = useMatches();
   const matchedParams = matches.at(-1)?.params ?? {};

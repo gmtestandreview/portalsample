@@ -11,7 +11,7 @@ import { X } from '../NmiIcon';
 import './Toast.css';
 import { queue, type MyToastContent } from './ToastQueue';
 
-export function MyToastRegion() {
+export const MyToastRegion = () => {
   return (
     <ToastRegion queue={queue}>
       {({ toast }) => (
@@ -29,8 +29,8 @@ export function MyToastRegion() {
       )}
     </ToastRegion>
   );
-}
+};
 
-export function MyToast(props: Readonly<ToastProps<MyToastContent>>) {
+export const MyToast = (props: Readonly<ToastProps<MyToastContent>>) => {
   return <Toast {...props} />;
-}
+};

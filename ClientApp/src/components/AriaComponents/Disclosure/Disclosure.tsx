@@ -11,14 +11,14 @@ import { Heading } from '../Content/Content';
 import { ChevronRight } from '../NmiIcon';
 import './Disclosure.css';
 
-export function Disclosure(props: Readonly<DisclosureProps>) {
+export const Disclosure = (props: Readonly<DisclosureProps>) => {
   return <AriaDisclosure {...props} />;
-}
+};
 
-export function DisclosureHeader({
+export const DisclosureHeader = ({
   children,
   ...props
-}: Readonly<HeadingProps>) {
+}: Readonly<HeadingProps>) => {
   return (
     <Heading {...props}>
       <Button slot='trigger' className='disclosure-button'>
@@ -27,12 +27,12 @@ export function DisclosureHeader({
       </Button>
     </Heading>
   );
-}
+};
 
-export function DisclosurePanel(props: Readonly<DisclosurePanelProps>) {
+export const DisclosurePanel = (props: Readonly<DisclosurePanelProps>) => {
   return (
     <AriaDisclosurePanel {...props}>
       <div>{props.children}</div>
     </AriaDisclosurePanel>
   );
-}
+};

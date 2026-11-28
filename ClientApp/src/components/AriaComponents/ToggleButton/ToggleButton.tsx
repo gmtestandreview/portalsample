@@ -15,7 +15,7 @@ interface ToggleButtonProps extends RACToggleButtonProps {
   variant?: 'primary' | 'secondary' | 'quiet';
 }
 
-export function ToggleButton(props: Readonly<ToggleButtonProps>) {
+export const ToggleButton = (props: Readonly<ToggleButtonProps>) => {
   return (
     <RACToggleButton
       {...props}
@@ -27,4 +27,4 @@ export function ToggleButton(props: Readonly<ToggleButtonProps>) {
       ))}
     </RACToggleButton>
   );
-}
+};

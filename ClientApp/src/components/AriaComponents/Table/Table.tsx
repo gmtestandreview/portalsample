@@ -29,19 +29,19 @@ import { ChevronUp, ChevronDown, GripVertical, ChevronRight } from '../NmiIcon';
 import { omitUndefined } from '../../../utils/omitUndefined';
 import './Table.css';
 
-export function Table(props: Readonly<TableProps>) {
+export const Table = (props: Readonly<TableProps>) => {
   return <AriaTable {...props} />;
-}
+};
 
 interface ColumnProps extends AriaColumnProps {
   allowsResizing?: boolean;
 }
 
-export function Column(
+export const Column = (
   props: Readonly<
     Omit<ColumnProps, 'children'> & { children?: React.ReactNode }
   >,
-) {
+) => {
   return (
     <AriaColumn {...props} className='react-aria-Column button-base'>
       {({ allowsSorting, sortDirection }) => (
@@ -63,13 +63,13 @@ export function Column(
       )}
     </AriaColumn>
   );
-}
+};
 
-export function TableHeader<T>({
+export const TableHeader = <T,>({
   columns,
   children,
   ...otherProps
-}: Readonly<TableHeaderProps<T>>) {
+}: Readonly<TableHeaderProps<T>>) => {
   const { selectionBehavior, selectionMode, allowsDragging } =
     useTableOptions();
 
@@ -97,14 +97,14 @@ export function TableHeader<T>({
       <Collection {...omitUndefined({ items: columns })}>{children}</Collection>
     </AriaTableHeader>
   );
-}
+};
 
-export function Row<T>({
+export const Row = <T,>({
   id,
   columns,
   children,
   ...otherProps
-}: Readonly<RowProps<T>>) {
+}: Readonly<RowProps<T>>) => {
   const { selectionBehavior, allowsDragging } = useTableOptions();
 
   return (
@@ -124,17 +124,17 @@ export function Row<T>({
       <Collection {...omitUndefined({ items: columns })}>{children}</Collection>
     </AriaRow>
   );
-}
+};
 
-export function TableBody<T>(props: Readonly<TableBodyProps<T>>) {
+export const TableBody = <T,>(props: Readonly<TableBodyProps<T>>) => {
   return <AriaTableBody {...props} />;
-}
+};
 
-export function TableFooter<T>(props: Readonly<TableFooterProps<T>>) {
+export const TableFooter = <T,>(props: Readonly<TableFooterProps<T>>) => {
   return <AriaTableFooter {...props} />;
-}
+};
 
-export function Cell(props: Readonly<CellProps>) {
+export const Cell = (props: Readonly<CellProps>) => {
   return (
     <AriaCell {...props}>
       {composeRenderProps(
@@ -152,9 +152,9 @@ export function Cell(props: Readonly<CellProps>) {
       )}
     </AriaCell>
   );
-}
+};
 
-export function TableLoadMoreItem(props: Readonly<TableLoadMoreItemProps>) {
+export const TableLoadMoreItem = (props: Readonly<TableLoadMoreItemProps>) => {
   return (
     <AriaTableLoadMoreItem {...props}>
       <div
@@ -168,4 +168,4 @@ export function TableLoadMoreItem(props: Readonly<TableLoadMoreItemProps>) {
       </div>
     </AriaTableLoadMoreItem>
   );
-}
+};

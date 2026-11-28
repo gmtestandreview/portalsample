@@ -1,13 +1,10 @@
 # React Composition Patterns
 
-**Version 1.0.0**  
-Engineering  
-January 2026
+**Version 1.0.0** Engineering January 2026
 
-> **Note:**  
-> This document is mainly for agents and LLMs to follow when maintaining,  
-> generating, or refactoring React codebases using composition. Humans  
-> may also find it useful, but guidance here is optimized for automation  
+> **Note:** This document is mainly for agents and LLMs to follow when
+> maintaining, generating, or refactoring React codebases using composition.
+> Humans may also find it useful, but guidance here is optimized for automation
 > and consistency by AI-assisted workflows.
 
 ---
@@ -909,7 +906,7 @@ Use children when composing static structure.
 
 **Impact:** MEDIUM
 
-React 19+ only. Don't use `forwardRef`; use `use()` instead of `useContext()`.
+React 19+ only. Don't use `forwardRef`; use `use()` instead of `use()`.
 
 ### 4.1 React 19 API Changes
 
@@ -918,7 +915,7 @@ React 19+ only. Don't use `forwardRef`; use `use()` instead of `useContext()`.
 > **⚠️ React 19+ only.** Skip this if you're on React 18 or earlier.
 
 In React 19, `ref` is now a regular prop (no `forwardRef` wrapper needed), and
-`use()` replaces `useContext()`.
+`use()` replaces `use()`.
 
 #### Incorrect: forwardRef in React 19
 
@@ -939,19 +936,19 @@ function ComposerInput({
 }
 ```
 
-#### Incorrect: useContext in React 19
-
-```tsx
-const value = useContext(MyContext);
-```
-
-#### Correct: use instead of useContext
+#### Incorrect: use in React 19
 
 ```tsx
 const value = use(MyContext);
 ```
 
-`use()` can also be called conditionally, unlike `useContext()`.
+#### Correct: use instead of use
+
+```tsx
+const value = use(MyContext);
+```
+
+`use()` can also be called conditionally, unlike `use()`.
 
 ---
 

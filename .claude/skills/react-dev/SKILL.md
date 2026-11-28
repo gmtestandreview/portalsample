@@ -184,13 +184,13 @@ function useToggle(initial = false) {
 }
 ```
 
-**useContext** - null guard pattern:
+**use** - null guard pattern:
 
 ```typescript
 const UserContext = createContext<User | null>(null);
 
 function useUser() {
-  const user = useContext(UserContext);
+  const user = use(UserContext);
   if (!user) throw new Error('useUser outside UserProvider');
   return user;
 }
@@ -393,8 +393,8 @@ NEVER:
 
 <references>
 
-- [hooks.md](references/hooks.md) - useState, useRef, useReducer, useContext,
-  custom hooks
+- [hooks.md](references/hooks.md) - useState, useRef, useReducer, use, custom
+  hooks
 - [event-handlers.md](references/event-handlers.md) - all event types, generic
   handlers
 - [react-19-patterns.md](references/react-19-patterns.md) - useActionState,

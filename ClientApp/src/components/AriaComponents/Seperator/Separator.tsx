@@ -5,6 +5,6 @@ import {
 } from 'react-aria-components/Separator';
 import './Separator.css';
 
-export function Separator(props: Readonly<SeparatorProps>) {
+export const Separator = (props: Readonly<SeparatorProps>) => {
   return <RACSeparator {...props} />;
-}
+};

@@ -5,8 +5,8 @@ import {
 } from 'react-aria-components/DropZone';
 import './DropZone.css';
 
-export function DropZone(props: Readonly<DropZoneProps>) {
+export const DropZone = (props: Readonly<DropZoneProps>) => {
   return <RACDropZone {...props} />;
-}
+};
 
 export { Text } from 'react-aria-components/DropZone';

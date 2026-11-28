@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { useCallback, useState } from 'react';
+import type React from 'react';
 import { Form, InputGroup } from 'react-bootstrap';
 
 import findElementInTreeById from '../../Utilities/findElementInTreeById';
@@ -15,10 +16,11 @@ import type {
  * The input and button behave as one focusable field so validation and calendar
  * state remain consistent while focus moves between them.
  */
-const CustomDateInput = React.forwardRef<
-  CustomInputControlRef,
-  CustomInputForwardRefProps
->((customInputProps, _ref) => {
+type CustomDateInputProps = CustomInputForwardRefProps & {
+  ref?: React.Ref<CustomInputControlRef>;
+};
+
+const CustomDateInput = (customInputProps: CustomDateInputProps) => {
   const {
     calendarButtonTitle,
     calendarOnKeyDown,
@@ -29,6 +31,7 @@ const CustomDateInput = React.forwardRef<
     forwardedFeedbackRef,
     forwardedInlineHelpRef,
     forwardedControlRef,
+    ref,
     hasError,
     inlineHelp,
     label,
@@ -50,6 +53,19 @@ const CustomDateInput = React.forwardRef<
 
   const helpId = inlineHelp ? `help-${name}` : undefined;
   const [focused, setFocused] = useState(false);
+  const controlRef = useCallback(
+    (element: CustomInputControlRef | null) => {
+      if (forwardedControlRef) {
+        forwardedControlRef.current = element;
+      }
+      if (typeof ref === 'function') {
+        ref(element);
+      } else if (ref) {
+        ref.current = element;
+      }
+    },
+    [forwardedControlRef, ref],
+  );
 
   // This is required as the input field and calendar button have different onFocus/onBlur events
   // which triggered the field onBlur if either were blurred.  This approach ensures that the
@@ -143,7 +159,7 @@ const CustomDateInput = React.forwardRef<
           isInvalid={hasError === true}
           onBlur={handleCustomBlur}
           onFocus={handleCustomFocus}
-          ref={forwardedControlRef}
+          ref={controlRef}
           type='text'
         />
 
@@ -175,7 +191,7 @@ const CustomDateInput = React.forwardRef<
       ) : null}
     </Form.Group>
   );
-});
+};
 
 CustomDateInput.displayName = 'CustomDateInput';
 

@@ -36,6 +36,7 @@ const WizardCompleteDestination = () => <p>Wizard completed</p>;
 
 const meta = preview.meta({
   title: 'Forms/WizardForm',
+  component: RhfWizardForm,
   parameters: { layout: 'fullscreen' },
   decorators: [withPortalProviders],
 });

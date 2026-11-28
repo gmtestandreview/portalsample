@@ -18,14 +18,14 @@ export interface CheckboxGroupProps extends Omit<
   orientation?: 'horizontal' | 'vertical';
 }
 
-export function CheckboxGroup({
+export const CheckboxGroup = ({
   label,
   description,
   errorMessage,
   children,
   orientation = 'vertical',
   ...props
-}: Readonly<CheckboxGroupProps>) {
+}: Readonly<CheckboxGroupProps>) => {
   return (
     <AriaCheckboxGroup {...props} data-orientation={orientation}>
       {label && <Label>{label}</Label>}
@@ -34,4 +34,4 @@ export function CheckboxGroup({
       <FieldError>{errorMessage}</FieldError>
     </AriaCheckboxGroup>
   );
-}
+};

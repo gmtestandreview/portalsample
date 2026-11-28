@@ -27,7 +27,7 @@ export interface SelectProps<T, M extends 'single' | 'multiple'> extends Omit<
   children: React.ReactNode | ((item: T) => React.ReactNode);
 }
 
-export function Select<T, M extends 'single' | 'multiple' = 'single'>({
+export const Select = <T, M extends 'single' | 'multiple' = 'single'>({
   label,
   description,
   errorMessage,
@@ -35,7 +35,7 @@ export function Select<T, M extends 'single' | 'multiple' = 'single'>({
   items,
   placeholder,
   ...props
-}: Readonly<SelectProps<T, M>>) {
+}: Readonly<SelectProps<T, M>>) => {
   return (
     <AriaSelect {...props} {...omitUndefined({ placeholder })}>
       {label && <Label>{label}</Label>}
@@ -50,12 +50,12 @@ export function Select<T, M extends 'single' | 'multiple' = 'single'>({
       </Popover>
     </AriaSelect>
   );
-}
+};
 
-export function SelectListBox<T>(props: Readonly<ListBoxProps<T>>) {
+export const SelectListBox = <T,>(props: Readonly<ListBoxProps<T>>) => {
   return <DropdownListBox {...props} />;
-}
+};
 
-export function SelectItem(props: Readonly<ListBoxItemProps>) {
+export const SelectItem = (props: Readonly<ListBoxItemProps>) => {
   return <DropdownItem {...props} />;
-}
+};

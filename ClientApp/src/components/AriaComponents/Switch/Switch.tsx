@@ -15,12 +15,12 @@ export interface SwitchProps extends Omit<SwitchFieldProps, 'children'> {
   errorMessage?: string | ((validation: ValidationResult) => string);
 }
 
-export function Switch({
+export const Switch = ({
   children,
   description,
   errorMessage,
   ...props
-}: Readonly<SwitchProps>) {
+}: Readonly<SwitchProps>) => {
   return (
     <SwitchField {...props}>
       <SwitchButton>
@@ -40,4 +40,4 @@ export function Switch({
       <FieldError>{errorMessage}</FieldError>
     </SwitchField>
   );
-}
+};

@@ -12,11 +12,11 @@ export interface PopoverProps extends Omit<AriaPopoverProps, 'children'> {
   hideArrow?: boolean;
 }
 
-export function Popover({
+export const Popover = ({
   children,
   hideArrow,
   ...props
-}: Readonly<PopoverProps>) {
+}: Readonly<PopoverProps>) => {
   return (
     <AriaPopover
       {...props}
@@ -28,7 +28,13 @@ export function Popover({
             trigger !== 'MenuTrigger' &&
             trigger !== 'SubmenuTrigger' && (
               <OverlayArrow>
-                <svg width={12} height={12} viewBox='0 0 12 12'>
+                <svg
+                  aria-hidden='true'
+                  role='presentation'
+                  width={12}
+                  height={12}
+                  viewBox='0 0 12 12'
+                >
                   <path d='M0 0 L6 6 L12 0' />
                 </svg>
               </OverlayArrow>
@@ -38,4 +44,4 @@ export function Popover({
       )}
     </AriaPopover>
   );
-}
+};

@@ -13,7 +13,10 @@ export interface ColorSliderProps extends AriaColorSliderProps {
   label?: string;
 }
 
-export function ColorSlider({ label, ...props }: Readonly<ColorSliderProps>) {
+export const ColorSlider = ({
+  label,
+  ...props
+}: Readonly<ColorSliderProps>) => {
   return (
     <AriaColorSlider {...props}>
       <Label>{label}</Label>
@@ -32,4 +35,4 @@ export function ColorSlider({ label, ...props }: Readonly<ColorSliderProps>) {
       </SliderTrack>
     </AriaColorSlider>
   );
-}
+};

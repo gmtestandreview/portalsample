@@ -17,11 +17,14 @@ import { ProgressCircle } from '../ProgressCircle/ProgressCircle';
 import { omitUndefined } from '../../../utils/omitUndefined';
 import './ListBox.css';
 
-export function ListBox<T>({ children, ...props }: Readonly<ListBoxProps<T>>) {
+export const ListBox = <T,>({
+  children,
+  ...props
+}: Readonly<ListBoxProps<T>>) => {
   return <AriaListBox {...props}>{children}</AriaListBox>;
-}
+};
 
-export function ListBoxItem(props: Readonly<ListBoxItemProps>) {
+export const ListBoxItem = (props: Readonly<ListBoxItemProps>) => {
   const textValue = orIfEmpty(
     props.textValue,
     typeof props.children === 'string' ? props.children : undefined,
@@ -37,25 +40,27 @@ export function ListBoxItem(props: Readonly<ListBoxItemProps>) {
       )}
     </AriaListBoxItem>
   );
-}
+};
 
-export function ListBoxSection<T>(props: Readonly<ListBoxSectionProps<T>>) {
+export const ListBoxSection = <T,>(props: Readonly<ListBoxSectionProps<T>>) => {
   return <AriaListBoxSection {...props} />;
-}
+};
 
-export function ListBoxLoadMoreItem(props: Readonly<ListBoxLoadMoreItemProps>) {
+export const ListBoxLoadMoreItem = (
+  props: Readonly<ListBoxLoadMoreItemProps>,
+) => {
   return (
     <AriaListBoxLoadMoreItem {...props}>
       <ProgressCircle isIndeterminate aria-label='Loading more...' />
     </AriaListBoxLoadMoreItem>
   );
-}
+};
 
-export function DropdownListBox<T>(props: Readonly<ListBoxProps<T>>) {
+export const DropdownListBox = <T,>(props: Readonly<ListBoxProps<T>>) => {
   return <AriaListBox {...props} className='dropdown-listbox' />;
-}
+};
 
-export function DropdownItem(props: Readonly<ListBoxItemProps>) {
+export const DropdownItem = (props: Readonly<ListBoxItemProps>) => {
   const textValue = orIfEmpty(
     props.textValue,
     typeof props.children === 'string' ? props.children : undefined,
@@ -78,7 +83,7 @@ export function DropdownItem(props: Readonly<ListBoxItemProps>) {
       ))}
     </ListBoxItem>
   );
-}
+};
 
 export { Text };
 

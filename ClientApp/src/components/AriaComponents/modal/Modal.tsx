@@ -5,6 +5,6 @@ import {
 } from 'react-aria-components/Modal';
 import './Modal.css';
 
-export function Modal(props: Readonly<ModalOverlayProps>) {
+export const Modal = (props: Readonly<ModalOverlayProps>) => {
   return <RACModal {...props} />;
-}
+};

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import './styles/index.scss';
 import BlockUISpinner from './components/BlockUISpinner';
 
-export function Layout({ children }: Readonly<{ children: ReactNode }>) {
+export const Layout = ({ children }: Readonly<{ children: ReactNode }>) => {
   return (
     <html lang='en'>
       <head>
@@ -36,16 +36,18 @@ export function Layout({ children }: Readonly<{ children: ReactNode }>) {
       </body>
     </html>
   );
-}
+};
 
-export default function Root() {
+const Root = () => {
   return <Outlet />;
-}
+};
 
-export function HydrateFallback() {
+export default Root;
+
+export const HydrateFallback = () => {
   return (
     <BlockUISpinner>
       <p>Loading...</p>
     </BlockUISpinner>
   );
-}
+};

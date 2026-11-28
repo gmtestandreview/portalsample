@@ -21,12 +21,12 @@ export interface DatePickerProps<
   errorMessage?: string | ((validation: ValidationResult) => string);
 }
 
-export function DatePicker<T extends DateValue>({
+export const DatePicker = <T extends DateValue>({
   label,
   description,
   errorMessage,
   ...props
-}: Readonly<DatePickerProps<T>>) {
+}: Readonly<DatePickerProps<T>>) => {
   return (
     <AriaDatePicker {...props}>
       <Label>{label}</Label>
@@ -43,4 +43,4 @@ export function DatePicker<T extends DateValue>({
       </Popover>
     </AriaDatePicker>
   );
-}
+};

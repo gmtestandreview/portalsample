@@ -18,7 +18,7 @@ export interface CommandPaletteProps<T>
   onOpenChange: (isOpen?: boolean) => void;
 }
 
-export function CommandPalette<T>(props: Readonly<CommandPaletteProps<T>>) {
+export const CommandPalette = <T,>(props: Readonly<CommandPaletteProps<T>>) => {
   const { isOpen, onOpenChange } = props;
   const { contains } = useFilter({ sensitivity: 'base' });
   const focusSearchInput = useCallback((input: HTMLInputElement | null) => {
@@ -61,4 +61,4 @@ export function CommandPalette<T>(props: Readonly<CommandPaletteProps<T>>) {
       </Dialog>
     </Modal>
   );
-}
+};

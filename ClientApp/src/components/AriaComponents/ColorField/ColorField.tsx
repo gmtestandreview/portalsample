@@ -16,13 +16,13 @@ export interface ColorFieldProps extends AriaColorFieldProps {
   placeholder?: string;
 }
 
-export function ColorField({
+export const ColorField = ({
   label,
   description,
   errorMessage,
   placeholder,
   ...props
-}: Readonly<ColorFieldProps>) {
+}: Readonly<ColorFieldProps>) => {
   return (
     <AriaColorField {...props}>
       {label && <Label>{label}</Label>}
@@ -34,4 +34,4 @@ export function ColorField({
       <FieldError>{errorMessage}</FieldError>
     </AriaColorField>
   );
-}
+};

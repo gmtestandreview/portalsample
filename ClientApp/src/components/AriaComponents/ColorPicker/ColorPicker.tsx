@@ -20,11 +20,11 @@ export interface ColorPickerProps extends Omit<
   children?: React.ReactNode;
 }
 
-export function ColorPicker({
+export const ColorPicker = ({
   label,
   children,
   ...props
-}: Readonly<ColorPickerProps>) {
+}: Readonly<ColorPickerProps>) => {
   return (
     <AriaColorPicker {...props}>
       <DialogTrigger>
@@ -52,4 +52,4 @@ export function ColorPicker({
       </DialogTrigger>
     </AriaColorPicker>
   );
-}
+};

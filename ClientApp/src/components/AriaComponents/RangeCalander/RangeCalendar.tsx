@@ -20,10 +20,10 @@ export interface RangeCalendarProps<
   errorMessage?: string;
 }
 
-export function RangeCalendar<T extends DateValue>({
+export const RangeCalendar = <T extends DateValue>({
   errorMessage,
   ...props
-}: Readonly<RangeCalendarProps<T>>) {
+}: Readonly<RangeCalendarProps<T>>) => {
   const months = props.visibleDuration?.months ?? 1;
   return (
     <AriaRangeCalendar {...props}>
@@ -52,10 +52,10 @@ export function RangeCalendar<T extends DateValue>({
       {errorMessage && <Text slot='errorMessage'>{errorMessage}</Text>}
     </AriaRangeCalendar>
   );
-}
+};
 
 export { CalendarGrid };
-export function CalendarCell(props: Readonly<CalendarCellProps>) {
+export const CalendarCell = (props: Readonly<CalendarCellProps>) => {
   return (
     <AriaCalendarCell {...props}>
       {composeRenderProps(
@@ -85,4 +85,4 @@ export function CalendarCell(props: Readonly<CalendarCellProps>) {
       )}
     </AriaCalendarCell>
   );
-}
+};

@@ -13,22 +13,22 @@ import { type TextProps } from 'react-aria-components/Text';
 import './Form.css';
 import { Text } from '../Content/Content';
 
-export function Form(props: Readonly<FormProps>) {
+export const Form = (props: Readonly<FormProps>) => {
   return <RACForm {...props} />;
-}
+};
 
-export function Label(props: Readonly<LabelProps>) {
+export const Label = (props: Readonly<LabelProps>) => {
   return <RACLabel {...props} />;
-}
+};
 
-export function FieldError(props: Readonly<FieldErrorProps>) {
+export const FieldError = (props: Readonly<FieldErrorProps>) => {
   return <RACFieldError {...props} />;
-}
+};
 
-export function Description(props: Readonly<TextProps>) {
+export const Description = (props: Readonly<TextProps>) => {
   return <Text slot='description' className='field-description' {...props} />;
-}
+};
 
-export function FieldButton(props: Readonly<ButtonProps>) {
+export const FieldButton = (props: Readonly<ButtonProps>) => {
   return <Button {...props} className='field-Button' />;
-}
+};

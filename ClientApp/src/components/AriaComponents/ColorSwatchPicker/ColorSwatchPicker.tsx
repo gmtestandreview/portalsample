@@ -8,19 +8,19 @@ import {
 import { ColorSwatch } from '../ColorSwatch/ColorSwatch';
 import './ColorSwatchPicker.css';
 
-export function ColorSwatchPicker({
+export const ColorSwatchPicker = ({
   children,
   ...props
-}: Readonly<ColorSwatchPickerProps>) {
+}: Readonly<ColorSwatchPickerProps>) => {
   return <AriaColorSwatchPicker {...props}>{children}</AriaColorSwatchPicker>;
-}
+};
 
-export function ColorSwatchPickerItem(
+export const ColorSwatchPickerItem = (
   props: Readonly<ColorSwatchPickerItemProps>,
-) {
+) => {
   return (
     <AriaColorSwatchPickerItem {...props}>
       <ColorSwatch />
     </AriaColorSwatchPickerItem>
   );
-}
+};

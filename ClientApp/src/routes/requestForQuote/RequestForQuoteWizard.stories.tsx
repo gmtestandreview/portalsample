@@ -220,18 +220,22 @@ export const DifferentContactRequiresContactDetails = meta.story({
     await expect(state.observed.organisationBodies).toHaveLength(0);
 
     // Each missing contact field shows its message inline and is marked invalid.
-    for (const [label, message] of [
+    const requiredContactFields = [
       ['First name', /First name is required/],
       ['Last name', /Last name is required/],
       ['Email', /Email address is required/],
-    ] as const) {
-      const field = canvas.getByLabelText(label, { exact: false });
+    ] as const;
 
-      await waitFor(() =>
-        expect(field).toHaveAttribute('aria-invalid', 'true'),
-      );
-      await expect(field).toHaveAccessibleDescription(message);
-    }
+    await Promise.all(
+      requiredContactFields.map(async ([label, message]) => {
+        const field = canvas.getByLabelText(label, { exact: false });
+
+        await waitFor(() =>
+          expect(field).toHaveAttribute('aria-invalid', 'true'),
+        );
+        await expect(field).toHaveAccessibleDescription(message);
+      }),
+    );
   },
 });
 
@@ -532,10 +536,13 @@ export const SummaryShowsAnswersAndSubmitsAfterConfirmation = meta.story({
     msw.use(...wizardHandlers());
   },
   play: async ({ canvas, userEvent }) => {
+    // The summary form mounts with empty values under the loading overlay and fills
+    // them once the step has loaded, so wait for loaded data rather than for a heading
+    // that is always rendered.
+    await expect(await canvas.findByText('Sam')).toBeInTheDocument();
     await expect(
       await canvas.findByText('Request details'),
     ).toBeInTheDocument();
-    await expect(canvas.getByText('Sam')).toBeInTheDocument();
     await expect(canvas.getByText('Dr')).toBeInTheDocument();
     await expect(canvas.getByText('Fluke')).toBeInTheDocument();
 

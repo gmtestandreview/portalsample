@@ -50,14 +50,30 @@ are not yet verified.
 
 ### 1.3 Render Purity
 
-- [ ] `dashboard` contains no state updates, notification writes, or context
-      writes during render.
-- [ ] `quotation` contains no state updates, notification writes, or context
-      writes during render.
-- [ ] All side effects previously executed in render have been moved into
-      `useEffect` or equivalent lifecycle-safe paths.
-- [ ] Existing class components, especially `ErrorBoundary`, remain React
-      19-compatible and behave correctly after the migration.
+- [x] `dashboard` contains no state updates, notification writes, or context
+      writes during render (verified 2026-11-28 in `routes/dashboard/index.tsx`:
+      `applyErrorNotifications`, `clearDashboardInfoNotification` and
+      `handleNotificationScroll` all run in `useEffect`; render only reads the
+      notification store).
+- [x] `quotation` contains no state updates, notification writes, or context
+      writes during render (verified 2026-11-28 in `routes/quotation/index.tsx`:
+      render only reads the store; `setDashboardNotification`,
+      `clearDashboardNotification` and `clearDashboardInfoNotification` run in
+      effects).
+- [x] All side effects previously executed in render have been moved into
+      `useEffect` or equivalent lifecycle-safe paths (DASH-TA-01, 2026-11-29).
+      `routes/dashboard/dashboard-ta.tsx` now clears the information
+      notification in a mount effect and runs the shared
+      `applyErrorNotifications` (`setDashboardNotification`,
+      `accountDispatch.setTargetOrganisation`, `setErrorStatus` reset) in an
+      effect, as the main dashboard does. Covered by the "side-effect placement"
+      tests in `tests/unit/routes/dashboard/dashboard-ta.test.tsx`, which record
+      whether each side effect ran in the render body (it must not) and check a
+      server render performs none.
+- [x] `ErrorBoundary` remains React 19-compatible: it is a function component
+      wrapping `react-error-boundary` (no class component remains) and its
+      fallback and telemetry are covered by unit tests. Runtime behaviour on a
+      thrown error still belongs in Phase 4.
 
 ---
 
@@ -74,10 +90,13 @@ are not yet verified.
 
 ### 2.2 Loading and Async State
 
-- [ ] `quotation` loading state is controlled only inside real async
-      `try/finally` paths.
-- [ ] No immediate `setIsLoading(true)` / `setIsLoading(false)` pairs remain
-      around non-awaited work.
+- [x] `quotation` loading state is controlled only inside real async
+      `try/finally` paths (`declineQuote` and the load effect, which also guards
+      with `isActive`). `ViewMeasurementReport` only clears loading on each
+      completion or error path of its awaited download.
+- [x] No immediate `setIsLoading(true)` / `setIsLoading(false)` pairs remain
+      around non-awaited work (reviewed 2026-11-28 in `routes/quotation` and
+      `ViewMeasurementReport`).
 - [ ] Spinner behavior is stable during slow network simulation.
 
 ### 2.3 Timeout-Driven UI Flows

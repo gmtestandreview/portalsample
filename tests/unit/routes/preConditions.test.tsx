@@ -185,7 +185,7 @@ const LocationDisplay = () => {
 };
 
 const ModalControls = () => {
-  const dispatch = React.useContext(ModalDispatchCtx);
+  const dispatch = React.use(ModalDispatchCtx);
 
   return (
     <>

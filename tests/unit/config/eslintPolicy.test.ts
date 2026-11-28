@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest';
  * and which do not.
  */
 
-const PROBE_FILE = 'ClientApp/src/App.tsx';
+const PROBE_FILE = 'ClientApp/src/root.tsx';
 
 /**
  * Resolving the flat config loads every plugin and, under the full parallel
@@ -254,6 +254,56 @@ describe('jsx accessibility policy', () => {
 
       expect(policy.appPluginNames).toContain('jsx-a11y-x');
       expect(severityOf(policy.appRules, 'jsx-a11y-x/alt-text')).toBe(2);
+    },
+    LOAD_TIMEOUT_MS,
+  );
+});
+
+describe('function component definition policy', () => {
+  it(
+    'reports function declarations that define React components and offers a suggestion',
+    async () => {
+      expect.assertions(3);
+
+      const messages = await lintTextMessages(
+        PROBE_FILE,
+        'export function FunctionComponentProbe() { return <div />; }',
+      );
+      const report = messages.find(
+        ({ ruleId }) =>
+          ruleId === '@eslint-react/kit/function-component-definition',
+      );
+
+      expect(report?.severity).toBe(2);
+      expect(report?.message).toBe(
+        'Function components must be defined with arrow functions.',
+      );
+      expect(report?.suggestions?.map(({ desc }) => desc)).toContain(
+        'Convert to arrow function.',
+      );
+    },
+    LOAD_TIMEOUT_MS,
+  );
+
+  it(
+    'ignores ordinary functions and accepts arrow function components',
+    async () => {
+      expect.assertions(1);
+
+      const messages = await lintTextMessages(
+        PROBE_FILE,
+        [
+          'function calculateTotal(value: number) { return value + 1; }',
+          'const FunctionComponentProbe = () => <div />;',
+        ].join('\n'),
+      );
+
+      expect(
+        messages.some(
+          ({ ruleId }) =>
+            ruleId === '@eslint-react/kit/function-component-definition',
+        ),
+      ).toBe(false);
     },
     LOAD_TIMEOUT_MS,
   );

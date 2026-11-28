@@ -11,7 +11,10 @@ export interface ProgressBarProps extends AriaProgressBarProps {
   label?: string;
 }
 
-export function ProgressBar({ label, ...props }: Readonly<ProgressBarProps>) {
+export const ProgressBar = ({
+  label,
+  ...props
+}: Readonly<ProgressBarProps>) => {
   return (
     <AriaProgressBar {...props}>
       {({ percentage, valueText, isIndeterminate }) => (
@@ -32,4 +35,4 @@ export function ProgressBar({ label, ...props }: Readonly<ProgressBarProps>) {
       )}
     </AriaProgressBar>
   );
-}
+};

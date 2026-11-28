@@ -7,12 +7,12 @@ interface PageHeaderProps {
   readonly actions?: ReactNode;
 }
 
-export function PageHeader({
+export const PageHeader = ({
   eyebrow,
   title,
   description,
   actions,
-}: Readonly<PageHeaderProps>) {
+}: Readonly<PageHeaderProps>) => {
   return (
     <header className='portal-page-header'>
       <div className='portal-page-header__copy'>
@@ -23,4 +23,4 @@ export function PageHeader({
       {actions ? <div className='portal-button-group'>{actions}</div> : null}
     </header>
   );
-}
+};

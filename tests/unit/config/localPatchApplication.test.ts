@@ -104,41 +104,37 @@ describe('repository-owned local patches', () => {
 
     expect(runPatchApplicator(root).status).toBe(0);
 
-    await expect(
-      readTextFile(
-        join(root, 'node_modules/html-react-parser/package.json'),
-        root,
-      ),
-    ).resolves.toContain('"default": "./esm/index.mjs"');
-    await expect(
-      readTextFile(
-        join(root, 'node_modules/@storybook/addon-mcp/dist/preset.js'),
-        root,
-      ),
-    ).resolves.toContain('function normalizeTestRunData(data)');
-    await expect(
-      readTextFile(
-        join(root, 'node_modules/@react-router/dev/dist/vite.js'),
-        root,
-      ),
-    ).resolves.toContain('envDir: false');
-
-    const firstRun = await Promise.all([
-      readTextFile(
-        join(root, 'node_modules/html-react-parser/package.json'),
-        root,
-      ),
-    ]);
-
-    expect(runPatchApplicator(root).status).toBe(0);
-
-    await expect(
-      Promise.all([
+    const [htmlReactParserPackage, storybookPreset, reactRouterVite] =
+      await Promise.all([
         readTextFile(
           join(root, 'node_modules/html-react-parser/package.json'),
           root,
         ),
-      ]),
+        readTextFile(
+          join(root, 'node_modules/@storybook/addon-mcp/dist/preset.js'),
+          root,
+        ),
+        readTextFile(
+          join(root, 'node_modules/@react-router/dev/dist/vite.js'),
+          root,
+        ),
+      ]);
+
+    expect([
+      htmlReactParserPackage.includes('"default": "./esm/index.mjs"'),
+      storybookPreset.includes('function normalizeTestRunData(data)'),
+      reactRouterVite.includes('envDir: false'),
+    ]).toStrictEqual([true, true, true]);
+
+    const firstRun = htmlReactParserPackage;
+
+    expect(runPatchApplicator(root).status).toBe(0);
+
+    await expect(
+      readTextFile(
+        join(root, 'node_modules/html-react-parser/package.json'),
+        root,
+      ),
     ).resolves.toStrictEqual(firstRun);
   });
 });

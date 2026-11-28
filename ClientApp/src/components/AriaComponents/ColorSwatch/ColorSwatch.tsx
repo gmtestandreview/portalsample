@@ -5,7 +5,7 @@ import {
 } from 'react-aria-components/ColorSwatch';
 import './ColorSwatch.css';
 
-export function ColorSwatch(props: Readonly<ColorSwatchProps>) {
+export const ColorSwatch = (props: Readonly<ColorSwatchProps>) => {
   return (
     <AriaColorSwatch
       {...props}
@@ -15,4 +15,4 @@ export function ColorSwatch(props: Readonly<ColorSwatchProps>) {
       })}
     />
   );
-}
+};

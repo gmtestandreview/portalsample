@@ -6,13 +6,13 @@ type NmiIconProps = Omit<ComponentPropsWithoutRef<'i'>, 'children'> & {
 };
 
 function createNmiIcon(icon: string) {
-  return function NmiIcon({
+  return ({
     className,
     size,
     strokeWidth: _strokeWidth,
     style,
     ...props
-  }: Readonly<NmiIconProps>) {
+  }: Readonly<NmiIconProps>) => {
     const iconStyle: CSSProperties = {
       ...style,
       ...(size === undefined ? {} : { fontSize: size }),

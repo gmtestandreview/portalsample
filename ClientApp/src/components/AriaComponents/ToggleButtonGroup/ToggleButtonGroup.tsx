@@ -5,6 +5,6 @@ import {
 } from 'react-aria-components/ToggleButtonGroup';
 import './ToggleButtonGroup.css';
 
-export function ToggleButtonGroup(props: Readonly<ToggleButtonGroupProps>) {
+export const ToggleButtonGroup = (props: Readonly<ToggleButtonGroupProps>) => {
   return <RACToggleButtonGroup {...props} />;
-}
+};

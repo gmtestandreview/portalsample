@@ -3,7 +3,9 @@ import AutoSuggestOption from './AutoSuggestOption';
 import type { AutoSuggestOptionsProps } from './types';
 import { omitUndefined } from '../../../utils/omitUndefined';
 
-function AutoSuggestOptions<T>(props: Readonly<AutoSuggestOptionsProps<T>>) {
+const AutoSuggestOptions = <T,>(
+  props: Readonly<AutoSuggestOptionsProps<T>>,
+) => {
   const { id, options, selectedOptionId } = props;
 
   // The ListBox is left unnamed unless a caller supplies `aria-label`: inside a
@@ -27,6 +29,6 @@ function AutoSuggestOptions<T>(props: Readonly<AutoSuggestOptionsProps<T>>) {
       ))}
     </ListBox>
   );
-}
+};
 
 export default AutoSuggestOptions;

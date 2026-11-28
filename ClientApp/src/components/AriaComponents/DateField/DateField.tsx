@@ -20,12 +20,12 @@ export interface DateFieldProps<
   errorMessage?: string | ((validation: ValidationResult) => string);
 }
 
-export function DateField<T extends DateValue>({
+export const DateField = <T extends DateValue>({
   label,
   description,
   errorMessage,
   ...props
-}: Readonly<DateFieldProps<T>>) {
+}: Readonly<DateFieldProps<T>>) => {
   return (
     <AriaDateField {...props}>
       <Label>{label}</Label>
@@ -34,12 +34,12 @@ export function DateField<T extends DateValue>({
       <FieldError>{errorMessage}</FieldError>
     </AriaDateField>
   );
-}
+};
 
-export function DateSegment(props: Readonly<DateSegmentProps>) {
+export const DateSegment = (props: Readonly<DateSegmentProps>) => {
   return <AriaDateSegment {...props} />;
-}
+};
 
-export function DateInput(props: Readonly<DateInputProps>) {
+export const DateInput = (props: Readonly<DateInputProps>) => {
   return <AriaDateInput {...props} className='react-aria-DateInput inset' />;
-}
+};

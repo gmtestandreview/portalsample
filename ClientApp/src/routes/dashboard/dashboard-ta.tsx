@@ -6,7 +6,6 @@ import { useMsal } from '@azure/msal-react';
 import Welcome from '../../components/Welcome';
 import {
   clearDashboardNotification,
-  setDashboardNotification,
   clearDashboardInfoNotification,
 } from '../../storage/notification';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
@@ -25,7 +24,7 @@ import {
 import { silentRequestFor } from '../../authentication/silentRequest';
 import AppLogger from '../../instrumentation/AppLogger';
 import getUnexpectedErrorRoute from '../common/errorRoutes';
-import { DashBoardNotifications } from '../common/dashboardNotifications';
+import { applyErrorNotifications } from './dashboard.helpers';
 import { DashboardTab } from '../../components/SearchFilter/types';
 import { trackGAEvent } from '../../analytics/GoogleAnalytics';
 import { defaultFilter } from '../common/constants';
@@ -318,6 +317,36 @@ const DashboardTA = () => {
     navigate,
   ]);
 
+  // The information notification has been shown by the first render; clear it
+  // once after mounting so it does not reappear.
+  useEffect(() => {
+    clearDashboardInfoNotification();
+  }, []);
+
+  // Publish the notification for a failed load, and leave the third-party
+  // organisation, once the failure is committed. `noThirdPartyAccess` is
+  // consumed by resetting it, so it fires once per failure.
+  const accountAbn = accountDetails?.abn;
+  const accountOrganisation = accountDetails?.organisation;
+  useEffect(() => {
+    applyErrorNotifications(
+      errorStatus.forbidden,
+      errorStatus.noThirdPartyAccess,
+      orgName,
+      accountAbn,
+      accountOrganisation,
+      accountDispatch,
+      setErrorStatus,
+    );
+  }, [
+    errorStatus.forbidden,
+    errorStatus.noThirdPartyAccess,
+    orgName,
+    accountAbn,
+    accountOrganisation,
+    accountDispatch,
+  ]);
+
   const requestTabContent = (
     <RequestTabContent
       requests={requests}
@@ -337,30 +366,9 @@ const DashboardTA = () => {
     />
   );
 
-  if (errorStatus.forbidden) {
-    const message = DashBoardNotifications.getForbiddenNotification();
-    setDashboardNotification(message);
-  }
-
-  if (errorStatus.noThirdPartyAccess) {
-    const message =
-      DashBoardNotifications.getThirdPartyAccessNotification(orgName);
-    setDashboardNotification(message);
-    accountDispatch?.setTargetOrganisation(
-      accountContext?.details?.abn ?? '',
-      accountContext?.details?.organisation ?? '',
-    );
-    setErrorStatus((prevState) => ({
-      ...prevState,
-      noThirdPartyAccess: false,
-    }));
-  }
-
   if (errorStatus.hasError) {
     return <Navigate to={getUnexpectedErrorRoute(errorStatus.status)} />;
   }
-
-  clearDashboardInfoNotification();
 
   return (
     <>

@@ -14,26 +14,26 @@ import { ProgressCircle } from '../ProgressCircle/ProgressCircle';
 import { omitUndefined } from '../../../utils/omitUndefined';
 import './GridList.css';
 
-export function GridList<T>({
+export const GridList = <T,>({
   children,
   layout = 'grid',
   ...props
-}: Readonly<GridListProps<T>>) {
+}: Readonly<GridListProps<T>>) => {
   return (
     <AriaGridList {...props} layout={layout}>
       {children}
     </AriaGridList>
   );
-}
+};
 
-export function GridListItem({
+export const GridListItem = ({
   children,
   ...props
 }: Readonly<
   Omit<GridListItemProps, 'children'> & {
     children?: React.ReactNode;
   }
->) {
+>) => {
   const textValue = typeof children === 'string' ? children : undefined;
   return (
     <AriaGridListItem {...omitUndefined({ textValue })} {...props}>
@@ -53,17 +53,17 @@ export function GridListItem({
       )}
     </AriaGridListItem>
   );
-}
+};
 
-export function GridListLoadMoreItem(
+export const GridListLoadMoreItem = (
   props: Readonly<GridListLoadMoreItemProps>,
-) {
+) => {
   return (
     <AriaGridListLoadMoreItem {...props}>
       <ProgressCircle isIndeterminate aria-label='Loading more...' />
     </AriaGridListLoadMoreItem>
   );
-}
+};
 
 export {
   GridListSection,

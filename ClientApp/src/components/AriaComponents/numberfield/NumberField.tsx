@@ -18,12 +18,12 @@ export interface NumberFieldProps extends AriaNumberFieldProps {
   placeholder?: string;
 }
 
-export function NumberField({
+export const NumberField = ({
   label,
   description,
   errorMessage,
   ...props
-}: Readonly<NumberFieldProps>) {
+}: Readonly<NumberFieldProps>) => {
   return (
     <AriaNumberField {...props}>
       <Label>{label}</Label>
@@ -40,4 +40,4 @@ export function NumberField({
       <FieldError>{errorMessage}</FieldError>
     </AriaNumberField>
   );
-}
+};

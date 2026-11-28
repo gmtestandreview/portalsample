@@ -1,6 +1,6 @@
 import { useMsal } from '@azure/msal-react';
 import { Alert, Col, Row } from 'react-bootstrap';
-import { useContext, useEffect, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 import { AcceptQuoteClient } from '../../api/web-api-client';
 import type {
   AddressDetailsDto,
@@ -40,7 +40,7 @@ const DeliveryAndReturn = (props: Readonly<DeliveryAndReturnProps>) => {
   const [isLoading, setIsLoading] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loaded, setLoaded] = useState<LoadedDeliveryAndReturn | undefined>();
-  const setSubmitBlocked = useContext(RhfFormApiContext)?.setSubmitBlocked;
+  const setSubmitBlocked = use(RhfFormApiContext)?.setSubmitBlocked;
   const account = useAccountState();
   const homeAccountId = account?.details?.homeAccountId;
 

@@ -10,16 +10,16 @@ interface InputGroupProps extends GroupProps {
   label?: string;
 }
 
-function InputContextProvider({
+const InputContextProvider = ({
   disabled,
   children,
-}: Readonly<{ disabled: boolean; children: ReactNode }>) {
+}: Readonly<{ disabled: boolean; children: ReactNode }>) => {
   const inputContextValue = useMemo(() => ({ disabled }), [disabled]);
 
   return <InputContext value={inputContextValue}>{children}</InputContext>;
-}
+};
 
-export function InputGroup(props: Readonly<InputGroupProps>) {
+export const InputGroup = (props: Readonly<InputGroupProps>) => {
   const id = useId();
   return (
     <div className='input-group'>
@@ -39,4 +39,4 @@ export function InputGroup(props: Readonly<InputGroupProps>) {
       </Group>
     </div>
   );
-}
+};

@@ -15,15 +15,15 @@ import {
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import './Tabs.css';
 
-export function Tabs(props: Readonly<TabsProps>) {
+export const Tabs = (props: Readonly<TabsProps>) => {
   return <RACTabs {...props} />;
-}
+};
 
-export function TabList<T>(props: Readonly<TabListProps<T>>) {
+export const TabList = <T,>(props: Readonly<TabListProps<T>>) => {
   return <RACTabList {...props} />;
-}
+};
 
-export function Tab(props: Readonly<TabProps>) {
+export const Tab = (props: Readonly<TabProps>) => {
   return (
     <RACTab {...props}>
       {composeRenderProps(props.children, (children) => (
@@ -34,12 +34,12 @@ export function Tab(props: Readonly<TabProps>) {
       ))}
     </RACTab>
   );
-}
+};
 
-export function TabPanels<T>(props: Readonly<TabPanelsProps<T>>) {
+export const TabPanels = <T,>(props: Readonly<TabPanelsProps<T>>) => {
   return <RACTabPanels {...props} />;
-}
+};
 
-export function TabPanel(props: Readonly<TabPanelProps>) {
+export const TabPanel = (props: Readonly<TabPanelProps>) => {
   return <RACTabPanel {...props} />;
-}
+};

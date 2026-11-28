@@ -5,13 +5,13 @@ interface StatusPillProps {
   readonly tone?: 'success' | 'warning' | 'neutral';
 }
 
-export function StatusPill({
+export const StatusPill = ({
   children,
   tone = 'neutral',
-}: Readonly<StatusPillProps>) {
+}: Readonly<StatusPillProps>) => {
   return (
     <span className='portal-status-pill' data-tone={tone}>
       {children}
     </span>
   );
-}
+};

@@ -1,4 +1,4 @@
-import { useContext, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { use, useLayoutEffect, useRef, type ReactNode } from 'react';
 import {
   AccountDispatchCtx,
   AccountStateCtx,
@@ -60,8 +60,8 @@ export const AccountContextLifecycleSentinel = ({
   name: string;
   children: ReactNode;
 }) => {
-  const accountState = useContext(AccountStateCtx);
-  const accountDispatch = useContext(AccountDispatchCtx);
+  const accountState = use(AccountStateCtx);
+  const accountDispatch = use(AccountDispatchCtx);
   const targetOrganisationName =
     accountState?.details?.targetOrganisation?.targetOrganisationName ?? null;
   const targetOrganisationNameRef = useRef(targetOrganisationName);

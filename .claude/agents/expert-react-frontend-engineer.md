@@ -652,7 +652,7 @@ function ParentComponent() {
 ### Context Without Provider (React 19)
 
 ```typescript
-import { createContext, useContext, useState } from "react";
+import { createContext, use, useState } from "react";
 
 interface ThemeContextType {
   theme: "light" | "dark";
@@ -685,7 +685,7 @@ function App() {
 
 // Usage remains the same
 function Header() {
-  const { theme, toggleTheme } = useContext(ThemeContext)!;
+  const { theme, toggleTheme } = use(ThemeContext)!;
 
   return (
     <header className={theme}>

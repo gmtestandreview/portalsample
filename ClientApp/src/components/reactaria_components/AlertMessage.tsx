@@ -7,11 +7,11 @@ interface AlertMessageProps {
   readonly tone?: 'info' | 'success' | 'warning';
 }
 
-export function AlertMessage({
+export const AlertMessage = ({
   title,
   children,
   tone = 'info',
-}: Readonly<AlertMessageProps>) {
+}: Readonly<AlertMessageProps>) => {
   return (
     <section
       aria-live='polite'
@@ -27,4 +27,4 @@ export function AlertMessage({
       </div>
     </section>
   );
-}
+};

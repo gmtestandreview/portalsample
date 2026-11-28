@@ -19,7 +19,7 @@ import type React from 'react';
 import { omitUndefined } from '../../../utils/omitUndefined';
 import './Menu.css';
 
-export function MenuTrigger(props: Readonly<MenuTriggerProps>) {
+export const MenuTrigger = (props: Readonly<MenuTriggerProps>) => {
   const [trigger, menu] = props.children as unknown as [
     React.ReactElement,
     React.ReactElement,
@@ -30,17 +30,17 @@ export function MenuTrigger(props: Readonly<MenuTriggerProps>) {
       <Popover>{menu}</Popover>
     </AriaMenuTrigger>
   );
-}
+};
 
-export function Menu<T>(props: Readonly<MenuProps<T>>) {
+export const Menu = <T,>(props: Readonly<MenuProps<T>>) => {
   return <AriaMenu {...props}>{props.children}</AriaMenu>;
-}
+};
 
-export function MenuItem(
+export const MenuItem = (
   props: Readonly<
     Omit<MenuItemProps, 'children'> & { children?: React.ReactNode }
   >,
-) {
+) => {
   const textValue = orIfEmpty(
     props.textValue,
     typeof props.children === 'string' ? props.children : undefined,
@@ -61,13 +61,13 @@ export function MenuItem(
       )}
     </AriaMenuItem>
   );
-}
+};
 
-export function MenuSection<T>(props: Readonly<MenuSectionProps<T>>) {
+export const MenuSection = <T,>(props: Readonly<MenuSectionProps<T>>) => {
   return <AriaMenuSection {...props} />;
-}
+};
 
-export function SubmenuTrigger(props: Readonly<SubmenuTriggerProps>) {
+export const SubmenuTrigger = (props: Readonly<SubmenuTriggerProps>) => {
   const [trigger, menu] = props.children as unknown as [
     React.ReactElement,
     React.ReactElement,
@@ -80,7 +80,7 @@ export function SubmenuTrigger(props: Readonly<SubmenuTriggerProps>) {
       </Popover>
     </AriaSubmenuTrigger>
   );
-}
+};
 
 export { Text };
 

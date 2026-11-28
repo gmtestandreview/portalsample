@@ -5,6 +5,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import { URL, fileURLToPath } from 'node:url';
 import eslintConfigPrettier from 'eslint-config-prettier/flat';
 import eslintReact from '@eslint-react/eslint-plugin';
+import eslintReactKit from '@eslint-react/kit';
 import globals from 'globals';
 import js from '@eslint/js';
 import jsxA11yX from 'eslint-plugin-jsx-a11y-x';
@@ -15,6 +16,7 @@ import storybook from 'eslint-plugin-storybook';
 import tseslint from 'typescript-eslint';
 import vitest from '@vitest/eslint-plugin';
 import vitestGlobals from 'eslint-plugin-vitest-globals';
+import { functionComponentDefinition } from './.config/functionComponentDefinition.ts';
 const packageJsonPath = fileURLToPath(
     new URL('./package.json', import.meta.url),
   ),
@@ -307,11 +309,15 @@ export default defineConfig(
     name: 'nmi/service-worker-globals',
   },
   {
-    extends: [eslintReact.configs['strict-type-checked']],
+    extends: [
+      eslintReact.configs['strict-type-checked'],
+      eslintReact.configs['disable-conflict-eslint-plugin-react-hooks'],
+    ],
     files: reactTypeScriptFiles,
     settings: {
       'react-x': {
         version: '19.3.1',
+        polymorphicPropName: 'as',
       },
     },
     name: 'nmi/react-typescript',
@@ -321,6 +327,11 @@ export default defineConfig(
     files: ['ClientApp/src/storybook/**/*.{ts,tsx}'],
     name: 'nmi/storybook-doc-helpers',
     rules: { '@eslint-react/no-array-index-key': 'off' },
+  },
+  {
+    ...eslintReactKit().use(functionComponentDefinition).getConfig(),
+    files: reactTypeScriptFiles,
+    name: 'nmi/function-component-definition',
   },
   {
     extends: [jsxA11yX.configs.recommended],

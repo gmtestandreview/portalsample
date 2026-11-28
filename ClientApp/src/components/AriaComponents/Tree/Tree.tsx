@@ -18,15 +18,15 @@ import { Checkbox } from '../Checkbox/Checkbox';
 import { ProgressCircle } from '../ProgressCircle/ProgressCircle';
 import './Tree.css';
 
-export function Tree<T>(props: Readonly<TreeProps<T>>) {
+export const Tree = <T,>(props: Readonly<TreeProps<T>>) => {
   return <AriaTree {...props} />;
-}
+};
 
-export function TreeItemContent(
+export const TreeItemContent = (
   props: Readonly<
     Omit<TreeItemContentProps, 'children'> & { children?: React.ReactNode }
   >,
-) {
+) => {
   return (
     <AriaTreeItemContent>
       {({
@@ -51,13 +51,13 @@ export function TreeItemContent(
       )}
     </AriaTreeItemContent>
   );
-}
+};
 
 export interface TreeItemProps extends Partial<AriaTreeItemProps> {
   title?: React.ReactNode;
 }
 
-export function TreeItem(props: Readonly<TreeItemProps>) {
+export const TreeItem = (props: Readonly<TreeItemProps>) => {
   const textValue = typeof props.title === 'string' ? props.title : '';
   return (
     <AriaTreeItem textValue={textValue} {...props}>
@@ -71,24 +71,24 @@ export function TreeItem(props: Readonly<TreeItemProps>) {
       )}
     </AriaTreeItem>
   );
-}
+};
 
-export function TreeLoadMoreItem(props: Readonly<TreeLoadMoreItemProps>) {
+export const TreeLoadMoreItem = (props: Readonly<TreeLoadMoreItemProps>) => {
   return (
     <AriaTreeLoadMoreItem {...props}>
       <ProgressCircle isIndeterminate aria-label='Loading more...' />
     </AriaTreeLoadMoreItem>
   );
-}
+};
 
-export function TreeSection(
+export const TreeSection = (
   props: Readonly<React.ComponentProps<typeof AriaTreeSection>>,
-) {
+) => {
   return <AriaTreeSection {...props} />;
-}
+};
 
-export function TreeHeader(
+export const TreeHeader = (
   props: Readonly<React.ComponentProps<typeof AriaTreeHeader>>,
-) {
+) => {
   return <AriaTreeHeader {...props} />;
-}
+};

@@ -15,12 +15,12 @@ interface CheckboxProps extends CheckboxFieldProps {
   errorMessage?: string | ((validation: ValidationResult) => string);
 }
 
-export function Checkbox({
+export const Checkbox = ({
   children,
   description,
   errorMessage,
   ...props
-}: Readonly<CheckboxProps>) {
+}: Readonly<CheckboxProps>) => {
   return (
     <CheckboxField {...props}>
       <CheckboxButton>
@@ -47,4 +47,4 @@ export function Checkbox({
       <FieldError>{errorMessage}</FieldError>
     </CheckboxField>
   );
-}
+};

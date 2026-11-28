@@ -8,7 +8,7 @@ import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { Dialog } from '../Dialog/Dialog';
 import './Sheet.css';
 
-export function Sheet(props: Readonly<ModalOverlayProps>) {
+export const Sheet = (props: Readonly<ModalOverlayProps>) => {
   return (
     <ModalOverlay className='sheet-overlay'>
       <Modal className='sheet'>
@@ -18,6 +18,6 @@ export function Sheet(props: Readonly<ModalOverlayProps>) {
       </Modal>
     </ModalOverlay>
   );
-}
+};
 
 export { Heading } from 'react-aria-components/Modal';

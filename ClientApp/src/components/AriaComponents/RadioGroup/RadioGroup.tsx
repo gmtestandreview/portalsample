@@ -19,13 +19,13 @@ export interface RadioGroupProps extends Omit<AriaRadioGroupProps, 'children'> {
   errorMessage?: string | ((validation: ValidationResult) => string);
 }
 
-export function RadioGroup({
+export const RadioGroup = ({
   label,
   description,
   errorMessage,
   children,
   ...props
-}: Readonly<RadioGroupProps>) {
+}: Readonly<RadioGroupProps>) => {
   return (
     <AriaRadioGroup {...props}>
       <Label>{label}</Label>
@@ -34,13 +34,13 @@ export function RadioGroup({
       <FieldError>{errorMessage}</FieldError>
     </AriaRadioGroup>
   );
-}
+};
 
 export interface RadioProps extends RadioFieldProps {
   description?: string;
 }
 
-export function Radio(props: Readonly<RadioProps>) {
+export const Radio = (props: Readonly<RadioProps>) => {
   return (
     <RadioField {...props}>
       <RadioButton>
@@ -54,4 +54,4 @@ export function Radio(props: Readonly<RadioProps>) {
       {props.description && <Description>{props.description}</Description>}
     </RadioField>
   );
-}
+};

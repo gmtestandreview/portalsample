@@ -20,10 +20,10 @@ export interface CalendarProps<
   errorMessage?: string;
 }
 
-export function Calendar<T extends DateValue>({
+export const Calendar = <T extends DateValue>({
   errorMessage,
   ...props
-}: Readonly<CalendarProps<T>>) {
+}: Readonly<CalendarProps<T>>) => {
   const months = props.visibleDuration?.months ?? 1;
   return (
     <AriaCalendar {...props}>
@@ -52,9 +52,9 @@ export function Calendar<T extends DateValue>({
       {errorMessage && <Text slot='errorMessage'>{errorMessage}</Text>}
     </AriaCalendar>
   );
-}
+};
 
-export function CalendarCell(props: Readonly<CalendarCellProps>) {
+export const CalendarCell = (props: Readonly<CalendarCellProps>) => {
   return (
     <AriaCalendarCell
       {...props}
@@ -62,8 +62,8 @@ export function CalendarCell(props: Readonly<CalendarCellProps>) {
       data-variant='quiet'
     />
   );
-}
+};
 
-export function CalendarGrid(props: Readonly<CalendarGridProps>) {
+export const CalendarGrid = (props: Readonly<CalendarGridProps>) => {
   return <AriaCalendarGrid {...props} />;
-}
+};

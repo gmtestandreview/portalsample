@@ -27,14 +27,14 @@ export interface ComboBoxProps<T, M extends 'single' | 'multiple'> extends Omit<
   placeholder?: string;
 }
 
-export function ComboBox<T, M extends 'single' | 'multiple' = 'single'>({
+export const ComboBox = <T, M extends 'single' | 'multiple' = 'single'>({
   label,
   description,
   errorMessage,
   children,
   placeholder,
   ...props
-}: Readonly<ComboBoxProps<T, M>>) {
+}: Readonly<ComboBoxProps<T, M>>) => {
   // Widened so the comparison below is not narrowed to the generic default.
   const selectionMode: 'single' | 'multiple' | undefined = props.selectionMode;
 
@@ -69,12 +69,12 @@ export function ComboBox<T, M extends 'single' | 'multiple' = 'single'>({
       </Popover>
     </AriaComboBox>
   );
-}
+};
 
-export function ComboBoxListBox<T>(props: Readonly<ListBoxProps<T>>) {
+export const ComboBoxListBox = <T,>(props: Readonly<ListBoxProps<T>>) => {
   return <DropdownListBox {...props} />;
-}
+};
 
-export function ComboBoxItem(props: Readonly<ListBoxItemProps>) {
+export const ComboBoxItem = (props: Readonly<ListBoxItemProps>) => {
   return <DropdownItem {...props} />;
-}
+};

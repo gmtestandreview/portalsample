@@ -17,12 +17,12 @@ export interface TimeFieldProps<
   errorMessage?: string | ((validation: ValidationResult) => string);
 }
 
-export function TimeField<T extends TimeValue>({
+export const TimeField = <T extends TimeValue>({
   label,
   description,
   errorMessage,
   ...props
-}: Readonly<TimeFieldProps<T>>) {
+}: Readonly<TimeFieldProps<T>>) => {
   return (
     <AriaTimeField {...props}>
       <Label>{label}</Label>
@@ -31,4 +31,4 @@ export function TimeField<T extends TimeValue>({
       <FieldError>{errorMessage}</FieldError>
     </AriaTimeField>
   );
-}
+};

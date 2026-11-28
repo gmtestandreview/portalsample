@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { use, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import {
   ComboBox,
@@ -25,7 +25,7 @@ interface RhfAutoSuggestContainerProps<T> extends AutoSuggestContainerProps<T> {
 }
 
 const AutoSuggestMenuState = ({ hasOptions }: { hasOptions: boolean }) => {
-  const state = useContext(ComboBoxStateContext);
+  const state = use(ComboBoxStateContext);
   const previousHasOptionsRef = useRef(false);
 
   useEffect(() => {

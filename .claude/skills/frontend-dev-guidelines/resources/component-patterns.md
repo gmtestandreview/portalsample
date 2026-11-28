@@ -443,7 +443,7 @@ function Provider({ children }) {
 }
 
 function DeepChild() {
-    const data = useContext(MyContext);
+    const data = use(MyContext);
     // Use data directly
 }
 ```

@@ -16,7 +16,7 @@ interface ButtonProps extends RACButtonProps {
   variant?: 'primary' | 'secondary' | 'quiet';
 }
 
-export function Button(props: Readonly<ButtonProps>) {
+export const Button = (props: Readonly<ButtonProps>) => {
   return (
     <RACButton
       {...props}
@@ -33,4 +33,4 @@ export function Button(props: Readonly<ButtonProps>) {
       ))}
     </RACButton>
   );
-}
+};

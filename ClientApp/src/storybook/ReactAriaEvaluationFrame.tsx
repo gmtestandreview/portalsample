@@ -7,9 +7,9 @@ type ReactAriaEvaluationFrameProps = Readonly<{
   children: ReactNode;
 }>;
 
-function ReactAriaEvaluationFrame({
+const ReactAriaEvaluationFrame = ({
   children,
-}: Readonly<ReactAriaEvaluationFrameProps>) {
+}: Readonly<ReactAriaEvaluationFrameProps>) => {
   useLayoutEffect(() => {
     mountedEvaluationStories += 1;
     globalThis.document.body.classList.add(evaluationClassName);
@@ -23,6 +23,6 @@ function ReactAriaEvaluationFrame({
   }, []);
 
   return <div className={evaluationClassName}>{children}</div>;
-}
+};
 
 export default ReactAriaEvaluationFrame;

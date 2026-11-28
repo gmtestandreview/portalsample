@@ -8,7 +8,7 @@ import { SeparatorContext } from 'react-aria-components/Separator';
 import { ToggleButtonGroupContext } from 'react-aria-components/ToggleButtonGroup';
 import './Toolbar.css';
 
-export function Toolbar(props: Readonly<ToolbarProps>) {
+export const Toolbar = (props: Readonly<ToolbarProps>) => {
   const { orientation = 'horizontal' } = props;
   const separatorOrientation: 'horizontal' | 'vertical' =
     orientation === 'horizontal' ? 'vertical' : 'horizontal';
@@ -28,4 +28,4 @@ export function Toolbar(props: Readonly<ToolbarProps>) {
       </SeparatorContext>
     </ToggleButtonGroupContext>
   );
-}
+};

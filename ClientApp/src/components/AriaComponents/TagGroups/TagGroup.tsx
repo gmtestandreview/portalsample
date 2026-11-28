@@ -23,7 +23,7 @@ export interface TagGroupProps<T>
   errorMessage?: string;
 }
 
-export function TagGroup<T>({
+export const TagGroup = <T,>({
   label,
   description,
   errorMessage,
@@ -31,7 +31,7 @@ export function TagGroup<T>({
   children,
   renderEmptyState,
   ...props
-}: Readonly<TagGroupProps<T>>) {
+}: Readonly<TagGroupProps<T>>) => {
   return (
     <AriaTagGroup {...props}>
       {label && <Label>{label}</Label>}
@@ -42,16 +42,16 @@ export function TagGroup<T>({
       {errorMessage && <Text slot='errorMessage'>{errorMessage}</Text>}
     </AriaTagGroup>
   );
-}
+};
 
-export function Tag({
+export const Tag = ({
   children,
   ...props
 }: Readonly<
   Omit<TagProps, 'children'> & {
     children?: React.ReactNode;
   }
->) {
+>) => {
   const textValue = typeof children === 'string' ? children : undefined;
   return (
     <AriaTag
@@ -71,4 +71,4 @@ export function Tag({
       )}
     </AriaTag>
   );
-}
+};

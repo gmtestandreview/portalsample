@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, use } from 'react';
 
 export interface ModalState {
   showBranchSelector: boolean;
@@ -26,5 +26,5 @@ export {
   ModalDispatchContext as ModalDispatchCtx,
 };
 
-export const useModalState = () => useContext(ModalStateContext);
-export const useModalDispatch = () => useContext(ModalDispatchContext);
+export const useModalState = () => use(ModalStateContext);
+export const useModalDispatch = () => use(ModalDispatchContext);

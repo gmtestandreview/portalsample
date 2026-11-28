@@ -33,6 +33,7 @@ import {
 } from '../ClientApp/src/storybook/storybookHarness';
 import { spyOn } from 'storybook/test';
 import './preview-setup';
+import { installActSafeEventWrapper } from './act-safe-event-wrapper';
 
 const getStorybookWorker = createStorybookMswWorkerLoader(
   () => setupWorker(...mswHandlers),
@@ -72,6 +73,7 @@ const preview = definePreview({
   ],
 
   beforeEach() {
+    installActSafeEventWrapper();
     // Stories share one page, so ordinary session state written by an earlier
     // story (for example the branch-modal notification) would otherwise leak
     // into the next. Keep the per-story lifecycle sentinels: Docs can render

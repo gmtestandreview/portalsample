@@ -6,10 +6,10 @@ import {
 import { ColorThumb } from '../ColorThumb/ColorThumb';
 import './ColorArea.css';
 
-export function ColorArea(props: Readonly<ColorAreaProps>) {
+export const ColorArea = (props: Readonly<ColorAreaProps>) => {
   return (
     <AriaColorArea {...props}>
       <ColorThumb />
     </AriaColorArea>
   );
-}
+};

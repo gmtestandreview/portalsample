@@ -22,14 +22,14 @@ export interface TextFieldProps<
   rows?: number;
 }
 
-export function TextField({
+export const TextField = ({
   label,
   description,
   errorMessage,
   placeholder,
   inputRef,
   ...props
-}: Readonly<TextFieldProps>) {
+}: Readonly<TextFieldProps>) => {
   return (
     <AriaTextField {...props}>
       {label && <Label>{label}</Label>}
@@ -41,9 +41,9 @@ export function TextField({
       <FieldError>{errorMessage}</FieldError>
     </AriaTextField>
   );
-}
+};
 
-export function TextArea({
+export const TextArea = ({
   label,
   description,
   errorMessage,
@@ -51,7 +51,7 @@ export function TextArea({
   inputRef,
   rows,
   ...props
-}: Readonly<TextFieldProps<HTMLTextAreaElement>>) {
+}: Readonly<TextFieldProps<HTMLTextAreaElement>>) => {
   return (
     <AriaTextField {...props}>
       <Label>{label}</Label>
@@ -65,4 +65,4 @@ export function TextArea({
       <FieldError>{errorMessage}</FieldError>
     </AriaTextField>
   );
-}
+};
