@@ -86,6 +86,7 @@ function getCharCount(v: CustomElement[]): number {
   return serializeToHtml(v).length;
 }
 
+/** Provides a rich text editor with formatting controls and submission support. */
 const SlateEditor: React.FC<SlateEditorProps> = ({
   value,
   setValue,

@@ -63,6 +63,7 @@ const setInfoNotification = () => {
   ) : null;
 };
 
+/** Loads and displays a measurement report by its reference. */
 const MeasurementReport = () => {
   const { id } = useParams<{ id?: string }>();
   const { inProgress, accounts, instance } = useMsal();

@@ -11,6 +11,7 @@ export interface ProgressBarProps extends AriaProgressBarProps {
   label?: string;
 }
 
+/** Shows progress toward completion with an accessible progress indicator. */
 export const ProgressBar = ({
   label,
   ...props

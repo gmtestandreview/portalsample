@@ -22,6 +22,7 @@ export interface TextFieldProps<
   rows?: number;
 }
 
+/** Provides a labeled text input with React Aria field behavior. */
 export const TextField = ({
   label,
   description,

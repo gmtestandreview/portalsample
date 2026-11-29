@@ -32,6 +32,7 @@ const SlateEditor = lazy(
 
 const DEFAULT_DASHBOARD_PAGESIZE = 10;
 
+/** Displays the message history for a pattern approval application. */
 const ApplicationMessages = () => {
   const { accounts, instance } = useMsal();
   const { id } = useParams();

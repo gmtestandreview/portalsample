@@ -9,6 +9,7 @@ import { silentRequestFor } from '../../../authentication/silentRequest';
 import BlockUISpinner from '../../../components/BlockUISpinner';
 import AppLogger from '../../../instrumentation/AppLogger';
 
+/** Starts a new quote request and routes to its request form. */
 const CreateRequestForQuote = () => {
   const { accounts, instance } = useMsal();
   const isSavingRef = useRef(false);

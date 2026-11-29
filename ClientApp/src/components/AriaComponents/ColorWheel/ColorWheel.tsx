@@ -11,6 +11,7 @@ export type ColorWheelProps = Omit<
   'outerRadius' | 'innerRadius'
 >;
 
+/** Provides a circular control for selecting a color hue. */
 export const ColorWheel = (props: Readonly<ColorWheelProps>) => {
   return (
     <AriaColorWheel {...props} outerRadius={100} innerRadius={74}>

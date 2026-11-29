@@ -7,6 +7,7 @@ interface AlertMessageProps {
   readonly tone?: 'info' | 'success' | 'warning';
 }
 
+/** Displays an alert with a heading and message text. */
 export const AlertMessage = ({
   title,
   children,

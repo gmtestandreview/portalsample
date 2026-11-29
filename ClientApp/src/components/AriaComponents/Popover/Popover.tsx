@@ -12,6 +12,7 @@ export interface PopoverProps extends Omit<AriaPopoverProps, 'children'> {
   hideArrow?: boolean;
 }
 
+/** Renders floating content associated with a trigger. */
 export const Popover = ({
   children,
   hideArrow,

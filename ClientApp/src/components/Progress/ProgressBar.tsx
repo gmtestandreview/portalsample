@@ -5,6 +5,7 @@ interface ProgressBarProps {
   status: string;
 }
 
+/** Displays a progress bar with a percentage and status label. */
 const ProgressBar: React.FC<ProgressBarProps> = ({ percent, status }) => (
   // The caption and percentage are rendered inside the role, so they are not the
   // progressbar's name or value as far as assistive technology is concerned. Without

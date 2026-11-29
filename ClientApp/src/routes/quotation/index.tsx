@@ -71,6 +71,7 @@ const setInfoNotification = () => {
   ) : null;
 };
 
+/** Shows a quotation and handles its available review actions. */
 const Quotation = (props: Readonly<QuotationtProps>) => {
   const { id } = useParams<{ id?: string }>();
   const { isSummary } = props;

@@ -19,6 +19,7 @@ export interface RadioGroupProps extends Omit<AriaRadioGroupProps, 'children'> {
   errorMessage?: string | ((validation: ValidationResult) => string);
 }
 
+/** Groups radio options for selecting one value. */
 export const RadioGroup = ({
   label,
   description,

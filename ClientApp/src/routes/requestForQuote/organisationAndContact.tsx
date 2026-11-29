@@ -11,6 +11,7 @@ import { useModalDispatch } from '../../components/modals/ModalContext';
 import { YesNo } from '../../api/web-api-client';
 import type { OrganisationAndContact as OrganisationAndContactValues } from '../../api/web-api-client';
 
+/** Renders the organisation and contact details step in a quote request. */
 const OrganisationAndContact = () => {
   const values = useWatch<OrganisationAndContactValues>();
   const {

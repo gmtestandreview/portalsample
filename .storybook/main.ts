@@ -45,9 +45,7 @@ export default defineMain({
   ],
 
   features: {
-    changeDetection: true,
     componentsManifest: true,
-    experimentalReview: true,
   },
 
   typescript: {
@@ -57,7 +55,10 @@ export default defineMain({
         allowSyntheticDefaultImports: false,
         esModuleInterop: false,
       },
-      include: ['**/*.tsx'],
+      include: [
+        'ClientApp/src/components/**/*.tsx',
+        'ClientApp/src/routes/**/*.tsx',
+      ],
       shouldExtractLiteralValuesFromEnum: true,
       exclude: ['**/*.stories.tsx', '**/.storybook/**'],
       propFilter: (prop) =>

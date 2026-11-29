@@ -4,6 +4,7 @@ import { useBlocker } from 'react-router';
 import type { RouteLeavingGuardProps } from './types';
 import PrimaryButton from '../Buttons/PrimaryButton';
 
+/** Prompts users to confirm before leaving a route with unsaved changes. */
 const RouteLeavingGuard = ({
   when,
   title = 'Unsaved changes',

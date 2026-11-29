@@ -15,6 +15,7 @@ interface CheckboxProps extends CheckboxFieldProps {
   errorMessage?: string | ((validation: ValidationResult) => string);
 }
 
+/** Renders an accessible checkbox control with its associated label. */
 export const Checkbox = ({
   children,
   description,

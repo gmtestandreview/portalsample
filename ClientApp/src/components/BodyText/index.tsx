@@ -16,6 +16,7 @@ export interface BodyTextProps {
   className?: string;
 }
 
+/** Renders body copy as a paragraph with optional additional styling. */
 const BodyText = ({
   children,
   className = '', // default props

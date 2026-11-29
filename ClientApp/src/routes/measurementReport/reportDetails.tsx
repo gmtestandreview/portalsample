@@ -10,6 +10,7 @@ import ExternalLinkIcon from '../../components/Icons/ExternalLinkIcon';
 import { formatDateToString } from '../../utils';
 import { openInternalRouteInNewTab } from '../common/openWindow';
 
+/** Displays the details and actions for a measurement report. */
 const ReportDetails = (
   props: Readonly<{
     reportData: RequestForQuoteDetails | undefined;

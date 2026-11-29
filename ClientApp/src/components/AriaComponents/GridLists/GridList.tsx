@@ -14,6 +14,7 @@ import { ProgressCircle } from '../ProgressCircle/ProgressCircle';
 import { omitUndefined } from '../../../utils/omitUndefined';
 import './GridList.css';
 
+/** Displays a collection of items in a selectable grid. */
 export const GridList = <T,>({
   children,
   layout = 'grid',

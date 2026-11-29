@@ -35,6 +35,7 @@ const setDatePickerOpenState = (value: unknown, open: boolean): void => {
   }
 };
 
+/** Provides a date picker with a text input and calendar trigger. */
 const CustomDatePicker = (
   customDatePickerProps: Readonly<CustomDatePickerProps>,
 ) => {

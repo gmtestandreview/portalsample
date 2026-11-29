@@ -18,6 +18,7 @@ import type {
 import { useAccountState } from '../../authentication/hooks';
 import { useHiddenRules } from '../../components/forms/RhfHidableField/hiddenRulesContext';
 
+/** Summarizes request-for-quote details for review or submission. */
 const RequestForQuoteSummary = ({ isSubmitted }: Readonly<SummaryProps>) => {
   const { id } = useParams<{ id?: string }>();
   const isEditable = !isSubmitted;

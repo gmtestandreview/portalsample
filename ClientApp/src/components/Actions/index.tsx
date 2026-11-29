@@ -78,6 +78,7 @@ const ActionMenuButton = ({
   ...props
 }: ActionMenuButtonProps) => <button type='button' {...props} />;
 
+/** Displays a dropdown menu of actions as a text or icon button. */
 const Actions = (props: Readonly<ActionsProps>) => {
   const {
     id,

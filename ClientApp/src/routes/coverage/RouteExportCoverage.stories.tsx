@@ -66,6 +66,12 @@ const meta = preview.meta({
   parameters: {
     layout: 'fullscreen',
     portal: { authenticated: true },
+    docs: {
+      description: {
+        component:
+          'Mounts route exports under the portal providers and checks that each route renders its primary content.',
+      },
+    },
   },
 });
 

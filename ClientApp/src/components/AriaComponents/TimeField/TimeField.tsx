@@ -17,6 +17,7 @@ export interface TimeFieldProps<
   errorMessage?: string | ((validation: ValidationResult) => string);
 }
 
+/** Provides a segmented field for entering a time value. */
 export const TimeField = <T extends TimeValue>({
   label,
   description,

@@ -4,6 +4,7 @@ interface CustomPaginationHeaderProps {
   currentPage: number;
 }
 
+/** Displays the visible result range and total result count for a page. */
 const CustomPaginationHeader = ({
   totalCount,
   pageSize,

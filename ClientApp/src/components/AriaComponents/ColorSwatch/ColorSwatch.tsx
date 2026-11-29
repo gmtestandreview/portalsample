@@ -5,6 +5,7 @@ import {
 } from 'react-aria-components/ColorSwatch';
 import './ColorSwatch.css';
 
+/** Displays a single color as a swatch. */
 export const ColorSwatch = (props: Readonly<ColorSwatchProps>) => {
   return (
     <AriaColorSwatch

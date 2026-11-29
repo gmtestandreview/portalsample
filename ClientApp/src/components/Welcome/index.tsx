@@ -1,6 +1,7 @@
 import { Container, Row, Col } from 'react-bootstrap';
 import { useAccountState } from '../../authentication/hooks';
 
+/** Shows a personalized welcome message using the signed-in account details. */
 const Welcome = () => {
   const accountContext = useAccountState();
   const givenName = accountContext?.details?.givenName;

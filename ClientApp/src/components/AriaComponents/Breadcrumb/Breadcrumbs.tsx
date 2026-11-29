@@ -10,6 +10,7 @@ import {
 import { ChevronRight } from '../NmiIcon';
 import './Breadcrumbs.css';
 
+/** Presents the current location as a navigable breadcrumb trail. */
 export const Breadcrumbs = <T,>(props: Readonly<BreadcrumbsProps<T>>) => {
   return <RACBreadcrumbs {...props} />;
 };

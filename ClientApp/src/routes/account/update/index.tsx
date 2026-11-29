@@ -37,6 +37,7 @@ const updateAccountWizardProps = {
 
 const statuses: FormStepStatusDto[] = [{ status: FormStepStatus.NotStarted }];
 
+/** Provides the workflow for editing an existing organisation account. */
 const UpdateAccount = () => {
   const { accounts, instance } = useMsal();
   const { id } = useParams();

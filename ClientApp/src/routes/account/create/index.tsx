@@ -35,6 +35,7 @@ const createAccountWizardProps = {
 
 const statuses: FormStepStatusDto[] = [{ status: FormStepStatus.NotStarted }];
 
+/** Provides the workflow for creating an organisation account. */
 const CreateAccount = () => {
   const { accounts, instance } = useMsal();
   const accountState = useAccountState();

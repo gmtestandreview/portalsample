@@ -13,6 +13,7 @@ export interface ColorSliderProps extends AriaColorSliderProps {
   label?: string;
 }
 
+/** Provides a slider control for adjusting a color value. */
 export const ColorSlider = ({
   label,
   ...props

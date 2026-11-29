@@ -12,6 +12,7 @@ export interface TooltipProps extends Omit<AriaTooltipProps, 'children'> {
   children: React.ReactNode;
 }
 
+/** Shows contextual information associated with a trigger. */
 export const Tooltip = ({ children, ...props }: Readonly<TooltipProps>) => {
   return (
     <AriaTooltip {...props}>

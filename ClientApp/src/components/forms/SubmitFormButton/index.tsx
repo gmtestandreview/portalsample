@@ -8,6 +8,7 @@ interface SubmitFormButtonProps {
   children?: IntentButtonChildren;
 }
 
+/** Submits the current React Hook Form form when activated. */
 const SubmitFormButton = ({ children }: Readonly<SubmitFormButtonProps>) => {
   const { submit } = useRhfFormApi();
 

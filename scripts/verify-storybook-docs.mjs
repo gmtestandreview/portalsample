@@ -161,36 +161,12 @@ const acceptedDocgenExceptions = new Map([
     'composite example: stories coordinate a toast region and trigger rather than document one public component API',
   ],
   [
-    'components-footer',
-    'prop-less portal shell component whose behaviour comes from application context',
-  ],
-  [
-    'components-header',
-    'prop-less portal shell component whose behaviour comes from application context',
-  ],
-  [
-    'components-home',
-    'prop-less composition component with no public prop API',
-  ],
-  [
-    'components-utilities-routeaccessiblenavigation',
-    'prop-less accessibility utility with no public prop API',
-  ],
-  [
-    'components-welcome',
-    'prop-less composition component with no public prop API',
-  ],
-  [
     'forms-inputs',
-    'meta.component resolves to a react-bootstrap component inside node_modules',
-  ],
-  [
-    'routes-home-getstarted',
-    'prop-less reusable composition component with no public prop API',
+    'composite story collection: no single local component defines the shared story-level API',
   ],
   [
     'modals',
-    'multi-component gallery: every story renders a local wrapper or a different modal, so no single meta.component describes the page',
+    'multi-component gallery: each story renders a different modal wrapper, so no single component defines the page API',
   ],
 ]);
 

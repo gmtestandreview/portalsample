@@ -29,6 +29,7 @@ import { ChevronUp, ChevronDown, GripVertical, ChevronRight } from '../NmiIcon';
 import { omitUndefined } from '../../../utils/omitUndefined';
 import './Table.css';
 
+/** Presents tabular data with React Aria table semantics. */
 export const Table = (props: Readonly<TableProps>) => {
   return <AriaTable {...props} />;
 };

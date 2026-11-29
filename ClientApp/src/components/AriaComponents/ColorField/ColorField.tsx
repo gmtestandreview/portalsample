@@ -16,6 +16,7 @@ export interface ColorFieldProps extends AriaColorFieldProps {
   placeholder?: string;
 }
 
+/** Provides a labeled text field for entering a color value. */
 export const ColorField = ({
   label,
   description,

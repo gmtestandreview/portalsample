@@ -20,6 +20,7 @@ export interface DateFieldProps<
   errorMessage?: string | ((validation: ValidationResult) => string);
 }
 
+/** Provides a segmented field for entering a date. */
 export const DateField = <T extends DateValue>({
   label,
   description,

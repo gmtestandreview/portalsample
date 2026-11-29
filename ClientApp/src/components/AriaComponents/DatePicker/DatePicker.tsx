@@ -21,6 +21,7 @@ export interface DatePickerProps<
   errorMessage?: string | ((validation: ValidationResult) => string);
 }
 
+/** Combines date entry with calendar-based date selection. */
 export const DatePicker = <T extends DateValue>({
   label,
   description,

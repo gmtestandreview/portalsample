@@ -8,6 +8,7 @@ import { formatBannerTitle } from '../../common/helperFunctions';
 import SessionStorageCache from '../../../storage/sessionStorageCache';
 import { DashboardTab } from '../../../components/SearchFilter/types';
 
+/** Shows the confirmation page after a pattern approval application is submitted. */
 const RequestForPatternApprovalCreated = () => {
   const account = useAccountContext();
   const { id } = useParams();

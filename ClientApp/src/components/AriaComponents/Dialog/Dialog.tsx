@@ -7,6 +7,7 @@ import {
 } from 'react-aria-components/Dialog';
 import './Dialog.css';
 
+/** Renders dialog content with React Aria interaction behavior. */
 export const Dialog = (props: Readonly<DialogProps>) => {
   return <RACDialog {...props} />;
 };

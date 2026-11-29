@@ -406,6 +406,7 @@ const renderReportDtoContent = (
   </>
 );
 
+/** Renders a dashboard request with its status, details, and available actions. */
 const RequestItem = (props: Readonly<{ request: DashboardItemDto }>) => {
   const { request } = props;
 

@@ -22,6 +22,7 @@ export interface OrganisationNameLookupProps {
   maxResults?: number;
 }
 
+/** Connects organisation name suggestions to a React Hook Form field. */
 const RhfOrganisationNameLookup = (
   props: Readonly<OrganisationNameLookupProps>,
 ) => {

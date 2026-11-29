@@ -4,6 +4,7 @@ import RhfContactDetails from '../../components/forms/CommonForms/RhfContactDeta
 
 const getContactFieldName = (localName: string) => localName;
 
+/** Renders the contact details fields used in account and request forms. */
 const ContactDetails = () => {
   return (
     <>

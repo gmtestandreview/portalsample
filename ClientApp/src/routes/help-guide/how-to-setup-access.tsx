@@ -7,6 +7,7 @@ import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
 import useBodyClass from '../../components/Utilities/useBodyClass';
 import HeaderIntroText from '../../components/HeaderIntroText';
 
+/** Explains how to set up access to the portal. */
 const HelpHowToSetupAccess = () => {
   const breadcrumbs: CustomBreadcrumbItem[] = [
     { to: '/', text: 'Home' },

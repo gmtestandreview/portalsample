@@ -6,6 +6,7 @@ import { useAccountState } from '../../../authentication/hooks';
 import FormBanner from '../../../components/forms/FormBanner';
 import HeaderIntroText from '../../../components/HeaderIntroText';
 
+/** Shows the confirmation page after an account is created. */
 const AccountCreated = () => {
   const account = useAccountState();
 

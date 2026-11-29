@@ -176,32 +176,6 @@ runtime story-test receipts.
 - **Approval provenance:** User-approved in the 2026-10-18 conversation; source
   reference `ClientApp/src/components/reactaria_components/PageHeader.tsx:3`.
 
-## React Aria StatusPill
-
-- **Owner:**
-  `ClientApp/src/components/reactaria_components/StatusPill.stories.tsx`
-- **Implementation identity:**
-  `ClientApp/src/components/reactaria_components/StatusPill.tsx`, export
-  `StatusPill`
-- **Upstream reference:** No matching React Aria primitive page; this is an NMI
-  wrapper contract
-- **Approved API table:** `children: ReactNode`;
-  `tone?: 'success' | 'warning' | 'neutral'`, default `tone='neutral'`.
-- **Supported composition:** no inherited props or forwarding.
-- **Inherited-prop scope:** none beyond the listed local props.
-- **Interaction and a11y semantics:** static `span`; noninteractive and not a
-  live region. Tone is represented by `data-tone`.
-- **Story lane contract:** readable label; approved tones; long-content
-  semantics.
-- **Approval provenance:** User-approved in the 2026-10-18 conversation; source
-  reference `ClientApp/src/components/reactaria_components/StatusPill.tsx:3`.
-
-The React Aria `StatusPill` owner above is **not the same component** as the
-legacy `ClientApp/src/components/Pill/StatusPill.tsx`, whose discovered story
-IDs are `components-pill--dashboard-statuses` and
-`components-pill--quote-statuses`. The legacy story IDs must remain unchanged
-and must not be used as evidence for the React Aria owner.
-
 ## Approval and execution boundary
 
 The seven contract sections are approved for T4 story implementation. The packet

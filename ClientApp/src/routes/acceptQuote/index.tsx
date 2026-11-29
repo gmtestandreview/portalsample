@@ -24,6 +24,7 @@ import AppLogger from '../../instrumentation/AppLogger';
 
 const bannerTitle = 'Testing and calibration service - Quotation';
 
+/** Renders the multi-step flow for reviewing and accepting a quote. */
 const AcceptQuote = () => {
   const { accounts, instance } = useMsal();
   const { id } = useParams();

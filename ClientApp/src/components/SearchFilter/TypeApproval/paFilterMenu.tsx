@@ -18,6 +18,7 @@ type FilterFormValues = Pick<
   'filterYearType' | 'filterStatusType' | 'filterSortOrder' | 'filtersChanged'
 >;
 
+/** Provides filter controls for pattern approval dashboard requests. */
 const PaFilterMenu = (props: Readonly<PaFilterMenuProps>) => {
   const {
     containerClassName = '', // default props

@@ -15,6 +15,7 @@ import {
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import './Tabs.css';
 
+/** Organizes related content into selectable tabs. */
 export const Tabs = (props: Readonly<TabsProps>) => {
   return <RACTabs {...props} />;
 };

@@ -6,6 +6,7 @@ import RhfHidableField from '../../components/forms/RhfHidableField';
 import RhfNumberInput from '../../components/Inputs/RhfNumberInput';
 import RhfOrganisationNameLookup from '../../components/Inputs/RhfOrganisationNameLookup';
 
+/** Renders the organisation name, registration, and address fields. */
 const OrganisationDetails = () => (
   <>
     <Row className='mb-4'>

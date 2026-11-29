@@ -377,6 +377,7 @@ const ApplicationSummaryField = ({
   />
 );
 
+/** Renders the type approval application and instrument details form. */
 const ApplicationAndInstrument = (
   props: Readonly<TAApplicationAndInstrumentProps>,
 ) => {

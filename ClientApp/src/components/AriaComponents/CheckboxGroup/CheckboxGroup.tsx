@@ -18,6 +18,7 @@ export interface CheckboxGroupProps extends Omit<
   orientation?: 'horizontal' | 'vertical';
 }
 
+/** Groups related checkboxes under a shared label and description. */
 export const CheckboxGroup = ({
   label,
   description,

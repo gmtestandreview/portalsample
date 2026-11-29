@@ -22,6 +22,12 @@ const meta = preview.meta<
   title: 'Evaluation/React Aria/Toast',
   parameters: {
     layout: 'centered',
+    docs: {
+      description: {
+        component:
+          'Demonstrates a queued toast region with a button trigger and configurable message content and timeout.',
+      },
+    },
   },
   tags: ['interaction-test'],
   argTypes: {

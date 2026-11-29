@@ -38,7 +38,16 @@ const meta = preview.meta({
     maxSizeInMB: 10,
     inlineHelp: 'Accepted formats: PDF, JPG, PNG.',
     setErrors: fn(),
-    onUploadFiles: fn(() => Promise.resolve([savedDocument])),
+    onUploadFiles: fn(() =>
+      Promise.resolve([
+        {
+          id: 'doc-1',
+          attachmentName: 'saved.pdf',
+          attachmentSize: '12345',
+          attachmentCategory: 'Certificate',
+        },
+      ]),
+    ),
     onDeleteFile: fn(),
   },
 });

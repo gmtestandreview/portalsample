@@ -8,6 +8,7 @@ import { SeparatorContext } from 'react-aria-components/Separator';
 import { ToggleButtonGroupContext } from 'react-aria-components/ToggleButtonGroup';
 import './Toolbar.css';
 
+/** Groups related controls into a keyboard-navigable toolbar. */
 export const Toolbar = (props: Readonly<ToolbarProps>) => {
   const { orientation = 'horizontal' } = props;
   const separatorOrientation: 'horizontal' | 'vertical' =

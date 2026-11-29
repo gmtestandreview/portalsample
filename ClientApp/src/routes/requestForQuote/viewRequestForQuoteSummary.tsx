@@ -17,6 +17,7 @@ import AppLogger from '../../instrumentation/AppLogger';
 
 const bannerTitle = 'Testing and calibration service - Request for quote';
 
+/** Loads and displays an existing request-for-quote summary. */
 const ViewRequestForQuoteSummary = ({
   isSubmitted: _isSubmitted,
 }: Readonly<SummaryProps>) => {

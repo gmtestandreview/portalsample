@@ -2,6 +2,7 @@ import { Container, Row, Col } from 'react-bootstrap';
 import type { PaSearchFilterProps } from '../types';
 import PaFilterMenu from './paFilterMenu';
 
+/** Combines search and filter controls for pattern approval requests. */
 const PaSearchFilter = (props: Readonly<PaSearchFilterProps>) => {
   const {
     containerClassName = '', // default props

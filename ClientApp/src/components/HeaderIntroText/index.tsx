@@ -5,6 +5,7 @@ export interface HeaderIntroTextProps {
   className?: string;
 }
 
+/** Renders introductory text for a page header. */
 const HeaderIntroText = ({
   children,
   className = '', // default props

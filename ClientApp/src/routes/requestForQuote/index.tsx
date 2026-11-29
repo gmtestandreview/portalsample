@@ -21,6 +21,7 @@ import { getValidApplicationId } from '../common/routeParams';
 
 const bannerTitle = 'Testing and calibration service - Request for quote';
 
+/** Renders the multi-step workflow for submitting a quote request. */
 const RequestForQuote = () => {
   const { accounts, instance } = useMsal();
   const { id } = useParams();

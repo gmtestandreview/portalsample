@@ -23,6 +23,7 @@ import useAccountContext, {
 } from '../../authentication/hooks';
 import Details from '../../components/forms/Details';
 
+/** Lists the services available through the portal. */
 const ServicesWeOffer = () => {
   const { accounts, instance } = useMsal();
   const [isLoading, setIsLoading] = useState(false);

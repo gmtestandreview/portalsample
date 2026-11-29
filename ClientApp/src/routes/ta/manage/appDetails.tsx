@@ -52,6 +52,7 @@ const getTabFromQuery = () => {
   return tab && TAB_KEYS.includes(tab) ? tab : TAB_KEYS[0];
 };
 
+/** Displays a pattern approval application's details and related sections. */
 const ApplicationDetails = () => {
   const [isDataLoading, setIsDataLoading] = useState(false);
   const [appDetails, setAppDetails] =

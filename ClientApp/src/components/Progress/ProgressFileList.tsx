@@ -44,6 +44,7 @@ const getStableFileEntries = (files: FileProgress[]) => {
   });
 };
 
+/** Lists files with their upload progress and cancellation controls. */
 const ProgressFileList: React.FC<FileListProps> = ({ files, onCancelFile }) => {
   const [cancelling, setCancelling] = useState<Map<string, boolean>>(
     () => new Map(),

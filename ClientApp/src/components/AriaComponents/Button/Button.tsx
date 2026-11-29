@@ -16,6 +16,7 @@ interface ButtonProps extends RACButtonProps {
   variant?: 'primary' | 'secondary' | 'quiet';
 }
 
+/** Renders a button with React Aria interaction behavior. */
 export const Button = (props: Readonly<ButtonProps>) => {
   return (
     <RACButton

@@ -33,6 +33,7 @@ interface AppDocumentsFormValues {
   };
 }
 
+/** Displays and manages supporting documents for a pattern approval application. */
 const ApplicationDocuments = () => {
   const { accounts, instance } = useMsal();
   const { id } = useParams();

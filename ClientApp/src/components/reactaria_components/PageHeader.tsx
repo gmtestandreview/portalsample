@@ -7,6 +7,7 @@ interface PageHeaderProps {
   readonly actions?: ReactNode;
 }
 
+/** Renders a page heading with its associated supporting content. */
 export const PageHeader = ({
   eyebrow,
   title,

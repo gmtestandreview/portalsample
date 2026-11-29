@@ -101,6 +101,7 @@ const errorContentByStatus = new Map<number, ErrorContent>([
   ],
 ]);
 
+/** Displays the error content associated with an HTTP status code. */
 const ErrorDisplay = ({ status }: Readonly<{ status: number }>) => {
   const content = errorContentByStatus.get(status) ?? serverErrorContent;
 

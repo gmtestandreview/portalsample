@@ -213,6 +213,7 @@ const RhfErrorsSummary = ({
   return renderErrors(flatErrors, disableLinkedError);
 };
 
+/** Summarizes form errors and provides links to fields that need attention. */
 const ErrorSummary = ({
   serverErrors,
   prefixToRemove,

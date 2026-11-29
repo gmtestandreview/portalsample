@@ -20,6 +20,7 @@ type CustomDateInputProps = CustomInputForwardRefProps & {
   ref?: React.Ref<CustomInputControlRef>;
 };
 
+/** Renders the custom date entry field used by the portal date picker. */
 const CustomDateInput = (customInputProps: CustomDateInputProps) => {
   const {
     calendarButtonTitle,

@@ -2,28 +2,7 @@ import preview from '../../../../../.storybook/preview';
 import { expect, fn, screen, userEvent, within } from 'storybook/test';
 import RhfAutoSuggest from '../RhfAutoSuggest';
 import RhfAutoSuggestContainer from '../RhfAutoSuggest/RhfAutoSuggestContainer';
-import type { AutoSuggestOption } from './types';
 import { withPortalProviders } from '../../../storybook/storybookHarness';
-
-const noopAsync = () => Promise.resolve();
-const noop = fn();
-
-const mockOptions: AutoSuggestOption<string>[] = [
-  { id: 'opt-1', displayText: 'Sydney NSW', value: 'sydney-nsw' },
-  {
-    id: 'opt-2',
-    displayText: 'Sydney Olympic Park NSW',
-    value: 'sydney-olympic-park-nsw',
-  },
-  {
-    id: 'opt-3',
-    displayText: 'Sydney Airport NSW',
-    value: 'sydney-airport-nsw',
-  },
-];
-
-const getMockOptions = () => Promise.resolve(mockOptions);
-const getEmptyOptions = () => Promise.resolve<AutoSuggestOption<string>[]>([]);
 
 const meta = preview.meta({
   title: 'Components/Inputs/AutoSuggest',
@@ -36,8 +15,21 @@ export const WithSuggestions = meta.story({
   args: {
     name: 'suburb',
     label: 'Suburb',
-    getOptions: getMockOptions,
-    onSelectedOption: noopAsync,
+    getOptions: () =>
+      Promise.resolve([
+        { id: 'opt-1', displayText: 'Sydney NSW', value: 'sydney-nsw' },
+        {
+          id: 'opt-2',
+          displayText: 'Sydney Olympic Park NSW',
+          value: 'sydney-olympic-park-nsw',
+        },
+        {
+          id: 'opt-3',
+          displayText: 'Sydney Airport NSW',
+          value: 'sydney-airport-nsw',
+        },
+      ]),
+    onSelectedOption: fn(),
     placeholder: 'Type to search...',
   },
   parameters: {
@@ -47,15 +39,6 @@ export const WithSuggestions = meta.story({
       },
     },
   },
-  render: () => (
-    <RhfAutoSuggest
-      name='suburb'
-      label='Suburb'
-      getOptions={getMockOptions}
-      onSelectedOption={noopAsync}
-      placeholder='Type to search...'
-    />
-  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const user = userEvent.setup();
@@ -89,8 +72,8 @@ export const EmptyState = meta.story({
   args: {
     name: 'suburb',
     label: 'Suburb',
-    getOptions: getEmptyOptions,
-    onSelectedOption: noopAsync,
+    getOptions: () => Promise.resolve([]),
+    onSelectedOption: fn(),
     placeholder: 'Type to search...',
   },
   parameters: {
@@ -100,15 +83,6 @@ export const EmptyState = meta.story({
       },
     },
   },
-  render: () => (
-    <RhfAutoSuggest
-      name='suburb'
-      label='Suburb'
-      getOptions={getEmptyOptions}
-      onSelectedOption={noopAsync}
-      placeholder='Type to search...'
-    />
-  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const user = userEvent.setup();
@@ -128,8 +102,8 @@ export const Loading = meta.story({
   args: {
     name: 'suburb',
     label: 'Suburb (loading state)',
-    getOptions: getEmptyOptions,
-    onSelectedOption: noopAsync,
+    getOptions: () => Promise.resolve([]),
+    onSelectedOption: fn(),
     placeholder: 'Loading...',
   },
   argTypes: {
@@ -151,9 +125,9 @@ export const Loading = meta.story({
       label='Suburb (loading state)'
       options={[]}
       loading={true}
-      onSearchTermChange={noop}
-      onCancel={noop}
-      onSelectedOption={noopAsync}
+      onSearchTermChange={fn()}
+      onCancel={fn()}
+      onSelectedOption={fn()}
       placeholder='Loading...'
     />
   ),

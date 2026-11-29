@@ -24,6 +24,7 @@ export interface SliderProps<T> extends AriaSliderProps<T> {
   fillOffset?: number;
 }
 
+/** Lets users adjust a numeric value or range with a slider. */
 export const Slider = <T extends number | number[]>({
   label,
   thumbLabels,

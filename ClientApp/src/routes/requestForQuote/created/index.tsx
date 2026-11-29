@@ -7,6 +7,7 @@ import HeaderIntroText from '../../../components/HeaderIntroText';
 import FormBanner from '../../../components/forms/FormBanner';
 import { formatBannerTitle } from '../../common/helperFunctions';
 
+/** Shows the confirmation page after a quote request is submitted. */
 const RequestForQuoteCreated = () => {
   const account = useAccountState();
   const { id } = useParams();

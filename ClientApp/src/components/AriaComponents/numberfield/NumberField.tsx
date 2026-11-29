@@ -18,6 +18,7 @@ export interface NumberFieldProps extends AriaNumberFieldProps {
   placeholder?: string;
 }
 
+/** Provides a field for entering and adjusting a numeric value. */
 export const NumberField = ({
   label,
   description,

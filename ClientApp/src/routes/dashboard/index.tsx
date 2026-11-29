@@ -43,6 +43,7 @@ import { DashboardQuickLinks } from './dashboard.sections';
 import { useDashboardFilters } from './useDashboardFilters';
 import { useDashboardRequests } from './useDashboardRequests';
 
+/** Renders the dashboard of the user's requests and instruments. */
 const Dashboard = () => {
   const accountState = useAccountState();
   const accountDispatch = useAccountDispatch();

@@ -14,6 +14,7 @@ const GetFieldValue = ({ fieldName }: Readonly<{ fieldName: string }>) => {
   return <>{typeof value === 'string' ? value : ''}</>;
 };
 
+/** Renders the organisation and contact details section of a type approval form. */
 const OrganisationAndContact = (
   props: Readonly<TAOrganisationAndContactProps>,
 ) => {

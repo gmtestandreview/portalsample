@@ -73,8 +73,21 @@ export const Populated = meta.story({
 export const WithdrawnHidesView = meta.story({
   args: {
     pagedListArtefactData: {
-      ...pagedListArtefactData,
-      items: pagedListArtefactData.items?.slice(1) ?? [],
+      currentPage: 1,
+      totalPages: 1,
+      pageSize: 10,
+      totalCount: 1,
+      items: [
+        {
+          tmasTcReportName: 'RPT-1002',
+          tmasTcReportDate: new Date('2023-11-02T00:00:00'),
+          tmasMeasurementReportCertificateRequired: 'Test report',
+          tmasMeasurementCategoryName: 'Volume',
+          tmasStatus: ReportStatus.Withdrawn,
+          tmasTcQuoteName: 'QR-1002',
+          tmasPortalRequestId: 'P-1002',
+        },
+      ],
     },
   },
   play: async ({ canvasElement }) => {

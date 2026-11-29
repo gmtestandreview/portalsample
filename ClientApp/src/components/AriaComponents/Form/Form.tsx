@@ -13,6 +13,7 @@ import { type TextProps } from 'react-aria-components/Text';
 import './Form.css';
 import { Text } from '../Content/Content';
 
+/** Renders a form element with React Aria form semantics. */
 export const Form = (props: Readonly<FormProps>) => {
   return <RACForm {...props} />;
 };

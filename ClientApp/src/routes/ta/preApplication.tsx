@@ -10,6 +10,7 @@ import useBodyClass from '../../components/Utilities/useBodyClass';
 import InTextLink from '../../components/InTextLink';
 import { downloadFileFromUrl } from '../common/helperFunctions';
 
+/** Presents information to review before starting a pattern approval application. */
 const PreApplication = () => {
   const { accounts, instance } = useMsal();
   const navigate = useNavigate();

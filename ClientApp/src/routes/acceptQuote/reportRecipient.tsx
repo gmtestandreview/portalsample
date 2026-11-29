@@ -18,6 +18,7 @@ type ReportRecipientLoadResult =
   | { kind: 'loaded'; step: ReportRecipientStep }
   | { kind: 'inactive' };
 
+/** Collects and displays the recipient details for an accepted quote. */
 const ReportRecipient = (props: Readonly<ReportRecipientProps>) => {
   const { isSummary, id } = props;
   const { accounts, instance } = useMsal();

@@ -15,6 +15,7 @@ export interface SwitchProps extends Omit<SwitchFieldProps, 'children'> {
   errorMessage?: string | ((validation: ValidationResult) => string);
 }
 
+/** Toggles a boolean setting on or off. */
 export const Switch = ({
   children,
   description,

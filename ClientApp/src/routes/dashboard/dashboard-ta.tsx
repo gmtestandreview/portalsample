@@ -53,6 +53,7 @@ import {
 } from './dashboard-ta.sections';
 import useDashboardTaProfile from './useDashboardTaProfile';
 
+/** Renders the dashboard for pattern approval applications. */
 const DashboardTA = () => {
   const services = useUserServices();
   const navigate = useNavigate();

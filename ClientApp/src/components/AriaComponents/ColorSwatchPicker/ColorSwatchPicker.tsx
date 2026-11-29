@@ -8,6 +8,7 @@ import {
 import { ColorSwatch } from '../ColorSwatch/ColorSwatch';
 import './ColorSwatchPicker.css';
 
+/** Lets users choose from a group of color swatches. */
 export const ColorSwatchPicker = ({
   children,
   ...props

@@ -15,6 +15,7 @@ interface ToggleButtonProps extends RACToggleButtonProps {
   variant?: 'primary' | 'secondary' | 'quiet';
 }
 
+/** Renders a button with a toggled or untoggled state. */
 export const ToggleButton = (props: Readonly<ToggleButtonProps>) => {
   return (
     <RACToggleButton

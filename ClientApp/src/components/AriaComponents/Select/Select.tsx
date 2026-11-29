@@ -27,6 +27,7 @@ export interface SelectProps<T, M extends 'single' | 'multiple'> extends Omit<
   children: React.ReactNode | ((item: T) => React.ReactNode);
 }
 
+/** Lets users choose one or more values from a list of options. */
 export const Select = <T, M extends 'single' | 'multiple' = 'single'>({
   label,
   description,

@@ -18,6 +18,7 @@ import { Checkbox } from '../Checkbox/Checkbox';
 import { ProgressCircle } from '../ProgressCircle/ProgressCircle';
 import './Tree.css';
 
+/** Displays hierarchical items in an accessible tree. */
 export const Tree = <T,>(props: Readonly<TreeProps<T>>) => {
   return <AriaTree {...props} />;
 };

@@ -23,6 +23,7 @@ export interface TagGroupProps<T>
   errorMessage?: string;
 }
 
+/** Displays a collection of related tags with React Aria group behavior. */
 export const TagGroup = <T,>({
   label,
   description,

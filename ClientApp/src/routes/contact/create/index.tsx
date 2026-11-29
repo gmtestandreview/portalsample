@@ -35,6 +35,7 @@ const updateContactWizardProps = {
 
 const statuses: FormStepStatusDto[] = [{ status: FormStepStatus.NotStarted }];
 
+/** Provides the workflow for creating a contact for an organisation. */
 const CreateContact = () => {
   const { accounts, instance } = useMsal();
   const { id } = useParams();

@@ -17,6 +17,7 @@ import { ProgressCircle } from '../ProgressCircle/ProgressCircle';
 import { omitUndefined } from '../../../utils/omitUndefined';
 import './ListBox.css';
 
+/** Displays a selectable list of items. */
 export const ListBox = <T,>({
   children,
   ...props

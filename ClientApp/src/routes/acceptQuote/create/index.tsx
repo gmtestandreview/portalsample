@@ -10,6 +10,7 @@ import { silentRequestFor } from '../../../authentication/silentRequest';
 import BlockUISpinner from '../../../components/BlockUISpinner';
 import AppLogger from '../../../instrumentation/AppLogger';
 
+/** Loads the quote request and creates an acceptance application. */
 const CreateAcceptQuote = () => {
   const { id } = useParams<{ id?: string }>();
   const { accounts, instance } = useMsal();

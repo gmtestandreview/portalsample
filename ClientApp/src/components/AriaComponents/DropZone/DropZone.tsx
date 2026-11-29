@@ -5,6 +5,7 @@ import {
 } from 'react-aria-components/DropZone';
 import './DropZone.css';
 
+/** Defines an accessible area for dropping files. */
 export const DropZone = (props: Readonly<DropZoneProps>) => {
   return <RACDropZone {...props} />;
 };

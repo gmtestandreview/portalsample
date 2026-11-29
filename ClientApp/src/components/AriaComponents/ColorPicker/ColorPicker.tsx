@@ -20,6 +20,7 @@ export interface ColorPickerProps extends Omit<
   children?: React.ReactNode;
 }
 
+/** Combines color selection controls into an accessible color picker. */
 export const ColorPicker = ({
   label,
   children,

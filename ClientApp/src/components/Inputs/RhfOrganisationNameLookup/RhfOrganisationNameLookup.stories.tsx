@@ -1,5 +1,5 @@
+import preview from '../../../../../.storybook/preview';
 import { useForm, FormProvider } from 'react-hook-form';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, screen, userEvent } from 'storybook/test';
 import RhfOrganisationNameLookup from './index';
 
@@ -30,7 +30,7 @@ const LookupStory = (
   );
 };
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Inputs/RhfOrganisationNameLookup',
   component: RhfOrganisationNameLookup,
   render: (args) => <LookupStory {...args} />,
@@ -40,12 +40,9 @@ const meta = {
     placeholder: 'Enter the business or trading name',
     optionsFieldName: 'tradingName',
   },
-} satisfies Meta<typeof RhfOrganisationNameLookup>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async () => {
     const input = screen.getByRole('combobox', {
       name: 'Business or trading name',
@@ -60,4 +57,4 @@ export const Default: Story = {
 
     await expect(input).toHaveValue('Acme Instruments');
   },
-};
+});

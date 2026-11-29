@@ -19,6 +19,7 @@ const InputContextProvider = ({
   return <InputContext value={inputContextValue}>{children}</InputContext>;
 };
 
+/** Groups related form controls with shared label and description support. */
 export const InputGroup = (props: Readonly<InputGroupProps>) => {
   const id = useId();
   return (

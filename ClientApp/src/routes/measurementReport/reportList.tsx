@@ -17,6 +17,7 @@ const formattedDate = (dateToFormat: Date | string | undefined) =>
       })
     : '';
 
+/** Lists measurement reports with status and pagination controls. */
 const ReportList = (
   props: Readonly<{
     pagedListArtefactData: PagedListOfInstrumentArtefactDto;

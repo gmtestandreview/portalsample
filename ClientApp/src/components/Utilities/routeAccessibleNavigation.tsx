@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { useLocation } from 'react-router';
 
+/** Announces the current route title to assistive technology. */
 const RouteAccessibleNavigation = () => {
   const [announcedMessage, setAnnouncedMessage] = useState(document.title);
   const location = useLocation();

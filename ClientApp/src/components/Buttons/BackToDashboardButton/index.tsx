@@ -18,6 +18,7 @@ export interface BackToDashboardButtonProps {
   className?: string;
 }
 
+/** Provides a button for returning to the dashboard. */
 const BackToDashboardButton = (props: Readonly<BackToDashboardButtonProps>) => {
   const {
     containerClassName = '', // default props

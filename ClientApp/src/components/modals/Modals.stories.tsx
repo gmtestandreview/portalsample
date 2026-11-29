@@ -24,7 +24,17 @@ import {
 
 const meta = preview.meta({
   title: 'Modals',
-  ...modalsMetaOptions,
+  decorators: modalsMetaOptions.decorators,
+  beforeEach: () => modalsMetaOptions.beforeEach(),
+  parameters: {
+    ...modalsMetaOptions.parameters,
+    docs: {
+      description: {
+        component:
+          'Demonstrates confirmation, branch selection, and quote deletion modals, including keyboard behavior and focus restoration.',
+      },
+    },
+  },
 });
 
 export const ConfirmationOpen = meta.story({

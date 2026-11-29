@@ -67,6 +67,7 @@ const InternalStandardPathway = (
   );
 };
 
+/** Renders a pathway card with its content and destination link. */
 const StandardPathway = (props: Readonly<StandardPathwayProps>) => {
   const { type } = props;
 

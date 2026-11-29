@@ -24,6 +24,7 @@ type SecondaryButtonProps = Omit<
   className?: string;
 };
 
+/** Renders a secondary action button for supporting actions. */
 const SecondaryButton = ({
   className,
   disabled,

@@ -21,6 +21,7 @@ export interface DateRangePickerProps<
   errorMessage?: string | ((validation: ValidationResult) => string);
 }
 
+/** Lets users enter a start date and end date as a range. */
 export const DateRangePicker = <T extends DateValue>({
   label,
   description,

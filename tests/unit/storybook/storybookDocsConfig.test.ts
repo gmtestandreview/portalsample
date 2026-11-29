@@ -229,10 +229,6 @@ describe('storybook documentation architecture', () => {
         'PageHeader',
         'ClientApp/src/components/reactaria_components/PageHeader.tsx',
       ],
-      [
-        'React Aria StatusPill',
-        'ClientApp/src/components/reactaria_components/StatusPill.tsx',
-      ],
     ];
     const requiredStories = [
       {
@@ -258,10 +254,6 @@ describe('storybook documentation architecture', () => {
       {
         path: 'ClientApp/src/components/reactaria_components/PageHeader.stories.tsx',
         exports: ['TitleOnly', 'WithContextAndActions', 'LongContent'],
-      },
-      {
-        path: 'ClientApp/src/components/reactaria_components/StatusPill.stories.tsx',
-        exports: ['Neutral', 'ToneVariants', 'LongLabel'],
       },
     ];
 
@@ -319,13 +311,9 @@ describe('storybook documentation architecture', () => {
 
     expect([
       contracts.includes('ClientApp/src/components/Pill/StatusPill.tsx'),
-      contracts.includes(
-        'ClientApp/src/components/reactaria_components/StatusPill.tsx',
-      ),
-      contracts.includes('not the same component'),
       contracts.includes('components-pill--dashboard-statuses'),
       contracts.includes('components-pill--quote-statuses'),
-    ]).toStrictEqual([true, true, true, true, true]);
+    ]).toStrictEqual([true, true, true]);
   });
 
   it('presents RouteLeavingGuard types and quoted defaults separately', () => {
@@ -414,6 +402,15 @@ describe('storybook documentation architecture', () => {
     );
     expect(allDependencies).not.toHaveProperty('@storybook/addon-onboarding');
     expect(allDependencies).not.toHaveProperty('@storybook/addon-designs');
+  });
+
+  it('scopes TypeScript docgen to component and route source files', () => {
+    expect.hasAssertions();
+
+    expect(main).toMatch(/reactDocgen:\s*['"]react-docgen-typescript['"]/);
+    expect(main).toContain("'ClientApp/src/components/**/*.tsx'");
+    expect(main).toContain("'ClientApp/src/routes/**/*.tsx'");
+    expect(main).not.toContain("include: ['**/*.tsx']");
   });
 
   it('keeps accessibility interaction helpers out of Storybook presets', () => {

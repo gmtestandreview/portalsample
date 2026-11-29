@@ -9,6 +9,7 @@ import StandardPathway from '../../components/tiles/StandardPathway';
 import HeaderIntroText from '../../components/HeaderIntroText';
 import BackToDashboardButton from '../../components/Buttons/BackToDashboardButton';
 
+/** Displays the portal help guide and its available topics. */
 const HelpGuide = () => {
   const isAuthenticated = useIsAuthenticated();
 

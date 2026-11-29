@@ -25,6 +25,7 @@ import { getUploadErrorDetails, useUploadHandlers } from './useUploadState';
 
 const bannerTitle = 'Pattern/type approval - Application';
 
+/** Renders the multi-step pattern approval application workflow. */
 const ApplicationForTypeApproval = () => {
   const { accounts, instance } = useMsal();
   const { id } = useParams();

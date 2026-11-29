@@ -34,6 +34,7 @@ export interface PreConditionsProps {
   displayHeaderAndFooter?: boolean;
 }
 
+/** Checks the user's access and required conditions before portal navigation. */
 const PreConditions = (props: Readonly<PreConditionsProps>) => {
   const { children, displayHeaderAndFooter } = props;
   const isAuthenticated = useIsAuthenticated();

@@ -47,6 +47,7 @@ enum PaRequestAction {
   Messages = 'Messages',
 }
 
+/** Renders a pattern approval request item with its status and actions. */
 const PaRequestItem = ({
   request,
   tab,

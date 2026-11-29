@@ -36,6 +36,7 @@ const addBranchWizardProps = {
 
 const statuses: FormStepStatusDto[] = [{ status: FormStepStatus.NotStarted }];
 
+/** Provides the wizard for adding a branch or location to an organisation. */
 const AddBranch = () => {
   const { accounts, instance } = useMsal();
   const accountState = useAccountState();

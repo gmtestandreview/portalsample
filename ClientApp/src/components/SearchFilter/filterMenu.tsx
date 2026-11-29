@@ -21,6 +21,7 @@ function getNameForUse(arg0: string): string {
   return arg0;
 }
 
+/** Provides filter controls for dashboard requests. */
 const FilterMenu = (props: Readonly<FilterMenuProps>) => {
   const {
     containerClassName = '', // default props

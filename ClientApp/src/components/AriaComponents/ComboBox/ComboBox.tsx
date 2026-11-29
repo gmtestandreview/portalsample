@@ -27,6 +27,7 @@ export interface ComboBoxProps<T, M extends 'single' | 'multiple'> extends Omit<
   placeholder?: string;
 }
 
+/** Combines editable text entry with selection from a list of options. */
 export const ComboBox = <T, M extends 'single' | 'multiple' = 'single'>({
   label,
   description,

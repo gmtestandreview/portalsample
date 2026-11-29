@@ -17,6 +17,7 @@ import RhfCheckbox from '../../components/Inputs/RhfCheckbox';
 import { useHiddenRules } from '../../components/forms/RhfHidableField/hiddenRulesContext';
 import InTextLink from '../../components/InTextLink';
 
+/** Summarizes a type approval application and provides submission controls. */
 const SummaryAndSubmit = (props: Readonly<TASummaryProps>) => {
   const { id } = useParams<{ id?: string }>();
   const { isSubmitted } = props;

@@ -4951,33 +4951,6 @@
       }
     },
     {
-      "source": "ClientApp/src/components/reactaria_components/StatusPill.tsx",
-      "export": "StatusPill",
-      "classification": "direct",
-      "owner": "StatusPill",
-      "reason": "The Long Label story directly imports this export and its play function asserts the exact \"Awaiting confirmation from the responsible measurement services team\" marker.",
-      "docsOwnerId": "components-react-aria-statuspill--documentation",
-      "states": [
-        {
-          "name": "default-reviewed-baseline",
-          "applicability": "required",
-          "outcome": "The Long Label story exposes the observable \"Awaiting confirmation from the responsible measurement services team\" state or behavior for StatusPill.",
-          "storyFile": "ClientApp/src/components/reactaria_components/StatusPill.stories.tsx",
-          "storyExport": "LongLabel",
-          "storyId": "components-react-aria-statuspill--long-label",
-          "assertionFile": "ClientApp/src/components/reactaria_components/StatusPill.stories.tsx",
-          "assertionExport": "LongLabel.play",
-          "assertionMarker": "Awaiting confirmation from the responsible measurement services team",
-          "rationale": "The marker is an exact string literal in the named story play function and is used as the reviewed observable baseline."
-        }
-      ],
-      "review": {
-        "reviewer": "codex-storybook-coverage-review",
-        "rationale": "Live Storybook reverse-dependency discovery returned components-react-aria-statuspill--long-label at distance 1 for this source, and the generated index resolves components-react-aria-statuspill--documentation as the matching docs owner.",
-        "reviewedSourceDigest": "sha256:a0fa0e54acd26c45905cbbd2474c1efcda888f111bfc185694e1ecc2eab50d38"
-      }
-    },
-    {
       "source": "ClientApp/src/routes/account/accountDetails.tsx",
       "export": "default",
       "classification": "direct",

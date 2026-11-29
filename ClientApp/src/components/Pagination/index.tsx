@@ -2,6 +2,7 @@ import Pagination from 'react-bootstrap/Pagination';
 import type { CustomPaginationProps } from './types';
 import useVisiblePageRange from './useVisiblePageRange';
 
+/** Renders page navigation controls for a paginated result set. */
 const CustomPagination = (props: Readonly<CustomPaginationProps>) => {
   const {
     containerClassName = '', // default props

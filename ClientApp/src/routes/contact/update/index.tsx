@@ -35,6 +35,7 @@ const updateContactWizardProps = {
 
 const statuses: FormStepStatusDto[] = [{ status: FormStepStatus.NotStarted }];
 
+/** Provides the workflow for editing an existing contact. */
 const UpdateContact = () => {
   const { accounts, instance } = useMsal();
   const { id } = useParams();

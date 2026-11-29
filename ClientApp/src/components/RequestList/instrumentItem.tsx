@@ -261,6 +261,7 @@ const renderInstrumentReportsContent = (
   );
 };
 
+/** Renders an instrument request item and its measurement details in the dashboard. */
 const InstrumentItem = (props: Readonly<{ request: DashboardItemDto }>) => {
   const { request } = props;
 

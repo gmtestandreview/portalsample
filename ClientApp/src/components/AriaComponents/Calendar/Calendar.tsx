@@ -20,6 +20,7 @@ export interface CalendarProps<
   errorMessage?: string;
 }
 
+/** Provides an accessible calendar surface for choosing dates. */
 export const Calendar = <T extends DateValue>({
   errorMessage,
   ...props

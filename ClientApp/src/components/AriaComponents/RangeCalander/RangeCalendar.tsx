@@ -20,6 +20,7 @@ export interface RangeCalendarProps<
   errorMessage?: string;
 }
 
+/** Provides calendar controls for selecting a date range. */
 export const RangeCalendar = <T extends DateValue>({
   errorMessage,
   ...props

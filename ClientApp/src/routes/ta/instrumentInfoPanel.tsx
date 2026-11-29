@@ -14,6 +14,7 @@ interface InstrumentInfoPanelProps {
   isNewCustomer?: boolean | undefined;
 }
 
+/** Loads and displays information for the selected instrument type. */
 const InstrumentInfoPanel: React.FC<InstrumentInfoPanelProps> = ({
   name,
   selectedInstrumentCategoryId,

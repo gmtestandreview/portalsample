@@ -6,6 +6,7 @@ import RhfHidableField from '../../components/forms/RhfHidableField';
 import RhfNumberInput from '../../components/Inputs/RhfNumberInput';
 import RhfOrganisationNameLookup from '../../components/Inputs/RhfOrganisationNameLookup';
 
+/** Renders the account details fields used during account setup. */
 const AccountDetails = () => (
   <>
     <Row className='mb-4'>

@@ -9,6 +9,7 @@ import {
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import './SegmentedControl.css';
 
+/** Presents a set of options as a segmented control. */
 export const SegmentedControl = (props: Readonly<ToggleButtonGroupProps>) => {
   return (
     <RACToggleButtonGroup

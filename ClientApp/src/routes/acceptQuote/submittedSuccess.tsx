@@ -12,6 +12,7 @@ import BlockUISpinner from '../../components/BlockUISpinner';
 import AppLogger from '../../instrumentation/AppLogger';
 import { formatBannerTitle } from '../common/helperFunctions';
 
+/** Shows the confirmation page after a quote has been accepted. */
 const SubmittedSuccess = () => {
   const { id } = useParams<{ id?: string }>();
   const account = useAccountState();

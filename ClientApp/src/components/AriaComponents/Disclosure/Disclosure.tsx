@@ -11,6 +11,7 @@ import { Heading } from '../Content/Content';
 import { ChevronRight } from '../NmiIcon';
 import './Disclosure.css';
 
+/** Renders content that can be expanded or collapsed by the user. */
 export const Disclosure = (props: Readonly<DisclosureProps>) => {
   return <AriaDisclosure {...props} />;
 };

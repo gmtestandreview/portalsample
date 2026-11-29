@@ -1,9 +1,15 @@
-import Badge from 'react-bootstrap/Badge';
-import {
+import type {
   DashboardItemStatus,
   PaDashboardItemStatus,
+  QuoteStatus,
+  ReportStatus,
 } from '../../routes/common/enums';
-import type { QuoteStatus, ReportStatus } from '../../routes/common/enums';
+import {
+  DashboardItemStatus as DashboardItemStatusValue,
+  PaDashboardItemStatus as PaDashboardItemStatusValue,
+} from '../../routes/common/enums';
+
+type StatusTone = 'success' | 'warning' | 'neutral';
 
 export interface StatusPillProps {
   /** Workflow status whose label and semantic colour are displayed. Unknown strings use the informational treatment. */
@@ -18,18 +24,20 @@ export interface StatusPillProps {
 }
 
 interface PillProps {
-  bgColour: string;
-  textColour: string;
-  text: string;
+  readonly background: string;
+  readonly text: string;
+  readonly label: string;
+  readonly tone: StatusTone;
 }
 
 const pillPropsByStatus = new Map<string, PillProps>([
   [
     'Withdrawn',
     {
-      bgColour: 'secondary',
-      textColour: 'light',
-      text: DashboardItemStatus.ReportWithdrawn,
+      background: 'bg-secondary',
+      text: 'text-light',
+      label: DashboardItemStatusValue.ReportWithdrawn,
+      tone: 'neutral',
     },
   ],
   ...['Quote offer is accepted', 'Quote - Accepted'].map(
@@ -37,9 +45,10 @@ const pillPropsByStatus = new Map<string, PillProps>([
       [
         status,
         {
-          bgColour: 'success-dark',
-          textColour: 'light',
-          text: DashboardItemStatus.QuoteAccepted,
+          background: 'bg-success-dark',
+          text: 'text-light',
+          label: DashboardItemStatusValue.QuoteAccepted,
+          tone: 'success',
         },
       ] as [string, PillProps],
   ),
@@ -48,9 +57,10 @@ const pillPropsByStatus = new Map<string, PillProps>([
       [
         status,
         {
-          bgColour: 'success-dark',
-          textColour: 'light',
-          text: DashboardItemStatus.ReportIssued,
+          background: 'bg-success-dark',
+          text: 'text-light',
+          label: DashboardItemStatusValue.ReportIssued,
+          tone: 'success',
         },
       ] as [string, PillProps],
   ),
@@ -59,9 +69,10 @@ const pillPropsByStatus = new Map<string, PillProps>([
       [
         status,
         {
-          bgColour: 'success-dark',
-          textColour: 'light',
-          text: DashboardItemStatus.ReportInProgress,
+          background: 'bg-success-dark',
+          text: 'text-light',
+          label: DashboardItemStatusValue.ReportInProgress,
+          tone: 'success',
         },
       ] as [string, PillProps],
   ),
@@ -70,18 +81,20 @@ const pillPropsByStatus = new Map<string, PillProps>([
       [
         status,
         {
-          bgColour: 'success-dark',
-          textColour: 'light',
-          text: DashboardItemStatus.ArtifactReceived,
+          background: 'bg-success-dark',
+          text: 'text-light',
+          label: DashboardItemStatusValue.ArtifactReceived,
+          tone: 'success',
         },
       ] as [string, PillProps],
   ),
   [
     'Quote request drafted',
     {
-      bgColour: 'light',
-      textColour: 'dark',
-      text: DashboardItemStatus.QuoteDrafted,
+      background: 'bg-light',
+      text: 'text-dark',
+      label: DashboardItemStatusValue.QuoteDrafted,
+      tone: 'neutral',
     },
   ],
   ...['Quote offer is available', 'Quote - Available'].map(
@@ -89,9 +102,10 @@ const pillPropsByStatus = new Map<string, PillProps>([
       [
         status,
         {
-          bgColour: 'info',
-          textColour: 'light',
-          text: DashboardItemStatus.QuoteAvailable,
+          background: 'bg-info',
+          text: 'text-light',
+          label: DashboardItemStatusValue.QuoteAvailable,
+          tone: 'neutral',
         },
       ] as [string, PillProps],
   ),
@@ -100,9 +114,10 @@ const pillPropsByStatus = new Map<string, PillProps>([
       [
         status,
         {
-          bgColour: 'danger',
-          textColour: 'light',
-          text: DashboardItemStatus.QuoteDeclined,
+          background: 'bg-danger',
+          text: 'text-light',
+          label: DashboardItemStatusValue.QuoteDeclined,
+          tone: 'warning',
         },
       ] as [string, PillProps],
   ),
@@ -111,9 +126,10 @@ const pillPropsByStatus = new Map<string, PillProps>([
       [
         status,
         {
-          bgColour: 'danger-light',
-          textColour: 'dark',
-          text: DashboardItemStatus.QuoteExpired,
+          background: 'bg-danger-light',
+          text: 'text-dark',
+          label: DashboardItemStatusValue.QuoteExpired,
+          tone: 'warning',
         },
       ] as [string, PillProps],
   ),
@@ -122,9 +138,10 @@ const pillPropsByStatus = new Map<string, PillProps>([
       [
         status,
         {
-          bgColour: 'info',
-          textColour: 'light',
-          text: DashboardItemStatus.QuoteSubmitted,
+          background: 'bg-info',
+          text: 'text-light',
+          label: DashboardItemStatusValue.QuoteSubmitted,
+          tone: 'neutral',
         },
       ] as [string, PillProps],
   ),
@@ -133,31 +150,31 @@ const pillPropsByStatus = new Map<string, PillProps>([
       [
         status,
         {
-          bgColour: 'success-dark',
-          textColour: 'light',
-          text: DashboardItemStatus.ReportWithdrawn,
+          background: 'bg-success-dark',
+          text: 'text-light',
+          label: DashboardItemStatusValue.ReportWithdrawn,
+          tone: 'success',
         },
       ] as [string, PillProps],
   ),
   [
     'Draft',
     {
-      bgColour: 'light',
-      textColour: 'dark',
-      text: PaDashboardItemStatus.PaDraft,
+      background: 'bg-light',
+      text: 'text-dark',
+      label: PaDashboardItemStatusValue.PaDraft,
+      tone: 'neutral',
     },
   ],
 ]);
 
-const getPillProps = (itemStatus: string): PillProps => {
-  return (
-    pillPropsByStatus.get(itemStatus) ?? {
-      bgColour: 'info',
-      textColour: 'light',
-      text: itemStatus,
-    }
-  );
-};
+const getPillProps = (status: string): PillProps =>
+  pillPropsByStatus.get(status) ?? {
+    background: 'bg-info',
+    text: 'text-light',
+    label: status,
+    tone: 'neutral',
+  };
 
 /**
  * Presents a compact, colour-coded label for request, quote, report, and
@@ -165,16 +182,20 @@ const getPillProps = (itemStatus: string): PillProps => {
  */
 const StatusPill = ({ status, className }: Readonly<StatusPillProps>) => {
   const pillProps = getPillProps(status);
+  const classes = [
+    'badge',
+    'rounded-pill',
+    pillProps.background,
+    pillProps.text,
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
-    <Badge
-      pill
-      bg={pillProps.bgColour}
-      text={pillProps.textColour}
-      className={className}
-    >
-      {pillProps.text}
-    </Badge>
+    <span className={classes} data-tone={pillProps.tone}>
+      {pillProps.label}
+    </span>
   );
 };
 

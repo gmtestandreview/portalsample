@@ -97,6 +97,7 @@ const renderTextValue = (
   return <span className={`text-break ${className}`}>{value}</span>;
 };
 
+/** Renders a labeled value with display formatting for summary content. */
 const SummaryDisplay = (props: Readonly<SummaryDisplayProps>) => {
   const {
     label,

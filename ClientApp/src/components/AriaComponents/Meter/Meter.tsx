@@ -11,6 +11,7 @@ export interface MeterProps extends AriaMeterProps {
   label?: string;
 }
 
+/** Displays a numeric value within a defined range. */
 export const Meter = ({ label, ...props }: Readonly<MeterProps>) => {
   const meterRef = useRef<HTMLDivElement>(null);
 

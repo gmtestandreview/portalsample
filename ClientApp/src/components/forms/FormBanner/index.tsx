@@ -8,6 +8,7 @@ import NavbarMessage from '../../Header/NavbarMessage';
 
 const getRouterLinkVariant = (): 'Link' => 'Link';
 
+/** Renders the form workflow banner with navigation and save-and-exit controls. */
 const FormBanner = ({
   title,
   refTitle,

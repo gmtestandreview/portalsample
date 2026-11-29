@@ -6,6 +6,7 @@ import {
 import { ColorThumb } from '../ColorThumb/ColorThumb';
 import './ColorArea.css';
 
+/** Provides a two-dimensional area for selecting a color value. */
 export const ColorArea = (props: Readonly<ColorAreaProps>) => {
   return (
     <AriaColorArea {...props}>

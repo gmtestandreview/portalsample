@@ -2,6 +2,7 @@ import { ListBoxItem } from 'react-aria-components/ListBox';
 import type { AutoSuggestOptionProps } from './types';
 import { omitUndefined } from '../../../utils/omitUndefined';
 
+/** Renders one selectable option in the AutoSuggest results list. */
 const AutoSuggestOption = <T,>(props: Readonly<AutoSuggestOptionProps<T>>) => {
   const { id, displayText, selected, ariaLabel } = props;
 

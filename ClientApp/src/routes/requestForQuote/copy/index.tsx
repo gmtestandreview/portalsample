@@ -9,6 +9,7 @@ import { silentRequestFor } from '../../../authentication/silentRequest';
 import BlockUISpinner from '../../../components/BlockUISpinner';
 import AppLogger from '../../../instrumentation/AppLogger';
 
+/** Loads an existing request and creates a copy for further editing. */
 const CopyRequestForQuote = () => {
   const { accounts, instance } = useMsal();
   const isSavingRef = useRef(false);

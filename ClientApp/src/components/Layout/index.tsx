@@ -12,6 +12,7 @@ interface LayoutProps {
   children: ReactNode;
 }
 
+/** Renders the shared page shell with navigation links, header, and footer. */
 const Layout = ({ children }: Readonly<LayoutProps>) => {
   const { announcement } = useRouteAccessibility();
   return (

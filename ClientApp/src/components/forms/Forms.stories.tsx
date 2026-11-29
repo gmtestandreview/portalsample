@@ -45,7 +45,15 @@ const RhfStoryForm = ({
 
 const meta = preview.meta({
   title: 'Forms/Inputs',
-  parameters: { layout: 'padded' },
+  parameters: {
+    layout: 'padded',
+    docs: {
+      description: {
+        component:
+          'Showcases the portal’s React Hook Form inputs, including text, select, radio, date, textarea, and checkbox controls.',
+      },
+    },
+  },
 });
 
 export const AllInputsShowcase = meta.story({

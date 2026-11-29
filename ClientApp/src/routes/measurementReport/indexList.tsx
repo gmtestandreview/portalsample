@@ -18,6 +18,7 @@ import { handleReportFileError } from '../common/helperFunctions';
 import AppLogger from '../../instrumentation/AppLogger';
 import ReportList from './reportList';
 
+/** Displays measurement report records for an instrument. */
 const InstrMeasurementReport = () => {
   const { id } = useParams<{ id?: string }>();
   const { inProgress, accounts, instance } = useMsal();

@@ -18,6 +18,7 @@ import type { MailingLabelProps } from '../../components/Utilities/mailingLabel'
 import DeliveryInstructions from '../../components/Utilities/deliveryInstructions';
 import { openInternalRouteInNewTab } from '../common/openWindow';
 
+/** Displays the quotation details and related delivery information. */
 const QuoteDetails = (
   props: Readonly<{
     quotationData: RequestForQuoteDetails | undefined;
