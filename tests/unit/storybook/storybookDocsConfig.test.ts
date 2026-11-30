@@ -308,6 +308,26 @@ describe('storybook documentation architecture', () => {
         );
       }),
     ).toBe(true);
+
+    const evidenceBoundaryStart = contracts.indexOf('## Evidence boundary');
+    const nextSectionStart = contracts.indexOf(
+      '\n## ',
+      evidenceBoundaryStart + 1,
+    );
+    const evidenceBoundary = contracts.slice(
+      evidenceBoundaryStart,
+      nextSectionStart === -1 ? contracts.length : nextSectionStart,
+    );
+
+    expect({
+      evidenceBoundaryHeadingFound: evidenceBoundaryStart >= 0,
+      containsLegacyStatusPill: evidenceBoundary.includes('StatusPill'),
+      containsLegacyStorybookEntry: evidenceBoundary.includes('components-pill'),
+    }).toStrictEqual({
+      evidenceBoundaryHeadingFound: true,
+      containsLegacyStatusPill: true,
+      containsLegacyStorybookEntry: true,
+    });
   });
 
   it('presents RouteLeavingGuard types and quoted defaults separately', () => {

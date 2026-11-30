@@ -33,8 +33,7 @@ const BackToDashboardButton = (props: Readonly<BackToDashboardButtonProps>) => {
         replace
         className={`btn btn-tertiary ${className}`}
       >
-        <i className='icon-back me-1' aria-hidden='true' />
-        Back to dashboard
+        <i className='icon-back me-1' aria-hidden='true' />{' '}Back to dashboard
       </Link>
     </div>
   );
