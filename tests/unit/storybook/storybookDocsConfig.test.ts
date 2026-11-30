@@ -322,7 +322,8 @@ describe('storybook documentation architecture', () => {
     expect({
       evidenceBoundaryHeadingFound: evidenceBoundaryStart >= 0,
       containsLegacyStatusPill: evidenceBoundary.includes('StatusPill'),
-      containsLegacyStorybookEntry: evidenceBoundary.includes('components-pill'),
+      containsLegacyStorybookEntry:
+        evidenceBoundary.includes('components-pill'),
     }).toStrictEqual({
       evidenceBoundaryHeadingFound: true,
       containsLegacyStatusPill: true,
