@@ -62,3 +62,5 @@ export const useRhfFieldA11y = ({
     describedBy,
   };
 };
+
+export type RhfFieldA11yResult = ReturnType<typeof useRhfFieldA11y>;

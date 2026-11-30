@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useMsal } from '@azure/msal-react';
-import { Col, Row, Container } from 'react-bootstrap';
+import { Col, Row } from 'react-bootstrap';
 import { Link, useParams } from 'react-router';
 import {
   CustomAccordion,
@@ -32,12 +32,13 @@ import { silentRequestFor } from '../../authentication/silentRequest';
 import { joinNameParts } from '../../utils';
 import BlockUISpinner from '../../components/BlockUISpinner';
 import {
-  getDashboardNotification,
-  clearDashboardNotification,
   setDashboardNotification,
   clearDashboardInfoNotification,
 } from '../../storage/notification';
-import NotificationMessage from '../../components/Alert/NotificationMessage';
+import {
+  setNotification,
+  showDashboardMessage,
+} from '../dashboard/dashboardShared';
 import { NotificationSeverity } from '../../storage/types';
 import ExternalLinkIcon from '../../components/Icons/ExternalLinkIcon';
 import {
@@ -67,29 +68,7 @@ const SummaryAndAccept = (props: Readonly<SummaryAndAcceptProps>) => {
   const [isLoading, setIsLoading] = useState(false);
   const [fileError, setFileError] = useState(false);
 
-  const setNotification = () => {
-    const dashboardNotification = getDashboardNotification();
-    return dashboardNotification ? (
-      <NotificationMessage
-        id='notif-message-1'
-        canClose
-        onClose={clearDashboardNotification}
-        {...dashboardNotification}
-      />
-    ) : null;
-  };
   const dashboardMessage = setNotification();
-  const showDashboardMessage = (message: React.JSX.Element | null) => (
-    <>
-      {message && (
-        <Container>
-          <Row>
-            <Col>{message}</Col>
-          </Row>
-        </Container>
-      )}
-    </>
-  );
 
   const downloadQuoteTermsPagePdf = async () => {
     try {

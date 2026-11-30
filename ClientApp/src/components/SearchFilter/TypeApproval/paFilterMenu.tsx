@@ -1,22 +1,10 @@
-import { useRef, useState } from 'react';
-import { Row, Col, Button, Form, Dropdown, Container } from 'react-bootstrap';
-import { FormProvider, useForm } from 'react-hook-form';
-import RhfRadioButtonGroup from '../../Inputs/RhfRadioButtonGroup';
-import {
-  PatternApprovalStatusEnumDto,
-  type PatternApprovalDashboardDto,
-} from '../../../api/web-api-client';
+import { PatternApprovalStatusEnumDto } from '../../../api/web-api-client';
 import type { RadioButtonProps } from '../../Inputs/RhfRadioButton/types';
 import { DashboardTab } from '../types';
 import { useAccountDispatch } from '../../../authentication/hooks';
-import { defaultFilter } from '../../../routes/common/constants';
-import { trackGAEvent } from '../../../analytics/GoogleAnalytics';
 import type { PaFilterMenuProps } from './paFilterMenuProps';
-
-type FilterFormValues = Pick<
-  PatternApprovalDashboardDto,
-  'filterYearType' | 'filterStatusType' | 'filterSortOrder' | 'filtersChanged'
->;
+import renderFilterMenu from '../renderFilterMenu';
+import { useFilterMenuController } from '../useFilterMenuController';
 
 /** Provides filter controls for pattern approval dashboard requests. */
 const PaFilterMenu = (props: Readonly<PaFilterMenuProps>) => {
@@ -27,6 +15,25 @@ const PaFilterMenu = (props: Readonly<PaFilterMenuProps>) => {
     setCurrentPage,
   } = props;
   const accountDispatch = useAccountDispatch();
+  const {
+    show,
+    setShow,
+    closeBtnRef,
+    formValues,
+    methods,
+    onSubmit,
+    handleClose,
+    handleResetFilters,
+  } = useFilterMenuController({
+    initialFilters,
+    setInitialFilters,
+    setCurrentPage,
+    saveProfile: async (filters) => {
+      await accountDispatch?.setUserProfile({
+        patternApprovalDashboard: filters,
+      });
+    },
+  });
 
   const filterStatus: RadioButtonProps<string>[] = [
     {
@@ -69,248 +76,22 @@ const PaFilterMenu = (props: Readonly<PaFilterMenuProps>) => {
     },
   ];
 
-  const [show, setShow] = useState(false);
-  const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const formValues = initialFilters ?? defaultFilter;
-  // `values` re-syncs the form whenever the saved filters change.
-  const methods = useForm<FilterFormValues>({ values: formValues });
-  const { handleSubmit, reset } = methods;
-
-  async function onSubmit(values: FilterFormValues): Promise<void> {
-    const { filterYearType, filterStatusType, filterSortOrder } = values;
-    const filtersChanged =
-      filterStatusType !== defaultFilter.filterStatusType ||
-      filterYearType !== defaultFilter.filterYearType;
-    // reset page to 1 this is common practice when changing filters
-    setCurrentPage(1);
-    // setInitialfilters will trigger useEffect and an API call
-    const filters = {
-      filterYearType,
-      filterStatusType,
-      filtersChanged,
-      filterSortOrder,
-      filterCurrentPage: 1,
-      filterActiveTab: initialFilters?.filterActiveTab,
-      filterSearchText: initialFilters?.filterSearchText,
-    };
-    setInitialFilters(filters);
-    // save user profile
-    await accountDispatch?.setUserProfile({
-      patternApprovalDashboard: filters,
-    });
-  }
-
-  function handleClose(): void {
-    setShow(false);
-  }
-
-  function handleResetFilters(): void {
-    setCurrentPage(1);
-    const profile = {
-      filterYearType: defaultFilter.filterYearType,
-      filterStatusType: defaultFilter.filterStatusType,
-      filtersChanged: defaultFilter.filtersChanged,
-      filterCurrentPage: 1,
-      filterActiveTab: initialFilters?.filterActiveTab,
-      filterSearchText: initialFilters?.filterSearchText,
-    };
-    setInitialFilters(profile);
-    void accountDispatch?.setUserProfile({
-      patternApprovalDashboard: profile,
-    });
-    setShow(false);
-  }
-
-  // Show filter number bubble if non-default filters have been applied
-  function countChangedFilters(
-    filters: Partial<{
-      [K in keyof typeof defaultFilter]: (typeof defaultFilter)[K] | undefined;
-    }>,
-  ): number {
-    let changedCount = 0;
-    if (
-      filters.filterYearType &&
-      filters.filterYearType !== defaultFilter.filterYearType
-    ) {
-      changedCount += 1;
-    }
-    if (
-      filters.filterStatusType &&
-      filters.filterStatusType !== defaultFilter.filterStatusType
-    ) {
-      changedCount += 1;
-    }
-    if (
-      filters.filterSortOrder &&
-      filters.filterSortOrder !== defaultFilter.filterSortOrder
-    ) {
-      changedCount += 1;
-    }
-    // Add more comparisons if there are additional filters
-    return changedCount;
-  }
-
-  return (
-    <Dropdown
-      align='end'
-      id='search-filter-dropdown'
-      data-testid='search-filter-dropdown'
-      className={containerClassName}
-      // onDrop={(e) => handleToggle(!show)}
-      show={show}
-      onToggle={(isOpen) => {
-        trackGAEvent('search-filter-dropdown');
-        setShow(isOpen);
-        if (!isOpen) closeBtnRef.current?.click();
-      }}
-    >
-      <Dropdown.Toggle
-        id='filter-dropdown'
-        aria-haspopup='true'
-        aria-expanded={show}
-        className='btn btn-secondary'
-        title={
-          initialFilters?.filtersChanged
-            ? `${countChangedFilters(initialFilters)} filters have been applied`
-            : 'No filters applied'
-        }
-      >
-        <i className='icon-article ms-md-1 me-md-2' aria-hidden='true' />
-        <span>
-          <span className='d-none d-md-inline-block'>{'Filters '}</span>
-          <span className='me-md-2'>
-            <output
-              className={`badge badge-sm rounded-pill d-inline fade show ${
-                initialFilters?.filtersChanged
-                  ? 'bg-dark-red text-white'
-                  : 'bg-transparent text-dark'
-              }`}
-              style={{ fontFamily: 'monospace', top: '-10px' }}
-            >
-              {initialFilters?.filtersChanged ? (
-                `${countChangedFilters(initialFilters)}`
-              ) : (
-                // preserve space
-                <span aria-hidden='true'>&nbsp;</span>
-              )}
-            </output>
-          </span>
-          <span className='visually-hidden'>{' applied'}</span>
-        </span>
-      </Dropdown.Toggle>
-      <Dropdown.Menu
-        flip={false}
-        className={`filter-menu ${containerClassName} shadow`}
-        aria-label='Filter Menu'
-      >
-        <FormProvider {...methods}>
-          <Form>
-            <Container>
-              <Row className='mb-3 g-0'>
-                <Col xs={10} md={11}>
-                  <Row>
-                    <h3 className='visually-hidden'>
-                      Select your dashboard filter options
-                    </h3>
-                    <Col xs={12} sm={6} className='pt-2'>
-                      <RhfRadioButtonGroup
-                        legend='Status'
-                        name='filterStatusType'
-                        isSummary={false}
-                        id='q-filterStatusType'
-                        options={filterStatus}
-                        onChange={() => {
-                          trackGAEvent('FilterStatusType');
-                        }}
-                        disabled={
-                          initialFilters?.filterActiveTab ===
-                          DashboardTab.Drafts
-                        }
-                      />
-                    </Col>
-                    <Col xs={12} sm={6} className='pt-2'>
-                      <RhfRadioButtonGroup
-                        legend='Year'
-                        name='filterYearType'
-                        id='q-filterYearType'
-                        isSummary={false}
-                        // className='my-2'
-                        options={filterYear}
-                        onChange={() => {
-                          trackGAEvent('Filteryeartype');
-                        }}
-                      />
-                    </Col>
-                  </Row>
-                </Col>
-                <Col xs={2} md={1} className='text-end'>
-                  <Button
-                    ref={closeBtnRef}
-                    data-testid='close-filter-button'
-                    onClick={() => {
-                      trackGAEvent('CloseFilter');
-                      handleClose();
-                      reset(formValues);
-                    }}
-                    variant='tertiary'
-                    className='ms-md-auto'
-                  >
-                    <i className='icon-close me-1' aria-hidden='true' />
-                    <span className='visually-hidden'>Close filter menu</span>
-                  </Button>
-                </Col>
-              </Row>
-              <Row className='mb-3'>
-                <Col>
-                  <div className='d-grid w-100 gap-3 d-md-flex justify-content-md-between'>
-                    <Button
-                      data-testid='cancel-filter-button'
-                      onClick={() => {
-                        trackGAEvent('CancelFilter');
-                        handleClose();
-                        reset(formValues);
-                      }}
-                      variant='tertiary'
-                      className='me-md-auto -mb-4 order-2 order-md-0'
-                    >
-                      <i className='icon-close me-1' aria-hidden='true' />
-                      {' Cancel'}
-                    </Button>
-                    <div className='d-grid gap-4 d-md-flex'>
-                      <Button
-                        data-testid='reset-filter-button'
-                        onClick={() => {
-                          trackGAEvent('ResetFilter');
-                          handleResetFilters();
-                          reset(defaultFilter);
-                        }}
-                        variant='secondary'
-                        className='me-md-auto order-2 order-md-0'
-                      >
-                        Reset
-                      </Button>
-                      <Button
-                        data-testid='apply-filter-button'
-                        onClick={() => {
-                          trackGAEvent('ApplyFilter');
-                          void handleSubmit(onSubmit)();
-                          handleClose();
-                        }}
-                        variant='primary'
-                        className='ms-md-auto'
-                      >
-                        Show results
-                      </Button>
-                    </div>
-                  </div>
-                </Col>
-              </Row>
-            </Container>
-          </Form>
-        </FormProvider>
-      </Dropdown.Menu>
-    </Dropdown>
-  );
+  return renderFilterMenu({
+    containerClassName,
+    initialFilters,
+    formValues,
+    methods,
+    filterStatus,
+    filterYear,
+    show,
+    setShow,
+    closeBtnRef,
+    statusFilterDisabled:
+      initialFilters?.filterActiveTab === DashboardTab.Drafts,
+    handleClose,
+    handleResetFilters,
+    onSubmit,
+  });
 };
 
 export default PaFilterMenu;

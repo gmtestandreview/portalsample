@@ -1,12 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import SummaryDisplay from '../../SummaryDisplay';
-import useDebounce from '../../Utilities/useDebounce';
-import RhfAutoSuggestContainer from '../RhfAutoSuggest/RhfAutoSuggestContainer';
 import type { AutoSuggestOption } from '../RhfAutoSuggest/types';
+import {
+  renderLookupHelp,
+  renderRhfAutoSuggestField,
+} from '../RhfAutoSuggest/renderRhfAutoSuggestField';
+import { useDebouncedLookupState } from '../RhfAutoSuggest/useDebouncedLookupState';
 import { orIfEmpty } from '../../../utils/orIfEmpty';
-import { omitUndefined } from '../../../utils/omitUndefined';
 import { getCertificateSuggestions } from './certificateSuggestions';
 import type { CertificateMatchType } from './certificateSuggestions';
 
@@ -66,15 +68,13 @@ const RhfCertificateNumberLookup = (
     | string
     | undefined;
 
-  const [searchTerm, setSearchTerm] = useState(value ?? '');
-  const [previousValue, setPreviousValue] = useState(value);
-  if (value !== previousValue) {
-    setPreviousValue(value);
-    setSearchTerm(value ?? '');
-  }
-
-  const debouncedTerm = useDebounce(searchTerm, 300);
-  const [dismissedTerm, setDismissedTerm] = useState<string>();
+  const {
+    searchTerm,
+    setSearchTerm,
+    debouncedTerm,
+    dismissedTerm,
+    setDismissedTerm,
+  } = useDebouncedLookupState(value);
 
   const suggestions = useMemo<AutoSuggestOption<CertificateSelection>[]>(() => {
     if (!searchTerm.trim() || dismissedTerm === searchTerm) {
@@ -145,36 +145,22 @@ const RhfCertificateNumberLookup = (
     });
   };
 
-  const help = inlineHelpTitle ? (
-    <>
-      <strong>{inlineHelpTitle}</strong>
-      {inlineHelp ? <> {inlineHelp}</> : null}
-    </>
-  ) : (
-    inlineHelp
-  );
+  const help = renderLookupHelp(inlineHelpTitle, inlineHelp);
 
-  return (
-    <fieldset className='d-block' aria-live='polite' role='group'>
-      <legend className='visually-hidden'>
-        {'Enter or find a '}
-        {fieldLabel}
-      </legend>
-      <RhfAutoSuggestContainer<CertificateSelection>
-        name={name}
-        label={fieldLabel}
-        options={suggestions}
-        searchTerm={searchTerm}
-        onSearchTermChange={onSearchTermChange}
-        onSelectedOption={onSelectedOption}
-        onCancel={() => {
-          setDismissedTerm(searchTerm);
-        }}
-        touchOnChange={false}
-        {...omitUndefined({ id, inlineHelp: help, placeholder })}
-      />
-    </fieldset>
-  );
+  return renderRhfAutoSuggestField<CertificateSelection>({
+    id: id ?? name,
+    name,
+    label: fieldLabel,
+    options: suggestions,
+    searchTerm,
+    onSearchTermChange,
+    onSelectedOption,
+    onCancel: () => {
+      setDismissedTerm(searchTerm);
+    },
+    ...(help !== undefined ? { inlineHelp: help } : {}),
+    ...(placeholder !== undefined ? { placeholder } : {}),
+  });
 };
 
 export default RhfCertificateNumberLookup;

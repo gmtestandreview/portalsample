@@ -1,7 +1,7 @@
 import type { FieldErrors, FieldValues, Resolver } from 'react-hook-form';
 import type { ValidationError } from 'yup';
 import { getIn, setIn } from '../formPath';
-import { getInnerErrors, isHidden } from '../utils';
+import { getInnerErrors, isHidden, validateYupSchema } from '../utils';
 import type { Hideable, ValidationSchema } from '../types';
 
 /** Which schema validates: `saveAndExit` is the soft one, `next` the hard one. */
@@ -63,23 +63,17 @@ export const createWizardYupResolver =
       'saveAndExit'
         ? softSchema
         : hardSchema;
-    if (!schema) {
+    const validationError = await validateYupSchema(schema, values);
+    if (!validationError) {
       return { values, errors: {} };
     }
-    try {
-      await schema.validate(values, { abortEarly: false, context: values });
-      return { values, errors: {} };
-    } catch (error) {
-      if ((error as Error).name !== 'ValidationError') {
-        throw error;
-      }
-      const errors = toFieldErrors<TFieldValues>(
-        error as ValidationError,
-        values,
-        getHidden(),
-      );
-      return Object.keys(errors).length === 0
-        ? { values, errors: {} }
-        : { values: {}, errors };
-    }
+
+    const errors = toFieldErrors<TFieldValues>(
+      validationError,
+      values,
+      getHidden(),
+    );
+    return Object.keys(errors).length === 0
+      ? { values, errors: {} }
+      : { values: {}, errors };
   };

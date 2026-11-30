@@ -7,6 +7,26 @@ import type {
   Hideable,
   ValidationSchema,
 } from './types';
+
+export const validateYupSchema = async (
+  schema: ValidationSchema | undefined,
+  values: unknown,
+): Promise<ValidationError | undefined> => {
+  if (!schema) {
+    return undefined;
+  }
+
+  try {
+    await schema.validate(values, { abortEarly: false, context: values });
+    return undefined;
+  } catch (error) {
+    if ((error as Error).name !== 'ValidationError') {
+      throw error;
+    }
+    return error as ValidationError;
+  }
+};
+
 /**
  * Yup types `ValidationError.inner` as always present, but ValidationError-shaped
  * errors can arrive without it. The parameter type admits that, so callers keep

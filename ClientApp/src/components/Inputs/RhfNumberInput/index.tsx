@@ -6,6 +6,7 @@ import { NumericFormatFixed, PatternFormatFixed } from './types';
 import { omitUndefined } from '../../../utils/omitUndefined';
 import { useRhfFieldA11y } from '../useRhfFieldA11y';
 import type { RhfNumberInputProps } from './types';
+import { renderRhfFieldLayout } from '../renderRhfFieldLayout';
 
 const PHONE_FORMAT_KEYWORD = 'checkPhoneFormat';
 
@@ -121,38 +122,25 @@ const RhfNumberInput = (props: Readonly<RhfNumberInputProps>) => {
       />
     );
 
-  return (
-    <Form.Group
-      className={`form-field-container ${containerClassName}`}
-      controlId={controlId}
-    >
-      {label ? <Form.Label>{label}</Form.Label> : null}
-      {inlineHelp ? (
-        <Form.Text as='p' id={helpId} className='contextual-help'>
-          {inlineHelp}
-        </Form.Text>
-      ) : null}
-      {prepend ? (
-        <InputGroup>
-          <InputGroup.Text id={`input-prepend-${controlId}`}>
-            {prepend}
-          </InputGroup.Text>
-          {renderControl()}
-        </InputGroup>
-      ) : (
-        renderControl()
-      )}
-      {errorMessage ? (
-        <Form.Control.Feedback
-          type='invalid'
-          id={validationMessageId}
-          className='form-validation-message'
-        >
-          {errorMessage}
-        </Form.Control.Feedback>
-      ) : null}
-    </Form.Group>
-  );
+  return renderRhfFieldLayout({
+    controlId,
+    containerClassName,
+    label,
+    inlineHelp,
+    helpId,
+    validationMessageId,
+    errorMessage,
+    children: prepend ? (
+      <InputGroup>
+        <InputGroup.Text id={`input-prepend-${controlId}`}>
+          {prepend}
+        </InputGroup.Text>
+        {renderControl()}
+      </InputGroup>
+    ) : (
+      renderControl()
+    ),
+  });
 };
 
 export default RhfNumberInput;

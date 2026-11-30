@@ -1,5 +1,5 @@
 import { useMsal } from '@azure/msal-react';
-import { Alert, Col, Row } from 'react-bootstrap';
+import { Col, Row } from 'react-bootstrap';
 import { use, useEffect, useState } from 'react';
 import { AcceptQuoteClient } from '../../api/web-api-client';
 import type {
@@ -7,7 +7,6 @@ import type {
   DeliveryAndReturnStep,
 } from '../../api/web-api-client';
 import type { DeliveryAndReturnProps } from './types';
-import BlockUISpinner from '../../components/BlockUISpinner';
 import { createAuthenticatedClient } from '../../authentication/authenticatedClient';
 import { useAccountState } from '../../authentication/hooks';
 import { RhfFormApiContext } from '../../components/forms/RhfForm/rhfFormApiContext';
@@ -16,6 +15,8 @@ import AppLogger from '../../instrumentation/AppLogger';
 import DeliveryInstructions from '../../components/Utilities/deliveryInstructions';
 import DeliveryAndReturnFormFields from './deliveryAndReturnFormFields';
 import DeliveryAndReturnSummary from './summary/DeliveryAndReturnSummary';
+import AcceptQuoteStepInfo from './AcceptQuoteStepInfo';
+import NoDeliveryInfoPanel from '../common/NoDeliveryInfoPanel';
 
 interface LoadedDeliveryAndReturn {
   step: DeliveryAndReturnStep;
@@ -54,27 +55,6 @@ const DeliveryAndReturn = (props: Readonly<DeliveryAndReturnProps>) => {
       <br />
       Contact your NMI test officer for further details.
     </p>
-  );
-
-  const renderNoDeliveryInfoPanel = () => (
-    <Alert
-      variant='basic'
-      role='status'
-      aria-live='off'
-      className='d-flex mb-4'
-    >
-      <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
-        <div className='-bgCircle mb-3 me-3'>
-          <i className='icon-warning text-primary' aria-hidden='true' />
-        </div>
-      </div>
-      <div>
-        <p className='mb-0 visually-hidden'>
-          <strong>Important information</strong>
-        </p>
-        {renderNoDeliveryInfoMsg()}
-      </div>
-    </Alert>
   );
 
   // The fields are hidden when the step's own load failed; the shell must not
@@ -137,49 +117,28 @@ const DeliveryAndReturn = (props: Readonly<DeliveryAndReturnProps>) => {
 
   return (
     <>
-      {isLoading && (
-        <BlockUISpinner>
-          <p>Loading...</p>
-        </BlockUISpinner>
-      )}
-      {isSummary ? null : (
-        <Alert
-          variant='info'
-          data-testid='info-summary'
-          role='status'
-          aria-live='polite'
-          className='d-flex mb-4'
-        >
-          <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
-            <div className='bgCircle mb-3 me-3'>
-              <i className='icon-info' aria-hidden='true' />
-            </div>
-          </div>
-          <div>
-            <strong>Important information</strong>
-            {acceptQuotePreInfo?.receiptAndDispatchNA ? (
-              renderNoDeliveryInfoMsg()
-            ) : (
-              <>
-                <p>
-                  Delays in shipping instruments/artefacts to NMI may impact our
-                  service time frames. Please allow extra time for shipping to
-                  us.
-                </p>
-                <p>
-                  Instruments/artefacts not clearly labelled with the Quotation
-                  ID may experience additional delays for calibration.
-                </p>
-                <p>
-                  <strong>Note:</strong> The client is responsible for all costs
-                  associated with delivery to NMI and all arrangements and costs
-                  associated with return.
-                </p>
-              </>
-            )}
-          </div>
-        </Alert>
-      )}
+      <AcceptQuoteStepInfo isLoading={isLoading} showInfo={!isSummary}>
+        <strong>Important information</strong>
+        {acceptQuotePreInfo?.receiptAndDispatchNA ? (
+          renderNoDeliveryInfoMsg()
+        ) : (
+          <>
+            <p>
+              Delays in shipping instruments/artefacts to NMI may impact our
+              service time frames. Please allow extra time for shipping to us.
+            </p>
+            <p>
+              Instruments/artefacts not clearly labelled with the Quotation ID
+              may experience additional delays for calibration.
+            </p>
+            <p>
+              <strong>Note:</strong> The client is responsible for all costs
+              associated with delivery to NMI and all arrangements and costs
+              associated with return.
+            </p>
+          </>
+        )}
+      </AcceptQuoteStepInfo>
       {loadFailed && (
         <Alert variant='danger' role='alert' className='mb-4'>
           We could not load your delivery and return details. Please refresh the
@@ -221,7 +180,9 @@ const DeliveryAndReturn = (props: Readonly<DeliveryAndReturnProps>) => {
       )}
       {acceptQuotePreInfo?.receiptAndDispatchNA && isSummary && (
         <Row className='mb-4'>
-          <Col md={12}>{renderNoDeliveryInfoPanel()}</Col>
+          <Col md={12}>
+            <NoDeliveryInfoPanel variant='basic' />
+          </Col>
         </Row>
       )}
     </>

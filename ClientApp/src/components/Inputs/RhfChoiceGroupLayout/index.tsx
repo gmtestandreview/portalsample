@@ -4,6 +4,12 @@ import Col from 'react-bootstrap/Col';
 import type { ReactNode } from 'react';
 import Details from '../../forms/Details';
 import { omitUndefined } from '../../../utils/omitUndefined';
+import type { RhfFieldA11yResult } from '../useRhfFieldA11y';
+
+type ChoiceGroupA11y = Pick<
+  RhfFieldA11yResult,
+  'describedBy' | 'helpId' | 'validationMessageId' | 'errorMessage'
+>;
 
 interface RhfChoiceGroupLayoutProps<T> {
   name: string;
@@ -11,10 +17,7 @@ interface RhfChoiceGroupLayoutProps<T> {
   legendId: string;
   legendClassName?: string | undefined;
   role?: 'radiogroup' | undefined;
-  describedBy?: string | undefined;
-  helpId?: string | undefined;
-  validationMessageId: string;
-  errorMessage?: string | undefined;
+  fieldA11y: ChoiceGroupA11y;
   inlineHelp?: ReactNode;
   inlineHelpTitle?: ReactNode;
   containerClassName: string;
@@ -33,10 +36,7 @@ const RhfChoiceGroupLayout = <T,>(
     legendId,
     legendClassName,
     role,
-    describedBy,
-    helpId,
-    validationMessageId,
-    errorMessage,
+    fieldA11y,
     inlineHelp,
     inlineHelpTitle,
     containerClassName,
@@ -50,8 +50,8 @@ const RhfChoiceGroupLayout = <T,>(
     <fieldset
       data-testid={`fs-${legendId}`}
       role={role}
-      aria-describedby={describedBy}
-      aria-invalid={errorMessage ? true : undefined}
+      aria-describedby={fieldA11y.describedBy}
+      aria-invalid={fieldA11y.errorMessage ? true : undefined}
     >
       <legend id={legendId} className={legendClassName}>
         {legend}
@@ -62,13 +62,13 @@ const RhfChoiceGroupLayout = <T,>(
         tabIndex={-1}
       >
         {inlineHelp && !inlineHelpTitle ? (
-          <Form.Text as='p' id={helpId} className='contextual-help'>
+          <Form.Text as='p' id={fieldA11y.helpId} className='contextual-help'>
             {inlineHelp}
           </Form.Text>
         ) : null}
         {inlineHelp && inlineHelpTitle ? (
           <Details
-            {...omitUndefined({ id: helpId })}
+            {...omitUndefined({ id: fieldA11y.helpId })}
             title={inlineHelpTitle}
             inlineHelp={inlineHelp}
           />
@@ -84,13 +84,13 @@ const RhfChoiceGroupLayout = <T,>(
             <div key={optionKey(option)}>{renderOption(option, index)}</div>
           ))
         )}
-        {errorMessage ? (
+        {fieldA11y.errorMessage ? (
           <Form.Control.Feedback
             type='invalid'
-            id={validationMessageId}
+            id={fieldA11y.validationMessageId}
             className='form-validation-message'
           >
-            {errorMessage}
+            {fieldA11y.errorMessage}
           </Form.Control.Feedback>
         ) : null}
       </Form.Group>

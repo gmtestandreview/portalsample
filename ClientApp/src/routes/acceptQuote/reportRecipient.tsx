@@ -1,5 +1,4 @@
 import { useMsal } from '@azure/msal-react';
-import { Alert } from 'react-bootstrap';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReportRecipientProps } from './types';
 import { AcceptQuoteClient } from '../../api/web-api-client';
@@ -11,8 +10,8 @@ import { useAccountState } from '../../authentication/hooks';
 import ReportRecipientFormFields from './reportRecipientFormFields';
 import AppLogger from '../../instrumentation/AppLogger';
 import { silentRequestFor } from '../../authentication/silentRequest';
-import BlockUISpinner from '../../components/BlockUISpinner';
 import ReportRecipientSummary from './summary/ReportRecipientSummary';
+import AcceptQuoteStepInfo from './AcceptQuoteStepInfo';
 
 type ReportRecipientLoadResult =
   | { kind: 'loaded'; step: ReportRecipientStep }
@@ -91,39 +90,18 @@ const ReportRecipient = (props: Readonly<ReportRecipientProps>) => {
 
   return (
     <>
-      {isLoading && (
-        <BlockUISpinner>
-          <p>Loading...</p>
-        </BlockUISpinner>
-      )}
-      {isSummary ? null : (
-        <Alert
-          variant='info'
-          data-testid='info-summary'
-          role='status'
-          aria-live='polite'
-          className='d-flex mb-4'
-        >
-          <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
-            <div className='bgCircle mb-3 me-3'>
-              <i className='icon-info' aria-hidden='true' />
-            </div>
-          </div>
-          <div>
-            <strong>Important information</strong>
-            <p>
-              You may nominate an organisation for the report by filling out the
-              details below.
-            </p>
-            <p>
-              <strong>Note:</strong> The Measurement report will be addressed to
-              the organisation provided below. The report will be made available
-              only through the Portal and to the organisation submitting the
-              request.
-            </p>
-          </div>
-        </Alert>
-      )}
+      <AcceptQuoteStepInfo isLoading={isLoading} showInfo={!isSummary}>
+        <strong>Important information</strong>
+        <p>
+          You may nominate an organisation for the report by filling out the
+          details below.
+        </p>
+        <p>
+          <strong>Note:</strong> The Measurement report will be addressed to the
+          organisation provided below. The report will be made available only
+          through the Portal and to the organisation submitting the request.
+        </p>
+      </AcceptQuoteStepInfo>
       {!isSummary && (
         <ReportRecipientFormFields
           streetAddress={streetAddress}

@@ -2,7 +2,7 @@ import type { FieldErrors, FieldValues, Resolver } from 'react-hook-form';
 import type { ValidationError } from 'yup';
 import { getIn, setIn } from './formPath';
 import type { ValidationSchema } from './types';
-import { getInnerErrors } from './utils';
+import { getInnerErrors, validateYupSchema } from './utils';
 
 type SaveAwareFieldValues = FieldValues & { saveAndExit?: boolean };
 
@@ -47,21 +47,14 @@ export function createSaveAwareYupResolver<
   return async (values) => {
     const schema = values.saveAndExit === true ? softSchema : hardSchema;
 
-    if (!schema) {
+    const validationError = await validateYupSchema(schema, values);
+    if (!validationError) {
       return { values, errors: {} };
     }
 
-    try {
-      await schema.validate(values, { abortEarly: false, context: values });
-      return { values, errors: {} };
-    } catch (error) {
-      if ((error as Error).name !== 'ValidationError') {
-        throw error;
-      }
-      return {
-        values: {},
-        errors: yupErrorToFieldErrors<TFieldValues>(error as ValidationError),
-      };
-    }
+    return {
+      values: {},
+      errors: yupErrorToFieldErrors<TFieldValues>(validationError),
+    };
   };
 }

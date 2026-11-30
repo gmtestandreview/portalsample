@@ -1,14 +1,13 @@
 import { useMsal } from '@azure/msal-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert } from 'react-bootstrap';
 import { AcceptQuoteClient } from '../../api/web-api-client';
 import type { AcceptQuotePreInfoDto } from '../../api/web-api-client';
 import type { PaymentDetailsProps } from './types';
 import { silentRequestFor } from '../../authentication/silentRequest';
-import BlockUISpinner from '../../components/BlockUISpinner';
 import AppLogger from '../../instrumentation/AppLogger';
 import PaymentDetailsFormFields from './paymentDetailsFormFields';
 import PaymentDetailsSummary from './summary/PaymentDetailsSummary';
+import AcceptQuoteStepInfo from './AcceptQuoteStepInfo';
 
 type PaymentDetailsLoadResult =
   | { kind: 'loaded'; preInfo: AcceptQuotePreInfoDto | undefined }
@@ -71,52 +70,35 @@ const PaymentDetails = (props: Readonly<PaymentDetailsProps>) => {
 
   return (
     <>
-      {isLoading && !isSummary && (
-        <BlockUISpinner>
-          <p>Loading...</p>
-        </BlockUISpinner>
-      )}
-      {isSummary ? null : (
-        <Alert
-          variant='info'
-          data-testid='info-summary'
-          role='status'
-          aria-live='polite'
-          className='d-flex mb-4'
-        >
-          <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
-            <div className='bgCircle mb-3 me-3'>
-              <i className='icon-info' aria-hidden='true' />
-            </div>
-          </div>
-          <div>
-            <p className='mb-0'>
-              <strong>Important information</strong>
-            </p>
-            <p>
-              A payment reference number will be provided on the invoice with
-              payment details.
-            </p>
-            {acceptQuotePreInfo?.paymentTerms !== 'Prepaid' && (
-              <p>
-                <strong>
-                  Invoices must be paid within 30 days of NMI invoice date.
-                </strong>{' '}
-                Clients not meeting this condition may have this option
-                withdrawn on future occasions.
-              </p>
-            )}
-            {acceptQuotePreInfo?.paymentTerms === 'Prepaid' && (
-              <p>
-                <strong>Prepayment required</strong> - An invoice will be
-                forwarded following the receipt of this accepted quotation.
-                Payment of the invoice is required and calibration may only
-                commence once payment has been received.
-              </p>
-            )}
-          </div>
-        </Alert>
-      )}
+      <AcceptQuoteStepInfo
+        isLoading={isLoading && !isSummary}
+        showInfo={!isSummary}
+      >
+        <p className='mb-0'>
+          <strong>Important information</strong>
+        </p>
+        <p>
+          A payment reference number will be provided on the invoice with
+          payment details.
+        </p>
+        {acceptQuotePreInfo?.paymentTerms !== 'Prepaid' && (
+          <p>
+            <strong>
+              Invoices must be paid within 30 days of NMI invoice date.
+            </strong>{' '}
+            Clients not meeting this condition may have this option withdrawn on
+            future occasions.
+          </p>
+        )}
+        {acceptQuotePreInfo?.paymentTerms === 'Prepaid' && (
+          <p>
+            <strong>Prepayment required</strong> - An invoice will be forwarded
+            following the receipt of this accepted quotation. Payment of the
+            invoice is required and calibration may only commence once payment
+            has been received.
+          </p>
+        )}
+      </AcceptQuoteStepInfo>
       {isSummary ? (
         <PaymentDetailsSummary
           values={props.summaryValues ?? {}}

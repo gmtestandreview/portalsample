@@ -29,6 +29,12 @@ const RhfCheckboxGroup = <T,>(props: Readonly<RhfCheckboxGroupProps<T>>) => {
     className = '', // default props
   } = props;
 
+  const fieldA11y = useRhfFieldA11y({
+    name,
+    id,
+    inlineHelp,
+    supressFieldLevelMessages,
+  });
   const {
     fieldValue,
     fieldRef,
@@ -36,11 +42,7 @@ const RhfCheckboxGroup = <T,>(props: Readonly<RhfCheckboxGroupProps<T>>) => {
     onFieldChange,
     onFieldBlur,
     controlId: legendId,
-    helpId,
-    validationMessageId,
-    errorMessage,
-    describedBy,
-  } = useRhfFieldA11y({ name, id, inlineHelp, supressFieldLevelMessages });
+  } = fieldA11y;
 
   if (isSummary) {
     return null;
@@ -100,10 +102,7 @@ const RhfCheckboxGroup = <T,>(props: Readonly<RhfCheckboxGroupProps<T>>) => {
       legend={legend}
       legendId={legendId}
       legendClassName={legendClassName}
-      describedBy={describedBy}
-      helpId={helpId}
-      validationMessageId={validationMessageId}
-      errorMessage={errorMessage}
+      fieldA11y={fieldA11y}
       inlineHelp={inlineHelp}
       inlineHelpTitle={inlineHelpTitle}
       containerClassName={containerClassName}

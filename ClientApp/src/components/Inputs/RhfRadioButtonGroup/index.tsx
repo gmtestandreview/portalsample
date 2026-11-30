@@ -29,6 +29,7 @@ const RhfRadioButtonGroup = <T,>(
     rules,
   } = props;
 
+  const fieldA11y = useRhfFieldA11y({ name, id, inlineHelp, rules });
   const {
     fieldValue,
     fieldRef,
@@ -36,11 +37,7 @@ const RhfRadioButtonGroup = <T,>(
     onFieldChange,
     onFieldBlur,
     controlId: baseId,
-    helpId,
-    validationMessageId,
-    errorMessage,
-    describedBy,
-  } = useRhfFieldA11y({ name, id, inlineHelp, rules });
+  } = fieldA11y;
 
   if (isSummary) {
     if (!fieldValue) return null;
@@ -110,10 +107,7 @@ const RhfRadioButtonGroup = <T,>(
       legend={legend}
       legendId={baseId}
       role='radiogroup'
-      describedBy={describedBy}
-      helpId={helpId}
-      validationMessageId={validationMessageId}
-      errorMessage={errorMessage}
+      fieldA11y={fieldA11y}
       inlineHelp={inlineHelp}
       inlineHelpTitle={inlineHelpTitle}
       containerClassName={containerClassName}

@@ -3,7 +3,7 @@ import { Container } from 'react-bootstrap';
 const SiteLaunchMessage = () => (
   <p className='mb-0 p-2 small text-black'>
     <span className='me-2 badge rounded-pill text-white bg-info'>
-      <span className='visually-hidden'>NMI Services portal</span> Feedback
+      <span className='visually-hidden'>NMI Services portal</span> Feedback{' '}
       <span className='visually-hidden'>:</span>
     </span>
     {'Fill in this '}

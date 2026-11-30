@@ -1,14 +1,14 @@
-import { Col, Row, Container, Alert } from 'react-bootstrap';
+import { Col, Row, Alert } from 'react-bootstrap';
 import InTextLink from '../../components/InTextLink';
 import type { RequestForQuoteDetails } from '../../api/web-api-client';
-import {
-  getDashboardNotification,
-  clearDashboardNotification,
-} from '../../storage/notification';
-import NotificationMessage from '../../components/Alert/NotificationMessage';
 import ExternalLinkIcon from '../../components/Icons/ExternalLinkIcon';
 import { formatDateToString } from '../../utils';
+import RequestDetailRow from '../common/RequestDetailRow';
 import { openInternalRouteInNewTab } from '../common/openWindow';
+import {
+  setNotification,
+  showDashboardMessage,
+} from '../dashboard/dashboardShared';
 
 /** Displays the details and actions for a measurement report. */
 const ReportDetails = (
@@ -18,18 +18,6 @@ const ReportDetails = (
   }>,
 ) => {
   const { reportData, fileError } = props;
-  const setNotification = () => {
-    const dashboardNotification = getDashboardNotification();
-    return dashboardNotification ? (
-      <NotificationMessage
-        id='notif-message-1'
-        canClose
-        onClose={clearDashboardNotification}
-        {...dashboardNotification}
-      />
-    ) : null;
-  };
-
   const showQuoteRequest = () => {
     if (reportData?.quoteRequestIdNum) {
       openInternalRouteInNewTab(
@@ -37,18 +25,6 @@ const ReportDetails = (
       );
     }
   };
-  const showDashboardMessage = (message: React.JSX.Element | null) => (
-    <>
-      {message && (
-        <Container>
-          <Row>
-            <Col>{message}</Col>
-          </Row>
-        </Container>
-      )}
-    </>
-  );
-
   const dashMessage = () => {
     const dashboardMessage = setNotification();
     return showDashboardMessage(dashboardMessage);
@@ -175,51 +151,32 @@ const ReportDetails = (
             are accurate, if any discrepancies are found, the NMI test officer
             listed below can be contacted for assistance.
           </p>
-          <Row>
-            <Col xs={12} md={5} lg={4} xl={3}>
-              <div className='mb-0'>Instrument/artefact examined:</div>
-            </Col>
-            <Col xs={12} md={7} lg={8} xl={9}>
-              <p className='mb-0 text-break'>
-                {!!reportData?.instrumentArtefactToBeCalibrated &&
-                  reportData.instrumentArtefactToBeCalibrated}
-              </p>
-            </Col>
-          </Row>
-          <Row>
-            <Col xs={12} md={5} lg={4} xl={3}>
-              <div className='text-nowrap mb-0'>Services offered:</div>
-            </Col>
-            <Col xs={12} md={7} lg={8} xl={9}>
-              <p className='mb-0 text-break'>
-                {!!reportData?.servicesOffered && reportData.servicesOffered}
-              </p>
-            </Col>
-          </Row>
-          <Row>
-            <Col xs={12} md={5} lg={4} xl={3}>
-              <div className='text-nowrap mb-0'>
-                Measurement report offered:
-              </div>
-            </Col>
-            <Col xs={12} md={7} lg={8} xl={9}>
-              <p className='mb-0 text-break'>
-                {!!reportData?.measurementReportCertificateRequired &&
-                  reportData.measurementReportCertificateRequired}
-              </p>
-            </Col>
-          </Row>
-          <Row className='mb-3'>
-            <Col xs={12} md={5} lg={4} xl={3}>
-              <div className='text-nowrap mb-0'>Special conditions:</div>
-            </Col>
-            <Col xs={12} md={7} lg={8} xl={9}>
-              <p className='mb-0 text-break'>
-                {!!reportData?.specialConditions &&
-                  reportData.specialConditions}
-              </p>
-            </Col>
-          </Row>
+          <RequestDetailRow
+            label='Instrument/artefact examined:'
+            value={
+              !!reportData?.instrumentArtefactToBeCalibrated &&
+              reportData.instrumentArtefactToBeCalibrated
+            }
+          />
+          <RequestDetailRow
+            label='Services offered:'
+            labelClassName='text-nowrap mb-0'
+            value={!!reportData?.servicesOffered && reportData.servicesOffered}
+          />
+          <RequestDetailRow
+            label='Measurement report offered:'
+            labelClassName='text-nowrap mb-0'
+            value={
+              reportData?.measurementReportCertificateRequired &&
+              reportData.measurementReportCertificateRequired
+            }
+          />
+          <RequestDetailRow
+            label='Special conditions:'
+            labelClassName='text-nowrap mb-0'
+            rowClassName='mb-3'
+            value={!!reportData?.specialConditions && reportData.specialConditions}
+          />
         </Col>
       </Row>
       <Row className='mb-3'>

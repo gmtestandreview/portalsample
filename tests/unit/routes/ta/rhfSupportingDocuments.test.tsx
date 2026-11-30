@@ -209,7 +209,7 @@ const renderDocs = async ({
   values = defaultValues,
 }: RenderOptions = {}) => {
   const SupportingDocuments = (
-    await import('../../../../ClientApp/src/routes/ta/rhfSupportingDocuments')
+    await import('../../../../ClientApp/src/routes/ta/supportingDocuments')
   ).default;
 
   const componentProps = {

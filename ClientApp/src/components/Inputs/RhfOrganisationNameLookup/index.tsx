@@ -1,12 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import type { OrgNameOption } from '../../../api/web-api-client';
 import { getFilteredSuggestions } from './suggestionUtils';
 import type { AutoSuggestOption } from '../RhfAutoSuggest/types';
-import RhfAutoSuggestContainer from '../RhfAutoSuggest/RhfAutoSuggestContainer';
-import { omitUndefined } from '../../../utils/omitUndefined';
-import useDebounce from '../../Utilities/useDebounce';
+import {
+  renderLookupHelp,
+  renderRhfAutoSuggestField,
+} from '../RhfAutoSuggest/renderRhfAutoSuggestField';
+import { useDebouncedLookupState } from '../RhfAutoSuggest/useDebouncedLookupState';
 
 export interface OrganisationNameLookupProps {
   id?: string;
@@ -49,15 +51,13 @@ const RhfOrganisationNameLookup = (
     name: parentName ?? name,
   }) as string | undefined;
 
-  const [searchTerm, setSearchTerm] = useState(value ?? '');
-  const [previousValue, setPreviousValue] = useState(value);
-  if (value !== previousValue) {
-    setPreviousValue(value);
-    setSearchTerm(value ?? '');
-  }
-
-  const debouncedTerm = useDebounce(searchTerm, 300);
-  const [dismissedTerm, setDismissedTerm] = useState<string>();
+  const {
+    searchTerm,
+    setSearchTerm,
+    debouncedTerm,
+    dismissedTerm,
+    setDismissedTerm,
+  } = useDebouncedLookupState(value);
 
   const suggestions = useMemo<AutoSuggestOption<string>[]>(() => {
     if (
@@ -116,38 +116,20 @@ const RhfOrganisationNameLookup = (
     setDismissedTerm(searchTerm);
   };
 
-  const help = inlineHelpTitle ? (
-    <>
-      <strong>{inlineHelpTitle}</strong>
-      {inlineHelp ? <> {inlineHelp}</> : null}
-    </>
-  ) : (
-    inlineHelp
-  );
+  const help = renderLookupHelp(inlineHelpTitle, inlineHelp);
 
-  return (
-    <fieldset className='d-block' aria-live='polite' role='group'>
-      <legend className='visually-hidden'>
-        {'Enter or find a '}
-        {label ?? 'Organisation name'}
-      </legend>
-      <RhfAutoSuggestContainer<string>
-        name={name}
-        label={label ?? 'Organisation name'}
-        options={suggestions}
-        searchTerm={searchTerm}
-        onSearchTermChange={onSearchTermChange}
-        onSelectedOption={onSelectedOption}
-        onCancel={onCancel}
-        touchOnChange={false}
-        {...omitUndefined({
-          id,
-          inlineHelp: help,
-          placeholder,
-        })}
-      />
-    </fieldset>
-  );
+  return renderRhfAutoSuggestField<string>({
+    id,
+    name,
+    label: label ?? 'Organisation name',
+    options: suggestions,
+    searchTerm,
+    onSearchTermChange,
+    onSelectedOption,
+    onCancel,
+    inlineHelp: help,
+    placeholder,
+  });
 };
 
 export default RhfOrganisationNameLookup;

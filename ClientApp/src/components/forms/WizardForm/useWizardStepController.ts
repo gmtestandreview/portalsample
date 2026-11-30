@@ -194,6 +194,27 @@ export const useWizardStepController = <T extends FormValues>(
       ? navigate(`${baseUrl}${step.props.location}`, { replace: true })
       : navigate(`${url}${step.props.location}`);
 
+  const handleUpdateError = (error: unknown, message: string) => {
+    AppLogger.error(message, error as Error, {
+      stepIndex: currentStepIndex,
+    });
+    const saveServerError = error as ProblemDetails;
+    AppLogger.trace(message, SeverityLevel.Error, {
+      stepIndex: currentStepIndex,
+      problemDetails: {
+        status: saveServerError.status,
+        title: saveServerError.title,
+      },
+    });
+    setErrorState(
+      resolveErrorState(
+        error,
+        getRedirectionLocationOnErrorRef.current,
+        ErrorType.Update,
+      ),
+    );
+  };
+
   const submitStep = async (values: T) => {
     if (onSaveAndNext) {
       abortSignal();
@@ -220,24 +241,7 @@ export const useWizardStepController = <T extends FormValues>(
           void navigate(locationOnCompletion);
         }
       } catch (error) {
-        AppLogger.error('Could not submit form step.', error as Error, {
-          stepIndex: currentStepIndex,
-        });
-        const saveServerError = error as ProblemDetails;
-        AppLogger.trace('Could not submit form step.', SeverityLevel.Error, {
-          stepIndex: currentStepIndex,
-          problemDetails: {
-            status: saveServerError.status,
-            title: saveServerError.title,
-          },
-        });
-        setErrorState(
-          resolveErrorState(
-            error,
-            getRedirectionLocationOnErrorRef.current,
-            ErrorType.Update,
-          ),
-        );
+        handleUpdateError(error, 'Could not submit form step.');
       }
     }
   };
@@ -251,25 +255,7 @@ export const useWizardStepController = <T extends FormValues>(
         await onSaveAndExit(values, isDirty, controllerRef.current?.signal);
         void navigate(orIfEmpty(locationAfterExit, '/'));
       } catch (error) {
-        const err = error as Error;
-        AppLogger.error('Could not save form step.', err, {
-          stepIndex: currentStepIndex,
-        });
-        const saveServerError = error as ProblemDetails;
-        AppLogger.trace('Could not save form step.', SeverityLevel.Error, {
-          stepIndex: currentStepIndex,
-          problemDetails: {
-            status: saveServerError.status,
-            title: saveServerError.title,
-          },
-        });
-        setErrorState(
-          resolveErrorState(
-            error,
-            getRedirectionLocationOnErrorRef.current,
-            ErrorType.Update,
-          ),
-        );
+        handleUpdateError(error, 'Could not save form step.');
       }
     } else {
       void navigate(orIfEmpty(locationAfterExit, '/'));
