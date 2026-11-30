@@ -9,10 +9,7 @@ import {
 } from 'react-aria-components/ComboBox';
 import { Group } from 'react-aria-components/Group';
 import AutoSuggestOptions from './AutoSuggestOptions';
-import type {
-  AutoSuggestOption,
-  AutoSuggestContainerProps,
-} from './types';
+import type { AutoSuggestOption, AutoSuggestContainerProps } from './types';
 import { omitUndefined } from '../../../utils/omitUndefined';
 import { useRhfFieldA11y } from '../useRhfFieldA11y';
 

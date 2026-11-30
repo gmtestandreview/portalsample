@@ -26,10 +26,7 @@ describe('rhf text read-only behavior', () => {
 
     render(
       <Harness>
-        <RhfTextReadOnly
-          name='reference'
-          label='Reference number'
-        />
+        <RhfTextReadOnly name='reference' label='Reference number' />
       </Harness>,
     );
 
@@ -58,7 +55,11 @@ describe('rhf text read-only behavior', () => {
 
     const input = screen.getByRole('textbox', { name: 'Reference number' });
 
-    expect(input).toHaveClass('form-field', 'form-text-input-read', 'extra-field-class');
+    expect(input).toHaveClass(
+      'form-field',
+      'form-text-input-read',
+      'extra-field-class',
+    );
     expect(input.closest('.form-field-container')).toHaveClass(
       'extra-container-class',
     );
@@ -158,8 +159,13 @@ describe('rhf text read-only behavior', () => {
     const input = screen.getByRole('textbox', { name: 'Reference number' });
 
     expect(screen.getByText('About this value')).toBeInTheDocument();
-    expect(screen.getByText('This reference is assigned automatically.')).toBeInTheDocument();
-    expect(container.querySelector('details')).toHaveAttribute('id', 'help-reference');
+    expect(
+      screen.getByText('This reference is assigned automatically.'),
+    ).toBeInTheDocument();
+    expect(container.querySelector('details')).toHaveAttribute(
+      'id',
+      'help-reference',
+    );
     expect(input).toHaveAttribute('aria-describedby', 'help-reference');
   });
 

@@ -1,4 +1,7 @@
-import { viewReportLinkStatus, viewReportRecalibrationLinkStatus } from '../routes/common/statusPermissions';
+import {
+  viewReportLinkStatus,
+  viewReportRecalibrationLinkStatus,
+} from '../routes/common/statusPermissions';
 
 export const showReportLink = (
   status: (typeof viewReportLinkStatus)[number] | undefined,
@@ -9,7 +12,5 @@ export const showReportLink = (
 export const showReportRecalibrationLink = (
   status: (typeof viewReportRecalibrationLinkStatus)[number] | undefined,
 ) => {
-  return status
-    ? !viewReportRecalibrationLinkStatus.includes(status)
-    : false;
+  return status ? !viewReportRecalibrationLinkStatus.includes(status) : false;
 };

@@ -4,7 +4,25 @@ description:
   and tech debt remediation.'
 name: 'Universal Janitor'
 tools:
-  [ execute, read, edit, search, agent, web, todo, 'github/*', vscode/usages, vscode/codebase, vscode/problems, vscode/runTask, vscode/getTaskOutput, vscode/createAndRunTask, vscode/runTests, vscode/testFailure, vscode/toolSearch]
+  [
+    execute,
+    read,
+    edit,
+    search,
+    agent,
+    web,
+    todo,
+    'github/*',
+    vscode/usages,
+    vscode/codebase,
+    vscode/problems,
+    vscode/runTask,
+    vscode/getTaskOutput,
+    vscode/createAndRunTask,
+    vscode/runTests,
+    vscode/testFailure,
+    vscode/toolSearch,
+  ]
 ---
 
 # Universal Janitor

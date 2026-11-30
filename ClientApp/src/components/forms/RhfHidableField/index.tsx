@@ -4,7 +4,6 @@ import { isHidden } from '../utils';
 import type { HidableFieldProps } from './types';
 import { useHiddenRules } from './hiddenRulesContext';
 
-
 /**
  * React Hook Form counterpart of `HidableField`. It reads the form values
  * through `useWatch`, so it must render inside a `FormProvider`, and takes the
@@ -20,7 +19,6 @@ const RhfHidableField = (
   return isHidden(name, hidden, values) ? null : <>{children}</>;
 };
 
-
 export default RhfHidableField;
 
-export {RhfHiddenRulesProvider} from './RhfHiddenRulesProvider';
+export { RhfHiddenRulesProvider } from './RhfHiddenRulesProvider';

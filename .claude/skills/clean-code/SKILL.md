@@ -5,7 +5,7 @@ description: >
   code, especially for naming, function and module design, duplication,
   complexity, comments, and implementation scope.
 metadata:
-  version: "2.1"
+  version: '2.1'
 ---
 
 # Clean Code
@@ -20,10 +20,10 @@ conventions first; apply these defaults where they fit.
 - Prefer straightforward code over speculative abstractions, unused options, or
   premature generalization.
 - Keep each function and module focused. Split code when doing so clarifies
-  responsibilities, isolates change, or makes behavior easier to verify; do
-  not enforce arbitrary line or argument limits.
-- Reuse established project patterns. Avoid duplication when the shared
-  behavior is stable and an abstraction makes future changes clearer.
+  responsibilities, isolates change, or makes behavior easier to verify; do not
+  enforce arbitrary line or argument limits.
+- Reuse established project patterns. Avoid duplication when the shared behavior
+  is stable and an abstraction makes future changes clearer.
 - Preserve existing behavior unless the task calls for changing it.
 - Make side effects and mutation explicit. Avoid unexpected changes to caller
   data or shared state.
@@ -31,8 +31,8 @@ conventions first; apply these defaults where they fit.
 ## Names and comments
 
 - Choose names that communicate purpose and follow the language and project
-  conventions. Use descriptive boolean names such as `isActive` or
-  `canEdit` when they improve clarity.
+  conventions. Use descriptive boolean names such as `isActive` or `canEdit`
+  when they improve clarity.
 - Write comments for intent, constraints, or non-obvious decisions. Remove
   comments that only restate what the code already makes clear.
 - Use named constants for values whose meaning or reuse is not obvious; keep
@@ -52,7 +52,7 @@ conventions first; apply these defaults where they fit.
 5. Review the final diff for correctness, unnecessary complexity, and missed
    dependent changes. Summarize the result and the verification actually done.
 
-Resolve uncertainty from the task, repository, and available evidence first.
-Ask the user only when an unresolved ambiguity could materially change the
-implementation; otherwise proceed with a reasonable assumption and state it
-when useful.
+Resolve uncertainty from the task, repository, and available evidence first. Ask
+the user only when an unresolved ambiguity could materially change the
+implementation; otherwise proceed with a reasonable assumption and state it when
+useful.
