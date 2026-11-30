@@ -8,14 +8,14 @@ import { Meta } from '@storybook/addon-docs/blocks';
 >
 > This is the approved contract packet for Gate 3/T4a. It records the exact
 > supported local wrapper APIs, composition, inherited-prop scope, and
-> accessibility semantics for the seven story lanes.
+> accessibility semantics for the six story lanes.
 
 ## Evidence boundary
 
 The repository Storybook MCP `docs-list` now discovers this packet as
 `documentation-t4a-component-contracts--docs` and separately discovers the
 legacy `StatusPill` entry (`components-pill`). It still does not discover local
-component entries for the seven T4 owners below. The React Aria MCP documents
+component entries for the six T4 owners below. The React Aria MCP documents
 upstream primitives; those pages are references for the underlying primitive
 contract only. They do not establish the public API of an NMI wrapper.
 
@@ -37,7 +37,7 @@ start:
 | Interaction and a11y semantics | Keyboard, focus, disabled/pending, naming, live-region, and dismissal rules as applicable |
 | Approval provenance            | Maintainer, date, and reference or review receipt                                         |
 
-The seven contracts below were approved by the user in the 2026-10-18
+The six contracts below were approved by the user in the 2026-10-18
 conversation. The source references and API details in that approval message are
 the approval evidence for this packet. This packet is not a substitute for
 runtime story-test receipts.
@@ -178,7 +178,7 @@ runtime story-test receipts.
 
 ## Approval and execution boundary
 
-The seven contract sections are approved for T4 story implementation. The packet
+The six contract sections are approved for T4 story implementation. The packet
 itself remains documentation evidence; it does not provide runtime story-test
 receipts. Each story must use only the approved API above, preserve the legacy
 IDs, and be validated through Storybook MCP discovery and native `test-run` with

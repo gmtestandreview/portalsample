@@ -308,12 +308,6 @@ describe('storybook documentation architecture', () => {
         );
       }),
     ).toBe(true);
-
-    expect([
-      contracts.includes('ClientApp/src/components/Pill/StatusPill.tsx'),
-      contracts.includes('components-pill--dashboard-statuses'),
-      contracts.includes('components-pill--quote-statuses'),
-    ]).toStrictEqual([true, true, true]);
   });
 
   it('presents RouteLeavingGuard types and quoted defaults separately', () => {

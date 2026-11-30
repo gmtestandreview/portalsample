@@ -45,7 +45,9 @@ export default defineMain({
   ],
 
   features: {
+    changeDetection: true,
     componentsManifest: true,
+    experimentalReview: true,
   },
 
   typescript: {

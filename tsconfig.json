@@ -43,7 +43,8 @@
     "rootDir": ".",
     "outDir": "./dist/client/*",
     "paths": {
-      "@/*": ["./ClientApp/src/*"]
+      "@/*": ["./ClientApp/src/*"],
+      "#.storybook/*": ["./.storybook/*"]
     },
 
     "types": [
