@@ -13,10 +13,7 @@ import type {
   FormStepStatusDto,
 } from '../../api/web-api-client';
 import { createAuthenticatedClient } from '../../authentication/authenticatedClient';
-import type {
-  WizardFormStepValues,
-  WizardStepProps,
-} from '../../components/forms/WizardForm/types';
+import type { WizardStepProps } from '../../components/forms/WizardForm/types';
 import { discardChanges } from '../common/constants';
 import type { AccountDetails } from '../../authentication/accountContext';
 import {
@@ -26,29 +23,17 @@ import {
 
 import { acceptQuoteRedirectionOnError } from './redirection';
 import { formatBannerTitle } from '../common/helperFunctions';
+import loadAcceptQuoteStepValues from './loadAcceptQuoteStepValues';
 
 const loadDeliveryAndReturn =
   (id: string, accounts: AccountInfo[], instance: IPublicClientApplication) =>
-  async (abortSignal?: AbortSignal) => {
-    if (accounts.length > 0) {
-      const client = await createAuthenticatedClient(
-        AcceptQuoteClient,
-        accounts,
-        instance,
-      );
-      const deliveryAndReturn = await client.getDeliveryAndReturn(
-        id,
-        abortSignal,
-      );
-      const wizardStepValues: WizardFormStepValues<DeliveryAndReturnStep> = {
-        stepValues: { ...deliveryAndReturn },
-      };
-
-      return wizardStepValues;
-    }
-
-    throw new Error('There was an error retrieving your details.');
-  };
+    loadAcceptQuoteStepValues(
+      id,
+      accounts,
+      instance,
+      (client, applicationId, abortSignal) =>
+        client.getDeliveryAndReturn(applicationId, abortSignal),
+    );
 
 const saveStep =
   (

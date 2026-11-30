@@ -106,7 +106,9 @@ const ApplicationDetailsStatus: React.FC<ApplicationDetailsStatusProps> = ({
           <Row>
             <Col md={12}>
               <Button
-                onClick={() => { routeToMessages(); }}
+                onClick={() => {
+                  routeToMessages();
+                }}
                 type='button'
                 className='btn btn-secondary'
                 // title={`${messageCount} unread messages`}

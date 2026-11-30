@@ -247,16 +247,14 @@ const QuoteDetails = (
           <RequestDetailRow
             label='Instrument/artefact to be calibrated:'
             value={
-              quotationData !== undefined &&
-              getMakeModelDetails(quotationData)
+              quotationData !== undefined && getMakeModelDetails(quotationData)
             }
           />
           <RequestDetailRow
             label='Services offered:'
             labelClassName='text-nowrap mb-0'
             value={
-              !!quotationData?.servicesOffered &&
-              quotationData.servicesOffered
+              !!quotationData?.servicesOffered && quotationData.servicesOffered
             }
           />
           <RequestDetailRow

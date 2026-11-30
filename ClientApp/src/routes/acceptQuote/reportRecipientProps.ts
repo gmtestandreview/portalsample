@@ -12,10 +12,7 @@ import type {
   ReportRecipientStep,
 } from '../../api/web-api-client';
 import { createAuthenticatedClient } from '../../authentication/authenticatedClient';
-import type {
-  WizardFormStepValues,
-  WizardStepProps,
-} from '../../components/forms/WizardForm/types';
+import type { WizardStepProps } from '../../components/forms/WizardForm/types';
 import {
   reportRecipientSaveValidation,
   reportRecipientSubmitValidation,
@@ -25,26 +22,17 @@ import type { DiscardProps } from '../../components/forms/types';
 import { acceptQuoteRedirectionOnError } from './redirection';
 import { formatBannerTitle } from '../common/helperFunctions';
 import AppLogger from '../../instrumentation/AppLogger';
+import loadAcceptQuoteStepValues from './loadAcceptQuoteStepValues';
 
 const loadReportRecipient =
   (id: string, accounts: AccountInfo[], instance: IPublicClientApplication) =>
-  async (abortSignal?: AbortSignal) => {
-    if (accounts.length > 0) {
-      const client = await createAuthenticatedClient(
-        AcceptQuoteClient,
-        accounts,
-        instance,
-      );
-      const reportRecipient = await client.getReportRecipient(id, abortSignal);
-      const wizardStepValues: WizardFormStepValues<ReportRecipientStep> = {
-        stepValues: { ...reportRecipient },
-      };
-
-      return wizardStepValues;
-    }
-
-    throw new Error('There was an error retrieving your details.');
-  };
+    loadAcceptQuoteStepValues(
+      id,
+      accounts,
+      instance,
+      (client, applicationId, abortSignal) =>
+        client.getReportRecipient(applicationId, abortSignal),
+    );
 
 const saveStep =
   (

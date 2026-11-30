@@ -30,25 +30,17 @@ import {
 } from './validation';
 import { formatBannerTitle } from '../common/helperFunctions';
 import SessionStorageCache from '../../storage/sessionStorageCache';
+import loadAcceptQuoteStepValues from './loadAcceptQuoteStepValues';
 
 const loadSummary =
   (id: string, accounts: AccountInfo[], instance: IPublicClientApplication) =>
-  async (abortSignal?: AbortSignal) => {
-    if (accounts.length > 0) {
-      const client = await createAuthenticatedClient(
-        AcceptQuoteClient,
-        accounts,
-        instance,
-      );
-      const summaryStep = await client.getSummaryAndAccept(id, abortSignal);
-      const wizardStepValues: WizardFormStepValues<SummaryAndAcceptStep> = {
-        stepValues: { ...summaryStep },
-      };
-      return wizardStepValues;
-    }
-
-    throw new Error('There was an error retrieving your details.');
-  };
+    loadAcceptQuoteStepValues(
+      id,
+      accounts,
+      instance,
+      (client, applicationId, abortSignal) =>
+        client.getSummaryAndAccept(applicationId, abortSignal),
+    );
 
 const saveStep =
   (

@@ -245,8 +245,8 @@ const OimlWarningPanel = () => (
     </div>
     <div>
       <p className='mb-3'>
-        <strong>{'Warning:'}</strong>{' '}OIML certificates apply only to
-        specific instrument types:
+        <strong>{'Warning:'}</strong> OIML certificates apply only to specific
+        instrument types:
       </p>
       <ul>
         <li>Continuous totalising automatic weighing instruments</li>

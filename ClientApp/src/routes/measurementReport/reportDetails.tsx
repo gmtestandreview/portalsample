@@ -175,7 +175,9 @@ const ReportDetails = (
             label='Special conditions:'
             labelClassName='text-nowrap mb-0'
             rowClassName='mb-3'
-            value={!!reportData?.specialConditions && reportData.specialConditions}
+            value={
+              !!reportData?.specialConditions && reportData.specialConditions
+            }
           />
         </Col>
       </Row>
