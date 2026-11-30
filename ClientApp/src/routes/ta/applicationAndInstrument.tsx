@@ -19,7 +19,7 @@ import {
   otherApprovalSubOptions,
   variationSubOptions,
 } from './applicationOptions';
-import type { SelectInputOption } from '../../components/Inputs/SelectInput/types';
+import type { SelectInputOption } from '../../components/Inputs/RhfSelectInput/types';
 import RhfCheckboxGroup from '../../components/Inputs/RhfCheckboxGroup';
 import AppLogger from '../../instrumentation/AppLogger';
 import RhfCertificateNumberLookup from '../../components/Inputs/RhfCertificateNumberLookup';

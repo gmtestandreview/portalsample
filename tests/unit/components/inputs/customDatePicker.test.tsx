@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
-import CustomDatePicker from '@/components/Inputs/DatePicker/CustomDatePicker';
+import CustomDatePicker from '@/components/Inputs/RhfDatePicker/CustomDatePicker';
 
 const mockDate = new Date('2026-05-18T00:00:00.000Z');
 
@@ -58,7 +58,7 @@ const expectDatePickerOffsetsAfterReopen = (nextDate: Date) => {
 };
 
 vi.mock(
-  import('@/components/Inputs/DatePicker/CustomDateInput'),
+  import('@/components/Inputs/RhfDatePicker/CustomDateInput'),
   (() =>
     ({
       default: ({

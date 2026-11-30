@@ -1,9 +1,5 @@
-import Row from 'react-bootstrap/Row';
-import Form from 'react-bootstrap/Form';
-import Col from 'react-bootstrap/Col';
-import Details from '../../forms/Details';
-import { omitUndefined } from '../../../utils/omitUndefined';
 import { useRhfFieldA11y } from '../useRhfFieldA11y';
+import RhfChoiceGroupLayout from '../RhfChoiceGroupLayout';
 import type { RhfCheckboxGroupProps, RhfCheckboxOption } from './types';
 
 /**
@@ -73,6 +69,9 @@ const RhfCheckboxGroup = <T,>(props: Readonly<RhfCheckboxGroupProps<T>>) => {
             value={String(option.value)}
             checked={selected.includes(option.value)}
             disabled={option.disabled}
+            aria-describedby={
+              option.descriptor ? `${optionId}-descriptor` : undefined
+            }
             onChange={(event) => {
               toggle(option.value, event.target.checked);
             }}
@@ -80,73 +79,39 @@ const RhfCheckboxGroup = <T,>(props: Readonly<RhfCheckboxGroupProps<T>>) => {
           />
           <label htmlFor={optionId}>
             <i className='icon-tick' aria-hidden='true' />
-            <span className='d-flex flex-column'>
-              {option.label}
-              {option.descriptor ? (
-                <>
-                  <br />{' '}
-                  <span className='d-block mt-2 fw-normal text-body'>
-                    {option.descriptor}
-                  </span>
-                </>
-              ) : null}
-            </span>
+            <span className='d-flex flex-column'>{option.label}</span>
           </label>
+          {option.descriptor ? (
+            <span
+              id={`${optionId}-descriptor`}
+              className='checkbox-description d-block mt-2 fw-normal text-body'
+            >
+              {option.descriptor}
+            </span>
+          ) : null}
         </div>
       </div>
     );
   };
 
   return (
-    <fieldset
-      data-testid={`fs-${legendId}`}
-      aria-describedby={describedBy}
-      aria-invalid={errorMessage ? true : undefined}
-    >
-      <legend id={legendId} className={legendClassName}>
-        {legend}
-      </legend>
-      <Form.Group
-        id={name}
-        className={`form-field-container ${containerClassName}`}
-        tabIndex={-1}
-      >
-        {inlineHelp && !inlineHelpTitle ? (
-          <Form.Text as='p' id={helpId} className='contextual-help'>
-            {inlineHelp}
-          </Form.Text>
-        ) : null}
-        {inlineHelp && inlineHelpTitle ? (
-          <Details
-            {...omitUndefined({ id: helpId })}
-            title={inlineHelpTitle}
-            inlineHelp={inlineHelp}
-          />
-        ) : null}
-        {displayHorizontally ? (
-          <Row>
-            {options.map((option, index) => (
-              <Col key={String(option.value)}>
-                {renderOption(option, index)}
-              </Col>
-            ))}
-          </Row>
-        ) : (
-          options.map((option, index) => (
-            <div key={String(option.value)}>{renderOption(option, index)}</div>
-          ))
-        )}
-        {errorMessage ? (
-          <Form.Control.Feedback
-            type='invalid'
-            id={validationMessageId}
-            className='form-validation-message'
-          >
-            {errorMessage}
-          </Form.Control.Feedback>
-        ) : null}
-      </Form.Group>
-    </fieldset>
+    <RhfChoiceGroupLayout
+      name={name}
+      legend={legend}
+      legendId={legendId}
+      legendClassName={legendClassName}
+      describedBy={describedBy}
+      helpId={helpId}
+      validationMessageId={validationMessageId}
+      errorMessage={errorMessage}
+      inlineHelp={inlineHelp}
+      inlineHelpTitle={inlineHelpTitle}
+      containerClassName={containerClassName}
+      displayHorizontally={displayHorizontally}
+      options={options}
+      optionKey={(option) => String(option.value)}
+      renderOption={renderOption}
+    />
   );
 };
 

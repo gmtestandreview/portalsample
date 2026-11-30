@@ -15,6 +15,8 @@ const RhfCheckbox = (props: Readonly<RhfCheckboxProps>) => {
     id,
     descriptor,
     disabled,
+    isRequired,
+    rules,
     inlineHelp,
     supressFieldLevelMessages,
     containerClassName = '', // default props
@@ -35,7 +37,14 @@ const RhfCheckbox = (props: Readonly<RhfCheckboxProps>) => {
     validationMessageId,
     errorMessage,
     describedBy,
-  } = useRhfFieldA11y({ name, id, inlineHelp, supressFieldLevelMessages });
+  } = useRhfFieldA11y({
+    name,
+    id,
+    inlineHelp,
+    supressFieldLevelMessages,
+    disabled,
+    rules,
+  });
 
   if (isSummary) {
     return (
@@ -43,7 +52,7 @@ const RhfCheckbox = (props: Readonly<RhfCheckboxProps>) => {
         label={label}
         id={controlId}
         as='span'
-        value={fieldValue ? 'Yes' : 'No'}
+        value={fieldValue === true ? 'Yes' : 'No'}
       />
     );
   }
@@ -56,7 +65,7 @@ const RhfCheckbox = (props: Readonly<RhfCheckboxProps>) => {
           id={controlId}
           name={fieldName}
           type='checkbox'
-          checked={!!fieldValue}
+          checked={fieldValue === true}
           disabled={disabled}
           onChange={(event) => {
             onFieldChange(event.target.checked);
@@ -65,6 +74,7 @@ const RhfCheckbox = (props: Readonly<RhfCheckboxProps>) => {
           onBlur={onFieldBlur}
           className={errorMessage ? 'is-invalid' : undefined}
           aria-invalid={errorMessage ? true : undefined}
+          aria-required={isRequired || undefined}
           aria-describedby={describedBy}
         />
         {inlineHelp ? (

@@ -49,9 +49,9 @@ const coverageConfig: CoverageOptions = {
     'ClientApp/src/{analytics,authentication}/types.ts',
     'ClientApp/src/routes/{requestForQuote,quotation,acceptQuote}/types.ts',
     'ClientApp/src/components/{Accordion,Alert,Pagination,RouteLeavingGuard,SteppedNavigation,SummaryDisplay}/types.ts',
-    'ClientApp/src/components/Inputs/{AddressLookup,AutoSuggest,DatePicker,RadioButton,SelectInput}/types.ts',
+    'ClientApp/src/components/Inputs/{RhfAddressLookup,RhfAutoSuggest,RhfDatePicker,RhfRadioButton,RhfSelectInput}/types.ts',
     'ClientApp/src/components/SearchFilter/{filterMenuProps,searchBoxProps}.ts',
-    'ClientApp/src/components/forms/{types.ts,Details/types.ts,ErrorSummary/types.ts,FormBanner/types.ts,HidableField/types.ts}',
+    'ClientApp/src/components/forms/{types.ts,Details/types.ts,ErrorSummary/types.ts,FormBanner/types.ts,RhfHidableField/types.ts}',
     'ClientApp/src/components/tiles/StandardPathway/types.ts',
   ],
   thresholds: {

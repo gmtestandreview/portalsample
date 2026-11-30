@@ -6,7 +6,7 @@ import {
   PatternApprovalStatusEnumDto,
   type PatternApprovalDashboardDto,
 } from '../../../api/web-api-client';
-import type { RadioButtonProps } from '../../Inputs/RadioButton/types';
+import type { RadioButtonProps } from '../../Inputs/RhfRadioButton/types';
 import { DashboardTab } from '../types';
 import { useAccountDispatch } from '../../../authentication/hooks';
 import { defaultFilter } from '../../../routes/common/constants';

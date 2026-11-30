@@ -158,7 +158,7 @@ describe('storybook documentation architecture', () => {
     expect.hasAssertions();
 
     const autoSuggestStory = readFileSync(
-      'ClientApp/src/components/Inputs/AutoSuggest/AutoSuggest.stories.tsx',
+      'ClientApp/src/components/Inputs/RhfAutoSuggest/AutoSuggest.stories.tsx',
       'utf8',
     );
 
@@ -211,10 +211,6 @@ describe('storybook documentation architecture', () => {
       'utf8',
     );
     const requiredOwners = [
-      [
-        'AriaButton',
-        'ClientApp/src/components/AriaComponents/AriaButton/Button.tsx',
-      ],
       ['Link', 'ClientApp/src/components/AriaComponents/Link/Link.tsx'],
       [
         'SegmentedControl',
@@ -231,10 +227,6 @@ describe('storybook documentation architecture', () => {
       ],
     ];
     const requiredStories = [
-      {
-        path: 'ClientApp/src/components/AriaComponents/AriaButton/AriaButton.stories.tsx',
-        exports: ['Primary', 'KeyboardActivation', 'Disabled', 'Pending'],
-      },
       {
         path: 'ClientApp/src/components/AriaComponents/Link/Link.stories.tsx',
         exports: ['NavigatesWithHref', 'LinkRoleWithoutHref', 'Disabled'],
@@ -754,13 +746,27 @@ describe('storybook documentation architecture', () => {
   it('limits strict docgen verification to reusable component stories', () => {
     expect.hasAssertions();
 
-    expect(docsVerifier).toContain('./ClientApp/src/components/');
-    expect(docsVerifier).toContain('reusableComponents');
-    expect(docsVerifier).toContain('staleAcceptedDocgenExceptions');
-    expect(componentDocsGuide).toContain(
-      'Reusable components with public props',
-    );
-    expect(componentDocsGuide).toContain('Route and page stories');
+    const noSingleComponentApiGroupIds = [
+      'routes-exportcoverage',
+      'forms-inputs',
+      'modals',
+      'evaluation-react-aria-toast',
+    ];
+
+    expect([
+      docsVerifier.includes('./ClientApp/src/components/'),
+      docsVerifier.includes('reusableComponents'),
+      docsVerifier.includes('staleAcceptedDocgenExceptions'),
+      docsVerifier.includes('acceptedRoutePageDocgenExceptions'),
+      componentDocsGuide.includes('Reusable components with public props'),
+      componentDocsGuide.includes('Route and page stories'),
+      noSingleComponentApiGroupIds.every((groupId) =>
+        docsVerifier.includes(groupId),
+      ),
+      noSingleComponentApiGroupIds.every((groupId) =>
+        componentDocsGuide.includes(groupId),
+      ),
+    ]).toStrictEqual([true, true, true, true, true, true, true, true]);
   });
 
   it('keeps status guidance independent of transient test totals', () => {

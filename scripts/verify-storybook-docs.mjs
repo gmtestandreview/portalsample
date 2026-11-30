@@ -170,6 +170,30 @@ const acceptedDocgenExceptions = new Map([
   ],
 ]);
 
+/** Route galleries are documented and tested as pages, not reusable component APIs. */
+const routePageStoryPrefix = './ClientApp/src/routes/';
+const routePageComponents = components.filter((component) =>
+  String(component.path ?? '').startsWith(routePageStoryPrefix),
+);
+const acceptedRoutePageDocgenExceptions = new Map([
+  [
+    'routes-exportcoverage',
+    'route coverage gallery: stories mount distinct route exports, so the group has no single reusable component API',
+  ],
+]);
+const staleAcceptedRoutePageDocgenExceptions = [
+  ...acceptedRoutePageDocgenExceptions.keys(),
+].filter(
+  (componentId) =>
+    !routePageComponents.some((component) => component.id === componentId),
+);
+
+if (staleAcceptedRoutePageDocgenExceptions.length > 0) {
+  throw new Error(
+    `Stale accepted route/page docgen exceptions (remove or re-audit):\n  ${staleAcceptedRoutePageDocgenExceptions.join('\n  ')}`,
+  );
+}
+
 const reusableDocgenFailureIds = new Set(
   reusableComponents
     .filter((component) => component.error)
@@ -211,6 +235,9 @@ console.warn(
       reusableComponents: reusableComponents.length,
       routeAndPageComponents: components.length - reusableComponents.length,
       acceptedDocgenExceptions: Object.fromEntries(acceptedDocgenExceptions),
+      acceptedRoutePageDocgenExceptions: Object.fromEntries(
+        acceptedRoutePageDocgenExceptions,
+      ),
     },
     null,
     2,

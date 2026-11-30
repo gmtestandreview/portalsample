@@ -8,7 +8,7 @@ import type {
 } from '../../../api/web-api-client';
 import { formatBytes } from '../../../utils';
 import BlockUISpinner from '../../BlockUISpinner';
-import type { AttachmentProps } from '../Attachment/types';
+import type { AttachmentProps } from './types';
 import RhfAttachmentItem from './RhfAttachmentItem';
 import ProgressBar from '../../Progress/ProgressBar';
 import ProgressFileList from '../../Progress/ProgressFileList';
@@ -331,12 +331,12 @@ const RhfAttachment = (props: Readonly<AttachmentProps>) => {
       {progress &&
       progress.status !== 'Completed' &&
       progress.status !== 'CompletedWithErrors' ? (
-        <Col role='status' aria-live='polite'>
+        <Col>
           <ProgressBar
             percent={progress.percent ?? 0}
             status={progress.status ?? ''}
           />
-          <p className='mt-2 mb-4 ms-1 text-muted small'>
+          <p className='mt-2 mb-4 ms-1 text-muted small' role='status'>
             {progress.completedFiles}
             {' / '}
             {progress.totalFiles}

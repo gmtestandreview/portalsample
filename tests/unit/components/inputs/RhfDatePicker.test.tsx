@@ -4,13 +4,13 @@ import userEvent from '@testing-library/user-event';
 import { useFormContext } from 'react-hook-form';
 import type { Resolver } from 'react-hook-form';
 import RhfDatePicker from '@/components/Inputs/RhfDatePicker';
-import type { CustomDatePickerProps } from '@/components/Inputs/DatePicker/types';
+import type { CustomDatePickerProps } from '@/components/Inputs/RhfDatePicker/types';
 import { parseDateOnlyInput } from '@/utils/dateOnly';
 import { FieldHarness, createFormHandle } from './rhfTestHarness';
 import type { FormHandle } from './rhfTestHarness';
 
 vi.mock(
-  import('@/components/Inputs/DatePicker/CustomDatePicker'),
+  import('@/components/Inputs/RhfDatePicker/CustomDatePicker'),
   () =>
     ({
       default: ({

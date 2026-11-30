@@ -1,7 +1,7 @@
 import Row from 'react-bootstrap/Row';
 import BlockUISpinner from '../../../components/BlockUISpinner';
 import SummaryDisplay from '../../../components/SummaryDisplay';
-import type { SelectInputOption } from '../../../components/Inputs/SelectInput/types';
+import type { SelectInputOption } from '../../../components/Inputs/RhfSelectInput/types';
 import type { InstrumentAndRequestStep } from '../../../api/web-api-client';
 import {
   formatDateOnlyForDisplay,

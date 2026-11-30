@@ -8,11 +8,11 @@ import {
   Popover,
 } from 'react-aria-components/ComboBox';
 import { Group } from 'react-aria-components/Group';
-import AutoSuggestOptions from '../AutoSuggest/AutoSuggestOptions';
+import AutoSuggestOptions from './AutoSuggestOptions';
 import type {
   AutoSuggestOption,
   AutoSuggestContainerProps,
-} from '../AutoSuggest/types';
+} from './types';
 import { omitUndefined } from '../../../utils/omitUndefined';
 import { useRhfFieldA11y } from '../useRhfFieldA11y';
 

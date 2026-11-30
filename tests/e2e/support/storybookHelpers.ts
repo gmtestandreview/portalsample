@@ -30,8 +30,8 @@ export const STORYBOOK_BASE = storybookTarget.baseURL;
 export const STORYBOOK_MCP = storybookTarget.mcpURL;
 const STORYBOOK_PREVIEW_IFRAME_SELECTOR = '#storybook-preview-iframe';
 
-/** Ceiling for waiting on a story bundle to compile and render on first hit. */
-export const STORY_RENDER_TIMEOUT_MS = 15_000;
+/** Storybook's cold Vite compilation can take several dozen seconds. */
+export const STORY_RENDER_TIMEOUT_MS = 60_000;
 
 export const MCP_HEADERS = {
   accept: 'application/json, text/event-stream',
@@ -216,10 +216,12 @@ export function storybookPreviewFrame(page: Page): FrameLocator {
 
 /** Switch the manager's preview iframe to a story and wait for it to render. */
 export async function loadStoryIframe(page: Page, storyId: string) {
+  const storybookStoryURL = new URL(STORYBOOK_BASE);
+  storybookStoryURL.searchParams.set('path', `/story/${storyId}`);
+
+  await page.goto(storybookStoryURL.toString());
+
   const previewIframe = page.locator(STORYBOOK_PREVIEW_IFRAME_SELECTOR);
-  if ((await previewIframe.count()) === 0) {
-    await page.goto(STORYBOOK_BASE);
-  }
 
   await expect(page.getByRole('heading', { name: 'Storybook' })).toBeVisible({
     timeout: STORY_RENDER_TIMEOUT_MS,
@@ -227,36 +229,6 @@ export async function loadStoryIframe(page: Page, storyId: string) {
   await expect(previewIframe).toBeVisible({
     timeout: STORY_RENDER_TIMEOUT_MS,
   });
-
-  await page.evaluate((nextStoryId) => {
-    const storybookUrl = new URL(globalThis.location.href);
-    storybookUrl.searchParams.set('path', `/story/${nextStoryId}`);
-    storybookUrl.hash = '';
-    globalThis.history.pushState({}, '', storybookUrl);
-    globalThis.dispatchEvent(new PopStateEvent('popstate'));
-  }, storyId);
-
-  await page.waitForFunction(
-    (expectedStoryId) => {
-      const iframe = document.querySelector('#storybook-preview-iframe');
-      if (!(iframe instanceof HTMLIFrameElement)) {
-        return false;
-      }
-
-      const previewHref = iframe.contentWindow?.location.href;
-      if (previewHref === undefined) {
-        return false;
-      }
-
-      try {
-        return new URL(previewHref).searchParams.get('id') === expectedStoryId;
-      } catch {
-        return false;
-      }
-    },
-    storyId,
-    { timeout: STORY_RENDER_TIMEOUT_MS, polling: 100 },
-  );
 
   await expect(storybookPreviewFrame(page).locator('body')).toHaveClass(
     /\bsb-show-main\b/u,

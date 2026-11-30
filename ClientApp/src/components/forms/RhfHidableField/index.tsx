@@ -1,9 +1,9 @@
 import { useWatch } from 'react-hook-form';
 import type { PropsWithChildren } from 'react';
 import { isHidden } from '../utils';
-import type { HidableFieldProps } from '../HidableField/types';
+import type { HidableFieldProps } from './types';
 import { useHiddenRules } from './hiddenRulesContext';
-import { RhfHiddenRulesProvider } from './RhfHiddenRulesProvider';
+
 
 /**
  * React Hook Form counterpart of `HidableField`. It reads the form values
@@ -20,5 +20,7 @@ const RhfHidableField = (
   return isHidden(name, hidden, values) ? null : <>{children}</>;
 };
 
-export { RhfHiddenRulesProvider };
+
 export default RhfHidableField;
+
+export {RhfHiddenRulesProvider} from './RhfHiddenRulesProvider';

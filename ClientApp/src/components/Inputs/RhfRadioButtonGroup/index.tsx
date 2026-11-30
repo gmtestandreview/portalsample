@@ -1,12 +1,8 @@
-import Row from 'react-bootstrap/Row';
-import Form from 'react-bootstrap/Form';
-import Col from 'react-bootstrap/Col';
 import type { RhfRadioButtonGroupProps, RhfRadioOption } from './types';
-import Details from '../../forms/Details';
 import SummaryDisplay from '../../SummaryDisplay';
-import { omitUndefined } from '../../../utils/omitUndefined';
 import { useRhfFieldA11y } from '../useRhfFieldA11y';
 import type { RhfRules } from '../useRhfFieldA11y';
+import RhfChoiceGroupLayout from '../RhfChoiceGroupLayout';
 
 /**
  * React Hook Form counterpart of `RadioButtonGroup`. It reads the form through
@@ -109,52 +105,23 @@ const RhfRadioButtonGroup = <T,>(
   };
 
   return (
-    <fieldset
-      data-testid={`fs-${baseId}`}
+    <RhfChoiceGroupLayout
+      name={name}
+      legend={legend}
+      legendId={baseId}
       role='radiogroup'
-      aria-describedby={describedBy}
-      aria-invalid={errorMessage ? true : undefined}
-    >
-      <legend id={baseId}>{legend}</legend>
-      <Form.Group
-        id={name}
-        className={`form-field-container ${containerClassName}`}
-        tabIndex={-1}
-      >
-        {inlineHelp && !inlineHelpTitle ? (
-          <Form.Text as='p' id={helpId} className='contextual-help'>
-            {inlineHelp}
-          </Form.Text>
-        ) : null}
-        {inlineHelp && inlineHelpTitle ? (
-          <Details
-            {...omitUndefined({ id: helpId })}
-            title={inlineHelpTitle}
-            inlineHelp={inlineHelp}
-          />
-        ) : null}
-        {displayHorizontally ? (
-          <Row>
-            {options.map((option, index) => (
-              <Col key={option.id}>{renderOption(option, index)}</Col>
-            ))}
-          </Row>
-        ) : (
-          options.map((option, index) => (
-            <div key={option.id}>{renderOption(option, index)}</div>
-          ))
-        )}
-        {errorMessage ? (
-          <Form.Control.Feedback
-            type='invalid'
-            id={validationMessageId}
-            className='form-validation-message'
-          >
-            {errorMessage}
-          </Form.Control.Feedback>
-        ) : null}
-      </Form.Group>
-    </fieldset>
+      describedBy={describedBy}
+      helpId={helpId}
+      validationMessageId={validationMessageId}
+      errorMessage={errorMessage}
+      inlineHelp={inlineHelp}
+      inlineHelpTitle={inlineHelpTitle}
+      containerClassName={containerClassName}
+      displayHorizontally={displayHorizontally}
+      options={options}
+      optionKey={(option) => option.id}
+      renderOption={renderOption}
+    />
   );
 };
 

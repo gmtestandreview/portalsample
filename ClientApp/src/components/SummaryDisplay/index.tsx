@@ -1,4 +1,4 @@
-import { PatternFormatFixed } from '../Inputs/NumberInput/types';
+import { PatternFormatFixed } from '../Inputs/RhfNumberInput/types';
 import type { SummaryDisplayProps } from './types';
 import { omitUndefined } from '../../utils/omitUndefined';
 

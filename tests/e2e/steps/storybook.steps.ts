@@ -414,10 +414,7 @@ Then('the component stories are visible', async ({ page }) => {
 });
 
 Then('a Storybook source example is available', async ({ page }) => {
-  // Storybook renders the button label inside a portal-backed tooltip tree;
-  // selecting the semantic button by its visible label avoids an expensive
-  // accessible-name walk when the BDD suite runs fully parallel.
-  await page.locator('button').filter({ hasText: 'Show code' }).first().click();
+  await page.getByRole('switch', { name: 'Show code' }).first().click();
 
   await expect(visibleSource(page)).toContainText('StatusPill');
 });

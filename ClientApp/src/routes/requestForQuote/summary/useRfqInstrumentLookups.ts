@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMsal } from '@azure/msal-react';
 import { CRMLookupTypes, LookupClient } from '../../../api/web-api-client';
 import type { LookupResponse } from '../../../api/web-api-client';
-import type { SelectInputOption } from '../../../components/Inputs/SelectInput/types';
+import type { SelectInputOption } from '../../../components/Inputs/RhfSelectInput/types';
 import { silentRequestFor } from '../../../authentication/silentRequest';
 import AppLogger from '../../../instrumentation/AppLogger';
 import { sortList } from '../../common/helperFunctions';

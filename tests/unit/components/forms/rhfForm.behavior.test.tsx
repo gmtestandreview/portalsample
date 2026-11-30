@@ -5,6 +5,7 @@ import * as Yup from 'yup';
 import RhfTextInput from '../../../../ClientApp/src/components/Inputs/RhfTextInput';
 import type { Hideable } from '../../../../ClientApp/src/components/forms/types';
 import type { RhfFormProps } from '../../../../ClientApp/src/components/forms/RhfForm';
+import { useRhfFormApi } from '../../../../ClientApp/src/components/forms/RhfForm/rhfFormApiContext';
 import type AppLogger from '../../../../ClientApp/src/instrumentation/AppLogger';
 import { renderRhfShell } from '../../helpers/rhfShell';
 
@@ -37,6 +38,29 @@ const fields = (
     <RhfTextInput name='other' label='Other' />
   </>
 );
+
+const SubmitBlockControls = () => {
+  const { setSubmitBlocked } = useRhfFormApi();
+
+  return (
+    <>
+      <button
+        type='button'
+        data-testid='block-submit'
+        onClick={() => setSubmitBlocked(true)}
+      >
+        Block submit
+      </button>
+      <button
+        type='button'
+        data-testid='unblock-submit'
+        onClick={() => setSubmitBlocked(false)}
+      >
+        Unblock submit
+      </button>
+    </>
+  );
+};
 
 interface SetupOptions {
   initialValues?: Values;
@@ -138,6 +162,35 @@ describe('rhfForm shell behavior', () => {
     });
 
     expect(onSubmit).toHaveBeenCalledWith({ name: 'abc', other: 'xyz' });
+  });
+
+  it('blocks submission until the form API unblocks it', async () => {
+    expect.hasAssertions();
+
+    const onSubmit = vi.fn<RhfFormProps<Values>['onSubmit']>(() => undefined);
+    renderRhfShell<Values>(
+      {
+        initialValues: { name: 'Ada', other: 'Lovelace' },
+        onSubmit,
+      },
+      <>
+        {fields}
+        <SubmitBlockControls />
+      </>,
+    );
+    const user = userEvent.setup();
+
+    await user.click(screen.getByTestId('block-submit'));
+    await user.click(screen.getByTestId('next'));
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    await user.click(screen.getByTestId('unblock-submit'));
+    await user.click(screen.getByTestId('next'));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+    });
+    expect(onSubmit).toHaveBeenCalledWith({ name: 'Ada', other: 'Lovelace' });
   });
 
   it('strips hidden fields and drops their validation errors', async () => {

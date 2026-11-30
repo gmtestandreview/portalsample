@@ -3,7 +3,7 @@ import { Alert } from 'react-bootstrap';
 import RhfTextAreaInput from '../../components/Inputs/RhfTextAreaInput';
 import RhfHidableField from '../../components/forms/RhfHidableField';
 import RhfSelectInput from '../../components/Inputs/RhfSelectInput';
-import type { SelectInputOption } from '../../components/Inputs/SelectInput/types';
+import type { SelectInputOption } from '../../components/Inputs/RhfSelectInput/types';
 import RhfRadioButtonGroup from '../../components/Inputs/RhfRadioButtonGroup';
 import BlockUISpinner from '../../components/BlockUISpinner';
 import RhfNumberInput from '../../components/Inputs/RhfNumberInput';

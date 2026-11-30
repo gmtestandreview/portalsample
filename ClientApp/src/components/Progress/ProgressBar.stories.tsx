@@ -22,13 +22,13 @@ const meta = preview.meta({
 export const InProgress = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    // A progressbar has to carry its own name and value: the visible caption and
-    // percentage sit inside the role, so a screen reader announces "progress bar" and
-    // nothing else without them.
+    // Native <progress> exposes its numeric value; aria-valuetext provides its spoken form.
     const bar = canvas.getByRole('progressbar', { name: 'Uploading' });
 
     await expect(bar).toBeVisible();
-    await expect(bar).toHaveAttribute('aria-valuenow', '42');
+    await expect(bar).toHaveProperty('value', 42);
+    await expect(bar).toHaveProperty('max', 100);
+    await expect(bar).toHaveAttribute('aria-valuetext', '42%');
     await expect(canvas.getByText('Uploading')).toBeVisible();
     await expect(canvas.getByText(/42%/)).toBeVisible();
   },
@@ -55,5 +55,12 @@ export const Complete = meta.story({
     const canvas = within(canvasElement);
 
     await expect(canvas.getByText(/100%/)).toBeVisible();
+  },
+});
+
+export const NormalizesProgressInput = meta.story({
+  args: {
+    percent: 120,
+    status: '',
   },
 });

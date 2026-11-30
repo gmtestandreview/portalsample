@@ -1,7 +1,7 @@
 import type { ContactDto } from '../../../api/web-api-client';
 import { Title } from '../../../api/web-api-client';
 import SummaryDisplay from '../../../components/SummaryDisplay';
-import { getPhoneNumberFormat } from '../../../components/Inputs/NumberInput/phoneFormat';
+import { getPhoneNumberFormat } from '../../../components/Inputs/RhfNumberInput/phoneFormat';
 import { toTitle } from '../../../utils/apiEnumMappings';
 
 const MOBILE_FORMAT = '#### ### ###';

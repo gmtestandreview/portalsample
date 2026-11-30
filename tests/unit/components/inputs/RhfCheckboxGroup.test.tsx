@@ -64,6 +64,20 @@ describe('rhf checkbox group behavior', () => {
     expect(screen.getByText('By email')).toBeInTheDocument();
   });
 
+  it('exposes an option descriptor as its accessible description', () => {
+    expect.hasAssertions();
+
+    render(
+      <Harness>
+        <RhfCheckboxGroup name='methods' legend='Methods' options={options} />
+      </Harness>,
+    );
+
+    const emailCheckbox = screen.getByRole('checkbox', { name: 'Email' });
+
+    expect(emailCheckbox).toHaveAccessibleDescription('By email');
+  });
+
   it('wires the inline help and falls back to a name based id for options without one', () => {
     expect.hasAssertions();
 

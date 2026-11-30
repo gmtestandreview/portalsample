@@ -91,13 +91,13 @@ const required = Yup.object({ name: Yup.string().required('Required') });
 const renderNext = ({
   initialValues = { name: 'Ready' },
   confirmation,
-  finalStep = true,
+  isFinalStep = true,
   title,
   validateHard,
 }: {
   initialValues?: WizardValues;
   confirmation?: ModalProps;
-  finalStep?: boolean;
+  isFinalStep?: boolean;
   title?: string;
   validateHard?: Yup.ObjectSchema<{ name: string }>;
 } = {}) => {
@@ -112,7 +112,7 @@ const renderNext = ({
       {({ onFormSubmit }) => (
         <form onSubmit={onFormSubmit} noValidate>
           <RhfNextStepButton
-            finalStep={finalStep}
+            isFinalStep={isFinalStep}
             {...(title === undefined ? {} : { title })}
             {...(confirmation === undefined ? {} : { confirmation })}
           />
@@ -205,10 +205,10 @@ describe('wizard control behavior', () => {
   it.each([
     ['the final step', true, 'Submit'],
     ['a middle step', false, 'Save and next'],
-  ])('labels the button for %s by default', (_name, finalStep, label) => {
+  ])('labels the button for %s by default', (_name, isFinalStep, label) => {
     expect.hasAssertions();
 
-    renderNext({ finalStep });
+    renderNext({ isFinalStep });
 
     expect(screen.getByTestId('save-and-next-button')).toHaveTextContent(label);
     expect(screen.getByTestId('save-and-next-button')).toHaveAttribute(
@@ -266,7 +266,11 @@ describe('wizard control behavior', () => {
     expect.hasAssertions();
     expect(() =>
       PreviousStepButton({
-        steps: ['invalid' as unknown as React.ReactElement],
+        steps: [
+          'invalid' as unknown as ComponentProps<
+            typeof PreviousStepButton
+          >['steps'][number],
+        ],
         currentStepIndex: 1,
         url: '/wizard',
       }),

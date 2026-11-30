@@ -1,15 +1,15 @@
 import type React from 'react';
 import { useMemo } from 'react';
 import SummaryDisplay from '../../SummaryDisplay';
-import CustomDatePicker from '../DatePicker/CustomDatePicker';
-import type { DatePickerProps } from '../DatePicker/types';
+import CustomDatePicker from './CustomDatePicker';
+import type { DatePickerProps } from './types';
 import {
   hasBlurChange,
   toPickerDate,
   toStoredDateValue,
   toSummaryText,
-} from '../DatePicker/dateFieldValue';
-import type { DateFieldValue } from '../DatePicker/dateFieldValue';
+} from './dateFieldValue';
+import type { DateFieldValue } from './dateFieldValue';
 import { omitKeys } from '../../../utils/omitKeys';
 import { omitUndefined } from '../../../utils/omitUndefined';
 import { useRhfFieldA11y } from '../useRhfFieldA11y';

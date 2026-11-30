@@ -12,7 +12,7 @@ import RhfAutoSuggestContainer from '@/components/Inputs/RhfAutoSuggest/RhfAutoS
 import type {
   AutoSuggestContainerProps,
   AutoSuggestOption,
-} from '@/components/Inputs/AutoSuggest/types';
+} from '@/components/Inputs/RhfAutoSuggest/types';
 import { FieldHarness, createFormHandle } from './rhfTestHarness';
 import type { FormHandle } from './rhfTestHarness';
 
@@ -80,7 +80,7 @@ vi.mock(import('react-aria-components/Group'), (async () => {
 }) as unknown as __DynamicPartialMockFactory<__TestMockModule38>);
 
 vi.mock(
-  import('@/components/Inputs/AutoSuggest/AutoSuggestOptions'),
+  import('@/components/Inputs/RhfAutoSuggest/AutoSuggestOptions'),
   (() =>
     ({
       default: ({ options }: { options: AutoSuggestOption<string>[] }) => (

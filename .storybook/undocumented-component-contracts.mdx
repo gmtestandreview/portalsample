@@ -8,14 +8,14 @@ import { Meta } from '@storybook/addon-docs/blocks';
 >
 > This is the approved contract packet for Gate 3/T4a. It records the exact
 > supported local wrapper APIs, composition, inherited-prop scope, and
-> accessibility semantics for the six story lanes.
+> accessibility semantics for the five remaining story lanes.
 
 ## Evidence boundary
 
 The repository Storybook MCP `docs-list` now discovers this packet as
 `documentation-t4a-component-contracts--docs` and separately discovers the
 legacy `StatusPill` entry (`components-pill`). It still does not discover local
-component entries for the six T4 owners below. The React Aria MCP documents
+component entries for the five T4 owners below. The React Aria MCP documents
 upstream primitives; those pages are references for the underlying primitive
 contract only. They do not establish the public API of an NMI wrapper.
 
@@ -37,35 +37,10 @@ start:
 | Interaction and a11y semantics | Keyboard, focus, disabled/pending, naming, live-region, and dismissal rules as applicable |
 | Approval provenance            | Maintainer, date, and reference or review receipt                                         |
 
-The six contracts below were approved by the user in the 2026-10-18
+The five remaining contracts below were approved by the user in the 2026-10-18
 conversation. The source references and API details in that approval message are
 the approval evidence for this packet. This packet is not a substitute for
 runtime story-test receipts.
-
-## AriaButton
-
-- **Owner:**
-  `ClientApp/src/components/AriaComponents/AriaButton/AriaButton.stories.tsx`
-- **Implementation identity:**
-  `ClientApp/src/components/AriaComponents/AriaButton/Button.tsx`, export
-  `Button`
-- **Upstream reference:** React Aria `Button` API and `Pending` sections
-- **Approved API table:** `RACButtonProps` plus
-  `variant?: 'primary' | 'secondary' | 'quiet'`; local default
-  `variant='primary'`.
-- **Supported composition:** all props are spread to React Aria Button, then
-  local `className` is fixed, `children` is replaced by the composed render-prop
-  content, and `data-variant` is added. Children may be render-prop content.
-- **Inherited-prop scope:** React Aria button props are supported through the
-  spread, subject to the local `className` and `children` overrides and the
-  local `data-variant` attribute.
-- **Interaction and a11y semantics:** `onPress` supports mouse, touch, and
-  keyboard activation. `isDisabled` prevents activation. `isPending` remains
-  focusable, suppresses the label, and renders a `Saving...` progress indicator.
-- **Story lane contract:** own implementation; keyboard activation; correct
-  callback; disabled non-activation; pending progress semantics.
-- **Approval provenance:** User-approved in the 2026-10-18 conversation; source
-  reference `ClientApp/src/components/AriaComponents/AriaButton/Button.tsx:10`.
 
 ## Link
 

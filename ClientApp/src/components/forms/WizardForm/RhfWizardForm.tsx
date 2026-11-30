@@ -4,9 +4,13 @@ import { Navigate, Route, Routes, useResolvedPath } from 'react-router';
 import { omitUndefined } from '../../../utils/omitUndefined';
 import type { FormValues } from '../types';
 import RhfWizardRoutedStep from './RhfWizardRoutedStep';
+import WizardStep from './WizardStep';
 import type { RhfWizardRoutedStepProps } from './RhfWizardRoutedStep';
-import type { WizardFormProps, WizardStepProps } from './types';
-import type { WizardStepElement } from './wizardStepContracts';
+import type {
+  WizardFormProps,
+  WizardStepElement,
+  WizardStepProps,
+} from './types';
 
 const flattenChildren = (
   children: React.ReactNode,
@@ -14,6 +18,12 @@ const flattenChildren = (
 ): React.ReactNode[] => {
   if (children === null || children === undefined) {
     return isRoot ? [] : [children];
+  }
+  if (
+    React.isValidElement<{ children?: React.ReactNode }>(children) &&
+    children.type === React.Fragment
+  ) {
+    return flattenChildren(children.props.children, isRoot);
   }
   if (Array.isArray(children)) {
     const childArray = children as React.ReactNode[];
@@ -42,13 +52,17 @@ const RhfWizardForm: FC<WizardFormProps> = (
     showGoToDashboardButton,
     showBanner,
     confirmationOnSubmission,
+    getRedirectionLocationOnError: formErrorRedirect,
   } = props;
 
   const resolvedPath = useResolvedPath('').pathname;
   const parentPath = useResolvedPath('..').pathname;
 
   const steps = flattenChildren(children).map((child) => {
-    if (!React.isValidElement<WizardStepProps<FormValues>>(child)) {
+    if (
+      !React.isValidElement<WizardStepProps<FormValues>>(child) ||
+      child.type !== WizardStep
+    ) {
       throw new Error('RhfWizardForm only accepts children of type WizardStep');
     }
     return child;
@@ -112,7 +126,8 @@ const RhfWizardForm: FC<WizardFormProps> = (
             showSaveAndNextButton,
             showGoToDashboardButton,
             discard,
-            getRedirectionLocationOnError,
+            getRedirectionLocationOnError:
+              getRedirectionLocationOnError ?? formErrorRedirect,
             showBanner,
             confirmationOnSubmission,
           }),

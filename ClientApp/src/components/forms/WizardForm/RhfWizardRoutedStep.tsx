@@ -91,7 +91,7 @@ const StepContent = <T extends FormValues>({
     discard,
   } = step;
   const serverErrors = 'details' in errorState ? errorState.details : undefined;
-  const finalStep = currentStepIndex === allSteps.length - 1;
+  const isFinalStep = currentStepIndex === allSteps.length - 1;
 
   return (
     <Container fluid id='main' role='main' className='px-0' tabIndex={-1}>
@@ -134,7 +134,7 @@ const StepContent = <T extends FormValues>({
               <div className='mt-5 d-grid w-100 gap-3 d-md-flex justify-content-md-between'>
                 <PreviousStepButton
                   currentStepIndex={currentStepIndex}
-                  steps={allSteps.slice()}
+                  steps={allSteps}
                   {...omitUndefined({ title: previousButtonTitle })}
                   url={url}
                   className='me-md-auto order-2 order-md-0'
@@ -153,12 +153,12 @@ const StepContent = <T extends FormValues>({
                 )}
                 {showSaveAndNextButton !== false && (
                   <RhfNextStepButton
-                    finalStep={finalStep}
+                    isFinalStep={isFinalStep}
                     {...omitUndefined({
-                      title: finalStep
+                      title: isFinalStep
                         ? lastStepNextButtonTitle
                         : nextButtonTitle,
-                      confirmation: finalStep
+                      confirmation: isFinalStep
                         ? confirmationOnSubmission
                         : undefined,
                     })}

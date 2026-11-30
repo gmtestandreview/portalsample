@@ -11,20 +11,17 @@ describe('progress bar', () => {
     const progressBar = screen.getByRole('progressbar', { name: 'Uploading' });
 
     expect({
-      valueNow: progressBar.getAttribute('aria-valuenow'),
-      valueMin: progressBar.getAttribute('aria-valuemin'),
-      valueMax: progressBar.getAttribute('aria-valuemax'),
+      value: (progressBar as HTMLProgressElement).value,
+      max: (progressBar as HTMLProgressElement).max,
+      valueText: progressBar.getAttribute('aria-valuetext'),
       status: screen.getByText('Uploading').textContent,
       percent: screen.getByText('42%').textContent,
     }).toMatchObject({
-      valueNow: '42',
-      valueMin: '0',
-      valueMax: '100',
+      value: 42,
+      max: 100,
+      valueText: '42%',
       status: 'Uploading',
-      percent: ' 42%',
-    });
-    expect(progressBar.querySelector('.bg-primary')).toHaveStyle({
-      width: '42%',
+      percent: '42%',
     });
   });
 });

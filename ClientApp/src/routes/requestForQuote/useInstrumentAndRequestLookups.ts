@@ -6,7 +6,7 @@ import type {
   LookupResponse,
   InstrumentAndRequestStep,
 } from '../../api/web-api-client';
-import type { SelectInputOption } from '../../components/Inputs/SelectInput/types';
+import type { SelectInputOption } from '../../components/Inputs/RhfSelectInput/types';
 import { silentRequestFor } from '../../authentication/silentRequest';
 import AppLogger from '../../instrumentation/AppLogger';
 import { sortList } from '../common/helperFunctions';

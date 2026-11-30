@@ -1,8 +1,8 @@
 import Form from 'react-bootstrap/Form';
 import { InputGroup } from 'react-bootstrap';
 import SummaryDisplay from '../../SummaryDisplay';
-import { getPhoneNumberFormat } from '../NumberInput/phoneFormat';
-import { NumericFormatFixed, PatternFormatFixed } from '../NumberInput/types';
+import { getPhoneNumberFormat } from './phoneFormat';
+import { NumericFormatFixed, PatternFormatFixed } from './types';
 import { omitUndefined } from '../../../utils/omitUndefined';
 import { useRhfFieldA11y } from '../useRhfFieldA11y';
 import type { RhfNumberInputProps } from './types';

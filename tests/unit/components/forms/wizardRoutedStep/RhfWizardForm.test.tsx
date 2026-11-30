@@ -75,6 +75,53 @@ const renderWizard = (
   return { currentPath: () => router.state.location.pathname };
 };
 
+type ErrorRedirect = NonNullable<
+  WizardStepProps<Values>['getRedirectionLocationOnError']
+>;
+
+const renderRedirectWizard = (callbacks: {
+  form?: ErrorRedirect;
+  step?: ErrorRedirect;
+}) => {
+  const failure = Object.assign(new Error('Save failed'), { status: 500 });
+  const onSaveAndNext = vi.fn<Save>().mockRejectedValue(failure);
+  const router = createMemoryRouter(
+    [
+      {
+        path: '/flow/:id',
+        children: [
+          {
+            path: '*',
+            element: (
+              <RhfWizardForm
+                locationOnCompletion='/done'
+                {...(callbacks.form === undefined
+                  ? {}
+                  : { getRedirectionLocationOnError: callbacks.form })}
+              >
+                <WizardStep
+                  {...createStep('/one', 'First', onSaveAndNext)}
+                  {...(callbacks.step === undefined
+                    ? {}
+                    : { getRedirectionLocationOnError: callbacks.step })}
+                >
+                  <RhfTextInput name='name' label='Name' />
+                </WizardStep>
+              </RhfWizardForm>
+            ),
+          },
+        ],
+      },
+      { path: '/form-error', element: <p>Form redirect reached</p> },
+      { path: '/step-error', element: <p>Step redirect reached</p> },
+    ],
+    { initialEntries: ['/flow/1/one'] },
+  );
+
+  render(<RouterProvider router={router} />);
+  return { onSaveAndNext };
+};
+
 describe(RhfWizardForm, () => {
   it('saves a step, moves to the next step and completes after the last', async () => {
     expect.hasAssertions();
@@ -146,6 +193,111 @@ describe(RhfWizardForm, () => {
     });
   });
 
+  it('accepts wizard steps grouped in nested fragments', async () => {
+    expect.hasAssertions();
+
+    const onFirst = vi.fn<Save>().mockResolvedValue(undefined);
+    const onSecond = vi.fn<Save>().mockResolvedValue(undefined);
+    const router = createMemoryRouter(
+      [
+        {
+          path: '/flow/:id',
+          children: [
+            {
+              path: '*',
+              element: (
+                <RhfWizardForm locationOnCompletion='/done'>
+                  <>
+                    <>
+                      <WizardStep {...createStep('/one', 'First', onFirst)}>
+                        <div data-testid='first-step'>First step</div>
+                      </WizardStep>
+                    </>
+                    <>
+                      <WizardStep {...createStep('/two', 'Second', onSecond)}>
+                        <div data-testid='second-step'>Second step</div>
+                      </WizardStep>
+                    </>
+                  </>
+                </RhfWizardForm>
+              ),
+            },
+          ],
+        },
+      ],
+      { initialEntries: ['/flow/1/one'] },
+    );
+    render(<RouterProvider router={router} />);
+
+    await expect(
+      screen.findByTestId('first-step'),
+    ).resolves.toBeInTheDocument();
+    expect(screen.queryByTestId('second-step')).not.toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Save and next' }),
+    );
+
+    await expect(
+      screen.findByTestId('second-step'),
+    ).resolves.toBeInTheDocument();
+    expect(screen.queryByTestId('first-step')).not.toBeInTheDocument();
+  });
+
+  it('renders no routes for an empty fragment', () => {
+    expect.hasAssertions();
+
+    const router = createMemoryRouter(
+      [
+        {
+          path: '*',
+          element: (
+            <RhfWizardForm locationOnCompletion='/done'>
+              <></>
+            </RhfWizardForm>
+          ),
+        },
+      ],
+      { initialEntries: ['/'] },
+    );
+    const { container } = render(<RouterProvider router={router} />);
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('uses a form-level error redirect when the step has none', async () => {
+    expect.hasAssertions();
+
+    const formRedirect = vi.fn<ErrorRedirect>(() => '/form-error');
+    const { onSaveAndNext } = renderRedirectWizard({ form: formRedirect });
+
+    await screen.findByDisplayValue('Loaded First');
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+
+    await expect(
+      screen.findByText('Form redirect reached'),
+    ).resolves.toBeInTheDocument();
+    expect(onSaveAndNext).toHaveBeenCalledTimes(1);
+    expect(formRedirect).toHaveBeenCalledWith(500, expect.any(Number));
+  });
+
+  it('lets the step-level error redirect override the form-level redirect', async () => {
+    expect.hasAssertions();
+
+    const formRedirect = vi.fn<ErrorRedirect>(() => '/form-error');
+    const stepRedirect = vi.fn<ErrorRedirect>(() => '/step-error');
+    renderRedirectWizard({ form: formRedirect, step: stepRedirect });
+
+    await screen.findByDisplayValue('Loaded First');
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+
+    await expect(
+      screen.findByText('Step redirect reached'),
+    ).resolves.toBeInTheDocument();
+    expect(stepRedirect).toHaveBeenCalledWith(500, expect.any(Number));
+    expect(formRedirect).not.toHaveBeenCalled();
+  });
+
   it('rejects a child that is not a wizard step', async () => {
     expect.hasAssertions();
 
@@ -167,13 +319,47 @@ describe(RhfWizardForm, () => {
     );
     render(<RouterProvider router={router} />);
 
-    await expect(
-      screen.findByText(
-        'RhfWizardForm only accepts children of type WizardStep',
-      ),
-    ).resolves.toBeInTheDocument();
+    try {
+      await expect(
+        screen.findByText(
+          'RhfWizardForm only accepts children of type WizardStep',
+        ),
+      ).resolves.toBeInTheDocument();
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
 
-    consoleError.mockRestore();
+  it('rejects a React element that is not a wizard step', async () => {
+    expect.hasAssertions();
+
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    const router = createMemoryRouter(
+      [
+        {
+          path: '*',
+          element: (
+            <RhfWizardForm locationOnCompletion='/done'>
+              <div>Not a wizard step</div>
+            </RhfWizardForm>
+          ),
+        },
+      ],
+      { initialEntries: ['/'] },
+    );
+    render(<RouterProvider router={router} />);
+
+    try {
+      await expect(
+        screen.findByText(
+          'RhfWizardForm only accepts children of type WizardStep',
+        ),
+      ).resolves.toBeInTheDocument();
+    } finally {
+      consoleError.mockRestore();
+    }
   });
 
   it('renders no routes when there are no children', () => {

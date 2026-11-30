@@ -4,7 +4,7 @@ import { useFormContext, useWatch } from 'react-hook-form';
 import SummaryDisplay from '../../SummaryDisplay';
 import useDebounce from '../../Utilities/useDebounce';
 import RhfAutoSuggestContainer from '../RhfAutoSuggest/RhfAutoSuggestContainer';
-import type { AutoSuggestOption } from '../AutoSuggest/types';
+import type { AutoSuggestOption } from '../RhfAutoSuggest/types';
 import { orIfEmpty } from '../../../utils/orIfEmpty';
 import { omitUndefined } from '../../../utils/omitUndefined';
 import { getCertificateSuggestions } from './certificateSuggestions';

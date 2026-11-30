@@ -6,8 +6,8 @@ import {
   Title,
   type PaymentDetailsStep,
 } from '../../api/web-api-client';
-import { PatternFormatFixed } from '../../components/Inputs/NumberInput/types';
-import { getPhoneNumberFormat } from '../../components/Inputs/NumberInput/phoneFormat';
+import { PatternFormatFixed } from '../../components/Inputs/RhfNumberInput/types';
+import { getPhoneNumberFormat } from '../../components/Inputs/RhfNumberInput/phoneFormat';
 
 export type PaymentDetailsFormValues = PaymentDetailsStep & {
   saveAndExit?: boolean;

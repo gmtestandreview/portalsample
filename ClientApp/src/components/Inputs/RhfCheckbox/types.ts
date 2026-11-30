@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { RhfRules } from '../useRhfFieldA11y';
 
 /**
  * Props for the single boolean checkbox. The legacy `Checkbox` extras (`value`
@@ -11,6 +12,9 @@ export interface RhfCheckboxProps {
   id?: string | undefined;
   descriptor?: ReactNode;
   disabled?: boolean | undefined;
+  /** Announces required state; pair with RHF rules to enforce it. */
+  isRequired?: boolean | undefined;
+  rules?: RhfRules;
   inlineHelp?: ReactNode;
   supressFieldLevelMessages?: boolean | undefined;
   containerClassName?: string | undefined;

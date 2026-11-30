@@ -161,6 +161,9 @@ legend {
     &:last-of-type {
       margin-bottom: 0;
     }
+    > .checkbox-description {
+      margin-left: 42px;
+    }
     > .form-field {
       margin: 0;
       border: 3px solid transparent;
@@ -244,6 +247,9 @@ legend {
     }
   }
   .checkbox-sm {
+    > .checkbox-description {
+      margin-left: 34px;
+    }
     input:checked,
     input:not(:checked) {
       // &:focus {

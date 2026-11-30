@@ -29,7 +29,7 @@ import { NotificationSeverity } from '../../storage/types';
 import { base64toBlob } from '../../utils';
 import { toHttpStatusCode } from '../../utils/apiEnumMappings';
 import { DashBoardNotifications } from './dashboardNotifications';
-import type { SelectInputOption } from '../../components/Inputs/SelectInput/types';
+import type { SelectInputOption } from '../../components/Inputs/RhfSelectInput/types';
 import { openPdfPageInSecureNewTab, openUrlInSecureNewTab } from './openWindow';
 import DOMPurify from 'dompurify';
 

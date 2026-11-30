@@ -8,7 +8,7 @@ import RhfAutoSuggestContainer from '@/components/Inputs/RhfAutoSuggest/RhfAutoS
 import type {
   AutoSuggestContainerProps,
   AutoSuggestProps,
-} from '@/components/Inputs/AutoSuggest/types';
+} from '@/components/Inputs/RhfAutoSuggest/types';
 import RhfOrganisationNameLookup from '@/components/Inputs/RhfOrganisationNameLookup';
 import { installUnexpectedConsoleGuard } from '../../../helpers/unexpectedConsoleGuard';
 import { FieldHarness, createFormHandle } from './rhfTestHarness';

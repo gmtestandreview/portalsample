@@ -3,12 +3,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { SeverityLevel } from '@microsoft/applicationinsights-common';
 import { ErrorType } from './types';
-import type { WizardStepError } from './types';
+import type { WizardStepElement, WizardStepError } from './types';
 import type { FormValues } from '../types';
-import type {
-  WizardStepControllerOptions,
-  WizardStepElement,
-} from './wizardStepContracts';
+import type { WizardStepControllerOptions } from './wizardStepContracts';
 import { resolveErrorState } from './errorState';
 import { FormStepStatus } from '../../../api/web-api-client';
 import type { ProblemDetails } from '../../../api/web-api-client';

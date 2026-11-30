@@ -7,18 +7,18 @@ import { useRhfFormApi } from '../RhfForm/rhfFormApiContext';
 import type { ModalProps } from '../types';
 
 const RhfNextStepButton = ({
-  finalStep,
+  isFinalStep,
   title,
   confirmation,
 }: Readonly<{
-  finalStep: boolean;
+  isFinalStep: boolean;
   title?: string;
   confirmation?: ModalProps;
 }>) => {
   const [showModal, setShowModal] = useState(false);
   const { trigger } = useFormContext();
   const { submit } = useRhfFormApi();
-  const label = orIfEmpty(title, finalStep ? 'Submit' : 'Save and next');
+  const label = orIfEmpty(title, isFinalStep ? 'Submit' : 'Save and next');
 
   if (!confirmation) {
     return (

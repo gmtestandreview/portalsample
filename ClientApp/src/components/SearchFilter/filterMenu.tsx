@@ -5,7 +5,7 @@ import { FormProvider, useForm } from 'react-hook-form';
 import RhfRadioButtonGroup from '../Inputs/RhfRadioButtonGroup';
 import type { FilterMenuProps } from './filterMenuProps';
 import { StatusEnumDto } from '../../api/web-api-client';
-import type { RadioButtonProps } from '../Inputs/RadioButton/types';
+import type { RadioButtonProps } from '../Inputs/RhfRadioButton/types';
 import { DashboardTab } from './types';
 import type { UserProfile } from './types';
 import { useAccountDispatch } from '../../authentication/hooks';

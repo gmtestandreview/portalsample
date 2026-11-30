@@ -107,7 +107,7 @@ portal.measurement.gov.au/           ← workspace root
     │   │   │   ├── RadioButtonGroup/ ←   Radio group
     │   │   │   ├── SelectInput/      ←   Dropdown select
     │   │   │   ├── TextAreaInput/    ←   Multi-line text
-    │   │   │   └── TextReadOnly/     ←   Read-only display field
+    │   │   │   └── RhfTextReadOnly/  ←   Read-only React Hook Form field
     │   │   ├── modals/               ← Dialog components:
     │   │   │   ├── ModalContext.tsx     ← Modal visibility state contexts + hooks (useModalState, useModalDispatch)
     │   │   │   ├── BranchSelectorModal/ ← Organisation/branch switcher

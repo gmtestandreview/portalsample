@@ -4,8 +4,7 @@ import type { FormValues } from '../types';
 import RhfWizardRoutedStep from './RhfWizardRoutedStep';
 import type { RhfWizardRoutedStepProps } from './RhfWizardRoutedStep';
 import WizardStep from './WizardStep';
-import type { WizardStepProps } from './types';
-import type { WizardStepElement } from './wizardStepContracts';
+import type { WizardStepElement, WizardStepProps } from './types';
 
 type SingleStepWizardOptions = Pick<
   RhfWizardRoutedStepProps<FormValues>,

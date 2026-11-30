@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import CustomDateInput from '@/components/Inputs/DatePicker/CustomDateInput';
+import CustomDateInput from '@/components/Inputs/RhfDatePicker/CustomDateInput';
 
 const renderInput = (
   props: Partial<React.ComponentProps<typeof CustomDateInput>> = {},

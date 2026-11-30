@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toSummaryText } from '@/components/Inputs/DatePicker/dateFieldValue';
+import { toSummaryText } from '@/components/Inputs/RhfDatePicker/dateFieldValue';
 
 describe('date field summary text', () => {
   it('formats a stored date for display', () => {

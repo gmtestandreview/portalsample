@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import RhfAutoSuggestContainer from './RhfAutoSuggestContainer';
-import type { AutoSuggestProps, AutoSuggestOption } from '../AutoSuggest/types';
+import type { AutoSuggestProps, AutoSuggestOption } from './types';
 import { omitUndefined } from '../../../utils/omitUndefined';
 
 /**

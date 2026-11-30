@@ -105,7 +105,7 @@ Then(
 );
 
 Then('the branch selector is displayed', async ({ page }) => {
-  await expect(page.locator('[role="dialog"].show')).toContainText(
-    'Manage your branch or location',
-  );
+  await expect(
+    page.getByRole('dialog', { name: 'Manage your branch or location' }),
+  ).toContainText('Manage your branch or location');
 });

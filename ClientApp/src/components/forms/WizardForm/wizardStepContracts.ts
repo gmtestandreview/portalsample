@@ -1,12 +1,8 @@
-import type { ReactElement } from 'react';
 import type { FormStepStatusDto } from '../../../api/web-api-client';
 import type { DiscardProps, FormValues } from '../types';
-import type { ErrorType } from './types';
+import type { ErrorType, WizardStepElement } from './types';
 
-export type WizardStepElement = ReactElement<{
-  title: string;
-  location: string;
-}>;
+export type { WizardStepElement } from './types';
 
 export type WizardStepLoader<T extends FormValues> = (
   signal?: AbortSignal,

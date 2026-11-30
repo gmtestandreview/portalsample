@@ -258,12 +258,21 @@ directly: Bootstrap `$spacer * n` → `var(--nmi-space-*)`. _(Expert Design Lead
 
 ### Item 4 — Form Control Components
 
+**Portal implementation status (2026-11-30):** The Formik-to-React Hook Form
+migration is complete. New portal forms use React Hook Form and the existing
+`Rhf*` field components; wizard workflows use `RhfWizardForm` or
+`RhfSingleStepWizard`. The source details and target-platform options below were
+captured on 2026-06-04, before that migration. Treat their Formik references as
+historical design context, not current portal implementation guidance. Keep any
+separate target-platform design decision explicit.
+
 **Input question:** Are the `ClientApp/src/components/Inputs/` React components
 and their `_forms.scss` styles adapted into the target platform, or replaced
 with target-platform form primitives?
 
-**Current implementation detail:** `ClientApp/src/styles/_forms.scss` (692
-lines) provides extensive Bootstrap form overrides including:
+**Historical source snapshot (captured 2026-06-04):**
+`ClientApp/src/styles/_forms.scss` (692 lines) provides extensive Bootstrap form
+overrides including:
 
 - Custom `.form-control` and `.form-field` padding using `$input-padding-y` and
   `$input-padding-x` variables
@@ -284,10 +293,11 @@ The React component set in `ClientApp/src/components/Inputs/` includes:
 (with `AutoSuggestContainer`, `AutoSuggestOptions`, `AutoSuggestOption`),
 `AddressLookup` (with `ManualAddressInput`), and `OrganisationNameLookup`.
 
-All form components use Formik's `useField` or `useFormikContext`; replacing
-them requires maintaining Formik integration or migrating away from Formik.
+At capture time, form components used Formik's `useField` or `useFormikContext`.
+The portal has since migrated to React Hook Form; new portal work should use the
+current `Rhf*` components and form patterns.
 
-**Decision options:**
+**Historical target-platform options (captured 2026-06-04):**
 
 - **Option A — Adapt existing components:** Port the 11 Input components and
   `_forms.scss` to the target platform. Retain Formik. The custom checkbox/radio
@@ -302,10 +312,9 @@ them requires maintaining Formik integration or migrating away from Formik.
   target-platform equivalents; retain custom controls (AutoSuggest,
   AddressLookup, DatePicker) where no target-platform equivalent exists.
 
-**Migration risk if unresolved:** Forms appear in all 6 wizard flows and the
-dashboard. Without this decision, the `ClientApp/src/components/Inputs/`
-directory scope (11 components) cannot be assigned to a migration batch and
-Formik dependency decisions remain open.
+**Historical risk at capture time:** Forms appeared in all 6 wizard flows and
+the dashboard. The component mapping and Formik dependency questions below
+record the state before the portal's React Hook Form migration.
 
 **Owner:** [Design Lead — answer here]
 
@@ -323,8 +332,8 @@ tokens carry styling. _(Expert Design Lead, 2026-06-04)_
 adopted as-is in the target platform, or replaced with target-platform error
 display components?
 
-**Current implementation detail:** `ClientApp/src/styles/_forms.scss` defines
-the invalid-field visual pattern:
+**Historical source snapshot (captured 2026-06-04):**
+`ClientApp/src/styles/_forms.scss` defines the invalid-field visual pattern:
 
 - Invalid border: `border: solid 1px $danger` (`#d50501`)
 - Invalid focus glow: `outline-color: #f5b5b5; outline-width: 6px` (pink, 6px)
@@ -337,9 +346,10 @@ The form-level `ErrorSummary` component (referenced in `Open Items Backlog`
 issue #6 as `SB-011`) provides an aggregate error list at the top of wizard
 steps. The component is a known gap in the Storybook coverage matrix.
 
-At the field level, Formik's `meta.error` and `meta.touched` drive the
+In the captured Formik implementation, `meta.error` and `meta.touched` drove the
 `is-invalid` class on inputs. The `_forms.scss` `.form-validation-message`
-selector (`color: $danger`) renders Formik error strings inline.
+selector (`color: $danger`) rendered Formik error strings inline. Current portal
+form state and field errors are managed through React Hook Form.
 
 The PNG icon fallbacks for form validation icons exist because Bootstrap 5
 embeds SVGs inline in its form feedback CSS, which violates the active Trusted
@@ -347,7 +357,7 @@ Types CSP policy. These PNG fallbacks (`_variables.scss` sets
 `$form-feedback-icon-valid` and `$form-feedback-icon-invalid`) are a permanent
 workaround for the current CSP configuration, not a temporary measure.
 
-**Decision options:**
+**Historical target-platform options (captured 2026-06-04):**
 
 - **Option A — Adopt current pattern in target platform:** Port the Bootstrap
   `is-invalid`/`is-valid` approach, the danger/success colour tokens, and the
@@ -365,10 +375,9 @@ workaround for the current CSP configuration, not a temporary measure.
   target-platform notification/alert component (see also Item 7 —
   Modals/Dialogs).
 
-**Migration risk if unresolved:** The `ErrorSummary` story gap (issue #6) is
-already a Sprint 1 blocker. Without a decided validation pattern, the story
-cannot be written to match the target platform's eventual implementation,
-creating rework. This decision also affects all 6 wizard flows.
+**Historical risk at capture time:** The `ErrorSummary` story gap (issue #6) was
+recorded as a Sprint 1 blocker. The proposed target-platform validation choices
+below describe that earlier decision state, not current portal form guidance.
 
 **Owner:** [Design Lead — answer here]
 

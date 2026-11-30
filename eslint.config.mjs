@@ -48,7 +48,7 @@ const packageJsonPath = fileURLToPath(
   storybookFiles = ['.storybook/**/*.{js,jsx,mjs,ts,tsx,mts}'],
   devOnlyStorybookFiles = [...storyFiles, 'ClientApp/src/storybook/**'],
   playwrightFiles = [
-    'playwright.config.ts',
+    'playwright*.config.ts',
     'tests/e2e/**/*.{ts,tsx}',
     'tests/api-contract/**/*.{ts,tsx}',
   ],
@@ -441,6 +441,7 @@ export default defineConfig(
     name: 'nmi/playwright-runner-boundaries',
     rules: {
       'no-restricted-imports': playWrightImportRestriction,
+      '@typescript-eslint/no-floating-promises': 'error',
       'vitest/prefer-importing-vitest-globals': 'off',
       'vitest/require-hook': 'off',
     },

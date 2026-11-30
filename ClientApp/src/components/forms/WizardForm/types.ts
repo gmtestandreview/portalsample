@@ -17,6 +17,11 @@ export interface WizardFormStepValues<T extends FormValues> {
   stepValues: InitialValue<T>;
 }
 
+export type WizardStepElement = ReactElement<{
+  title: string;
+  location: string;
+}>;
+
 /**
  * Full prop surface of WizardRoutedStep: the union of WizardStepProps (step-level),
  * WizardFormProps (form-level, shared across steps), and three routing props added
@@ -36,7 +41,7 @@ export interface WizardFormStepValues<T extends FormValues> {
  */
 export type WizardRoutedStepProps<T extends FormValues> = WizardStepProps<T> &
   WizardFormProps & {
-    allSteps: React.ReactElement<WizardStepProps<T>>[];
+    allSteps: readonly WizardStepElement[];
     currentStepIndex: number;
     url: string;
   };
@@ -182,7 +187,7 @@ export interface WizardFormProps {
 }
 
 export interface PreviousStepButtonProps {
-  steps: React.ReactElement[];
+  steps: readonly WizardStepElement[];
   currentStepIndex: number;
   title?: string;
   url: string;

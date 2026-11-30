@@ -5,7 +5,7 @@ import type { AttachmentDto } from '../../../api/web-api-client';
 import { formatBytes } from '../../../utils';
 import ConfirmationModal from '../../modals/ConfirmationModal';
 import RhfSelectInput from '../RhfSelectInput';
-import type { SelectInputOption } from '../SelectInput/types';
+import type { SelectInputOption } from '../RhfSelectInput/types';
 import { getFileUrlFromBase64 } from '../../../routes/common/helperFunctions';
 
 interface RhfAttachmentItemProps {
