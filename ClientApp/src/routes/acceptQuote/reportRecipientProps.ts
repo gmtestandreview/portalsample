@@ -24,15 +24,18 @@ import { formatBannerTitle } from '../common/helperFunctions';
 import AppLogger from '../../instrumentation/AppLogger';
 import loadAcceptQuoteStepValues from './loadAcceptQuoteStepValues';
 
-const loadReportRecipient =
-  (id: string, accounts: AccountInfo[], instance: IPublicClientApplication) =>
-    loadAcceptQuoteStepValues(
-      id,
-      accounts,
-      instance,
-      (client, applicationId, abortSignal) =>
-        client.getReportRecipient(applicationId, abortSignal),
-    );
+const loadReportRecipient = (
+  id: string,
+  accounts: AccountInfo[],
+  instance: IPublicClientApplication,
+) =>
+  loadAcceptQuoteStepValues(
+    id,
+    accounts,
+    instance,
+    (client, applicationId, abortSignal) =>
+      client.getReportRecipient(applicationId, abortSignal),
+  );
 
 const saveStep =
   (

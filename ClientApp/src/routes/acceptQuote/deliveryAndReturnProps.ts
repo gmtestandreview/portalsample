@@ -25,15 +25,18 @@ import { acceptQuoteRedirectionOnError } from './redirection';
 import { formatBannerTitle } from '../common/helperFunctions';
 import loadAcceptQuoteStepValues from './loadAcceptQuoteStepValues';
 
-const loadDeliveryAndReturn =
-  (id: string, accounts: AccountInfo[], instance: IPublicClientApplication) =>
-    loadAcceptQuoteStepValues(
-      id,
-      accounts,
-      instance,
-      (client, applicationId, abortSignal) =>
-        client.getDeliveryAndReturn(applicationId, abortSignal),
-    );
+const loadDeliveryAndReturn = (
+  id: string,
+  accounts: AccountInfo[],
+  instance: IPublicClientApplication,
+) =>
+  loadAcceptQuoteStepValues(
+    id,
+    accounts,
+    instance,
+    (client, applicationId, abortSignal) =>
+      client.getDeliveryAndReturn(applicationId, abortSignal),
+  );
 
 const saveStep =
   (

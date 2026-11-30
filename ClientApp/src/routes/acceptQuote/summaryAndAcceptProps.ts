@@ -15,10 +15,7 @@ import type {
 } from '../../api/web-api-client';
 import { createAuthenticatedClient } from '../../authentication/authenticatedClient';
 import { ErrorType } from '../../components/forms/WizardForm/types';
-import type {
-  WizardFormStepValues,
-  WizardStepProps,
-} from '../../components/forms/WizardForm/types';
+import type { WizardStepProps } from '../../components/forms/WizardForm/types';
 import { setDashboardNotification } from '../../storage/notification';
 import { NotificationSeverity } from '../../storage/types';
 import { HttpStatusCode } from '../../types';
@@ -32,15 +29,18 @@ import { formatBannerTitle } from '../common/helperFunctions';
 import SessionStorageCache from '../../storage/sessionStorageCache';
 import loadAcceptQuoteStepValues from './loadAcceptQuoteStepValues';
 
-const loadSummary =
-  (id: string, accounts: AccountInfo[], instance: IPublicClientApplication) =>
-    loadAcceptQuoteStepValues(
-      id,
-      accounts,
-      instance,
-      (client, applicationId, abortSignal) =>
-        client.getSummaryAndAccept(applicationId, abortSignal),
-    );
+const loadSummary = (
+  id: string,
+  accounts: AccountInfo[],
+  instance: IPublicClientApplication,
+) =>
+  loadAcceptQuoteStepValues(
+    id,
+    accounts,
+    instance,
+    (client, applicationId, abortSignal) =>
+      client.getSummaryAndAccept(applicationId, abortSignal),
+  );
 
 const saveStep =
   (

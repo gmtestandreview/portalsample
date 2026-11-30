@@ -12,12 +12,13 @@ type LoadStepValues<TStep extends object> = (
   abortSignal?: AbortSignal,
 ) => Promise<TStep>;
 
-const loadAcceptQuoteStepValues = <TStep extends object>(
-  id: string,
-  accounts: AccountInfo[],
-  instance: IPublicClientApplication,
-  loadStepValues: LoadStepValues<TStep>,
-) =>
+const loadAcceptQuoteStepValues =
+  <TStep extends object>(
+    id: string,
+    accounts: AccountInfo[],
+    instance: IPublicClientApplication,
+    loadStepValues: LoadStepValues<TStep>,
+  ) =>
   async (abortSignal?: AbortSignal): Promise<WizardFormStepValues<TStep>> => {
     if (accounts.length === 0) {
       throw new Error('There was an error retrieving your details.');
