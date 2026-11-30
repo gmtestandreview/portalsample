@@ -13,11 +13,6 @@ export const sleep = (milliseconds: number) =>
 const trimIfString = (value: unknown) =>
   typeof value === 'string' ? value.trim() : value;
 
-export const removeAllWhitespaces = (value: string) => {
-  const noSpaceString = value.replace(/\s+/g, '');
-  return noSpaceString.replace(/\t+/g, '');
-};
-
 export const containsWhitespace = (value: string) => /\s/.test(value);
 
 export const removeEmptyKeys = <T extends Record<string, unknown>>(

@@ -8,7 +8,6 @@ describe('utils exports', () => {
     expect(
       [
         utils.sleep,
-        utils.removeAllWhitespaces,
         utils.containsWhitespace,
         utils.removeEmptyKeys,
         utils.tail,
@@ -34,12 +33,6 @@ describe('utils exports', () => {
 });
 
 describe('string helpers', () => {
-  it('removes spaces, tabs, and newlines from a string', () => {
-    expect.hasAssertions();
-
-    expect(utils.removeAllWhitespaces(' A b\tc \n d ')).toBe('Abcd');
-  });
-
   it('detects whitespace in strings', () => {
     expect.hasAssertions();
 
