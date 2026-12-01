@@ -17,7 +17,9 @@ import tseslint from 'typescript-eslint';
 import vitest from '@vitest/eslint-plugin';
 import vitestGlobals from 'eslint-plugin-vitest-globals';
 import { functionComponentDefinition } from './.config/functionComponentDefinition.ts';
-const functionComponentDefinitionConfig = eslintReactKit().use(functionComponentDefinition).getConfig();
+const functionComponentDefinitionConfig = eslintReactKit()
+  .use(functionComponentDefinition)
+  .getConfig();
 const packageJsonPath = fileURLToPath(
     new URL('./package.json', import.meta.url),
   ),

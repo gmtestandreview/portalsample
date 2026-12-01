@@ -61,6 +61,7 @@
     "*.tsx",
     "*.mts",
     "*.mjs",
+    ".storybook/**/*.ts",
     ".react-router/types/**/*",
     "ClientApp/src/**/*.ts",
     "ClientApp/src/**/*.tsx",

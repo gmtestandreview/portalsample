@@ -1,6 +1,4 @@
 {
-  // NOTE: The "prepare" script runs "husky" to set up Git hooks for this repository.
-  // If you are a maintainer or contributor, ensure you have Husky installed and run "npm install" to initialize hooks.
   "$schema": "https://json.schemastore.org/package.json",
   "name": "nmi-portal",
   "version": "0.1.0",
