@@ -23,11 +23,41 @@ import {
 import { DashboardItemStatus, ReportStatus } from '@/routes/common/enums';
 import { handleModalKeyDown } from '@/components/Utilities/handleModalKeyDown';
 import VisibilityTrimmed from '@/components/Utilities/visibilityTrimmed';
+import { createModalDispatch } from '../helpers/requestListFixtures';
 
 const attachModalKeyDown = (container: HTMLElement) => {
   container.addEventListener('keydown', (event) => {
     handleModalKeyDown(event as unknown as React.KeyboardEvent<HTMLDivElement>);
   });
+};
+
+const renderTrappedDialog = (labels: string[]) => {
+  render(
+    <div role='dialog' tabIndex={-1}>
+      {labels.map((label) => (
+        <button key={label} type='button'>
+          {label}
+        </button>
+      ))}
+    </div>,
+  );
+  const dialog = screen.getByRole('dialog');
+  attachModalKeyDown(dialog);
+
+  return dialog;
+};
+
+/** jsdom has no layout, so report every element as rendered for the visibility filter. */
+const mockVisibleControls = () =>
+  vi
+    .spyOn(HTMLElement.prototype, 'getClientRects')
+    .mockReturnValue({ length: 1 } as DOMRectList);
+
+const focusStart = (dialog: HTMLElement, start: string) => {
+  (start === 'dialog'
+    ? dialog
+    : screen.getByRole('button', { name: start })
+  ).focus();
 };
 
 describe('authz target components and utilities', () => {
@@ -51,72 +81,75 @@ describe('authz target components and utilities', () => {
     expect(screen.getByText('Visible content')).toBeInTheDocument();
   });
 
-  it('wraps focus from the last control to the first on Tab', () => {
-    expect.hasAssertions();
-
-    render(
-      <div role='dialog' tabIndex={-1}>
-        <button type='button'>First</button>
-        <button type='button'>Last</button>
-      </div>,
-    );
-    attachModalKeyDown(screen.getByRole('dialog'));
-    const focusableRects = vi
-      .spyOn(HTMLElement.prototype, 'getClientRects')
-      .mockReturnValue({ length: 1 } as DOMRectList);
-    const first = screen.getByRole('button', { name: 'First' });
-    const last = screen.getByRole('button', { name: 'Last' });
-
-    last.focus();
-    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Tab' });
-
-    expect(document.activeElement).toBe(first);
-
-    focusableRects.mockRestore();
-  });
-
-  it('wraps reverse focus from the first control to the last on Shift+Tab', () => {
-    expect.hasAssertions();
-
-    render(
-      <div role='dialog' tabIndex={-1}>
-        <button type='button'>First</button>
-        <button type='button'>Last</button>
-      </div>,
-    );
-    attachModalKeyDown(screen.getByRole('dialog'));
-    const focusableRects = vi
-      .spyOn(HTMLElement.prototype, 'getClientRects')
-      .mockReturnValue({ length: 1 } as DOMRectList);
-    const first = screen.getByRole('button', { name: 'First' });
-    const last = screen.getByRole('button', { name: 'Last' });
-
-    first.focus();
-    fireEvent.keyDown(screen.getByRole('dialog'), {
-      key: 'Tab',
+  it.each([
+    {
+      name: 'Tab from the last control wraps to the first',
+      start: 'Last',
+      shiftKey: false,
+      expected: 'First',
+      prevented: true,
+    },
+    {
+      name: 'Shift+Tab from the first control wraps to the last',
+      start: 'First',
       shiftKey: true,
-    });
+      expected: 'Last',
+      prevented: true,
+    },
+    {
+      name: 'Tab from the dialog container moves to the first control',
+      start: 'dialog',
+      shiftKey: false,
+      expected: 'First',
+      prevented: true,
+    },
+    {
+      name: 'Shift+Tab from the dialog container moves to the last control',
+      start: 'dialog',
+      shiftKey: true,
+      expected: 'Last',
+      prevented: true,
+    },
+    {
+      name: 'Tab from a middle control keeps native tab order',
+      start: 'Middle',
+      shiftKey: false,
+      expected: 'Middle',
+      prevented: false,
+    },
+    {
+      name: 'Shift+Tab from a middle control keeps native tab order',
+      start: 'Middle',
+      shiftKey: true,
+      expected: 'Middle',
+      prevented: false,
+    },
+  ])('$name', ({ start, shiftKey, expected, prevented }) => {
+    expect.hasAssertions();
 
-    expect(document.activeElement).toBe(last);
+    const dialog = renderTrappedDialog(['First', 'Middle', 'Last']);
+    const visibleControls = mockVisibleControls();
 
-    focusableRects.mockRestore();
+    focusStart(dialog, start);
+    const notPrevented = fireEvent.keyDown(dialog, { key: 'Tab', shiftKey });
+
+    expect(notPrevented).toBe(!prevented);
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: expected }),
+    );
+
+    visibleControls.mockRestore();
   });
 
   it('leaves focus unchanged for other keys and already handled Tab events', () => {
     expect.hasAssertions();
 
-    render(
-      <div role='dialog' tabIndex={-1}>
-        <button type='button'>First</button>
-        <button type='button'>Last</button>
-      </div>,
-    );
-    attachModalKeyDown(screen.getByRole('dialog'));
+    const dialog = renderTrappedDialog(['First', 'Last']);
     const first = screen.getByRole('button', { name: 'First' });
     const last = screen.getByRole('button', { name: 'Last' });
 
     last.focus();
-    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'ArrowRight' });
+    fireEvent.keyDown(dialog, { key: 'ArrowRight' });
 
     expect(document.activeElement).toBe(last);
 
@@ -126,7 +159,7 @@ describe('authz target components and utilities', () => {
       key: 'Tab',
     });
     handledTab.preventDefault();
-    screen.getByRole('dialog').dispatchEvent(handledTab);
+    dialog.dispatchEvent(handledTab);
 
     expect(document.activeElement).toBe(last);
     expect(handledTab.defaultPrevented).toBe(true);
@@ -145,15 +178,13 @@ describe('authz target components and utilities', () => {
     );
     const dialog = screen.getByRole('dialog');
     attachModalKeyDown(dialog);
-    const focusableRects = vi
-      .spyOn(HTMLElement.prototype, 'getClientRects')
-      .mockReturnValue({ length: 1 } as DOMRectList);
+    const visibleControls = mockVisibleControls();
 
-    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Tab' });
+    fireEvent.keyDown(dialog, { key: 'Tab' });
 
     expect(document.activeElement).toBe(dialog);
 
-    focusableRects.mockRestore();
+    visibleControls.mockRestore();
   });
 
   it('renders accessible breadcrumbs', () => {
@@ -259,14 +290,8 @@ describe('authz target components and utilities', () => {
   it('dispatches request deletion only when a request id and modal dispatcher exist', () => {
     expect.hasAssertions();
 
-    const setShowRFQDeleteModal =
-      vi.fn<(_show: boolean, _id: string) => void>();
-    const dispatch = {
-      setShowBranchSelector: vi.fn<(_show: boolean) => void>(),
-      setShowRFQDeleteModal,
-      setShowRFQSelectModal:
-        vi.fn<(_show: boolean, _id: string, _path: string) => void>(),
-    };
+    const dispatch = createModalDispatch();
+    const { setShowRFQDeleteModal } = dispatch;
     const wrapper = ({ children }: PropsWithChildren) => (
       <MemoryRouter>
         <ModalDispatchContext.Provider value={dispatch}>

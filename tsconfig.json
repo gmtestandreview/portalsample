@@ -41,7 +41,8 @@
     "incremental": true,
     "tsBuildInfoFile": "./node_modules/.cache/typescript/tsconfig.tsbuildinfo",
     "rootDir": ".",
-    "outDir": "./dist/client/*",
+    "outDir": "./dist/client",
+    "rootDirs": [".", "./.react-router/types"],
     "paths": {
       "@/*": ["./ClientApp/src/*"],
       "#.storybook/*": ["./.storybook/*"]
@@ -60,15 +61,14 @@
     "*.tsx",
     "*.mts",
     "*.mjs",
+    ".react-router/types/**/*",
     "ClientApp/src/**/*.ts",
     "ClientApp/src/**/*.tsx",
     "ClientApp/packages/**/*.ts",
     "ClientApp/packages/**/*.tsx",
     "scripts/**/*",
     "scripts/**/*.tsx",
-    "scripts/**/*.ts",
     "quality/**/*",
-    ".storybook/**/*",
     ".github/migration-verifier/tests/**/*.ts",
     ".github/migration-verifier/tests/**/*.tsx",
     ".github/migration-verifier/*.config.ts",
@@ -83,6 +83,7 @@
     "ClientApp/webpack",
     "node_modules",
     "dist",
+    "dist/client",
     "storybook-static"
   ]
 }

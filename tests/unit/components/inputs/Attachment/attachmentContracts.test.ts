@@ -71,43 +71,41 @@ describe('attachment contracts', () => {
     });
   });
 
-  it('rejects rows with malformed attachment fields', () => {
+  it.each([
+    { name: 'null rows', value: [null] },
+    { name: 'string rows', value: ['manual.pdf'] },
+    { name: 'a non-string id', value: { id: 42 } },
+    {
+      name: 'a non-numeric size',
+      value: [{ id: 'doc-2', attachmentSize: false }],
+    },
+    {
+      name: 'a non-boolean lock',
+      value: [{ id: 'doc-2', documentLocked: 'yes' }],
+    },
+    {
+      name: 'a non-date modified value',
+      value: [{ id: 'doc-2', attachmentModifiedDate: 42 }],
+    },
+  ])('rejects rows with $name', ({ value }) => {
     expect.hasAssertions();
 
-    expect(readAttachments([null])).toStrictEqual({
+    expect(readAttachments(value)).toStrictEqual({
       valid: false,
       items: [],
       scalar: false,
     });
-    expect(readAttachments(['manual.pdf'])).toStrictEqual({
-      valid: false,
-      items: [],
-      scalar: false,
-    });
-    expect(readAttachments({ id: 42 })).toStrictEqual({
-      valid: false,
-      items: [],
-      scalar: false,
-    });
-    expect(
-      readAttachments([{ id: 'doc-2', attachmentSize: false }]),
-    ).toStrictEqual({
-      valid: false,
-      items: [],
-      scalar: false,
-    });
-    expect(
-      readAttachments([{ id: 'doc-2', documentLocked: 'yes' }]),
-    ).toStrictEqual({
-      valid: false,
-      items: [],
-      scalar: false,
-    });
-    expect(
-      readAttachments([{ id: 'doc-2', attachmentModifiedDate: 42 }]),
-    ).toStrictEqual({
-      valid: false,
-      items: [],
+  });
+
+  it('accepts distinct rows that have no identifier', () => {
+    expect.hasAssertions();
+
+    const first = unidentifiedAttachment();
+    const second = unidentifiedAttachment('Certificate');
+
+    expect(readAttachments([first, second])).toStrictEqual({
+      valid: true,
+      items: [first, second],
       scalar: false,
     });
   });

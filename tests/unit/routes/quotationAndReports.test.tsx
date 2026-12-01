@@ -231,24 +231,9 @@ vi.mock(
 
 vi.mock(
   import('../../../ClientApp/src/components/Alert/NotificationMessage'),
-  (() =>
-    ({
-      default: ({
-        message,
-        onClose,
-      }: {
-        message: string;
-        onClose: () => void;
-      }) => (
-        <button
-          type='button'
-          data-testid='notification-message'
-          onClick={onClose}
-        >
-          {message}
-        </button>
-      ),
-    }) satisfies __ExactMockModule<__TestMockModule48>) as unknown as __DynamicPartialMockFactory<__TestMockModule48>,
+  (async () => ({
+    default: (await import('./sharedMocks')).NotificationMessageMock,
+  })) as unknown as __DynamicPartialMockFactory<__TestMockModule48>,
 );
 
 vi.mock(
@@ -355,39 +340,21 @@ vi.mock(
 
 vi.mock(
   import('../../../ClientApp/src/components/Pill/StatusPill'),
-  (() =>
+  async () =>
     ({
-      default: ({ status }: { status: string }) => (
-        <span data-testid='status-pill'>{status}</span>
-      ),
-    }) satisfies __ExactMockModule<__TestMockModule122>) as unknown as __DynamicPartialMockFactory<__TestMockModule122>,
+      default: (await import('./sharedMocks')).StatusPillMock,
+    }) satisfies __ExactMockModule<__TestMockModule122>,
 );
 
 vi.mock(
   import('../../../ClientApp/src/components/Pagination'),
-  (() =>
+  async () =>
     ({
-      default: ({
-        currentPage,
-        totalPages,
-        onPageChange,
-      }: {
-        currentPage: number;
-        totalPages: number;
-        onPageChange: (page: number) => void;
-      }) => (
-        <button
-          type='button'
-          data-testid='pagination'
-          data-total={totalPages}
-          onClick={() => {
-            onPageChange(currentPage + 1);
-          }}
-        >
-          Page {currentPage}
-        </button>
-      ),
-    }) satisfies __ExactMockModule<__TestMockModule98>) as unknown as __DynamicPartialMockFactory<__TestMockModule98>,
+      default: (await import('./sharedMocks')).createPaginationMock({
+        nextPage: (currentPage: number) => currentPage + 1,
+        pageLabel: (currentPage: number) => `Page ${currentPage}`,
+      }),
+    }) satisfies __ExactMockModule<__TestMockModule98>,
 );
 
 vi.mock(
@@ -532,6 +499,30 @@ const settleQuotationEffects = async () => {
   });
 };
 
+const confirmQuoteDecline = () => {
+  fireEvent.click(screen.getByTestId('decline-button'));
+  fireEvent.click(
+    defined(
+      screen.getAllByRole('button', { name: 'Decline quote' }).at(-1),
+      'confirm Decline quote button',
+    ),
+  );
+};
+
+const renderQuotationWithSessionId = async (sessionId: string) => {
+  mocks.sessionGetItem.mockReturnValue(sessionId);
+  const quotation = {
+    ...quoteDetails,
+    quoteRequestStatus: 'Quote - Available',
+  };
+  mocks.getQuoteRequestDetailsByRefId.mockResolvedValueOnce(quotation);
+  const Quotation = (await import('../../../ClientApp/src/routes/quotation'))
+    .default;
+
+  renderRoute('/quotation/RFQ-100', <Quotation />, '/quotation/:id');
+  return quotation;
+};
+
 const resetQuotationAndReportsMocks = () => {
   vi.clearAllMocks();
   mocks.acquireTokenSilent.mockResolvedValue({ accessToken: 'access-token' });
@@ -578,6 +569,37 @@ const resetQuotationAndReportsMocks = () => {
   });
 };
 
+const expectPersistedDashboardNotifications = async () => {
+  await waitFor(() => {
+    expect(screen.getByText('Info notification')).toBeInTheDocument();
+  });
+
+  expect(screen.getByText('Dashboard notification')).toBeInTheDocument();
+
+  const dashboardClearCount =
+    mocks.clearDashboardNotification.mock.calls.length;
+  const infoClearCount = mocks.clearDashboardInfoNotification.mock.calls.length;
+  fireEvent.click(
+    defined(
+      screen.getAllByTestId('notification-message').at(0),
+      'dashboard notification',
+    ),
+  );
+  fireEvent.click(
+    defined(
+      screen.getAllByTestId('notification-message').at(1),
+      'info notification',
+    ),
+  );
+
+  expect(mocks.clearDashboardNotification.mock.calls.length).toBeGreaterThan(
+    dashboardClearCount,
+  );
+  expect(
+    mocks.clearDashboardInfoNotification.mock.calls.length,
+  ).toBeGreaterThan(infoClearCount);
+};
+
 describe('quotation and measurement report routes', () => {
   it('loads quotation details and declines a quote through the confirmation modal', async () => {
     expect.hasAssertions();
@@ -600,13 +622,7 @@ describe('quotation and measurement report routes', () => {
       'clause 11',
     );
 
-    fireEvent.click(screen.getByTestId('decline-button'));
-    fireEvent.click(
-      defined(
-        screen.getAllByRole('button', { name: 'Decline quote' }).at(-1),
-        'confirm Decline quote button',
-      ),
-    );
+    confirmQuoteDecline();
 
     await waitFor(() => {
       expect(mocks.declineQuote).toHaveBeenCalledWith(
@@ -633,13 +649,7 @@ describe('quotation and measurement report routes', () => {
     await waitFor(() => {
       expect(screen.getByTestId('decline-button')).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByTestId('decline-button'));
-    fireEvent.click(
-      defined(
-        screen.getAllByRole('button', { name: 'Decline quote' }).at(-1),
-        'confirm Decline quote button',
-      ),
-    );
+    confirmQuoteDecline();
 
     await waitFor(() => {
       expect(mocks.appLoggerError).toHaveBeenCalledWith(
@@ -706,16 +716,7 @@ describe('quotation and measurement report routes', () => {
 
     resetQuotationAndReportsMocks();
 
-    mocks.sessionGetItem.mockReturnValue('RFQ-100');
-    const quotation = {
-      ...quoteDetails,
-      quoteRequestStatus: 'Quote - Available',
-    };
-    mocks.getQuoteRequestDetailsByRefId.mockResolvedValueOnce(quotation);
-    const Quotation = (await import('../../../ClientApp/src/routes/quotation'))
-      .default;
-
-    renderRoute('/quotation/RFQ-100', <Quotation />, '/quotation/:id');
+    const quotation = await renderQuotationWithSessionId('RFQ-100');
 
     await waitFor(() => {
       expect(quotation.quoteRequestStatus).toBe('Quote - Accepted');
@@ -730,16 +731,7 @@ describe('quotation and measurement report routes', () => {
 
     resetQuotationAndReportsMocks();
 
-    mocks.sessionGetItem.mockReturnValue('RFQ-OTHER');
-    const quotation = {
-      ...quoteDetails,
-      quoteRequestStatus: 'Quote - Available',
-    };
-    mocks.getQuoteRequestDetailsByRefId.mockResolvedValueOnce(quotation);
-    const Quotation = (await import('../../../ClientApp/src/routes/quotation'))
-      .default;
-
-    renderRoute('/quotation/RFQ-100', <Quotation />, '/quotation/:id');
+    const quotation = await renderQuotationWithSessionId('RFQ-OTHER');
 
     await waitFor(() => {
       expect(mocks.sessionRemoveItem).toHaveBeenCalledWith('view-quote-id');
@@ -883,6 +875,33 @@ describe('quotation and measurement report routes', () => {
       'href',
       '/dashboard',
     );
+  });
+
+  it('shows and dismisses persisted notifications on quotation and report routes', async () => {
+    expect.hasAssertions();
+
+    resetQuotationAndReportsMocks();
+
+    const Quotation = (await import('../../../ClientApp/src/routes/quotation'))
+      .default;
+    const MeasurementReport = (
+      await import('../../../ClientApp/src/routes/measurementReport')
+    ).default;
+
+    const quotation = renderRoute(
+      '/quotation/RFQ-100',
+      <Quotation />,
+      '/quotation/:id',
+    );
+
+    await expectPersistedDashboardNotifications();
+
+    quotation.unmount();
+    resetQuotationAndReportsMocks();
+
+    renderRoute('/report/AQ-100', <MeasurementReport />, '/report/:id');
+
+    await expectPersistedDashboardNotifications();
   });
 
   it('navigates measurement report to not found when loading fails', async () => {

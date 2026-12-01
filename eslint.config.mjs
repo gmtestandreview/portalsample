@@ -3,7 +3,7 @@
 // Security warnings are reviewed; CI may enforce --max-warnings 0.
 import { defineConfig, globalIgnores } from 'eslint/config';
 import { URL, fileURLToPath } from 'node:url';
-import eslintConfigPrettier from 'eslint-config-prettier/flat';
+import eslintConfigPrettierCompatibility from 'eslint-config-prettier/flat';
 import eslintReact from '@eslint-react/eslint-plugin';
 import eslintReactKit from '@eslint-react/kit';
 import globals from 'globals';
@@ -17,6 +17,7 @@ import tseslint from 'typescript-eslint';
 import vitest from '@vitest/eslint-plugin';
 import vitestGlobals from 'eslint-plugin-vitest-globals';
 import { functionComponentDefinition } from './.config/functionComponentDefinition.ts';
+const functionComponentDefinitionConfig = eslintReactKit().use(functionComponentDefinition).getConfig();
 const packageJsonPath = fileURLToPath(
     new URL('./package.json', import.meta.url),
   ),
@@ -329,7 +330,7 @@ export default defineConfig(
     rules: { '@eslint-react/no-array-index-key': 'off' },
   },
   {
-    ...eslintReactKit().use(functionComponentDefinition).getConfig(),
+    ...functionComponentDefinitionConfig,
     files: reactTypeScriptFiles,
     name: 'nmi/function-component-definition',
   },
@@ -452,5 +453,5 @@ export default defineConfig(
     rules: { '@typescript-eslint/triple-slash-reference': 'off' },
   },
   // Oxfmt owns formatting; compatibility preset stays last.
-  eslintConfigPrettier,
+  eslintConfigPrettierCompatibility,
 ).map(stripDeprecatedRules);

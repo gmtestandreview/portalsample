@@ -107,25 +107,32 @@ export const validateSelection = (
 export const snapshotAttachments = (items: AttachmentDto[]) =>
   items.map((item): [string, unknown][] => Object.entries(item));
 
+const sameEntries = (
+  expected: [string, unknown][],
+  actual: [string, unknown][],
+) => {
+  const current = new Map<string, unknown>(actual);
+  return (
+    current.size === expected.length &&
+    expected.every(
+      ([key, value]) => current.has(key) && Object.is(current.get(key), value),
+    )
+  );
+};
+
 export const matchesSnapshot = (
   snapshot: ReturnType<typeof snapshotAttachments>,
   items: AttachmentDto[],
 ) => {
-  if (snapshot.length !== items.length) return false;
-  const itemEntries = items.entries();
-  return snapshot.every((entries) => {
-    const next = itemEntries.next();
-    if (next.done) return false;
-    const [, item] = next.value;
-    const current = new Map<string, unknown>(Object.entries(item));
-    return (
-      current.size === entries.length &&
-      entries.every(
-        ([key, value]) =>
-          current.has(key) && Object.is(current.get(key), value),
-      )
-    );
-  });
+  const current = snapshotAttachments(items);
+  return (
+    snapshot.length === current.length &&
+    // `slice(...).flat()` yields the row's entries without an index lookup that
+    // `noUncheckedIndexedAccess` would type as possibly undefined.
+    snapshot.every((entries, index) =>
+      sameEntries(entries, current.slice(index, index + 1).flat()),
+    )
+  );
 };
 
 /** A legacy unidentified row can be edited locally only if its identity is unambiguous.

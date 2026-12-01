@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react';
-import type React from 'react';
 import { Col, Row, Container } from 'react-bootstrap';
 import { InteractionStatus } from '@azure/msal-browser';
 import { useMsal } from '@azure/msal-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import BlockUISpinner from '../../components/BlockUISpinner';
+import { clearDashboardInfoNotification } from '../../storage/notification';
 import {
-  getDashboardNotification,
-  clearDashboardNotification,
-  getDashboardInfoNotification,
-  clearDashboardInfoNotification,
-} from '../../storage/notification';
-import NotificationMessage from '../../components/Alert/NotificationMessage';
+  setNotification,
+  setInfoNotification,
+  showDashboardMessage,
+} from '../dashboard/dashboardShared';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
 import useBodyClass from '../../components/Utilities/useBodyClass';
 import { useAccountState } from '../../authentication/hooks';
@@ -26,42 +24,6 @@ import ViewMeasurementReport from '../../components/Utilities/ViewMeasurementRep
 import { silentRequestFor } from '../../authentication/silentRequest';
 import { handleReportFileError } from '../common/helperFunctions';
 import AppLogger from '../../instrumentation/AppLogger';
-
-const showDashboardMessage = (message: React.JSX.Element | null) => (
-  <>
-    {message && (
-      <Container>
-        <Row>
-          <Col>{message}</Col>
-        </Row>
-      </Container>
-    )}
-  </>
-);
-
-const setNotification = () => {
-  const dashboardNotification = getDashboardNotification();
-  return dashboardNotification ? (
-    <NotificationMessage
-      id='notif-message-1'
-      canClose
-      onClose={clearDashboardNotification}
-      {...dashboardNotification}
-    />
-  ) : null;
-};
-
-const setInfoNotification = () => {
-  const dashboardInfoNotification = getDashboardInfoNotification();
-  return dashboardInfoNotification ? (
-    <NotificationMessage
-      id='notif-info-message-2'
-      canClose
-      onClose={clearDashboardInfoNotification}
-      {...dashboardInfoNotification}
-    />
-  ) : null;
-};
 
 /** Loads and displays a measurement report by its reference. */
 const MeasurementReport = () => {

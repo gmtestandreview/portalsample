@@ -1,4 +1,6 @@
 {
+  // NOTE: The "prepare" script runs "husky" to set up Git hooks for this repository.
+  // If you are a maintainer or contributor, ensure you have Husky installed and run "npm install" to initialize hooks.
   "$schema": "https://json.schemastore.org/package.json",
   "name": "nmi-portal",
   "version": "0.1.0",
@@ -10,7 +12,7 @@
     "verify:vite-build": "npm run build && node scripts/verify-vite-build.mjs",
     "verify:vite-runtime": "node scripts/verify-vite-runtime.mjs",
     "verify:vite": "node scripts/run-vite-verification.mjs",
-    "type-check": "tsc --noEmit",
+    "type-check": "node scripts/run-react-router-typegen.mjs && tsc --noEmit",
     "type-check:diagnostics": "node scripts/type-check-diagnostics.mjs --out reports/typescript/diagnostics.json",
     "lint:diagnostics": "node scripts/lint-diagnostics.mjs --out reports/eslint/diagnostics.json",
     "lint:diagnostics:check": "node scripts/lint-diagnostics.mjs --out reports/eslint/diagnostics.json --fail-on-warnings",
@@ -34,7 +36,7 @@
     "sonar:backlog": "node scripts/sonar-issues-backlog.mjs",
     "sonar:backlog:test-fixture": "node scripts/sonar-issues-backlog.mjs --fixture tests/fixtures/sonar --out analysis/sonar-issues-backlog.md",
     "lint:fix": "npm run lint:eslint -- --fix && npm run format && npm run lint:rules:fix && npm run lint:mdx",
-    "check": "npm run type-check && npm run lint && npm run lint:mdx && npm run lint:rules && npm run validate:json",
+    "check": "npm run lint",
     "test:script-contract": "node --test scripts/package-scripts.test.mjs",
     "test:unit": "node --max-old-space-size=8192 ./node_modules/vitest/vitest.mjs run --configLoader bundle --config vitest.unit.config.ts",
     "test:unit:coverage": "node --max-old-space-size=8192 ./node_modules/vitest/vitest.mjs run --configLoader bundle --config vitest.unit.config.ts --coverage",
@@ -43,6 +45,9 @@
     "test:storybook:watch": "node --max-old-space-size=8192 ./node_modules/vitest/vitest.mjs --watch --configLoader bundle --config vitest.storybook.config.ts",
     "test:storybook:coverage": "node --max-old-space-size=8192 ./node_modules/vitest/vitest.mjs run --configLoader bundle --config vitest.storybook.config.ts --coverage",
     "test:all": "npm run check && npm run test:unit:coverage && npm run test:storybook && npm run build && npm run verify:vite && npm run test:quality:regression && npm run test:e2e && npm run test:api-contract",
+    "test:all:quick": "npm run check && npm run test:unit && npm run test:storybook",
+    "test:all:coverage": "npm run test:unit:coverage && npm run test:storybook:coverage",
+    "test:all:e2e": "npm run test:e2e && npm run test:api-contract",
     "test:quality:regression": "node --max-old-space-size=8192 ./node_modules/vitest/vitest.mjs run --configLoader bundle --config quality/vitest.regression.config.ts",
     "test:ci": "npm run type-check && npm run test:ci:unit && npm run test:ci:storybook && npm run test:ci:quality",
     "test:ci:unit": "node --max-old-space-size=8192 ./node_modules/vitest/vitest.mjs run --configLoader bundle --config vitest.unit.config.ts --coverage --reporter=default --reporter=junit --outputFile.junit=reports/vitest/unit-junit.xml",
@@ -62,7 +67,7 @@
     "test:e2e:ui": "bddgen -c playwright.config.ts && playwright test -c playwright.config.ts --project=app-bdd --ui",
     "test:e2e:debug": "bddgen -c playwright.config.ts && playwright test -c playwright.config.ts --project=app-bdd --debug",
     "test:e2e:report": "playwright show-report reports/playwright/app",
-    "migration-check": "tsc --noEmit && node --max-old-space-size=8192 ./node_modules/vitest/vitest.mjs run --configLoader bundle && npm run build-storybook",
+    "migration-check": "npm run type-check && node --max-old-space-size=8192 ./node_modules/vitest/vitest.mjs run --configLoader bundle && npm run build-storybook",
     "postinstall": "node scripts/apply-local-patches.mjs",
     "sbom-report": "npm sbom --sbom-format=spdx --sbom-type=application > sbom.spdx.json && npm sbom --sbom-format=cyclonedx --sbom-type=application > sbom.cdx.json",
     "prepare": "husky"

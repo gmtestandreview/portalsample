@@ -98,27 +98,28 @@ describe('framework route configuration', () => {
     ).toStrictEqual([...expectedPaths].sort((a, b) => a.localeCompare(b)));
   });
 
-  it('preserves authentication and layout boundaries', () => {
+  it.each([
+    ['/dashboard', './frameworkRoutes/authenticatedLayout.tsx'],
+    [
+      '/create-contact/*',
+      './frameworkRoutes/authenticatedHeaderlessLayout.tsx',
+    ],
+    ['/help-guide', './frameworkRoutes/publicLayout.tsx'],
+    ['/conflict', './frameworkRoutes/authenticatedLayout.tsx'],
+  ])('nests %s under %s', (path, layout) => {
     expect.hasAssertions();
 
-    expect(routeForPath('/dashboard')?.parentFiles).toContain(
-      './frameworkRoutes/authenticatedLayout.tsx',
-    );
-    expect(routeForPath('/create-contact/*')?.parentFiles).toContain(
-      './frameworkRoutes/authenticatedHeaderlessLayout.tsx',
-    );
-    expect(routeForPath('/help-guide')?.parentFiles).toContain(
-      './frameworkRoutes/publicLayout.tsx',
-    );
-    expect(routeForPath('/sign-out')?.parentFiles).toStrictEqual([]);
-
-    expect(routeForPath('/conflict')?.parentFiles).toContain(
-      './frameworkRoutes/authenticatedLayout.tsx',
-    );
-    expect(routeForPath('/server-error')?.parentFiles).toStrictEqual([]);
-    expect(routeForPath('/not-found')?.parentFiles).toStrictEqual([]);
-    expect(routeForPath('*')?.parentFiles).toStrictEqual([]);
+    expect(routeForPath(path)?.parentFiles).toContain(layout);
   });
+
+  it.each(['/sign-out', '/server-error', '/not-found', '*'])(
+    'keeps %s outside every layout',
+    (path) => {
+      expect.hasAssertions();
+
+      expect(routeForPath(path)?.parentFiles).toStrictEqual([]);
+    },
+  );
 
   it('uses framework route modules for page components', () => {
     expect.hasAssertions();

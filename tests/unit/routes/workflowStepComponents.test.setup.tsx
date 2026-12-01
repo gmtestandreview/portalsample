@@ -372,23 +372,9 @@ vi.mock(
 
 vi.mock(
   import('../../../ClientApp/src/components/Alert/NotificationMessage') as unknown as string,
-  () =>
+  async () =>
     ({
-      default: ({
-        message,
-        onClose,
-      }: {
-        message: string;
-        onClose: () => void;
-      }) => (
-        <button
-          type='button'
-          data-testid='notification-message'
-          onClick={onClose}
-        >
-          {message}
-        </button>
-      ),
+      default: (await import('./sharedMocks')).NotificationMessageMock,
     }) satisfies __ExactMockModule<__TestMockModule48>,
 );
 

@@ -330,10 +330,9 @@ analysis
 
 **Category:** Lifecycle **Priority:** P1 **Source:**
 `ClientApp/src/routes/common/quoteStatus.ts:14-22`,
-`ClientApp/src/routes/quotation/index.tsx:109-116` **Plain English:** The
-"Proceed with quote" and "Decline quote" buttons are hidden once any final
-outcome has been recorded; only a "Back to dashboard" button remains.
-**Specification:**
+`ClientApp/src/routes/quotation/index.tsx:75-82` **Plain English:** The "Proceed
+with quote" and "Decline quote" buttons are hidden once any final outcome has
+been recorded; only a "Back to dashboard" button remains. **Specification:**
 
 ```text
 Given  a user on the Quotation detail page
@@ -402,7 +401,7 @@ Implementation status identifiers include `QuoteDrafted`, `QuoteAvailable`,
 
 **Category:** Lifecycle **Priority:** P1 **Source:**
 `ClientApp/src/routes/dashboard/dashboard.helpers.ts:114-148`,
-`ClientApp/src/routes/quotation/index.tsx:168-175` **Plain English:**
+`ClientApp/src/routes/quotation/index.tsx:134-141` **Plain English:**
 Immediately after a customer accepts a quote and returns to the dashboard, the
 portal optimistically shows the record as accepted before CRM has propagated the
 status change. **Specification:**

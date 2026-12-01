@@ -123,30 +123,14 @@ vi.mock(
 
 vi.mock(
   import('../../../../ClientApp/src/components/Pagination'),
-  (() =>
+  async () =>
     ({
-      default: ({
-        currentPage,
-        totalPages,
-        onPageChange,
-      }: {
-        currentPage: number;
-        totalPages: number;
-        onPageChange: (page: number) => void;
-      }) => (
-        <button
-          type='button'
-          data-testid='pagination'
-          data-current={currentPage}
-          data-total={totalPages}
-          onClick={() => {
-            onPageChange(2);
-          }}
-        >
-          next page
-        </button>
-      ),
-    }) satisfies __ExactMockModule<__TestMockModule98>) as unknown as __DynamicPartialMockFactory<__TestMockModule98>,
+      default: (await import('../sharedMocks')).createPaginationMock({
+        nextPage: () => 2,
+        pageLabel: () => 'next page',
+        includeCurrentPage: true,
+      }),
+    }) satisfies __ExactMockModule<__TestMockModule98>,
 );
 
 vi.mock(

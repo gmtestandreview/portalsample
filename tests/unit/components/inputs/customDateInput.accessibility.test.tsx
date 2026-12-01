@@ -156,57 +156,23 @@ describe('customDateInput accessibility', () => {
     expectCalendarChangeCallbacks(onChange, onKeyDown);
   });
 
-  it('disables the calendar button for disabled and read-only inputs', () => {
-    expect.hasAssertions();
+  it.each([{ disabled: true }, { readOnly: true }])(
+    'disables the calendar button when the input is %o',
+    (props) => {
+      expect.hasAssertions();
 
-    const { rerender } = renderInput({ disabled: true });
+      renderInput(props);
 
-    expect(
-      screen.getByRole('button', { name: 'Choose your calibration date' }),
-    ).toBeDisabled();
-
-    rerender(
-      <>
-        <div id='date-wrapper'>
-          <CustomDateInput
-            calendarButtonTitle='Calibration date'
-            calendarOnKeyDown={vi.fn<() => void>()}
-            handleCloseCalendar={vi.fn<() => void>()}
-            handleEnsureCalendarClosed={vi.fn<() => void>()}
-            handleOpenCalendar={vi.fn<() => void>()}
-            label='Calibration date'
-            name='calibrationDate'
-            readOnly
-            wrapperUUID='date-wrapper'
-          />
-        </div>
-      </>,
-    );
-
-    expect(
-      screen.getByRole('button', { name: 'Choose your calibration date' }),
-    ).toBeDisabled();
-  });
+      expect(
+        screen.getByRole('button', { name: 'Choose your calibration date' }),
+      ).toBeDisabled();
+    },
+  );
 
   it('marks the text control invalid when the owner reports an error', () => {
     expect.hasAssertions();
 
-    render(
-      <div id='date-wrapper'>
-        <CustomDateInput
-          calendarButtonTitle='Calibration date'
-          calendarOnKeyDown={vi.fn<() => void>()}
-          errorMessage='Required'
-          handleCloseCalendar={vi.fn<() => void>()}
-          handleEnsureCalendarClosed={vi.fn<() => void>()}
-          handleOpenCalendar={vi.fn<() => void>()}
-          hasError
-          label='Calibration date'
-          name='calibrationDate'
-          wrapperUUID='date-wrapper'
-        />
-      </div>,
-    );
+    renderInput({ errorMessage: 'Required', hasError: true });
 
     expect(
       screen.getByRole('textbox', { name: 'Calibration date' }),
@@ -228,6 +194,7 @@ describe('customDateInput accessibility', () => {
     expect(
       screen.getByRole('textbox', { name: 'Calibration date' }),
     ).not.toHaveAttribute('handleclosecalendar');
+
     omitKeysSpy.mockRestore();
   });
 
@@ -241,5 +208,19 @@ describe('customDateInput accessibility', () => {
     expect(ref.current).toBe(
       screen.getByRole('textbox', { name: 'Calibration date' }),
     );
+  });
+
+  it('assigns the rendered native input to a callback ref and the forwarded control ref', () => {
+    expect.hasAssertions();
+
+    const ref = vi.fn<(element: HTMLInputElement | null) => void>();
+    const forwardedControlRef = createRef<HTMLInputElement>();
+
+    renderInput({ forwardedControlRef, ref });
+
+    const input = screen.getByRole('textbox', { name: 'Calibration date' });
+
+    expect(ref).toHaveBeenCalledWith(input);
+    expect(forwardedControlRef.current).toBe(input);
   });
 });

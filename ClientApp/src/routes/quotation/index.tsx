@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import type React from 'react';
 import { Col, Row, Container, Button } from 'react-bootstrap';
 import { useMsal } from '@azure/msal-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import BlockUISpinner from '../../components/BlockUISpinner';
 import {
-  getDashboardNotification,
   clearDashboardNotification,
-  setDashboardNotification,
-  getDashboardInfoNotification,
   clearDashboardInfoNotification,
+  setDashboardNotification,
 } from '../../storage/notification';
-import NotificationMessage from '../../components/Alert/NotificationMessage';
+import {
+  setNotification,
+  setInfoNotification,
+  showDashboardMessage,
+} from '../dashboard/dashboardShared';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
 import useBodyClass from '../../components/Utilities/useBodyClass';
 import { useAccountState } from '../../authentication/hooks';
@@ -34,42 +35,6 @@ import { proceedDeclineValidStatuses } from '../common/quoteStatus';
 import { handleAlertScroll, toQuoteStatus } from '../common/helperFunctions';
 import AppLogger from '../../instrumentation/AppLogger';
 import SessionStorageCache from '../../storage/sessionStorageCache';
-
-const showDashboardMessage = (message: React.JSX.Element | null) => (
-  <>
-    {message && (
-      <Container>
-        <Row>
-          <Col>{message}</Col>
-        </Row>
-      </Container>
-    )}
-  </>
-);
-
-const setNotification = () => {
-  const dashboardNotification = getDashboardNotification();
-  return dashboardNotification ? (
-    <NotificationMessage
-      id='notif-message-1'
-      canClose
-      onClose={clearDashboardNotification}
-      {...dashboardNotification}
-    />
-  ) : null;
-};
-
-const setInfoNotification = () => {
-  const dashboardInfoNotification = getDashboardInfoNotification();
-  return dashboardInfoNotification ? (
-    <NotificationMessage
-      id='notif-info-message-2'
-      canClose
-      onClose={clearDashboardInfoNotification}
-      {...dashboardInfoNotification}
-    />
-  ) : null;
-};
 
 /** Shows a quotation and handles its available review actions. */
 const Quotation = (props: Readonly<QuotationtProps>) => {
