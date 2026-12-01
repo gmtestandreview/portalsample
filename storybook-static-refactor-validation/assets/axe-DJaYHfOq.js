@@ -7631,15 +7631,13 @@ Consider to rely on 'then' or 'done' mode instead.`);
                 (this.coordRange = n.range ?? n.refRange)),
               typeof t == `string`)
             ) {
-              var r = t
-                .trim()
-                .match(
-                  fe(/^(<[a-z]+>)(\[(-?[.\d]+),\s*(-?[.\d]+)\])?$/, {
-                    type: 1,
-                    min: 3,
-                    max: 4,
-                  }),
-                );
+              var r = t.trim().match(
+                fe(/^(<[a-z]+>)(\[(-?[.\d]+),\s*(-?[.\d]+)\])?$/, {
+                  type: 1,
+                  min: 3,
+                  max: 4,
+                }),
+              );
               if (!r)
                 throw TypeError(`Cannot parse ${t} as a type definition.`);
               this.type = r.groups.type;

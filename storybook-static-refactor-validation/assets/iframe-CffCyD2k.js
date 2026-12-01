@@ -21624,23 +21624,21 @@ function Nu(e, t) {
   let n = [...t]
     .sort((e, t) => t.length - e.length)
     .map((e) => e.replace(/[.*+?^${}()|[\]\\]/g, `\\$&`));
-  return e
-    .split(RegExp(`(${n.join(`|`)})`, `g`))
-    .map((e, n) =>
-      t.includes(e)
-        ? (0, K.jsxs)(
-            Xu.Fragment,
-            {
-              children: [
-                (0, K.jsx)(yd, { children: e }),
-                ` `,
-                (0, K.jsx)(Mu, {}),
-              ],
-            },
-            n,
-          )
-        : e,
-    );
+  return e.split(RegExp(`(${n.join(`|`)})`, `g`)).map((e, n) =>
+    t.includes(e)
+      ? (0, K.jsxs)(
+          Xu.Fragment,
+          {
+            children: [
+              (0, K.jsx)(yd, { children: e }),
+              ` `,
+              (0, K.jsx)(Mu, {}),
+            ],
+          },
+          n,
+        )
+      : e,
+  );
 }
 function Pu({ hint: e }) {
   return (0, K.jsx)(E, {

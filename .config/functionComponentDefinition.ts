@@ -49,54 +49,79 @@ function buildFix(
   node: TSESTree.FunctionDeclaration | TSESTree.FunctionExpression,
 ) {
   return (fixer: RuleFixer): RuleFix | null => {
-    if (node.generator || node.typeParameters != null) return null;
-    if (node.type === 'FunctionExpression' && node.id != null) return null;
-    if (
-      node.params.some(
-        (param) => param.type === 'Identifier' && param.name === 'this',
-      )
-    ) {
-      return null;
-    }
-
     const source = context.sourceCode;
-    if (source.getTokens(node.body).some(({ value }) => value === 'this')) {
-      return null;
-    }
+    if (cannotConvert(context, node)) return null;
+
     const prefix = node.async ? 'async ' : '';
     const params = `(${node.params.map((param) => source.getText(param)).join(', ')})`;
     const returnType =
       node.returnType == null ? '' : source.getText(node.returnType);
     const body = source.getText(node.body);
 
-    if (
-      node.type === 'FunctionDeclaration' &&
-      node.id != null &&
-      node.parent.type !== 'ExportDefaultDeclaration'
-    ) {
-      return fixer.replaceText(
-        node,
-        `const ${node.id.name} = ${prefix}${params}${returnType} => ${body};`,
-      );
-    }
+    return buildReplacement(
+      context,
+      node,
+      fixer,
+      prefix,
+      params,
+      returnType,
+      body,
+    );
+  };
+}
 
-    if (
-      node.type === 'FunctionExpression' &&
-      node.parent.type === 'VariableDeclarator'
-    ) {
+function cannotConvert(
+  context: RuleContext,
+  node: TSESTree.FunctionDeclaration | TSESTree.FunctionExpression,
+) {
+  return (
+    node.generator ||
+    node.typeParameters != null ||
+    (node.type === 'FunctionExpression' && node.id != null) ||
+    node.params.some(
+      (param) => param.type === 'Identifier' && param.name === 'this',
+    ) ||
+    context.sourceCode
+      .getTokens(node.body)
+      .some(({ value }) => value === 'this')
+  );
+}
+
+function buildReplacement(
+  context: RuleContext,
+  node: TSESTree.FunctionDeclaration | TSESTree.FunctionExpression,
+  fixer: RuleFixer,
+  prefix: string,
+  params: string,
+  returnType: string,
+  body: string,
+): RuleFix | null {
+  const source = context.sourceCode;
+
+  if (node.type === 'FunctionDeclaration' && node.id != null) {
+    if (node.parent.type === 'ExportDefaultDeclaration') return null;
+
+    return fixer.replaceText(
+      node,
+      `const ${node.id.name} = ${prefix}${params}${returnType} => ${body};`,
+    );
+  }
+
+  if (node.type === 'FunctionExpression') {
+    if (node.parent.type === 'VariableDeclarator') {
       return fixer.replaceText(
         node,
         `${prefix}${params}${returnType} => ${body}`,
       );
     }
 
-    if (node.type === 'FunctionExpression' && node.parent.type === 'Property') {
+    if (node.parent.type === 'Property') {
       return fixer.replaceText(
         node.parent,
         `${source.getText(node.parent.key)}: ${prefix}${params}${returnType} => ${body}`,
       );
     }
+  }
 
-    return null;
-  };
+  return null;
 }

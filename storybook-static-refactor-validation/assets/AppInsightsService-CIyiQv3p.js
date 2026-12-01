@@ -10708,20 +10708,17 @@ function u4(e, t, n, r) {
     n && n.flush(e, function () {});
   }
   function p() {
-    a ||= Nt(
-      function () {
-        a = null;
-        var e = o.slice(0),
-          t = !1;
-        ((o = []),
-          j(e, function (e) {
-            e() ? (t = !0) : o.push(e);
-          }),
-          o.length > 0 && p(),
-          t && d(!0));
-      },
-      100,
-    );
+    a ||= Nt(function () {
+      a = null;
+      var e = o.slice(0),
+        t = !1;
+      ((o = []),
+        j(e, function (e) {
+          e() ? (t = !0) : o.push(e);
+        }),
+        o.length > 0 && p(),
+        t && d(!0));
+    }, 100);
   }
   function m(e) {
     (o.push(e), p());

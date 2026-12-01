@@ -73,7 +73,8 @@ heading.
 
 - **UI framework**: React 19 (functional components, hooks)
 - **Language**: TypeScript 6
-- **Routing**: React Router v7 (`createBrowserRouter`)
+- **Routing**: React Router v7 Framework Mode (`@react-router/dev/routes`,
+  `react-router.config.ts`)
 - **Auth**: Azure AD B2C via `@azure/msal-browser` / `@azure/msal-react`
 - **Forms**: React Hook Form + Yup with custom string extensions
 - **CSS**: Bootstrap 5 (custom NMI theme) + SCSS partials
@@ -96,12 +97,18 @@ ClientApp/media/                     ← captured media assets
 
 ## Architecture Pointers
 
-- **App bootstrap**: `ClientApp/src/index.tsx`
-- **Router**: `ClientApp/src/App.tsx`
+- **Client entry and document shell**: `ClientApp/src/entry.client.tsx` hydrates
+  the React Router app; `ClientApp/src/root.tsx` defines the document layout.
+- **Router configuration**: `ClientApp/src/routes.ts` declares route modules and
+  layouts using `@react-router/dev/routes`.
+- **Framework layouts and route guards**: `ClientApp/src/frameworkRoutes/**`;
+  authenticated layouts wrap their outlets with `AuthenticatedElement`.
 - **Route modules**: `ClientApp/src/routes/**`
-- **Reusable UI**: `ClientApp/src/components/**`
+- **Reusable UI and forms**: `ClientApp/src/components/**`
 - **Auth config (MSAL)**: `ClientApp/src/authentication/authConfig.ts`
-- **Auth context / hooks**: `ClientApp/src/authentication/accountContext.tsx`,
+- **Auth provider, context, and hooks**:
+  `ClientApp/src/authentication/AccountProvider.tsx`,
+  `ClientApp/src/authentication/accountContext.tsx`,
   `ClientApp/src/authentication/hooks.tsx`
 - **Auth guard**: `ClientApp/src/authentication/AuthenticatedElement.tsx`
 - **Runtime env vars**: `ClientApp/src/env.ts` (reads from `window.*` at
@@ -113,8 +120,8 @@ ClientApp/media/                     ← captured media assets
   `ClientApp/src/validationSchemas/yupExtensions/stringExtensions.ts`
 - **App Insights**: `ClientApp/src/instrumentation/AppInsightsService.ts`
 - **Session storage**: `ClientApp/src/storage/**`
-- **Styles**: `ClientApp/src/styles/**`
-- **Utilities**: `ClientApp/src/utils/index.ts`
+- **Styles**: `ClientApp/src/styles/**` (imported by `root.tsx`)
+- **Utilities**: `ClientApp/src/utils/**`
 
 ## Critical Patterns
 
@@ -143,14 +150,11 @@ requires it, such as the `window.*` injection consumed by
 
 ### Authentication Guard
 
-Wrap protected routes with `<AuthenticatedElement>`. Routes with multi-step
-forms pass `displayHeaderAndFooter={false}` to suppress the main chrome:
-
-```tsx
-<AuthenticatedElement displayHeaderAndFooter={false}>
-  <CreateAccount />
-</AuthenticatedElement>
-```
+Declare routes in `ClientApp/src/routes.ts` under the appropriate framework
+layout. Protected routes belong under an authenticated layout in
+`ClientApp/src/frameworkRoutes/`, where the layout wraps its `<Outlet />` with
+`<AuthenticatedElement>`. Use `authenticatedHeaderlessLayout.tsx` for multi-step
+forms that suppress the main header and footer.
 
 ### Yup Validation — Custom String Methods
 
@@ -181,9 +185,12 @@ full authenticated user state. Access it via the hooks in
 
 ### Forms
 
-Forms use React Hook Form (`RhfForm`). For unsaved-change detection use
-`<RhfUnsavedFormPrompt>` (wraps `RouteLeavingGuard` using the form state). Do
-not re-implement navigation guards.
+Forms use React Hook Form through `ClientApp/src/components/forms/RhfForm/` and
+`ClientApp/src/components/forms/WizardForm/RhfWizardForm.tsx`. Use
+`<RhfUnsavedFormPrompt>` from
+`ClientApp/src/components/forms/UnsavedFormPrompt/` for unsaved-change handling;
+it reads form state and delegates in-app navigation blocking to
+`RouteLeavingGuard` (`useBlocker`). Do not re-implement navigation guards.
 
 ### SCSS Module System
 
@@ -260,23 +267,18 @@ verify the property through documentation or example stories before using it.
 
 ## Edit Boundaries
 
-### Edit freely
+Edit freely:
 
 - `ClientApp/src/**/*.ts`
 - `ClientApp/src/**/*.tsx`
 - `ClientApp/src/styles/**/*.scss`
 
-### Generated and vendor files
-
-Never edit (generated / vendor) directly, except when the task explicitly
-requires snapshot repair and the responsible generator or upstream source is
-unavailable:
-
-- `ClientApp/src/api/web-api-client.ts`
-- `ClientApp/src/main.*.js`
-- `ClientApp/css/main.*.css`
-- `ClientApp/source-map-http-downloads/**`
-- `ClientApp/src/external/**`
+Do not directly edit generated or vendor files: the NSwag client
+(`ClientApp/src/api/web-api-client.ts`), `ClientApp/src/main.*.js`,
+`ClientApp/css/main.*.css`, `ClientApp/source-map-http-downloads/**`, or
+`ClientApp/src/external/**`, unless the task explicitly requires snapshot repair
+and the generator or upstream source is unavailable. Confirm before editing any
+other unsafe target.
 
 ## Validation Guidance
 
@@ -286,8 +288,8 @@ Validation is performed using the root `package.json` scripts. Use `npm`,
 1. Static TypeScript type consistency (read related files, confirm types align).
 2. Checking that Yup extension imports are present in any schema file that uses
    custom methods.
-3. Verifying auth-guard usage is consistent with existing route patterns in
-   `ClientApp/src/App.tsx`.
+3. Verifying route and auth-layout usage is consistent with
+   `ClientApp/src/routes.ts` and `ClientApp/src/frameworkRoutes/**`.
 4. Reporting any limitation clearly if a command cannot be run.
 
 ### ESLint

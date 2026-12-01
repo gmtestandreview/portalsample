@@ -36,9 +36,9 @@ Markdown headings; do not use emphasis as headings or weaken
 
 ## Stack
 
-React 19, TypeScript, React Router v7, Azure AD B2C/MSAL, React Hook Form/Yup,
-Bootstrap 5/SCSS, NSwag API client, Application Insights/Google Analytics, Vite
-8, Trusted Types, and DOMPurify.
+React 19, TypeScript, React Router v7 Framework Mode, Azure AD B2C/MSAL, React
+Hook Form/Yup, Bootstrap 5/SCSS, NSwag API client, Application Insights/Google
+Analytics, Vite 8, Trusted Types, and DOMPurify.
 
 ## Storybook
 
@@ -73,13 +73,19 @@ is unavailable. Confirm before editing any other unsafe target.
 
 ## Architecture pointers
 
-Bootstrap: `ClientApp/src/index.tsx`; router: `ClientApp/src/App.tsx`; routes:
-`ClientApp/src/routes/**`; components: `ClientApp/src/components/**`;
-authentication: `ClientApp/src/authentication/**`; runtime environment:
-`ClientApp/src/env.ts`; API: `ClientApp/src/api/web-api-client.ts`; shared
-types: `ClientApp/src/types.ts`; schemas: `ClientApp/src/validationSchemas/**`;
+Client entry and document shell: `ClientApp/src/entry.client.tsx` hydrates the
+React Router app; `ClientApp/src/root.tsx` defines the document layout. Router
+configuration: `ClientApp/src/routes.ts` declares route modules and layouts
+using `@react-router/dev/routes`. Framework layouts and route guards are in
+`ClientApp/src/frameworkRoutes/**`; authenticated layouts wrap their outlets
+with `AuthenticatedElement`. Route modules: `ClientApp/src/routes/**`;
+components and forms: `ClientApp/src/components/**`; authentication:
+`ClientApp/src/authentication/**`; runtime environment: `ClientApp/src/env.ts`;
+API: `ClientApp/src/api/web-api-client.ts`; shared types:
+`ClientApp/src/types.ts`; schemas: `ClientApp/src/validationSchemas/**`;
 instrumentation: `ClientApp/src/instrumentation/AppInsightsService.ts`; storage:
-`ClientApp/src/storage/**`; utilities: `ClientApp/src/utils/index.ts`.
+`ClientApp/src/storage/**`; styles: `ClientApp/src/styles/**` (imported by
+`root.tsx`); utilities: `ClientApp/src/utils/**`.
 
 ## Critical patterns
 
@@ -87,16 +93,22 @@ instrumentation: `ClientApp/src/instrumentation/AppInsightsService.ts`; storage:
   browser code must use `env` from `ClientApp/src/env.ts`, not `process.env`.
 - Prefer `globalThis` over `window` except where browser-specific typing or the
   runtime configuration contract requires `window`.
-- Protect routes with `<AuthenticatedElement>`; multi-step forms pass
-  `displayHeaderAndFooter={false}`. Use authentication hooks, not
-  `AccountContext` directly.
+- Declare routes in `ClientApp/src/routes.ts` under the appropriate framework
+  layout. Protected routes belong under an authenticated layout in
+  `ClientApp/src/frameworkRoutes/`, where the layout wraps its `<Outlet />` with
+  `<AuthenticatedElement>`. Use `authenticatedHeaderlessLayout.tsx` for
+  multi-step forms that suppress the main header and footer. Use authentication
+  hooks, not `AccountContext` directly.
 - Custom Yup methods live in
   `ClientApp/src/validationSchemas/yupExtensions/stringExtensions.ts`. Schema
   files using them must import the side-effect module, for example
   `import '../../validationSchemas/yupExtensions';`.
-- Forms use React Hook Form (`RhfForm`, `RhfWizardForm`) and
-  `<RhfUnsavedFormPrompt>` for unsaved-change detection; do not reimplement
-  navigation guards.
+- Forms use React Hook Form through `ClientApp/src/components/forms/RhfForm/`
+  and `ClientApp/src/components/forms/WizardForm/RhfWizardForm.tsx`. Use
+  `<RhfUnsavedFormPrompt>` from
+  `ClientApp/src/components/forms/UnsavedFormPrompt/` for unsaved-change
+  handling; it reads form state and delegates in-app navigation blocking to
+  `RouteLeavingGuard` (`useBlocker`). Do not reimplement navigation guards.
 - New authored SCSS uses `@use`/`@forward`; authored Sass division uses
   `math.div()` with `@use 'sass:math'` first. Do not add Bootstrap imports
   beyond `ClientApp/src/styles/_bootstrap-import.scss`.

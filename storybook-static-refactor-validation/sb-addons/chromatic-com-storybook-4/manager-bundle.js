@@ -340,12 +340,9 @@ try {
             return L;
           })(e, p, d)));
         for (let [g, b] of Bo(h)) w(b, p[+g].degree);
-        E = setTimeout(
-          () => {
-            c && (e.innerHTML = '');
-          },
-          r,
-        );
+        E = setTimeout(() => {
+          c && (e.innerHTML = '');
+        }, r);
       }
       return (
         y(),
@@ -9940,12 +9937,10 @@ try {
               (o(!0),
                 d &&
                   setTimeout(() => {
-                    document
-                      .getElementById(`${d}-option`)
-                      ?.scrollIntoView({
-                        behavior: 'smooth',
-                        inline: 'nearest',
-                      });
+                    document.getElementById(`${d}-option`)?.scrollIntoView({
+                      behavior: 'smooth',
+                      inline: 'nearest',
+                    });
                   }, 200));
             },
             [o],
@@ -29304,14 +29299,12 @@ We recommend removing quarantine only after the test is stable, you've accepted 
             popover: a.createElement(fg, { api: e }),
             onVisibleChange: (t) => {
               t &&
-                e
-                  .getChannel()
-                  ?.emit(V1, {
-                    action: 'openShare',
-                    entryPoint: 'toolbar',
-                    location: 'SharePopup',
-                    signedIn: !!tt.getToken(),
-                  });
+                e.getChannel()?.emit(V1, {
+                  action: 'openShare',
+                  entryPoint: 'toolbar',
+                  location: 'SharePopup',
+                  signedIn: !!tt.getToken(),
+                });
             },
           },
           a.createElement(

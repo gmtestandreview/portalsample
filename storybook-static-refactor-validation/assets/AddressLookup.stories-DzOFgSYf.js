@@ -187,13 +187,11 @@ function k() {
           }),
         play: async ({ canvasElement: e }) => {
           let t = x(e);
-          (await b
-            .setup()
-            .click(
-              t.getByRole(`button`, {
-                name: `Set address from outside the lookup`,
-              }),
-            ),
+          (await b.setup().click(
+            t.getByRole(`button`, {
+              name: `Set address from outside the lookup`,
+            }),
+          ),
             await v(t.getByLabelText(/address line 1/i)).toHaveValue(
               `2 External Street`,
             ));
