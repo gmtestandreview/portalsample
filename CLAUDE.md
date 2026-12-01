@@ -36,9 +36,9 @@ conflict, unless the task explicitly requires a policy change.
 
 Vitest runs use
 `node --max-old-space-size=8192 ./node_modules/vitest/vitest.mjs` with
-`--configLoader runner`; the flag avoids a child-process warning. Use the
-appropriate `vitest.unit.config.ts` or `vitest.storybook.config.ts` config for
-targeted tests. The watch script retains the heap setting.
+`--configLoader bundle`. Use the appropriate `vitest.unit.config.ts` or
+`vitest.storybook.config.ts` config for targeted tests. The watch script retains
+the heap setting.
 
 BDD configs enable `aiFix.promptAttachment`; for a failing suite, open the HTML
 report under `reports/playwright/app` or `reports/playwright/storybook` and copy

@@ -89,7 +89,7 @@ describe('root Vitest config is composition only', () => {
 });
 
 describe('vitest config loading stays explicit and shim-free', () => {
-  it('pins every package script that invokes Vitest to the runner config loader', () => {
+  it('pins every package script that invokes Vitest to the bundle config loader', () => {
     expect.hasAssertions();
 
     const vitestScripts = Object.entries(packageScripts()).filter(
@@ -102,7 +102,7 @@ describe('vitest config loading stays explicit and shim-free', () => {
       expect(
         command,
         `${name} must not rely on Vite's default config loader`,
-      ).toContain('--configLoader runner');
+      ).toContain('--configLoader bundle');
     }
   });
 
