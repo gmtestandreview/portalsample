@@ -564,7 +564,7 @@ describe('the lower-bound job proves the declared Node floor', () => {
     expect(block).toContain('npm run build');
   });
 
-  it('leaves shared static checks in quality-node24', () => {
+  it('keeps shared static checks in quality-node24', () => {
     expect.hasAssertions();
 
     const quality = jobBlock(workflow, 'quality-node24');
@@ -573,6 +573,11 @@ describe('the lower-bound job proves the declared Node floor', () => {
     expect(quality).toContain('npm run type-check');
     expect(quality).toContain('npm run lint');
     expect(quality).toContain('npm run lint:mdx');
+  });
+
+  it('omits shared static checks from the lower-bound job', () => {
+    expect.hasAssertions();
+
     expect(block).not.toContain('npm run format:check');
     expect(block).not.toContain('npm run type-check');
     expect(block).not.toContain('npm run lint');
