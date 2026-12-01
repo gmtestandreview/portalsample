@@ -6,12 +6,15 @@ This is a source-map capture snapshot of `portal.measurement.gov.au`, the NMI
 customer portal. Work from the repository root; `package.json` contains the
 validation scripts.
 
-- Node >= 24 is required by `engines` and `devEngines.onFail`.
+- Node >= 24.21.0 is required by `engines` and `devEngines.onFail`.
 - `postinstall` runs `patch-package`; patched dependencies in `patches/` are
   applied automatically.
 
 ## Validation
 
+- Run and build: `npm run dev` (`react-router dev`), `npm run build`
+  (`react-router build` plus the redirect bundle), `npm run storybook` (port
+  6006), `npm run build-storybook`.
 - Type and lint: `npm run type-check`, `npm run lint`, `npm run lint:rules`.
 - Data and tests: `npm run validate:json`, `npm run test:unit`,
   `npm run test:storybook`.
@@ -40,7 +43,7 @@ React 19, TypeScript, React Router v7 Framework Mode, Azure AD B2C/MSAL, React
 Hook Form/Yup, Bootstrap 5/SCSS, NSwag API client, Application Insights/Google
 Analytics, Vite 8, Trusted Types, and DOMPurify.
 
-## Storybook
+## Storybook MCP and act() rules
 
 For UI work, use the configured `my-storybook-mcp-server` for component and
 documentation knowledge. If unavailable, record that limitation and do not infer
@@ -112,10 +115,10 @@ instrumentation: `ClientApp/src/instrumentation/AppInsightsService.ts`; storage:
 - New authored SCSS uses `@use`/`@forward`; authored Sass division uses
   `math.div()` with `@use 'sass:math'` first. Do not add Bootstrap imports
   beyond `ClientApp/src/styles/_bootstrap-import.scss`.
-- Bootstrap 5's `negativify-map()` keeps full `@use` migration deferred. Keep
-  `silenceDeprecations: ['import']` in `vite.config.mts` and
-  `.storybook/main.ts` and `quietDeps: true` for Bootstrap's internal
-  deprecations.
+- Bootstrap 5's `negativify-map()` keeps full `@use` migration deferred. The
+  shared `SASS_PREPROCESSOR_OPTIONS` (`quietDeps: true`, `silenceDeprecations`)
+  in `storybook-vite-policies.ts` is spread into the Sass options of both
+  `vite.config.mts` and `.storybook/main.ts`; change it there, not per-config.
 
 ## Skills
 
