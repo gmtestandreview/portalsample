@@ -74,7 +74,7 @@ const RhfCheckbox = (props: Readonly<RhfCheckboxProps>) => {
           onBlur={onFieldBlur}
           className={errorMessage ? 'is-invalid' : undefined}
           aria-invalid={errorMessage ? true : undefined}
-          aria-required={isRequired || undefined}
+          aria-required={isRequired ?? undefined}
           aria-describedby={describedBy}
         />
         {inlineHelp ? (

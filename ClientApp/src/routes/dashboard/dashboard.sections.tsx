@@ -1,16 +1,60 @@
-import { Col, Row } from 'react-bootstrap';
+import type { ReactNode } from 'react';
+import { Col, Container, Row } from 'react-bootstrap';
+import Welcome from '../../components/Welcome';
 import StandardPathway from '../../components/tiles/StandardPathway';
 
-export const DashboardQuickLinks = () => (
+interface DashboardQuickLinksProps {
+  serviceTitle?: string;
+  servicePath?: string;
+  feedbackTitle?: string;
+}
+
+interface DashboardPageLayoutProps {
+  isModalOpen: boolean;
+  dashboardMessage: ReactNode;
+  dashboardInfoMessage: ReactNode;
+  organisationSummary: ReactNode;
+  children: ReactNode;
+}
+
+export const DashboardPageLayout = ({
+  isModalOpen,
+  dashboardMessage,
+  dashboardInfoMessage,
+  organisationSummary,
+  children,
+}: DashboardPageLayoutProps) => (
+  <>
+    <div aria-live={isModalOpen ? undefined : 'off'}>
+      <Welcome />
+    </div>
+    {dashboardMessage}
+    {dashboardInfoMessage}
+    <Container>
+      <Row className='mb-5'>
+        <Col aria-live={isModalOpen ? undefined : 'off'}>
+          {organisationSummary}
+        </Col>
+      </Row>
+      {children}
+    </Container>
+  </>
+);
+
+export const DashboardQuickLinks = ({
+  serviceTitle = 'Services we offer',
+  servicePath = '/services-we-offer',
+  feedbackTitle = 'Give us your feedback',
+}: DashboardQuickLinksProps = {}) => (
   <Row className='mb-5'>
     <h2 className='pt-md-4 mb-3'>Quick links</h2>
     <Col md>
       <StandardPathway
         type='internal'
-        title='Services we offer'
+        title={serviceTitle}
         linkDescription=' '
         bodyText='The National Measurement Institute (NMI) offers a range of service. Find out more...'
-        to='/services-we-offer'
+        to={servicePath}
       />
     </Col>
     <Col md>
@@ -25,7 +69,7 @@ export const DashboardQuickLinks = () => (
     <Col md>
       <StandardPathway
         type='external'
-        title='Give us your feedback'
+        title={feedbackTitle}
         linkDescription=' '
         bodyText='Your feedback about using the portal is important to us. Please take the time to let us know your experience.'
         linkHref='https://industry.au1.qualtrics.com/jfe/form/SV_9X41DIbsi8FvCQu'

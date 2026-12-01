@@ -7,7 +7,6 @@ import {
   CustomAccordionBody,
 } from '../../../components/Accordion';
 import StatusPill from '../../../components/Pill/StatusPill';
-import type { PaDashboardItemStatus } from '../../common/enums';
 import { trackGAEvent } from '../../../analytics/GoogleAnalytics';
 
 interface ApplicationDetailsStatusProps {
@@ -69,7 +68,7 @@ const ApplicationDetailsStatus: React.FC<ApplicationDetailsStatusProps> = ({
           className='mb-4 py-2'
           nameRHS={
             <StatusPill
-              status={status as unknown as PaDashboardItemStatus}
+              status={status ?? ''}
               className='d-none d-sm-inline-block'
             />
           }
@@ -96,7 +95,7 @@ const ApplicationDetailsStatus: React.FC<ApplicationDetailsStatusProps> = ({
               <p className='fw-bold small pb-0 mb-0'>Status detail</p>
               <p className='small'>
                 <StatusPill
-                  status={status as PaDashboardItemStatus}
+                  status={status ?? ''}
                   className='d-inline-block d-sm-none me-2 me-sm-0'
                 />
                 {statusDetail}

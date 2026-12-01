@@ -8,20 +8,14 @@ import RhfTextInput from '@/components/Inputs/RhfTextInput';
 import RhfHidableField from '@/components/forms/RhfHidableField';
 import RhfWizardRoutedStep from '@/components/forms/WizardForm/RhfWizardRoutedStep';
 import type { RhfWizardRoutedStepProps } from '@/components/forms/WizardForm/RhfWizardRoutedStep';
-import type AppLogger from '@/instrumentation/AppLogger';
 import { renderWithRouter } from '../../../helpers/renderWithRouter';
 
-vi.mock(
-  import('@/instrumentation/AppLogger'),
-  (() =>
-    ({
-      default: {
-        verbose: vi.fn<typeof AppLogger.verbose>(),
-        error: vi.fn<typeof AppLogger.error>(),
-        trace: vi.fn<typeof AppLogger.trace>(),
-      },
-    }) satisfies __ExactMockModule<__TestMockModule5>) as unknown as __DynamicPartialMockFactory<__TestMockModule5>,
-);
+vi.mock(import('@/instrumentation/AppLogger'), (async () => {
+  const { appLoggerModule } =
+    await import('../../../helpers/commonModuleMocks');
+  const moduleMock = appLoggerModule();
+  return moduleMock satisfies __ExactMockModule<__TestMockModule5>;
+}) as unknown as __DynamicPartialMockFactory<__TestMockModule5>);
 
 interface Values {
   name: string | null;

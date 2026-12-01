@@ -1,5 +1,5 @@
 import { useMsal } from '@azure/msal-react';
-import { Col, Row } from 'react-bootstrap';
+import { Alert, Col, Row } from 'react-bootstrap';
 import { use, useEffect, useState } from 'react';
 import { AcceptQuoteClient } from '../../api/web-api-client';
 import type {

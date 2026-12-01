@@ -76,11 +76,8 @@ const RhfTextAreaInput = (props: Readonly<RhfTextAreaInputProps>) => {
   return renderRhfFieldLayout({
     controlId,
     containerClassName,
-    label,
-    inlineHelp,
-    helpId,
+    ...omitUndefined({ label, inlineHelp, helpId, errorMessage }),
     validationMessageId,
-    errorMessage,
     errorMessageSuffix: hasExceededMaximum ? (
       <span className='visually-hidden'>
         {', '}

@@ -7,10 +7,11 @@ import {
   whenAnswerIsNo,
 } from '../../validationSchemas/contactValidation';
 import '../../validationSchemas/yupExtensions';
+import { extAlphaNumMultiLineMatchRegex } from '../../validationSchemas/common';
 import {
-  extAlphaNumMultiLineMatchRegex,
-  websiteUrlSchema,
-} from '../../validationSchemas/common';
+  organisationAndContactSaveFields,
+  organisationAndContactSubmitFields,
+} from '../../validationSchemas/organisationAndContact';
 import {
   type ApplicationAndInstrumentStep,
   type OrganisationAndContact,
@@ -25,13 +26,7 @@ import { ValidationMessages } from './types';
 export const organisationAndContactSubmitValidation = yup.object<
   Validation<OrganisationAndContact>
 >({
-  businessWebsiteAddress: websiteUrlSchema(
-    'Business website address is not a valid website address',
-  )
-    .label('Business website address')
-    .maxLength(100)
-    .optional(),
-  contact: whenAnswerIsNo('isPrincipalContact', contactSchema),
+  ...organisationAndContactSubmitFields(),
   isManufacturer: yup
     .mixed<keyof typeof YesNo>()
     .label('Organisation type')
@@ -62,13 +57,7 @@ export const organisationAndContactSubmitValidation = yup.object<
 export const organisationAndContactSaveValidation = yup.object<
   Validation<OrganisationAndContact>
 >({
-  businessWebsiteAddress: websiteUrlSchema(
-    'Business website address is not a valid website address',
-  )
-    .label('Business website address')
-    .nullable()
-    .maxLength(100),
-  contact: whenAnswerIsNo('isPrincipalContact', contactSchemaSoft),
+  ...organisationAndContactSaveFields(),
 });
 
 export const supportingDocsSaveValidation = yup.object().shape({
@@ -303,14 +292,11 @@ export const applicationAndInstrumentSaveValidation = yup.object<
       x === PatternApprovalRequiredValues.NewCertificate,
     then: () => yup.string().label('Model').nullable().maxLength(100),
   }),
-  certificateNumber: yup.string().when('patternApprovalType', {
-    is: (x: PatternApprovalRequiredValues | undefined) =>
-      x === PatternApprovalRequiredValues.Variation,
-    then: () =>
-      yup.string().label('Certificate Number').nullable().maxLength(100),
-    otherwise: () =>
-      yup.string().label('Certificate Number').nullable().maxLength(100),
-  }),
+  certificateNumber: yup
+    .string()
+    .label('Certificate Number')
+    .nullable()
+    .maxLength(100),
   summary: yup
     .string()
     .label('Summary of application')

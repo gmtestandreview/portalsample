@@ -7,7 +7,7 @@ import InstrumentItem from '@/components/RequestList/instrumentItem';
 import RequestItem from '@/components/RequestList/requestItem';
 import { ModalDispatchCtx } from '@/components/modals/ModalContext';
 import { DashboardItemStatus } from '@/routes/common/enums';
-import type { ModalDispatch } from '@/components/modals/ModalContext';
+import { createModalDispatch } from '../helpers/requestListFixtures';
 
 vi.mock(
   import('@/components/Actions'),
@@ -25,11 +25,7 @@ vi.mock(
     }) satisfies __ExactMockModule<__TestMockModule50>,
 );
 
-const modalDispatch = {
-  setShowBranchSelector: vi.fn<ModalDispatch['setShowBranchSelector']>(),
-  setShowRFQDeleteModal: vi.fn<ModalDispatch['setShowRFQDeleteModal']>(),
-  setShowRFQSelectModal: vi.fn<ModalDispatch['setShowRFQSelectModal']>(),
-};
+const modalDispatch = createModalDispatch();
 
 const request: DashboardItemDto = {
   referenceId: 'RFQ-FALLBACK',

@@ -4,15 +4,15 @@ import RhfSingleStepWizard from '../../../components/forms/WizardForm/RhfSingleS
 import type { RhfWizardRoutedStepProps } from '../../../components/forms/WizardForm/RhfWizardRoutedStep';
 import type { FormValues } from '../../../components/forms/types';
 import updateAccountProps from './updateAccountProps';
+import { mergeCompleteAccountContext } from '../../../authentication/accountContextHelpers';
 import useHtmlTitle from '../../../components/Utilities/useHtmlTitle';
 import useBodyClass from '../../../components/Utilities/useBodyClass';
 import { FormStepStatus } from '../../../api/web-api-client';
 import type { FormStepStatusDto } from '../../../api/web-api-client';
 import {
-  useAccountState,
   useAccountDispatch,
+  useAccountState,
 } from '../../../authentication/hooks';
-import type { AccountContextState } from '../../../authentication/accountContext';
 import OrganisationDetails from '../organisationDetails';
 import { getValidPositiveIntegerId } from '../../common/routeParams';
 
@@ -41,12 +41,10 @@ const statuses: FormStepStatusDto[] = [{ status: FormStepStatus.NotStarted }];
 const UpdateAccount = () => {
   const { accounts, instance } = useMsal();
   const { id } = useParams();
-  const accountState = useAccountState();
-  const accountDispatch = useAccountDispatch();
-  const account: AccountContextState | null =
-    accountState && accountDispatch
-      ? { ...accountState, ...accountDispatch }
-      : null;
+  const account = mergeCompleteAccountContext(
+    useAccountState(),
+    useAccountDispatch(),
+  );
 
   const accountId = getValidPositiveIntegerId(id);
   useHtmlTitle('Manage organisation | NMI Services portal');

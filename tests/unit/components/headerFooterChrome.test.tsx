@@ -17,10 +17,8 @@ import HeaderIntroText from '@/components/HeaderIntroText';
 import ExternalLinkIcon from '@/components/Icons/ExternalLinkIcon';
 import { trackGAEvent } from '@/analytics/GoogleAnalytics';
 import { useAccountState } from '@/authentication/hooks';
-import {
-  useModalDispatch,
-  type ModalDispatch,
-} from '@/components/modals/ModalContext';
+import { useModalDispatch } from '@/components/modals/ModalContext';
+import { createModalDispatch } from '../helpers/requestListFixtures';
 import { getEnvironment } from '@/routes/common/helperFunctions';
 
 type ActionClick = NonNullable<ComponentProps<typeof Actions>['onItemClick']>;
@@ -128,11 +126,7 @@ describe('header chrome', () => {
     vi.mocked(getEnvironment).mockReturnValue('');
     vi.mocked(trackGAEvent).mockClear();
     vi.mocked(useAccountState).mockReturnValue(null);
-    vi.mocked(useModalDispatch).mockReturnValue({
-      setShowBranchSelector: vi.fn<ModalDispatch['setShowBranchSelector']>(),
-      setShowRFQDeleteModal: vi.fn<ModalDispatch['setShowRFQDeleteModal']>(),
-      setShowRFQSelectModal: vi.fn<ModalDispatch['setShowRFQSelectModal']>(),
-    });
+    vi.mocked(useModalDispatch).mockReturnValue(createModalDispatch());
   };
 
   it('renders the public header brand, feedback message, and unauthenticated exit link', () => {
@@ -174,11 +168,7 @@ describe('header chrome', () => {
     resetHeaderState();
 
     const user = userEvent.setup();
-    const modalDispatch = {
-      setShowBranchSelector: vi.fn<ModalDispatch['setShowBranchSelector']>(),
-      setShowRFQDeleteModal: vi.fn<ModalDispatch['setShowRFQDeleteModal']>(),
-      setShowRFQSelectModal: vi.fn<ModalDispatch['setShowRFQSelectModal']>(),
-    };
+    const modalDispatch = createModalDispatch();
     msalState.authenticated = true;
     vi.mocked(getEnvironment).mockReturnValue('TEST');
     vi.mocked(useAccountState).mockReturnValue(

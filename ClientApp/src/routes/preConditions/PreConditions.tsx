@@ -8,9 +8,10 @@ import {
   type ReactNode,
 } from 'react';
 import {
-  useAccountState,
   useAccountDispatch,
+  useAccountState,
 } from '../../authentication/hooks';
+import { mergeCompleteAccountContext } from '../../authentication/accountContextHelpers';
 import Layout from '../../components/Layout';
 import TermsAndConditionModal from '../../components/modals/TermsAndCondition';
 import {
@@ -38,12 +39,10 @@ export interface PreConditionsProps {
 const PreConditions = (props: Readonly<PreConditionsProps>) => {
   const { children, displayHeaderAndFooter } = props;
   const isAuthenticated = useIsAuthenticated();
-  const accountState = useAccountState();
-  const accountDispatch = useAccountDispatch();
-  const account =
-    accountState && accountDispatch
-      ? { ...accountState, ...accountDispatch }
-      : null;
+  const account = mergeCompleteAccountContext(
+    useAccountState(),
+    useAccountDispatch(),
+  );
   const location = useLocation();
   const path = location.pathname;
   const { announcement } = useRouteAccessibility();

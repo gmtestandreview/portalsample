@@ -8,11 +8,11 @@ import useHtmlTitle from '../../../components/Utilities/useHtmlTitle';
 import useBodyClass from '../../../components/Utilities/useBodyClass';
 import { FormStepStatus } from '../../../api/web-api-client';
 import type { FormStepStatusDto } from '../../../api/web-api-client';
+import { mergeCompleteAccountContext } from '../../../authentication/accountContextHelpers';
 import {
-  useAccountState,
   useAccountDispatch,
+  useAccountState,
 } from '../../../authentication/hooks';
-import type { AccountContextState } from '../../../authentication/accountContext';
 
 const createAccountWizardProps = {
   locationOnCompletion: '/success-creating-account',
@@ -38,12 +38,10 @@ const statuses: FormStepStatusDto[] = [{ status: FormStepStatus.NotStarted }];
 /** Provides the workflow for creating an organisation account. */
 const CreateAccount = () => {
   const { accounts, instance } = useMsal();
-  const accountState = useAccountState();
-  const accountDispatch = useAccountDispatch();
-  const account: AccountContextState | null =
-    accountState && accountDispatch
-      ? { ...accountState, ...accountDispatch }
-      : null;
+  const account = mergeCompleteAccountContext(
+    useAccountState(),
+    useAccountDispatch(),
+  );
   useHtmlTitle('Create portal account | NMI Services portal');
   useBodyClass('wizard');
   return (

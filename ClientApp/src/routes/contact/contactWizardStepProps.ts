@@ -2,9 +2,10 @@ import type {
   AccountInfo,
   IPublicClientApplication,
 } from '@azure/msal-browser';
-import { ContactClient } from '../../api/web-api-client';
+import { ContactClient, Title } from '../../api/web-api-client';
 import type {
   ContactFormStep,
+  FormStepStatusDto,
   ValidationProblemDetails,
 } from '../../api/web-api-client';
 import { silentRequestFor } from '../../authentication/silentRequest';
@@ -12,6 +13,13 @@ import { HttpStatusCode } from '../../types';
 import { setDashboardNotification } from '../../storage/notification';
 import { NotificationSeverity } from '../../storage/types';
 import type { AccountContextState } from '../../authentication/accountContext';
+import type { WizardStepProps } from '../../components/forms/WizardForm/types';
+import contactSubmitValidation from './validation';
+import { redirectHomeOnPreconditionFailed } from '../common/accountContactWizardProps';
+
+type ContactWizardStepOptions = Required<
+  Pick<WizardStepProps<ContactFormStep>, 'bannerTitle' | 'discard'>
+>;
 
 const getAccessToken = async (
   accounts: AccountInfo[],
@@ -94,3 +102,34 @@ export const completeContactDetails =
       handleContactSaveError(error);
     }
   };
+
+export const createContactWizardStepProps =
+  ({ bannerTitle, discard }: ContactWizardStepOptions) =>
+  (
+    accounts: AccountInfo[],
+    instance: IPublicClientApplication,
+    statuses: FormStepStatusDto[],
+    accountContext: AccountContextState | null,
+    _contactId: number,
+  ): WizardStepProps<ContactFormStep> => ({
+    initialValues: {},
+    stepStatuses: statuses,
+    loadStepValues: loadContactDetails(accounts, instance),
+    location: '/',
+    title: 'My contact details',
+    hidingFields: {
+      contact: {
+        titleOther: (values: ContactFormStep) =>
+          values.contact?.title !== Title.Other,
+      },
+    },
+    validateHard: contactSubmitValidation,
+    onSaveAndNext: completeContactDetails(accounts, instance, accountContext),
+    bannerTitle,
+    discard,
+    getRedirectionLocationOnError: redirectHomeOnPreconditionFailed,
+  });
+
+export type ContactWizardStepPropsFactory = ReturnType<
+  typeof createContactWizardStepProps
+>;

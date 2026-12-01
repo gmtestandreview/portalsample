@@ -11,16 +11,9 @@ import Actions from '../Actions';
 import type { DropdownActionItem } from '../Actions';
 import { DashboardItemStatus, ReportStatus } from '../../routes/common/enums';
 import { trackGAEvent } from '../../analytics/GoogleAnalytics';
-import {
-  toDashboardItemStatus,
-  toReportStatus,
-} from '../../routes/common/helperFunctions';
+import { toReportStatus } from '../../routes/common/helperFunctions';
 import RequestDetailsContent from './RequestDetailsContent';
-import {
-  formattedDate,
-  resolveRequestHeading,
-  useDashboardItemControls,
-} from './requestListUtils';
+import { formattedDate, useDashboardRequestItem } from './requestListUtils';
 
 const renderInstrumentReportsContent = (
   requestForQuoteId: string | undefined,
@@ -147,23 +140,17 @@ const renderInstrumentReportsContent = (
 const InstrumentItem = (props: Readonly<{ request: DashboardItemDto }>) => {
   const { request } = props;
 
+  const { requestedFor, requestForQuote, sourceReferenceId, artefact } =
+    request;
   const {
     referenceId,
-    status,
-    requestedFor,
-    requestForQuote,
-    sourceReferenceId,
-    artefact,
-  } = request;
-  const mappedStatus = toDashboardItemStatus(status);
-  const heading = resolveRequestHeading(
     mappedStatus,
-    requestForQuote,
-    artefact?.tmasArtefactName,
-  );
-  const requestForQuoteId = request.quote?.quotationId;
-  const { navigate, onDelete, onShowRFQDeleteModalClick } =
-    useDashboardItemControls(referenceId);
+    heading,
+    requestForQuoteId,
+    navigate,
+    onDelete,
+    onShowRFQDeleteModalClick,
+  } = useDashboardRequestItem(request, artefact?.tmasArtefactName);
 
   // Every route, id and test-id below is built from the reference id.
   if (referenceId === undefined) return null;

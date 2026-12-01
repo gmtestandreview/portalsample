@@ -64,13 +64,15 @@ const RhfTextInput = (props: Readonly<RhfTextInputProps>) => {
   return renderRhfFieldLayout({
     controlId,
     containerClassName,
-    label,
     showEmptyLabel: true,
-    inlineHelp,
-    inlineHelpTitle,
-    helpId,
+    ...omitUndefined({
+      label,
+      inlineHelp,
+      inlineHelpTitle,
+      helpId,
+      errorMessage,
+    }),
     validationMessageId,
-    errorMessage,
     children: (
       <Form.Control
         className={`form-field form-text-input ${className}`}

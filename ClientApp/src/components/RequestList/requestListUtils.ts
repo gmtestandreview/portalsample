@@ -1,8 +1,12 @@
 import type React from 'react';
 import { useNavigate } from 'react-router';
 import type { NavigateFunction } from 'react-router';
-import type { RequestForQuoteDto } from '../../api/web-api-client';
+import type {
+  DashboardItemDto,
+  RequestForQuoteDto,
+} from '../../api/web-api-client';
 import type { DashboardItemStatus } from '../../routes/common/enums';
+import { toDashboardItemStatus } from '../../routes/common/helperFunctions';
 import { viewArtefactHeadingStatus } from '../../routes/common/quoteStatus';
 import { useModalDispatch } from '../modals/ModalContext';
 
@@ -45,4 +49,27 @@ export const useDashboardItemControls = (referenceId: string | undefined) => {
   };
 
   return { navigate, onDelete, onShowRFQDeleteModalClick };
+};
+
+export const useDashboardRequestItem = (
+  request: DashboardItemDto,
+  artefactHeading: string | undefined,
+) => {
+  const { referenceId, status, requestForQuote, quote } = request;
+  const mappedStatus = toDashboardItemStatus(status);
+  const heading = resolveRequestHeading(
+    mappedStatus,
+    requestForQuote,
+    artefactHeading,
+  );
+  const requestForQuoteId = quote?.quotationId;
+  const controls = useDashboardItemControls(referenceId);
+
+  return {
+    referenceId,
+    mappedStatus,
+    heading,
+    requestForQuoteId,
+    ...controls,
+  };
 };

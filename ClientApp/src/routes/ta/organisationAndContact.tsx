@@ -7,6 +7,9 @@ import RhfRadioButtonGroup from '../../components/Inputs/RhfRadioButtonGroup';
 import RhfAuthorisedAgent from '../../components/Inputs/RhfAuthorisedAgent';
 import RhfTextInput from '../../components/Inputs/RhfTextInput';
 import RhfAddressLookup from '../../components/Inputs/RhfAddressLookup';
+import PrincipalContactSelection, {
+  ContactSelectionHelp,
+} from '../common/PrincipalContactSelection';
 
 /** Shows one form value as text; re-renders as the value changes. */
 const GetFieldValue = ({ fieldName }: Readonly<{ fieldName: string }>) => {
@@ -26,57 +29,8 @@ const OrganisationAndContact = (
     return name ? `${name}.${localName}` : localName;
   }
 
-  const renderMyContactDetails = () => (
-    <>
-      <GetFieldValue fieldName={getName('currentContact.title')} />{' '}
-      <GetFieldValue fieldName={getName('currentContact.firstName')} />{' '}
-      <GetFieldValue fieldName={getName('currentContact.lastName')} />
-      <br />
-      <GetFieldValue fieldName={getName('currentContact.email')} />
-      <br />
-    </>
-  );
-
-  const renderHelpUseMyContact = () => (
-    <>
-      To update your contact details go to
-      <br />
-      Dashboard &gt;
-      {'  Settings menu '}
-      <i className='icon-settings me-1' />
-      &gt;
-      {' My contact details '}
-    </>
-  );
-
-  const renderHelpUseOtherContact = () => (
-    <>
-      Enter the contact details of another person. Please ensure this person has
-      access to the NMI Services portal for the organisation to progress the
-      request.
-    </>
-  );
-
   const renderHelpUseOtherInvoiceContact = () => (
     <>Enter the contact details of another person.</>
-  );
-
-  const renderHelpContact = () => (
-    <div className='text-small'>
-      For the following options:
-      <ul>
-        <li className=''>
-          Use my contact details
-          <br />
-          {renderHelpUseMyContact()}
-        </li>
-        <li>
-          A different contact person
-          <br />
-          {renderHelpUseOtherContact()}
-        </li>
-      </ul>
-    </div>
   );
 
   return (
@@ -135,40 +89,22 @@ const OrganisationAndContact = (
           Contact
           {!isSummary ? ' information' : ''}
         </h2>
-        <RhfRadioButtonGroup
+        <PrincipalContactSelection
           legend='Who is the main contact person for this application?'
           name={getName('isPrincipalContact')}
           id='q-isPrincipalContact'
-          inlineHelpTitle="What's this?"
-          inlineHelp={renderHelpContact()}
-          isSummary={isSummary}
-          options={[
-            {
-              label: 'Use my contact details',
-              descriptor: (
-                <>
-                  <span className='body-mini-text'>
-                    {renderMyContactDetails()}
-                  </span>
-                  <span className='body-mini-text' aria-hidden='true'>
-                    {renderHelpUseMyContact()}
-                  </span>
-                </>
-              ),
-              value: 'Yes',
-              id: 'isPrincipalContact-Yes',
-            },
-            {
-              label: 'A different contact person',
-              descriptor: (
-                <span className='body-mini-text' aria-hidden='true'>
-                  {renderHelpUseOtherContact()}
-                </span>
-              ),
-              value: 'No',
-              id: 'isPrincipalContact-No',
-            },
-          ]}
+          optionIdPrefix='isPrincipalContact'
+          isSummary={isSummary ?? false}
+          currentContactDetails={
+            <>
+              <GetFieldValue fieldName={getName('currentContact.title')} />{' '}
+              <GetFieldValue fieldName={getName('currentContact.firstName')} />{' '}
+              <GetFieldValue fieldName={getName('currentContact.lastName')} />
+              <br />
+              <GetFieldValue fieldName={getName('currentContact.email')} />
+              <br />
+            </>
+          }
         />
         <RhfHidableField name={getName('principalContactHide')}>
           <RhfContactDetails
@@ -184,7 +120,7 @@ const OrganisationAndContact = (
           name={getName('isPrincipalInvoiceContact')}
           id='q-isPrincipalInvoiceContact'
           inlineHelpTitle="What's this?"
-          inlineHelp={renderHelpContact()}
+          inlineHelp={<ContactSelectionHelp />}
           isSummary={isSummary}
           options={[
             {

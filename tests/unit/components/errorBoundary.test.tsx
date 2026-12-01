@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import ErrorDisplay from '@/components/ErrorBoundary/ErrorDisplay';
 import { HttpStatusCode } from '@/types';
+import { expectContactRecoveryLinks } from '../helpers/contactRecoveryLinks';
 
 type TrackException = ReturnType<
   ReactPlugin['getAppInsights']
@@ -81,15 +82,9 @@ describe('error display', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName(
       heading,
     );
-    expect(
-      screen.getByRole('link', { name: 'Go to dashboard' }),
-    ).toHaveAttribute('href', '/');
-    expect(
-      screen.getByRole('link', { name: 'infotm@measurement.gov.au' }),
-    ).toHaveAttribute(
-      'href',
-      'mailto:infotm@measurement.gov.au?Subject=Error on NMI Services portal',
-    );
+
+    expectContactRecoveryLinks();
+
     expect(document.title).toBe(title);
     expect(document.body).toHaveClass('http-error');
   });
@@ -122,6 +117,34 @@ describe('error boundary', () => {
     }
 
     expect(unexpectedConsoleErrors).toStrictEqual([]);
+  };
+
+  const createConflictError = () =>
+    Object.assign(new Error('Request failed'), {
+      status: HttpStatusCode.Conflict,
+    });
+
+  const createAppInsights = (trackException: TrackException) =>
+    ({
+      getAppInsights: () => ({ trackException }),
+    }) as unknown as React.ComponentProps<typeof ErrorBoundary>['appInsights'];
+
+  const ThrowingChild = ({ error }: { error: Error }) => {
+    throw error;
+  };
+
+  const renderThrowingChild = (
+    expectedError: Error,
+    appInsights: React.ComponentProps<typeof ErrorBoundary>['appInsights'],
+  ) => {
+    renderWithExpectedError(
+      expectedError,
+      <MemoryRouter>
+        <ErrorBoundary appInsights={appInsights}>
+          <ThrowingChild error={expectedError} />
+        </ErrorBoundary>
+      </MemoryRouter>,
+    );
   };
 
   it('renders children when no error is thrown', () => {
@@ -157,26 +180,14 @@ describe('error boundary', () => {
 
     resetErrorBoundaryTest();
 
-    const expectedError = Object.assign(new Error('Request failed'), {
-      status: HttpStatusCode.Conflict,
-    });
-    const ThrowingChild = () => {
-      throw expectedError;
-    };
+    const expectedError = createConflictError();
 
     // createTelemetryService hands back a null reactPlugin whenever the App
     // Insights connection string is missing or dummy - every environment
     // without telemetry configured. The boundary is the last line of
     // defence, so it has to render its fallback rather than throw from
     // inside its own error handler.
-    renderWithExpectedError(
-      expectedError,
-      <MemoryRouter>
-        <ErrorBoundary appInsights={null}>
-          <ThrowingChild />
-        </ErrorBoundary>
-      </MemoryRouter>,
-    );
+    renderThrowingChild(expectedError, null);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName(
       'Oops - Conflict 409',
@@ -188,31 +199,11 @@ describe('error boundary', () => {
 
     resetErrorBoundaryTest();
 
-    const expectedError = Object.assign(new Error('Request failed'), {
-      status: HttpStatusCode.Conflict,
-    });
-    const ThrowingChild = () => {
-      throw expectedError;
-    };
+    const expectedError = createConflictError();
     const trackException = vi.fn<TrackException>();
-    const appInsights = {
-      getAppInsights: () => ({ trackException }),
-    };
+    const appInsights = createAppInsights(trackException);
 
-    renderWithExpectedError(
-      expectedError,
-      <MemoryRouter>
-        <ErrorBoundary
-          appInsights={
-            appInsights as unknown as React.ComponentProps<
-              typeof ErrorBoundary
-            >['appInsights']
-          }
-        >
-          <ThrowingChild />
-        </ErrorBoundary>
-      </MemoryRouter>,
-    );
+    renderThrowingChild(expectedError, appInsights);
 
     expect(
       screen.getByRole('heading', { level: 1, name: /Oops - Conflict/i }),
@@ -235,27 +226,9 @@ describe('error boundary', () => {
     resetErrorBoundaryTest();
 
     const expectedError = new Error('Unknown failure');
-    const ThrowingChild = () => {
-      throw expectedError;
-    };
-    const appInsights = {
-      getAppInsights: () => ({ trackException: vi.fn<TrackException>() }),
-    };
+    const appInsights = createAppInsights(vi.fn<TrackException>());
 
-    renderWithExpectedError(
-      expectedError,
-      <MemoryRouter>
-        <ErrorBoundary
-          appInsights={
-            appInsights as unknown as React.ComponentProps<
-              typeof ErrorBoundary
-            >['appInsights']
-          }
-        >
-          <ThrowingChild />
-        </ErrorBoundary>
-      </MemoryRouter>,
-    );
+    renderThrowingChild(expectedError, appInsights);
 
     expect(
       screen.getByRole('heading', {

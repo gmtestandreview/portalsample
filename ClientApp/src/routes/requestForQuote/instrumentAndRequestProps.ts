@@ -2,66 +2,37 @@ import type {
   AccountInfo,
   IPublicClientApplication,
 } from '@azure/msal-browser';
-import { RequestForQuoteClient, YesNo } from '../../api/web-api-client';
+import { YesNo } from '../../api/web-api-client';
 import type {
   InstrumentAndRequestStep,
   FormStepStatusDto,
 } from '../../api/web-api-client';
-import { silentRequestFor } from '../../authentication/silentRequest';
-import type {
-  WizardFormStepValues,
-  WizardStepProps,
-} from '../../components/forms/WizardForm/types';
+import type { WizardStepProps } from '../../components/forms/WizardForm/types';
 import { discardChanges } from '../common/constants';
 import {
   instrumentAndRequestSaveValidation,
   instrumentAndRequestSubmitValidation,
 } from './validation';
 import type { AccountDetails } from '../../authentication/accountContext';
-import { formatBannerTitle } from '../common/helperFunctions';
 import { dateOnlyToApiDate, parseApiDateOnlyInput } from '../../utils/dateOnly';
+import {
+  loadRequestForQuoteStep,
+  saveRequestForQuoteStep,
+} from './stepPropsHelpers';
+import { wizardStepBannerProps } from '../common/wizardStepBannerProps';
 
-const loadInstrumentAndRequest =
-  (id: string, accounts: AccountInfo[], instance: IPublicClientApplication) =>
-  async (abortSignal?: AbortSignal) => {
-    if (accounts.length > 0) {
-      const client = new RequestForQuoteClient();
-      const tokenResult = await instance.acquireTokenSilent(
-        silentRequestFor(accounts[0]),
-      );
-      client.setAuthToken(tokenResult.accessToken);
-      const instrumentAndRequest = await client.getInstrumentAndRequest(
-        id,
-        abortSignal,
-      );
-      const wizardStepValues: WizardFormStepValues<InstrumentAndRequestStep> = {
-        stepValues: { ...instrumentAndRequest },
-      };
-      return wizardStepValues;
-    }
-
-    throw new Error('There was an error retrieving your details.');
-  };
-
-const saveStep =
-  (
-    id: string,
-    accounts: AccountInfo[],
-    instance: IPublicClientApplication,
-    isComplete: boolean,
-  ) =>
-  async (
-    values: InstrumentAndRequestStep,
-    _isDirty: boolean,
-    abortSignal?: AbortSignal,
-  ) => {
-    if (accounts.length > 0) {
-      const client = new RequestForQuoteClient();
-      const tokenResult = await instance.acquireTokenSilent(
-        silentRequestFor(accounts[0]),
-      );
-      client.setAuthToken(tokenResult.accessToken);
-
+const saveStep = (
+  id: string,
+  accounts: AccountInfo[],
+  instance: IPublicClientApplication,
+  isComplete: boolean,
+) =>
+  saveRequestForQuoteStep<InstrumentAndRequestStep>(
+    id,
+    accounts,
+    instance,
+    isComplete,
+    async (client, quoteId, values, completesStep, abortSignal) => {
       let formStepValues: InstrumentAndRequestStep | undefined;
       if (values.preferredInstrumentOrArtefactAvailabilityDate) {
         const preferredAvailabilityDate = parseApiDateOnlyInput(
@@ -80,18 +51,16 @@ const saveStep =
       }
 
       await client.saveInstrumentAndRequest(
-        id,
+        quoteId,
         {
-          applicationId: id,
+          applicationId: quoteId,
           formStep: formStepValues,
-          isCompletingStep: isComplete,
+          isCompletingStep: completesStep,
         },
         abortSignal,
       );
-    } else {
-      throw new Error('error');
-    }
-  };
+    },
+  );
 
 /** The serial number only applies when the request says one is available. */
 export const isSerialNumberHidden = (x: InstrumentAndRequestStep) =>
@@ -107,7 +76,13 @@ const instrumentAndRequestProps = (
 ): WizardStepProps<InstrumentAndRequestStep> => ({
   initialValues: {},
   stepStatuses: statuses,
-  loadStepValues: loadInstrumentAndRequest(id, accounts, instance),
+  loadStepValues: loadRequestForQuoteStep<InstrumentAndRequestStep>(
+    id,
+    accounts,
+    instance,
+    (client, quoteId, abortSignal) =>
+      client.getInstrumentAndRequest(quoteId, abortSignal),
+  ),
   location: '/instrument-and-request',
   title: 'Instrument and request',
   hidingFields: {
@@ -117,9 +92,7 @@ const instrumentAndRequestProps = (
   validateSoft: instrumentAndRequestSaveValidation,
   onSaveAndExit: saveStep(id, accounts, instance, false),
   onSaveAndNext: saveStep(id, accounts, instance, true),
-  bannerTitle,
-  bannerRefTitle: `Ref ID: ${id}`,
-  bannerSubTitle: formatBannerTitle(accountDetails),
+  ...wizardStepBannerProps(id, accountDetails, bannerTitle),
   // getRedirectionLocationOnError: getRedirectionLocationOnError(id),
   discard: discardChanges,
 });

@@ -10,27 +10,11 @@ import SaveAndExitButton from '../../../../ClientApp/src/components/forms/SaveAn
 import SubmitFormButton from '../../../../ClientApp/src/components/forms/SubmitFormButton';
 import RhfUnsavedFormPrompt from '../../../../ClientApp/src/components/forms/UnsavedFormPrompt/RhfUnsavedFormPrompt';
 import { renderWithRouter } from '../../helpers/renderWithRouter';
-import type AppLogger from '../../../../ClientApp/src/instrumentation/AppLogger';
-
-vi.mock(import('../../../../ClientApp/src/instrumentation/AppLogger'), () => {
-  const MockAppLogger = {
-    info: vi.fn<typeof AppLogger.info>(),
-    warning: vi.fn<typeof AppLogger.warning>(),
-    verbose: vi.fn<typeof AppLogger.verbose>(),
-    critical: vi.fn<typeof AppLogger.critical>(),
-    trace: vi.fn<typeof AppLogger.trace>(),
-    error: vi.fn<typeof AppLogger.error>(),
-    trackEvent: vi.fn<typeof AppLogger.trackEvent>(),
-    startTrackPage: vi.fn<typeof AppLogger.startTrackPage>(),
-    stopTrackPage: vi.fn<typeof AppLogger.stopTrackPage>(),
-    startTrackEvent: vi.fn<typeof AppLogger.startTrackEvent>(),
-    stopTrackEvent: vi.fn<typeof AppLogger.stopTrackEvent>(),
-  };
-
-  return {
-    default: MockAppLogger,
-  } satisfies Partial<__TestMockModule5>;
-});
+vi.mock(
+  import('../../../../ClientApp/src/instrumentation/AppLogger'),
+  async () =>
+    (await import('../../helpers/commonModuleMocks')).fullAppLoggerModule(),
+);
 
 /**
  * The shell contract: the RHF shell shows the error summary, runs the save and

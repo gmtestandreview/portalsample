@@ -13,11 +13,13 @@ const mocks = vi.hoisted(() => ({
   downloadFileFromUrl: vi.fn<(...args: unknown[]) => unknown>(),
 }));
 
-vi.mock(import('@azure/msal-react') as unknown as string, async () => {
-  const { msalReactModuleMock } = await import('../../helpers/mockMsal');
-
-  return msalReactModuleMock() satisfies __ExactMockModule<__TestMockModule2>;
-});
+vi.mock(
+  import('@azure/msal-react') as unknown as string,
+  async () =>
+    (
+      await import('../../helpers/mockMsal')
+    ).msalReactModuleMock() satisfies __ExactMockModule<__TestMockModule2>,
+);
 
 vi.mock(
   import('../../../../ClientApp/src/routes/common/helperFunctions') as unknown as string,

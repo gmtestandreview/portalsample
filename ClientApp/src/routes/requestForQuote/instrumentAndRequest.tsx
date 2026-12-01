@@ -1,5 +1,4 @@
 import Row from 'react-bootstrap/Row';
-import { Alert } from 'react-bootstrap';
 import RhfTextAreaInput from '../../components/Inputs/RhfTextAreaInput';
 import RhfHidableField from '../../components/forms/RhfHidableField';
 import RhfSelectInput from '../../components/Inputs/RhfSelectInput';
@@ -11,6 +10,7 @@ import RhfTextInput from '../../components/Inputs/RhfTextInput';
 import RhfDatePicker from '../../components/Inputs/RhfDatePicker';
 import { useInstrumentAndRequestLookups } from './useInstrumentAndRequestLookups';
 import { useStableToday } from './useStableToday';
+import ContactInfoAlert from '../common/ContactInfoAlert';
 
 const measurementReportInlineHelp = (
   <div>
@@ -33,18 +33,7 @@ const measurementReportInlineHelp = (
 );
 
 const ImportantInformation = () => (
-  <Alert
-    variant='info'
-    data-testid='info-summary'
-    role='status'
-    aria-live='polite'
-    className='d-flex mb-4'
-  >
-    <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
-      <div className='bgCircle mb-3 me-3'>
-        <i className='icon-info' aria-hidden='true' />
-      </div>
-    </div>
+  <ContactInfoAlert>
     <div>
       <p className='mb-0'>
         <strong>Important information</strong>
@@ -58,7 +47,7 @@ const ImportantInformation = () => (
       </p>
       <p className='mb-0'>processing your request.</p>
     </div>
-  </Alert>
+  </ContactInfoAlert>
 );
 
 const hasSerialNumberOptions = [

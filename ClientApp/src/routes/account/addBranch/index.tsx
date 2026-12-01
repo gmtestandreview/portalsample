@@ -7,11 +7,11 @@ import useHtmlTitle from '../../../components/Utilities/useHtmlTitle';
 import useBodyClass from '../../../components/Utilities/useBodyClass';
 import { FormStepStatus } from '../../../api/web-api-client';
 import type { FormStepStatusDto } from '../../../api/web-api-client';
+import { mergeCompleteAccountContext } from '../../../authentication/accountContextHelpers';
 import {
-  useAccountState,
   useAccountDispatch,
+  useAccountState,
 } from '../../../authentication/hooks';
-import type { AccountContextState } from '../../../authentication/accountContext';
 import { useModalDispatch } from '../../../components/modals/ModalContext';
 import OrganisationDetails from '../organisationDetails';
 
@@ -39,13 +39,11 @@ const statuses: FormStepStatusDto[] = [{ status: FormStepStatus.NotStarted }];
 /** Provides the wizard for adding a branch or location to an organisation. */
 const AddBranch = () => {
   const { accounts, instance } = useMsal();
-  const accountState = useAccountState();
-  const accountDispatch = useAccountDispatch();
   const modalDispatch = useModalDispatch();
-  const account: AccountContextState | null =
-    accountState && accountDispatch
-      ? { ...accountState, ...accountDispatch }
-      : null;
+  const account = mergeCompleteAccountContext(
+    useAccountState(),
+    useAccountDispatch(),
+  );
   const onShowBranchSelector = () => modalDispatch?.setShowBranchSelector(true);
   useHtmlTitle('Add branch or location | NMI Services portal');
   useBodyClass('wizard');

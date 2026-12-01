@@ -2,54 +2,42 @@ import type {
   AccountInfo,
   IPublicClientApplication,
 } from '@azure/msal-browser';
-import { AccountsClient, Title } from '../../../api/web-api-client';
 import type {
   AccountDto,
   GetAccountValuesDto,
   FormStepStatusDto,
   ValidationProblemDetails,
 } from '../../../api/web-api-client';
-import { silentRequestFor } from '../../../authentication/silentRequest';
-import type {
-  ErrorType,
-  WizardFormStepValues,
-  WizardStepProps,
-} from '../../../components/forms/WizardForm/types';
-import type { DiscardProps } from '../../../components/forms/types';
+import type { WizardStepProps } from '../../../components/forms/WizardForm/types';
 import { setDashboardNotification } from '../../../storage/notification';
 import { NotificationSeverity } from '../../../storage/types';
 import type { AccountContextState } from '../../../authentication/accountContext';
 import { HttpStatusCode } from '../../../types';
 import organisationSubmitValidation from './validation';
+import {
+  createAccountDetailsHidingFields,
+  createEmptyAccountValues,
+  loadAccountWizardStepValues,
+  requireAccount,
+  saveAccountDetails,
+} from '../accountWizardProps';
+import {
+  discardToHome,
+  redirectHomeOnPreconditionFailed,
+} from '../../common/accountContactWizardProps';
 
-const loadAccountDetails =
-  (
-    accounts: AccountInfo[],
-    instance: IPublicClientApplication,
-    accountId: number,
-  ) =>
-  async (abortSignal?: AbortSignal) => {
-    if (accounts.length > 0) {
-      const client = new AccountsClient();
-      const tokenResult = await instance.acquireTokenSilent(
-        silentRequestFor(accounts[0]),
-      );
-      client.setAuthToken(tokenResult.accessToken);
-
-      const businessDetailsStep = await client.getAccountDetailsByOrgId(
-        accountId,
-        abortSignal,
-      );
-
-      const wizardStepValues: WizardFormStepValues<GetAccountValuesDto> = {
-        stepValues: { ...businessDetailsStep.stepValues },
-      };
-
-      return wizardStepValues;
-    }
-
-    throw new Error('There was an error retrieving your organisation details.');
-  };
+const loadAccountDetails = (
+  accounts: AccountInfo[],
+  instance: IPublicClientApplication,
+  accountId: number,
+) =>
+  loadAccountWizardStepValues(
+    accounts,
+    instance,
+    (client, abortSignal) =>
+      client.getAccountDetailsByOrgId(accountId, abortSignal),
+    'There was an error retrieving your organisation details.',
+  );
 
 const completeAccountDetails =
   (
@@ -58,78 +46,48 @@ const completeAccountDetails =
     accountContext: AccountContextState | null,
   ) =>
   async (values: AccountDto, _isDirty: boolean, abortSignal?: AbortSignal) => {
-    if (accounts.length > 0) {
-      try {
-        const client = new AccountsClient();
-        const tokenResult = await instance.acquireTokenSilent(
-          silentRequestFor(accounts[0]),
+    requireAccount(
+      accounts,
+      'There was an error saving your organisation details.',
+    );
+    try {
+      await saveAccountDetails(accounts, instance, values, abortSignal);
+      accountContext?.setCompleted();
+      if (
+        values.name !== undefined &&
+        accountContext?.details?.defaultOrganisationId === values.id
+      ) {
+        const tradingName = values.businessOrTradingName ?? '';
+        const branchName = values.branchOrLocationName ?? '';
+        accountContext?.setOrganisationAndBranch(
+          values.name,
+          tradingName,
+          branchName,
         );
-        client.setAuthToken(tokenResult.accessToken);
-        await client.completeAccountDetails(
-          {
-            formStep: {
-              ...values,
-            },
-          },
-          abortSignal,
-        );
-        accountContext?.setCompleted();
-        if (
-          values.name !== undefined &&
-          accountContext?.details?.defaultOrganisationId === values.id
-        ) {
-          const tradingName = values.businessOrTradingName ?? '';
-          const branchName = values.branchOrLocationName ?? '';
-          accountContext?.setOrganisationAndBranch(
-            values.name,
-            tradingName,
-            branchName,
-          );
-        }
-        setDashboardNotification({
-          message: 'Your organisation details have been successfully updated.',
-          severity: NotificationSeverity.Success,
-        });
-      } catch (error) {
-        // A caught value can be anything, including undefined/null.
-        const problemDetails = error as ValidationProblemDetails | undefined;
-        if (problemDetails) {
-          if (problemDetails.status === HttpStatusCode.PreconditionFailed) {
-            setDashboardNotification({
-              message:
-                'This branch/location name already exists. Please enter a unique branch/location name.',
-              severity: NotificationSeverity.Error,
-            });
-          } else {
-            setDashboardNotification({
-              message: 'There was an error saving your organisation.',
-              severity: NotificationSeverity.Error,
-            });
-          }
+      }
+      setDashboardNotification({
+        message: 'Your organisation details have been successfully updated.',
+        severity: NotificationSeverity.Success,
+      });
+    } catch (error) {
+      // A caught value can be anything, including undefined/null.
+      const problemDetails = error as ValidationProblemDetails | undefined;
+      if (problemDetails) {
+        if (problemDetails.status === HttpStatusCode.PreconditionFailed) {
+          setDashboardNotification({
+            message:
+              'This branch/location name already exists. Please enter a unique branch/location name.',
+            severity: NotificationSeverity.Error,
+          });
+        } else {
+          setDashboardNotification({
+            message: 'There was an error saving your organisation.',
+            severity: NotificationSeverity.Error,
+          });
         }
       }
-    } else {
-      throw new Error('There was an error saving your organisation details.');
     }
   };
-
-const discardChanges: DiscardProps = {
-  cancelButtonTitle: 'Cancel',
-  discardButtonTitle: 'Cancel',
-  showCancelButton: true,
-  locationOnDiscard: '/',
-};
-
-const getRedirectionLocationOnError = (
-  errorCode: number,
-  _errorType: ErrorType,
-) => {
-  if (errorCode === 412) {
-    return '/';
-  }
-
-  return undefined;
-};
 
 const updateAccountProps = (
   accounts: AccountInfo[],
@@ -138,37 +96,19 @@ const updateAccountProps = (
   accountContext: AccountContextState | null,
   accountId: number,
 ): WizardStepProps<GetAccountValuesDto> => ({
-  initialValues: {
-    id: '',
-    abn: '',
-    branchOrLocationName: '',
-    isDefaultOrganisation: undefined,
-    businessWebsiteAddress: '',
-    businessEmailAddress: '',
-    contact: {},
-    streetAddress: {},
-    postalAddressSameAsStreetAddress: undefined,
-    postalAddress: {},
-    timestamp: '',
-  },
+  initialValues: createEmptyAccountValues(),
   stepStatuses: statuses,
   loadStepValues: loadAccountDetails(accounts, instance, accountId),
   location: '/',
   title: 'Organisation',
-  hidingFields: {
-    isDefaultOrganisation: (x: GetAccountValuesDto) =>
-      x.isDefaultOrganisation === true,
-    postalAddress: (x: GetAccountValuesDto) =>
-      x.postalAddressSameAsStreetAddress === true,
-    contact: {
-      titleOther: (x: GetAccountValuesDto) => x.contact?.title !== Title.Other,
-    },
-  },
+  hidingFields: createAccountDetailsHidingFields(
+    (values) => values.isDefaultOrganisation === true,
+  ),
   validateHard: organisationSubmitValidation,
   onSaveAndNext: completeAccountDetails(accounts, instance, accountContext),
   bannerTitle: 'Manage organisation',
-  discard: discardChanges,
-  getRedirectionLocationOnError,
+  discard: discardToHome,
+  getRedirectionLocationOnError: redirectHomeOnPreconditionFailed,
 });
 
 export default updateAccountProps;

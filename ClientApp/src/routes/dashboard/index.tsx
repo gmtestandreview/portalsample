@@ -1,8 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Navigate, Link } from 'react-router';
-import { Col, Row, Container, Tab, Nav } from 'react-bootstrap';
+import { Link } from 'react-router';
+import { Col, Row, Tab, Nav } from 'react-bootstrap';
 import { PatternFormat } from 'react-number-format';
-import Welcome from '../../components/Welcome';
 import BlockUISpinner from '../../components/BlockUISpinner';
 import { clearDashboardInfoNotification } from '../../storage/notification';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
@@ -16,7 +15,6 @@ import {
   useModalDispatch,
 } from '../../components/modals/ModalContext';
 import type { DashboardItemDto } from '../../api/web-api-client';
-import getUnexpectedErrorRoute from '../common/errorRoutes';
 import SearchFilter from '../../components/SearchFilter';
 import RequestItem from '../../components/RequestList/requestItem';
 import InstrumentItem from '../../components/RequestList/instrumentItem';
@@ -28,7 +26,6 @@ import { selectDashboardTab } from '../common/helperFunctions';
 import { trackGAEvent } from '../../analytics/GoogleAnalytics';
 import {
   DEFAULT_DASHBOARD_PAGESIZE,
-  showDashboardMessage,
   setNotification,
   setInfoNotification,
   handlePaginationScroll,
@@ -40,6 +37,8 @@ import {
 } from './dashboard.helpers';
 import type { DashboardErrorStatus } from './dashboard.helpers';
 import { DashboardQuickLinks } from './dashboard.sections';
+import { renderDashboardRoute } from './dashboardRoute';
+import ModalAwareLoadingRegion from '../../components/Utilities/ModalAwareLoadingRegion';
 import { useDashboardFilters } from './useDashboardFilters';
 import { useDashboardRequests } from './useDashboardRequests';
 
@@ -219,38 +218,26 @@ const Dashboard = () => {
   );
 
   const requestTabContent = (
-    <Row className='mb-4'>
-      <Col
-        inert={isModalOpen}
-        aria-busy={!isModalOpen && isDataLoading}
-        aria-live={isModalOpen ? undefined : 'polite'}
-      >
-        {!isModalOpen && isDataLoading ? (
-          <BlockUISpinner partial>
-            <p>Loading data...</p>
-          </BlockUISpinner>
-        ) : (
-          <>
-            <div className='dashboard-items mb-5'>
-              {showRequestList(
-                requests,
-                accountDetails?.userAcceptedTermsOfUse,
-              )}
-            </div>
-            <CustomPagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={(page: number) => {
-                changePage(page);
-                handlePaginationScroll();
-                trackGAEvent('Request/pagechange');
-              }}
-              containerClassName='d-flex justify-content-center'
-            />
-          </>
-        )}
-      </Col>
-    </Row>
+    <ModalAwareLoadingRegion
+      isModalOpen={isModalOpen}
+      isDataLoading={isDataLoading}
+    >
+      <>
+        <div className='dashboard-items mb-5'>
+          {showRequestList(requests, accountDetails?.userAcceptedTermsOfUse)}
+        </div>
+        <CustomPagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={(page: number) => {
+            changePage(page);
+            handlePaginationScroll();
+            trackGAEvent('Request/pagechange');
+          }}
+          containerClassName='d-flex justify-content-center'
+        />
+      </>
+    </ModalAwareLoadingRegion>
   );
 
   const instrumentTabContent = (
@@ -362,78 +349,68 @@ const Dashboard = () => {
     </Row>
   );
 
-  if (errorStatus.hasError) {
-    return <Navigate to={getUnexpectedErrorRoute(errorStatus.status)} />;
-  }
-
-  return (
+  const organisationSummary = accountState?.details && (
     <>
-      <div aria-live={isModalOpen ? undefined : 'off'}>
-        <Welcome />
-      </div>
-      {showDashboardMessage(dashboardMessage)}
-      {showDashboardMessage(dashboardInfoMessage)}
-      <Container>
-        <Row className='mb-5'>
-          <Col aria-live={isModalOpen ? undefined : 'off'}>
-            {!!accountState?.details && (
-              <>
-                <h2 className='h1 text-body mb-3' aria-describedby='orgABN'>
-                  <span className='d-block mb-1 fs-5 fw-normal'>
-                    {'Currently managing '}
-                  </span>
-                  <span className='d-block text-break'>
-                    {!!accountState.details.trading &&
-                      accountState.details.trading}
-                    {!!accountState.details.trading &&
-                      !!accountState.details.branch &&
-                      ' - '}
-                    {!!accountState.details.branch &&
-                      accountState.details.branch}
-                  </span>
-                  <span className='d-block text-break'>
-                    {!!accountState.details.organisation &&
-                      accountState.details.organisation}
-                  </span>
-                </h2>
-                {!!accountState.details.abn && (
-                  <>
-                    <span id='orgABN' className='d-inline-block me-3 fw-normal'>
-                      {'ABN: '}
-                      <PatternFormat
-                        value={accountState.details.abn}
-                        displayType='text'
-                        format='## ### ### ###'
-                        aria-hidden='true'
-                        role='presentation'
-                        valueIsNumericString={false}
-                      />
-                    </span>
-                    <span className='visually-hidden'>
-                      {accountState.details.abn.split('').join(' ')}
-                    </span>
-                  </>
-                )}
-                <Link
-                  data-testid='open-manage-branch-division-button'
-                  role='button'
-                  onClick={onShowBranchSelectorClick}
-                  to='#0'
-                  className='text-nowrap'
-                >
-                  Add or manage branch/location
-                </Link>
-              </>
-            )}
-          </Col>
-        </Row>
-        {renderDashTypeTitle()}
-        {renderDashTCSubView()}
-
-        <DashboardQuickLinks />
-      </Container>
+      <h2 className='h1 text-body mb-3' aria-describedby='orgABN'>
+        <span className='d-block mb-1 fs-5 fw-normal'>
+          {'Currently managing '}
+        </span>
+        <span className='d-block text-break'>
+          {!!accountState.details.trading && accountState.details.trading}
+          {!!accountState.details.trading &&
+            !!accountState.details.branch &&
+            ' - '}
+          {!!accountState.details.branch && accountState.details.branch}
+        </span>
+        <span className='d-block text-break'>
+          {!!accountState.details.organisation &&
+            accountState.details.organisation}
+        </span>
+      </h2>
+      {!!accountState.details.abn && (
+        <>
+          <span id='orgABN' className='d-inline-block me-3 fw-normal'>
+            {'ABN: '}
+            <PatternFormat
+              value={accountState.details.abn}
+              displayType='text'
+              format='## ### ### ###'
+              aria-hidden='true'
+              role='presentation'
+              valueIsNumericString={false}
+            />
+          </span>
+          <span className='visually-hidden'>
+            {accountState.details.abn.split('').join(' ')}
+          </span>
+        </>
+      )}
+      <Link
+        data-testid='open-manage-branch-division-button'
+        role='button'
+        onClick={onShowBranchSelectorClick}
+        to='#0'
+        className='text-nowrap'
+      >
+        Add or manage branch/location
+      </Link>
     </>
   );
+
+  return renderDashboardRoute({
+    errorStatus,
+    isModalOpen,
+    dashboardMessage,
+    dashboardInfoMessage,
+    organisationSummary,
+    renderContent: () => (
+      <>
+        {renderDashTypeTitle()}
+        {renderDashTCSubView()}
+        <DashboardQuickLinks />
+      </>
+    ),
+  });
 };
 
 export default Dashboard;

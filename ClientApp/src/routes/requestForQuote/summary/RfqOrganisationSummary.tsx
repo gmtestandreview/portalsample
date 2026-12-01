@@ -1,11 +1,11 @@
 import Row from 'react-bootstrap/Row';
-import { PatternFormat } from 'react-number-format';
 import SummaryDisplay from '../../../components/SummaryDisplay';
 import ContactSummary from '../../ta/summary/ContactSummary';
 import { formatTradingBranchFromStrings } from '../../common/helperFunctions';
 import { YesNo } from '../../../api/web-api-client';
 import { isSummaryFieldHidden } from './types';
 import type { RfqCurrentContact, RfqSummarySectionProps } from './types';
+import FormattedAbn from '../../common/FormattedAbn';
 
 interface RfqOrganisationSummaryProps extends RfqSummarySectionProps {
   /** Omit to leave the account holder out, as the editable summary always did. */
@@ -13,8 +13,6 @@ interface RfqOrganisationSummaryProps extends RfqSummarySectionProps {
 }
 
 const ROOT = 'organisationAndContact';
-const ABN_FORMAT = '## ### ### ###';
-
 const PRINCIPAL_CONTACT_OPTIONS = [
   { value: 'Yes', label: 'Use my contact details' },
   { value: 'No', label: 'A different contact person' },
@@ -51,18 +49,7 @@ const OrganisationHeader = ({
             )}
           </span>
           <span className='d-block text-break'>{organisation?.name}</span>
-          <span id='orgABN' className='d-inline-block me-3 fs-5 fw-normal'>
-            {'ABN: '}
-            <PatternFormat
-              // exactOptionalPropertyTypes rejects undefined; PatternFormat accepts null.
-              value={abn ?? null}
-              displayType='text'
-              format={ABN_FORMAT}
-              aria-hidden='true'
-              role='presentation'
-              valueIsNumericString={false}
-            />
-          </span>
+          <FormattedAbn value={abn} />
           <span className='visually-hidden'>{abn?.split('').join(' ')}</span>
         </h2>
       </Row>

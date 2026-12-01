@@ -21,11 +21,7 @@ import { formatFullName } from '../../utils';
 import { toDashboardItemStatus } from '../../routes/common/helperFunctions';
 import RequestDetailsContent from './RequestDetailsContent';
 import DateColumn from './DateColumn';
-import {
-  formattedDate,
-  resolveRequestHeading,
-  useDashboardItemControls,
-} from './requestListUtils';
+import { formattedDate, useDashboardRequestItem } from './requestListUtils';
 
 enum RequestAction {
   Delete = 'Delete',
@@ -303,15 +299,14 @@ const RequestItem = (props: Readonly<{ request: DashboardItemDto }>) => {
     requestForQuote,
     sourceReferenceId,
   } = request;
-  const mappedStatus = toDashboardItemStatus(status);
-  const heading = resolveRequestHeading(
+  const {
     mappedStatus,
-    requestForQuote,
-    quote?.artefactName,
-  );
-  const requestForQuoteId = request.quote?.quotationId;
-  const { navigate, onDelete, onShowRFQDeleteModalClick } =
-    useDashboardItemControls(referenceId);
+    heading,
+    requestForQuoteId,
+    navigate,
+    onDelete,
+    onShowRFQDeleteModalClick,
+  } = useDashboardRequestItem(request, quote?.artefactName);
 
   // Every route, id and test-id below is built from the reference id.
   if (referenceId === undefined) return null;

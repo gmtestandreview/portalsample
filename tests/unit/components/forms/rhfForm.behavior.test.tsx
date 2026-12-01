@@ -6,19 +6,15 @@ import RhfTextInput from '../../../../ClientApp/src/components/Inputs/RhfTextInp
 import type { Hideable } from '../../../../ClientApp/src/components/forms/types';
 import type { RhfFormProps } from '../../../../ClientApp/src/components/forms/RhfForm';
 import { useRhfFormApi } from '../../../../ClientApp/src/components/forms/RhfForm/rhfFormApiContext';
-import type AppLogger from '../../../../ClientApp/src/instrumentation/AppLogger';
 import { renderRhfShell } from '../../helpers/rhfShell';
 
 vi.mock(
   import('../../../../ClientApp/src/instrumentation/AppLogger'),
-  (() =>
-    ({
-      default: {
-        verbose: vi.fn<typeof AppLogger.verbose>(),
-        error: vi.fn<typeof AppLogger.error>(),
-        trace: vi.fn<typeof AppLogger.trace>(),
-      },
-    }) satisfies __ExactMockModule<__TestMockModule5>) as unknown as __DynamicPartialMockFactory<__TestMockModule5>,
+  (async () => {
+    const { appLoggerModule } = await import('../../helpers/commonModuleMocks');
+    const moduleMock = appLoggerModule();
+    return moduleMock satisfies __ExactMockModule<__TestMockModule5>;
+  }) as unknown as __DynamicPartialMockFactory<__TestMockModule5>,
 );
 
 interface Values {
@@ -47,14 +43,18 @@ const SubmitBlockControls = () => {
       <button
         type='button'
         data-testid='block-submit'
-        onClick={() => setSubmitBlocked(true)}
+        onClick={() => {
+          setSubmitBlocked(true);
+        }}
       >
         Block submit
       </button>
       <button
         type='button'
         data-testid='unblock-submit'
-        onClick={() => setSubmitBlocked(false)}
+        onClick={() => {
+          setSubmitBlocked(false);
+        }}
       >
         Unblock submit
       </button>
@@ -103,6 +103,20 @@ const setup = (options: SetupOptions = {}) => {
     onSaveAndExit,
     user: userEvent.setup(),
   };
+};
+
+const expectHiddenFieldSubmission = async (
+  user: ReturnType<typeof userEvent.setup>,
+  onSubmit: ReturnType<typeof setup>['onSubmit'],
+) => {
+  await user.type(screen.getByLabelText('Name'), 'abc');
+  await user.click(screen.getByTestId('next'));
+
+  await waitFor(() => {
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  expect(onSubmit).toHaveBeenCalledWith({ name: 'abc' });
 };
 
 // Let trailing async validation land inside act before the test moves on.
@@ -182,6 +196,7 @@ describe('rhfForm shell behavior', () => {
 
     await user.click(screen.getByTestId('block-submit'));
     await user.click(screen.getByTestId('next'));
+
     expect(onSubmit).not.toHaveBeenCalled();
 
     await user.click(screen.getByTestId('unblock-submit'));
@@ -190,6 +205,7 @@ describe('rhfForm shell behavior', () => {
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledTimes(1);
     });
+
     expect(onSubmit).toHaveBeenCalledWith({ name: 'Ada', other: 'Lovelace' });
   });
 
@@ -201,14 +217,7 @@ describe('rhfForm shell behavior', () => {
       initialValues: { name: '', other: 'hidden value' },
     });
 
-    await user.type(screen.getByLabelText('Name'), 'abc');
-    await user.click(screen.getByTestId('next'));
-
-    await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledTimes(1);
-    });
-
-    expect(onSubmit).toHaveBeenCalledWith({ name: 'abc' });
+    await expectHiddenFieldSubmission(user, onSubmit);
   });
 
   it('uses updated hidden rules after the form rerenders', async () => {
@@ -219,14 +228,7 @@ describe('rhfForm shell behavior', () => {
     });
 
     rerenderShell({ ...baseProps, hidingFields: { other: true } });
-    await user.type(screen.getByLabelText('Name'), 'abc');
-    await user.click(screen.getByTestId('next'));
-
-    await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledTimes(1);
-    });
-
-    expect(onSubmit).toHaveBeenCalledWith({ name: 'abc' });
+    await expectHiddenFieldSubmission(user, onSubmit);
   });
 
   it('save and exit validates softly and calls onSaveAndExit with the payload', async () => {

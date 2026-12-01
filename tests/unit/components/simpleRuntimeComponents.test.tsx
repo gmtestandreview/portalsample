@@ -41,6 +41,11 @@ vi.mock(
 const renderWithRouter = (ui: React.ReactNode) =>
   render(<MemoryRouter>{ui}</MemoryRouter>);
 
+const LocationDisplay = () => {
+  const location = useLocation();
+  return <p>{location.pathname}</p>;
+};
+
 const resetSimpleRuntimeMocks = () => {
   vi.mocked(useAccountState).mockReturnValue(null);
 };
@@ -355,11 +360,6 @@ describe('simple reusable runtime components', () => {
     resetSimpleRuntimeMocks();
 
     const user = userEvent.setup();
-    const LocationDisplay = () => {
-      const location = useLocation();
-      return <p>{location.pathname}</p>;
-    };
-
     renderWithRouter(
       <>
         <EditButton link='/profile/edit' />
@@ -377,11 +377,6 @@ describe('simple reusable runtime components', () => {
     resetSimpleRuntimeMocks();
 
     const user = userEvent.setup();
-    const LocationDisplay = () => {
-      const location = useLocation();
-      return <p>{location.pathname}</p>;
-    };
-
     renderWithRouter(
       <>
         <EditButton />

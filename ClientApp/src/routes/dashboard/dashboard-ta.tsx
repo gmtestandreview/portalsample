@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router';
-import { Col, Row, Container } from 'react-bootstrap';
+import { useNavigate } from 'react-router';
+
 import { InteractionStatus } from '@azure/msal-browser';
 import { useMsal } from '@azure/msal-react';
-import Welcome from '../../components/Welcome';
 import {
   clearDashboardNotification,
   clearDashboardInfoNotification,
@@ -23,7 +22,6 @@ import {
 } from '../../api/web-api-client';
 import { silentRequestFor } from '../../authentication/silentRequest';
 import AppLogger from '../../instrumentation/AppLogger';
-import getUnexpectedErrorRoute from '../common/errorRoutes';
 import { applyErrorNotifications } from './dashboard.helpers';
 import { DashboardTab } from '../../components/SearchFilter/types';
 import { trackGAEvent } from '../../analytics/GoogleAnalytics';
@@ -37,7 +35,6 @@ import {
   handlePaginationScroll,
   setInfoNotification,
   setNotification,
-  showDashboardMessage,
 } from './dashboardShared';
 import {
   classifyLoadError,
@@ -51,6 +48,7 @@ import {
   DashboardTaTitle,
   RequestTabContent,
 } from './dashboard-ta.sections';
+import { renderDashboardRoute } from './dashboardRoute';
 import useDashboardTaProfile from './useDashboardTaProfile';
 
 /** Renders the dashboard for pattern approval applications. */
@@ -367,25 +365,16 @@ const DashboardTA = () => {
     />
   );
 
-  if (errorStatus.hasError) {
-    return <Navigate to={getUnexpectedErrorRoute(errorStatus.status)} />;
-  }
-
-  return (
-    <>
-      <div aria-live={isModalOpen ? undefined : 'off'}>
-        <Welcome />
-      </div>
-      {showDashboardMessage(dashboardMessage)}
-      {showDashboardMessage(dashboardInfoMessage)}
-      <Container>
-        <Row className='mb-5'>
-          <Col aria-live={isModalOpen ? undefined : 'off'}>
-            {!!accountContext?.details && (
-              <DashboardTaOrgSummary details={accountContext.details} />
-            )}
-          </Col>
-        </Row>
+  return renderDashboardRoute({
+    errorStatus,
+    isModalOpen,
+    dashboardMessage,
+    dashboardInfoMessage,
+    organisationSummary: accountContext?.details && (
+      <DashboardTaOrgSummary details={accountContext.details} />
+    ),
+    renderContent: () => (
+      <>
         <DashboardTaTitle
           services={services}
           initialFilters={initialFilters}
@@ -403,9 +392,9 @@ const DashboardTA = () => {
         </DashboardTaTabs>
 
         <DashboardTaQuickLinks />
-      </Container>
-    </>
-  );
+      </>
+    ),
+  });
 };
 
 export default DashboardTA;

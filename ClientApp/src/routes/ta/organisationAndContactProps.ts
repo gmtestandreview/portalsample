@@ -10,61 +10,33 @@ import {
   YesNo,
 } from '../../api/web-api-client';
 import { createAuthenticatedClient } from '../../authentication/authenticatedClient';
-import type {
-  ErrorType,
-  WizardFormStepValues,
-  WizardStepProps,
-} from '../../components/forms/WizardForm/types';
-import { discardChanges } from '../common/constants';
+import type { WizardStepProps } from '../../components/forms/WizardForm/types';
+import { createOrganisationAndContactCommonProps } from '../common/organisationAndContactCommonProps';
 import {
   patternApprovalOrgAndContactSaveValidation,
   patternApprovalOrgAndContactSubmitValidation,
 } from './validation';
 import type { AccountDetails } from '../../authentication/accountContext';
-import { formatBannerTitle } from '../common/helperFunctions';
 import AppLogger from '../../instrumentation/AppLogger';
+import { loadTaWizardStep } from './stepPropsHelpers';
 
-const loadOrganisationAndContact =
-  (id: string, accounts: AccountInfo[], instance: IPublicClientApplication) =>
-  async (abortSignal?: AbortSignal) => {
-    if (accounts.length > 0) {
-      try {
-        const client = await createAuthenticatedClient(
-          RequestForPatternApprovalClient,
-          accounts,
-          instance,
-        );
-        const organisationAndContact = await client.getOrganisationAndContact(
-          id,
-          abortSignal,
-        );
-        const wizardStepValues: WizardFormStepValues<PatternApprovalOrgAndContact> =
-          {
-            stepValues: { ...organisationAndContact },
-          };
-
-        return wizardStepValues;
-      } catch (error) {
-        AppLogger.error(
-          'Failed to load PA org and contact details',
-          error as Error,
-          { Id: id },
-        );
-        throw new Error(
-          `Failed to load PA org and contact details. Id: ${id}`,
-          { cause: error },
-        );
-      }
-    } else {
-      AppLogger.verbose(
+const loadOrganisationAndContact = (
+  id: string,
+  accounts: AccountInfo[],
+  instance: IPublicClientApplication,
+) =>
+  loadTaWizardStep(
+    id,
+    accounts,
+    instance,
+    (client, organisationId, abortSignal) =>
+      client.getOrganisationAndContact(organisationId, abortSignal),
+    {
+      failure: 'Failed to load PA org and contact details',
+      missingAccounts:
         'There are no accounts available to load PA organisation and contact details',
-        { Id: id, Accounts: accounts },
-      );
-      throw new Error(
-        `There are no accounts available to load PA organisation and contact details. Id: ${id}`,
-      );
-    }
-  };
+    },
+  );
 
 const saveStep =
   (
@@ -116,10 +88,6 @@ const saveStep =
     }
   };
 
-const getRedirectionLocationOnError =
-  (_id: string) => (_errorCode: number, _errorType: ErrorType) =>
-    '/not-found';
-
 const OrganisationAndContactProps = (
   id: string,
   accounts: AccountInfo[],
@@ -153,14 +121,15 @@ const OrganisationAndContactProps = (
     },
   },
   validateHard: patternApprovalOrgAndContactSubmitValidation,
-  validateSoft: patternApprovalOrgAndContactSaveValidation,
-  onSaveAndExit: saveStep(id, accounts, instance, false),
-  onSaveAndNext: saveStep(id, accounts, instance, true),
-  bannerTitle,
-  bannerRefTitle: `Ref ID: ${id}`,
-  bannerSubTitle: formatBannerTitle(accountDetails),
-  getRedirectionLocationOnError: getRedirectionLocationOnError(id),
-  discard: discardChanges,
+  ...createOrganisationAndContactCommonProps({
+    id,
+    accounts,
+    instance,
+    accountDetails,
+    bannerTitle,
+    validateSoft: patternApprovalOrgAndContactSaveValidation,
+    saveStep,
+  }),
 });
 
 export default OrganisationAndContactProps;

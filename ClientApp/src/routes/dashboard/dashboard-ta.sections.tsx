@@ -2,8 +2,8 @@ import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { Link } from 'react-router';
 import { Col, Row, Tab, Nav } from 'react-bootstrap';
 import { PatternFormat } from 'react-number-format';
-import BlockUISpinner from '../../components/BlockUISpinner';
-import StandardPathway from '../../components/tiles/StandardPathway';
+import ModalAwareLoadingRegion from '../../components/Utilities/ModalAwareLoadingRegion';
+import { DashboardQuickLinks } from './dashboard.sections';
 import NoRequests from '../../components/RequestList/noRequests';
 import PaRequestItem from '../../components/RequestList/paRequestItem';
 import { DashboardTab } from '../../components/SearchFilter/types';
@@ -209,54 +209,44 @@ export const RequestTabContent = ({
   setDeleteSuccess,
   onPageChange,
 }: RequestTabContentProps) => (
-  <Row className='mb-4'>
-    <Col
-      inert={isModalOpen}
-      aria-busy={!isModalOpen && isDataLoading}
-      aria-live={isModalOpen ? undefined : 'polite'}
-    >
-      {!isModalOpen && isDataLoading ? (
-        <BlockUISpinner partial>
-          <p>Loading data...</p>
-        </BlockUISpinner>
-      ) : (
-        <>
-          <div className='dashboard-items mb-5'>
-            {requests.length > 0 && userAcceptedTermsOfUse ? ( // Check user has accepted terms of use before showing the request list
-              <ol className='list-unstyled'>
-                {requests.map((r: PatternApprovalDashboardDetailsDto) => (
-                  <li key={r.referenceId}>
-                    <PaRequestItem
-                      setDeleteSuccess={setDeleteSuccess}
-                      request={r}
-                      tab={
-                        toDashboardTab(initialFilters?.filterActiveTab) ??
-                        activeTab
-                      }
-                    />
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              !isDataLoading && (
-                <NoRequests
-                  serviceName='application'
-                  serviceNameLinkTitle='new application'
-                  serviceNameLinkUrl='/ta/type-approval-create-pre'
+  <ModalAwareLoadingRegion
+    isModalOpen={isModalOpen}
+    isDataLoading={isDataLoading}
+  >
+    <>
+      <div className='dashboard-items mb-5'>
+        {requests.length > 0 && userAcceptedTermsOfUse ? ( // Check user has accepted terms of use before showing the request list
+          <ol className='list-unstyled'>
+            {requests.map((r: PatternApprovalDashboardDetailsDto) => (
+              <li key={r.referenceId}>
+                <PaRequestItem
+                  setDeleteSuccess={setDeleteSuccess}
+                  request={r}
+                  tab={
+                    toDashboardTab(initialFilters?.filterActiveTab) ?? activeTab
+                  }
                 />
-              )
-            )}
-          </div>
-          <CustomPagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={onPageChange}
-            containerClassName='d-flex justify-content-center'
-          />
-        </>
-      )}
-    </Col>
-  </Row>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          !isDataLoading && (
+            <NoRequests
+              serviceName='application'
+              serviceNameLinkTitle='new application'
+              serviceNameLinkUrl='/ta/type-approval-create-pre'
+            />
+          )
+        )}
+      </div>
+      <CustomPagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={onPageChange}
+        containerClassName='d-flex justify-content-center'
+      />
+    </>
+  </ModalAwareLoadingRegion>
 );
 
 export const DashboardTaOrgSummary = ({
@@ -300,35 +290,9 @@ export const DashboardTaOrgSummary = ({
 );
 
 export const DashboardTaQuickLinks = () => (
-  <Row className='mb-5'>
-    <h2 className='pt-md-4 mb-3'>Quick links</h2>
-    <Col md>
-      <StandardPathway
-        type='internal'
-        title='Add an NMI Service'
-        linkDescription=' '
-        bodyText='The National Measurement Institute (NMI) offers a range of service. Find out more...'
-        to='/services-we-offer?mode=manage'
-      />
-    </Col>
-    <Col md>
-      <StandardPathway
-        type='internal'
-        title='Help guide'
-        linkDescription=' '
-        bodyText='View help guides for common issues and troubleshooting tips'
-        to='/help-guide'
-      />
-    </Col>
-    <Col md>
-      <StandardPathway
-        type='external'
-        title='Your feedback'
-        linkDescription=' '
-        bodyText='Your feedback about using the portal is important to us. Please take the time to let us know your experience.'
-        linkHref='https://industry.au1.qualtrics.com/jfe/form/SV_9X41DIbsi8FvCQu'
-        target='_blank' // 'NMI-Feedback'
-      />
-    </Col>
-  </Row>
+  <DashboardQuickLinks
+    serviceTitle='Add an NMI Service'
+    servicePath='/services-we-offer?mode=manage'
+    feedbackTitle='Your feedback'
+  />
 );

@@ -125,11 +125,8 @@ const RhfNumberInput = (props: Readonly<RhfNumberInputProps>) => {
   return renderRhfFieldLayout({
     controlId,
     containerClassName,
-    label,
-    inlineHelp,
-    helpId,
+    ...omitUndefined({ label, inlineHelp, helpId, errorMessage }),
     validationMessageId,
-    errorMessage,
     children: prepend ? (
       <InputGroup>
         <InputGroup.Text id={`input-prepend-${controlId}`}>

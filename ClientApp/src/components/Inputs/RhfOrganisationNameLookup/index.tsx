@@ -9,6 +9,7 @@ import {
   renderRhfAutoSuggestField,
 } from '../RhfAutoSuggest/renderRhfAutoSuggestField';
 import { useDebouncedLookupState } from '../RhfAutoSuggest/useDebouncedLookupState';
+import { omitUndefined } from '../../../utils/omitUndefined';
 
 export interface OrganisationNameLookupProps {
   id?: string;
@@ -119,7 +120,7 @@ const RhfOrganisationNameLookup = (
   const help = renderLookupHelp(inlineHelpTitle, inlineHelp);
 
   return renderRhfAutoSuggestField<string>({
-    id,
+    ...omitUndefined({ id, placeholder, inlineHelp: help }),
     name,
     label: label ?? 'Organisation name',
     options: suggestions,
@@ -127,8 +128,6 @@ const RhfOrganisationNameLookup = (
     onSearchTermChange,
     onSelectedOption,
     onCancel,
-    inlineHelp: help,
-    placeholder,
   });
 };
 

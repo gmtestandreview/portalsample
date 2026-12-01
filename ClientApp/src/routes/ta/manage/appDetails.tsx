@@ -39,17 +39,18 @@ import ApplicationDocuments from './appDocuments';
 import { silentRequestFor } from '../../../authentication/silentRequest';
 import AppLogger from '../../../instrumentation/AppLogger';
 import { joinNameParts } from '../../../utils';
+import { jumpToDocumentsTab } from './appDetailsContent.helpers';
 
 const ApplicationMessages = lazy(() => import('./appMessages'));
 
 const POLL_MS = 5000;
 
-const TAB_KEYS = ['details', 'messages', 'documents', 'timeline'];
+const TAB_KEYS = new Set(['details', 'messages', 'documents', 'timeline']);
 
-const getTabFromQuery = () => {
+const getTabFromQuery = (): string => {
   const params = new URLSearchParams(globalThis.location.search);
   const tab = params.get('tab');
-  return tab && TAB_KEYS.includes(tab) ? tab : TAB_KEYS[0];
+  return tab && TAB_KEYS.has(tab) ? tab : 'details';
 };
 
 /** Displays a pattern approval application's details and related sections. */
@@ -167,7 +168,7 @@ const ApplicationDetails = () => {
   };
 
   const handleTabSelect = (key: string | null) => {
-    if (key && TAB_KEYS.includes(key)) {
+    if (key && TAB_KEYS.has(key)) {
       const params = new URLSearchParams(window.location.search);
       params.set('tab', key);
       const newUrl = `${window.location.pathname}?${params.toString()}`;
@@ -384,16 +385,8 @@ const ApplicationDetails = () => {
                           type='button'
                           className='btn btn-link text-nowrap'
                           title='Jump to the documents tab'
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            const params = new URLSearchParams(
-                              window.location.search,
-                            );
-                            params.set('tab', 'documents');
-                            const newUrl = `${window.location.pathname}?${params.toString()}`;
-                            window.history.pushState({}, '', newUrl);
-                            window.scrollTo(0, 0);
-                            setActiveTab('documents');
+                          onClick={(event) => {
+                            jumpToDocumentsTab(event, setActiveTab);
                           }}
                         >
                           View documents
@@ -443,7 +436,7 @@ const ApplicationDetails = () => {
       <Col className='px-0'>
         <Tab.Container
           id='appl-manage-tabs'
-          {...(activeTab !== undefined && { activeKey: activeTab })}
+          activeKey={activeTab}
           onSelect={handleTabSelect}
         >
           <Nav
