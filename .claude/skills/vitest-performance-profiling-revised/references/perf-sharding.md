@@ -1,5 +1,4 @@
 ---
-title: Use Sharding for CI Parallelization
 impact: HIGH
 impactDescription:
   Can reduce CI wall-clock time when suite size justifies multiple independent
@@ -11,6 +10,14 @@ tags: perf, sharding, ci, parallel, blob-reporter
 
 Use this reference when CI wall-clock time is dominated by a large test suite
 and additional runners are available.
+
+> **nmi-portal policy:** the unit lane enforces 100% coverage thresholds and
+> `npm run test:ci` emits one JUnit and coverage set. A shard sees only part of
+> the suite, so per-shard thresholds would not mean the same thing; coverage
+> must be merged before thresholds are judged (verify this against the installed
+> Vitest). Sharding CI is a policy change that needs explicit approval (see
+> "Project guardrails" in `../SKILL.md`). Run this only as a throwaway
+> experiment and report the result as a proposal.
 
 Vitest shards test files across independent processes. Sharding is not
 guaranteed to scale linearly because files can have unequal duration and each

@@ -1,7 +1,9 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { createRef } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import CustomDateInput from '@/components/Inputs/RhfDatePicker/CustomDateInput';
+import * as omitKeysModule from '@/utils/omitKeys';
 
 const renderInput = (
   props: Partial<React.ComponentProps<typeof CustomDateInput>> = {},
@@ -209,5 +211,35 @@ describe('customDateInput accessibility', () => {
     expect(
       screen.getByRole('textbox', { name: 'Calibration date' }),
     ).toHaveClass('is-invalid');
+  });
+
+  it('does not forward the calendar close handler to the native input', () => {
+    expect.hasAssertions();
+
+    const handleCloseCalendar = vi.fn<() => void>();
+    const omitKeysSpy = vi.spyOn(omitKeysModule, 'omitKeys');
+
+    renderInput({ handleCloseCalendar });
+
+    expect(omitKeysSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ handleCloseCalendar }),
+      'handleCloseCalendar',
+    );
+    expect(
+      screen.getByRole('textbox', { name: 'Calibration date' }),
+    ).not.toHaveAttribute('handleclosecalendar');
+    omitKeysSpy.mockRestore();
+  });
+
+  it('assigns the rendered native input to an object ref', () => {
+    expect.hasAssertions();
+
+    const ref = createRef<HTMLInputElement>();
+
+    renderInput({ ref });
+
+    expect(ref.current).toBe(
+      screen.getByRole('textbox', { name: 'Calibration date' }),
+    );
   });
 });

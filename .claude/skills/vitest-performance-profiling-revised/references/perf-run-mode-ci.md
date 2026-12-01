@@ -1,5 +1,4 @@
 ---
-title: Use Explicit Run Mode in CI
 impact: MEDIUM
 impactDescription:
   Makes one-shot CI execution explicit and avoids accidental watch-mode

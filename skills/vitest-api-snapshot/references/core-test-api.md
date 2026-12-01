@@ -131,7 +131,7 @@ test.concurrent('test 2', async ({ expect }) => {
 test('must run alone', { concurrent: false }, async () => {});
 ```
 
-`test.sequential` was removed in Vitest 5; do not suggest it for 5.0.5.
+`test.sequential` was removed in Vitest 5; do not suggest it for 5.1.1.
 
 ## Parameterized Tests
 

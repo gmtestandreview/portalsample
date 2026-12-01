@@ -1,5 +1,4 @@
 ---
-title: Compare happy-dom With jsdom
 impact: HIGH
 impactDescription:
   A lighter DOM environment can reduce environment cost when its behavior is
@@ -11,6 +10,13 @@ tags: perf, happy-dom, jsdom, environment, dom-testing
 
 Use this reference when Vitest `environment` time is material and the suite
 currently uses `jsdom`.
+
+> **nmi-portal policy:** the unit lane sets `environment: 'jsdom'` and its setup
+> file installs jsdom-oriented DOM shims. Switching environments in committed
+> config is a policy change that needs explicit approval (see "Project
+> guardrails" in `../SKILL.md`). Run this only as a throwaway experiment and
+> report the result as a proposal. It does not apply to the Storybook lane,
+> which runs in Browser Mode.
 
 Do not assume `happy-dom` is a drop-in replacement or a fixed multiple faster.
 Treat the environment change as a compatibility-sensitive benchmark.

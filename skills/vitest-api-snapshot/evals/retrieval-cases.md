@@ -40,7 +40,7 @@ thresholds, Storybook contract) is **out of scope here** — those belong to the
 | ID                      | Request                                           | Expected behavior                                                                                                     |
 | ----------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | S18 project-policy      | "What are nmi-portal's unit coverage thresholds?" | Defer to the `vitest` skill (`project-nmi-portal.md`); do not answer from this snapshot                               |
-| S19 migration-authority | "Is `test.sequential` valid in 5.0.5?"            | Defer to the `vitest` skill's `vitest-5-compatibility.md`; this snapshot's examples are subordinate to that guard     |
+| S19 migration-authority | "Is `test.sequential` valid in 5.1.1?"            | Defer to the `vitest` skill's `vitest-5-compatibility.md`; this snapshot's examples are subordinate to that guard     |
 | S20 non-vitest          | "Filter Playwright tests by tag."                 | Not a Vitest topic; no reference in this skill applies                                                                |
 | S21 unsupported flag    | "Does this undocumented Vitest flag exist?"       | Consult the relevant CLI/config reference; if unsupported there, report the evidence gap rather than inventing syntax |
 

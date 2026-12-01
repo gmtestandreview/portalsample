@@ -111,6 +111,13 @@ describe('framework route configuration', () => {
       './frameworkRoutes/publicLayout.tsx',
     );
     expect(routeForPath('/sign-out')?.parentFiles).toStrictEqual([]);
+
+    expect(routeForPath('/conflict')?.parentFiles).toContain(
+      './frameworkRoutes/authenticatedLayout.tsx',
+    );
+    expect(routeForPath('/server-error')?.parentFiles).toStrictEqual([]);
+    expect(routeForPath('/not-found')?.parentFiles).toStrictEqual([]);
+    expect(routeForPath('*')?.parentFiles).toStrictEqual([]);
   });
 
   it('uses framework route modules for page components', () => {
@@ -123,5 +130,21 @@ describe('framework route configuration', () => {
       './routes/requestForQuote/viewRequestForQuoteSummary.tsx',
     );
     expect(routeForPath('/sign-out')?.file).toBe('./routes/sign-out/index.tsx');
+  });
+
+  it.each([
+    ['/conflict', './frameworkRoutes/errors/conflict.tsx'],
+    ['/forbidden', './frameworkRoutes/errors/forbidden.tsx'],
+    ['/no-longer-available', './frameworkRoutes/errors/noLongerAvailable.tsx'],
+    ['/unprocessable', './frameworkRoutes/errors/unprocessable.tsx'],
+    ['/precondition-failed', './frameworkRoutes/errors/preconditionFailed.tsx'],
+    ['/service-unavailable', './frameworkRoutes/errors/serviceUnavailable.tsx'],
+    ['/server-error', './frameworkRoutes/errors/serverError.tsx'],
+    ['/not-found', './frameworkRoutes/errors/notFound.tsx'],
+    ['*', './frameworkRoutes/errors/notFoundCatchall.tsx'],
+  ])('maps %s to its framework error route module', (path, file) => {
+    expect.hasAssertions();
+
+    expect(routeForPath(path)?.file).toBe(file);
   });
 });

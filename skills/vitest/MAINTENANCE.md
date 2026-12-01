@@ -84,7 +84,7 @@ This entry records the **candidate** generated from
   local Markdown links, fences, topic routing, policy text, removed-API patterns
   in active examples, and evaluation case registration.
 - Final candidate: **22/22 deterministic static checks passed**. These are
-  structural/textual checks; not proof of Vitest 5.0.5 API execution.
+  structural/textual checks; not proof of Vitest 5.1.1 API execution.
 - Official public documentation reviewed: `https://vitest.dev/guide/`,
   `/guide/migration/`, `/guide/test-tags`, `/guide/test-context`, and
   `/guide/projects` on 2026-11-06.

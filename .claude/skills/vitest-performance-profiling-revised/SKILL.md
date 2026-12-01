@@ -20,9 +20,34 @@ Do not enable every optimization together. A faster run is not an improvement if
 tests are omitted, contaminated, unstable, or incompatible.
 
 Use the repository's installed Vitest and package manager for every comparison.
-In examples, replace `pnpm exec vitest` with the equivalent local command for
-the project, such as `npm exec -- vitest` or `yarn vitest`; do not mix package
-managers or download a different Vitest version during a benchmark.
+This repository uses npm and runs Vitest as
+`node --max-old-space-size=8192 ./node_modules/vitest/vitest.mjs run --configLoader bundle --config <leaf-config>`,
+where `<leaf-config>` is `vitest.unit.config.ts` or
+`vitest.storybook.config.ts`. Keep the heap flag, bundle loader, and leaf config
+in every benchmark command. Do not substitute `pnpm exec vitest`, `npx vitest`,
+or a different Vitest version.
+
+## Project guardrails (nmi-portal)
+
+Before changing anything, read the `vitest` skill and its
+`references/project-nmi-portal.md`. These settings are deliberate project
+policy, so a speed-up that touches them is a **policy change that needs explicit
+approval**, not a tuning step:
+
+- Unit lane: `jsdom`, `pool: 'forks'`, `isolate: true`, `maxWorkers: 2`, and
+  `watch: false`. Do not trial `happy-dom`, `threads`, `isolate: false`, other
+  worker counts, `bail`, or sharding in committed config without approval; run
+  them only as a throwaway experiment and report the result as a proposal.
+- Coverage: unit thresholds stay at 100% and the `exclude` list stays intact.
+  Never exclude source, or drop `reportOnFailure`, to make coverage faster.
+- Storybook lane: Browser Mode with a single worker. The `VITEST_STORYBOOK`
+  branch selects the leaf config directly because routing through the projects
+  config measured about 48.8–55.7 s of startup against about 2.0 s (historical
+  source comments, not re-measured here). Do not reintroduce that indirection.
+- Never edit a committed config just to profile. Use a throwaway config or CLI
+  flags, and delete both before finishing.
+- Any test file you add for measurement must satisfy the `vitest` skill's
+  "Lint-compliant test authoring" rules.
 
 ## Workflow
 
@@ -73,39 +98,49 @@ treat partial output as evidence.
 
 ## Profile test workers
 
-Start with CPU profiling:
+Start with CPU profiling. Put this in a throwaway config that merges the leaf
+config (here the unit lane), and delete it afterwards; do not edit
+`vitest.unit.config.ts`:
 
 ```ts
-import { defineConfig } from 'vitest/config';
+import { defineConfig, mergeConfig } from 'vitest/config';
 
-export default defineConfig({
-  test: {
-    fileParallelism: false,
-    execArgv: ['--cpu-prof', '--cpu-prof-dir=test-runner-profile'],
-  },
-});
+import unitConfig from './vitest.unit.config';
+
+export default mergeConfig(
+  unitConfig,
+  defineConfig({
+    test: {
+      fileParallelism: false,
+      execArgv: ['--cpu-prof', '--cpu-prof-dir=test-runner-profile'],
+    },
+  }),
+);
 ```
 
 Add `--heap-prof` and `--heap-prof-dir=test-runner-profile` only when allocation
 pressure is suspected.
 
-Run the normal suite, for example:
+Run the normal suite against the throwaway config, for example:
 
 ```bash
-pnpm exec vitest run
+node --max-old-space-size=8192 ./node_modules/vitest/vitest.mjs run --configLoader bundle --config vitest.profile.config.ts
 ```
+
+Name the file `vitest.profile.config.ts` and do not commit it.
 
 `fileParallelism: false` is a profiling aid, not a general performance
 recommendation. Restore normal parallelism afterward.
 
-Do not use Node's `--prof` with Vitest's `threads` pool.
+Do not use Node's `--prof` with Vitest's `threads` pool. The unit lane uses
+`forks`, so `execArgv` applies to each forked worker.
 
 ## Profile the main process
 
 Use this for startup, transforms, Vite plugins, or global setup:
 
 ```bash
-node --cpu-prof --cpu-prof-dir=main-profile ./node_modules/vitest/vitest.mjs --run
+node --max-old-space-size=8192 --cpu-prof --cpu-prof-dir=main-profile ./node_modules/vitest/vitest.mjs run --configLoader bundle --config vitest.unit.config.ts
 ```
 
 This profiles the main Vitest process rather than test workers.
@@ -115,7 +150,7 @@ This profiles the main Vitest process rather than test workers.
 For Vitest versions that support `experimental.importDurations`:
 
 ```bash
-pnpm exec vitest run --experimental.importDurations.print
+node --max-old-space-size=8192 ./node_modules/vitest/vitest.mjs run --configLoader bundle --config vitest.unit.config.ts --experimental.importDurations.print
 ```
 
 Interpret the report:
@@ -171,18 +206,23 @@ one-variable-at-a-time benchmarking even when several references match.
 
 ## Profile coverage separately
 
-Run coverage as its own diagnostic. Example for PowerShell:
+Run coverage as its own diagnostic. Example for PowerShell, using the existing
+unit coverage script:
 
 ```powershell
 $env:DEBUG = 'vitest:coverage'
-pnpm exec vitest run --coverage
+npm run test:unit:coverage
 Remove-Item Env:DEBUG
 ```
 
 Inspect unexpectedly expensive files and confirm coverage selection matches the
-source set you genuinely intend to measure.
+source set you genuinely intend to measure. Use
+`npm run test:storybook:coverage` for the Storybook lane, which has its own
+exclusions and no 100% threshold.
 
-Do not exclude legitimate source solely because coverage processing is slow.
+Do not exclude legitimate source solely because coverage processing is slow, and
+treat any addition to a coverage `exclude` list as coverage-policy drift that
+needs review.
 
 ## Read profile artifacts
 
@@ -216,7 +256,9 @@ benefit.
 - Prefer the smallest justified change.
 - Do not combine multiple tuning changes in one benchmark.
 - Do not disable isolation, change worker pools, narrow discovery, enable
-  persistent caching, or shard solely to produce better numbers.
+  persistent caching, or shard solely to produce better numbers. In this
+  repository, isolation, pool, worker count, and coverage settings are also
+  governed by the project guardrails above.
 - Treat documentation examples, worker counts, percentages, and timing
   improvements as illustrations rather than project predictions.
 
@@ -225,4 +267,6 @@ benefit.
 End with the baseline and exact command, the dominant evidence, the single
 experiment, repeated before/after results, correctness and resource checks, the
 keep/revert decision, and whether temporary profiling settings and artifacts
-were removed.
+(including `vitest.profile.config.ts` and the profile output directories) were
+removed. List any change that would alter a project guardrail as a proposal that
+needs approval, not as an applied optimization.

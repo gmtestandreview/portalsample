@@ -81,7 +81,7 @@ File existence confirmed for all referenced paths; no invented files or flags.
 ### NHR (blocks a full runtime `deploy` claim)
 
 Runtime-execution evals are **not** executed here and remain NHR until online
-mode: actual `vitest run` (5.0.5), `npm run type-check`, Storybook Test-panel,
+mode: actual `vitest run` (5.1.1), `npm run type-check`, Storybook Test-panel,
 and `npm run test:ci`. Governance cases not in the deployment-blocking subset
 (P03, P07, P10, P11, P13, P14, P16-P22) and the activation comparative baseline
 / R01-R04 were not executed this run -> NHR.
