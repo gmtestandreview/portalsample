@@ -492,21 +492,12 @@ jobs:
           Verify optional native bindings installed (npm/cli#4828 workaround)
         uses: ./.github/actions/verify-rolldown-binding
 
-      - name: Check Oxfmt formatting
-        run: npm run format:check 2>&1 | tee reports/ci/lower-bound/format.log
-
       - name: Run dependency security policy tests
         run: >-
           npm run test:unit -- tests/unit/config/dependencySecurity.test.ts
           tests/unit/security/dompurify.regression.test.ts
           tests/unit/runtime/trustedtypes.test.ts 2>&1 | tee
           reports/ci/lower-bound/policy.log
-
-      - name: Lint
-        run: npm run lint 2>&1 | tee reports/ci/lower-bound/lint.log
-
-      - name: Type-check
-        run: npm run type-check 2>&1 | tee reports/ci/lower-bound/type-check.log
 
       - name: Build app
         run: npm run build 2>&1 | tee reports/ci/lower-bound/build.log

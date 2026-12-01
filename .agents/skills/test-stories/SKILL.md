@@ -4,6 +4,8 @@ description:
   Run the Storybook story tests of a project, with their accessibility checks.
 ---
 
+# Test Storybook Stories
+
 Prerequisites:
 
 1. Storybook must be installed in the project. Invoke the `/storybook-init`

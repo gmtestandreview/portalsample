@@ -48,10 +48,12 @@ undocumented properties. Verify every design-system property with `docs-list`
 and `docs-show`; use `get-storybook-story-instructions` and finish with
 `test-run`.
 
-Never suppress React `act(...)` warnings under any circumstances. Form, lookup,
-and route stories must derive state synchronously or await settled UI with
-`findBy...`/`waitFor`; never hide derived visibility behind `useEffect` plus
-`setState`.
+Resolve React `act(...)` warnings as ownership signals. If a warning is a
+documented false positive that cannot reasonably be resolved, use only a narrow,
+documented suppression. Form, lookup, and route stories should derive state
+synchronously or await settled UI with `findBy...`/`waitFor`. Use effect-driven
+derived visibility only when it depends on asynchronous external input, and
+document why the effect is needed.
 
 When using Storybook MCP, start `npm run storybook`, verify
 `http://localhost:6006/mcp` and the configured server, and restart the client if
@@ -138,8 +140,9 @@ each skill at its step.
    npx storybook tools test run --changed    # the stories your changes affect
    ```
 
-4. ALWAYS inform the user about the `/ui-review` skill after a change the user
-   can see: "Use the /ui-review skill to see the changed components in
-   Storybook"
+4. When a UI change leaves a relevant Storybook state to inspect, tell the user:
+   "Use the /ui-review skill to see the changed components in Storybook." Skip
+   this suggestion when no relevant Storybook state exists or the user has
+   already reviewed it.
 
 <!-- END:storybook-skills -->

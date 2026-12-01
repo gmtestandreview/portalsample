@@ -107,3 +107,39 @@ npm run build-storybook
 - Redirect-driven MSAL entry/exit remains best represented through harness and
   documentation rather than full browser-auth simulation in this offline
   snapshot.
+
+## Storybook 11 preparation
+
+The project remains on Storybook 10.6.9. Do not upgrade until compatibility has
+been checked for every configured addon and plugin: `@storybook/addon-a11y`,
+`@storybook/addon-links`, `@storybook/addon-vitest`, `@chromatic-com/storybook`,
+`@storybook/addon-docs`, `@storybook/addon-mcp`,
+`storybook-addon-remix-react-router`, `storybook-addon-code-editor`, and
+`storybook-addon-oversight`. No dependency versions are changed as part of this
+preparation.
+
+The current `.storybook/main.ts` explicitly selects `react-docgen-typescript`
+and its extraction options. Storybook 11 moves React docgen to server-side
+extraction by default and deprecates the current parser configuration. The
+recorded parser comparison in `docs/storybook/storybook-refactor-baseline.md`
+found that the default parser produced props for 65 components while the
+TypeScript parser produced none before project includes were configured. The
+current config has explicit include patterns but still reports files outside its
+active TypeScript project. Before migrating, compare current Storybook 10 output
+with Storybook 11 server metadata for representative component docs and stories,
+then remove parser-specific options only when the documented props remain
+accurate.
+
+References:
+[Storybook 11 migration guide](https://storybook.js.org/docs/11/releases/migration-guide)
+and
+[React docgen TypeScript configuration](https://storybook.js.org/docs/11/api/main-config/main-config-typescript#reactdocgen).
+
+The current Vite docgen run also reports skipped project files:
+`AutoSuggestOptions.tsx`, `AutoSuggestOption.tsx`, `NoDeliveryInfoPanel.tsx`,
+`AcceptQuoteStepInfo.tsx`, `RequestDetailRow.tsx`,
+`RhfChoiceGroupLayout/index.tsx`, and `renderRhfFieldLayout.tsx`. Capture these
+warnings as a before/after check during the future docgen migration; the root
+TypeScript project already includes `ClientApp/src/**/*.tsx`. Identify which
+TypeScript project the docgen plugin treats as active before changing project
+includes.

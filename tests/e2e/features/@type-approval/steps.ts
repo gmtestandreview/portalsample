@@ -68,6 +68,7 @@ Then(
       throw new Error(`Unsupported type-approval step: ${title}`);
     }
 
+    await expect(page.getByTestId('form')).toBeVisible({ timeout: 15_000 });
     await expect(page).toHaveURL((url) => {
       const segments = url.pathname.split('/').filter(Boolean);
       return (
@@ -76,7 +77,6 @@ Then(
         segments[2] === location
       );
     });
-    await expect(page.getByTestId('form')).toBeVisible();
     await expect
       .poll(async () =>
         (await page.getByRole('heading', { level: 1 }).allInnerTexts()).some(

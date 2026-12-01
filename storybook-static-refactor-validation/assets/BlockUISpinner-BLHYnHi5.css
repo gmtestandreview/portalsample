@@ -1,0 +1,20 @@
+.block-ui {
+  z-index: 99999;
+  text-align: center;
+  background-color: #ffffffd9;
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+.block-ui .spinner {
+  color: #285576;
+}
+.block-ui .children {
+  text-align: center;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}

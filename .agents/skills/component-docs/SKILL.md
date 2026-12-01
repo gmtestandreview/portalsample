@@ -7,6 +7,8 @@ description:
   question or to reuse existing components instead of building duplicates.
 ---
 
+# Component Documentation
+
 Prerequisites:
 
 1. Storybook must be installed in the project. If it is not, read the

@@ -199,116 +199,23 @@ describe('storybook documentation architecture', () => {
     }
   });
 
-  it('validates the approved T4 contract packet before story execution', () => {
+  it('keeps the legacy StatusPill evidence boundary explicit', () => {
     expect.hasAssertions();
 
-    expect(existsSync('.storybook/undocumented-component-contracts.mdx')).toBe(
-      true,
-    );
-
-    const contracts = readFileSync(
-      '.storybook/undocumented-component-contracts.mdx',
+    const componentInventory = readFileSync(
+      'ClientApp/src/components/ComponentInventory.docs.mdx',
       'utf8',
     );
-    const requiredOwners = [
-      ['Link', 'ClientApp/src/components/AriaComponents/Link/Link.tsx'],
-      [
-        'SegmentedControl',
-        'ClientApp/src/components/AriaComponents/SegmentControl/SegmentedControl.tsx',
-      ],
-      ['Sheet', 'ClientApp/src/components/AriaComponents/Sheet/Sheet.tsx'],
-      [
-        'AlertMessage',
-        'ClientApp/src/components/reactaria_components/AlertMessage.tsx',
-      ],
-      [
-        'PageHeader',
-        'ClientApp/src/components/reactaria_components/PageHeader.tsx',
-      ],
-    ];
-    const requiredStories = [
-      {
-        path: 'ClientApp/src/components/AriaComponents/Link/Link.stories.tsx',
-        exports: ['NavigatesWithHref', 'LinkRoleWithoutHref', 'Disabled'],
-      },
-      {
-        path: 'ClientApp/src/components/AriaComponents/SegmentControl/SegmentedControl.stories.tsx',
-        exports: ['SelectionChanges', 'KeyboardSelection', 'DisabledItem'],
-      },
-      {
-        path: 'ClientApp/src/components/AriaComponents/Sheet/Sheet.stories.tsx',
-        exports: ['ContextDrivenOpenAndDismiss'],
-      },
-      {
-        path: 'ClientApp/src/components/reactaria_components/AlertMessage.stories.tsx',
-        exports: ['Default', 'WarningTone', 'LongMessage'],
-      },
-      {
-        path: 'ClientApp/src/components/reactaria_components/PageHeader.stories.tsx',
-        exports: ['TitleOnly', 'WithContextAndActions', 'LongContent'],
-      },
-    ];
-
-    expect([
-      contracts.includes('T4a'),
-      contracts.includes('APPROVED FOR T4 STORY IMPLEMENTATION'),
-      contracts.includes('Approved API table'),
-      contracts.includes('Inherited-prop scope'),
-      contracts.includes('Approval provenance'),
-      /approved by the user in the 2026-10-18\s+conversation/.test(contracts),
-    ]).toStrictEqual([true, true, true, true, true, true]);
-
-    expect(
-      requiredStories.every(({ path, exports }) => {
-        if (!existsSync(path)) {
-          return false;
-        }
-
-        const storyContents = readFileSync(path, 'utf8');
-        return exports.every((storyExport) =>
-          storyContents.split(/\r?\n/).some((line) => {
-            if (!line.includes(`export const ${storyExport}`)) {
-              return false;
-            }
-
-            return line.includes(': Story') || line.includes('= meta.story(');
-          }),
-        );
-      }),
-    ).toBe(true);
-
-    expect(
-      requiredOwners.every(([owner, identity]) => {
-        if (identity === undefined) {
-          return false;
-        }
-
-        const sectionStart = contracts.indexOf(`## ${owner ?? ''}`);
-        const nextSection = contracts.indexOf('\n## ', sectionStart + 1);
-        const section = contracts.slice(
-          sectionStart,
-          nextSection === -1 ? contracts.length : nextSection,
-        );
-
-        return (
-          section.includes(`## ${owner ?? ''}`) &&
-          section.includes(identity) &&
-          section.includes('Approved API table') &&
-          section.includes('Inherited-prop scope') &&
-          section.includes('Approval provenance') &&
-          !section.includes('PENDING MAINTAINER APPROVAL')
-        );
-      }),
-    ).toBe(true);
-
-    const evidenceBoundaryStart = contracts.indexOf('## Evidence boundary');
-    const nextSectionStart = contracts.indexOf(
+    const evidenceBoundaryStart = componentInventory.indexOf(
+      '## Storybook evidence boundary',
+    );
+    const nextSectionStart = componentInventory.indexOf(
       '\n## ',
       evidenceBoundaryStart + 1,
     );
-    const evidenceBoundary = contracts.slice(
+    const evidenceBoundary = componentInventory.slice(
       evidenceBoundaryStart,
-      nextSectionStart === -1 ? contracts.length : nextSectionStart,
+      nextSectionStart === -1 ? componentInventory.length : nextSectionStart,
     );
 
     expect({

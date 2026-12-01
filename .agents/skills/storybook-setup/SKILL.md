@@ -7,6 +7,8 @@ description:
   `/write-stories` instead.
 ---
 
+# Set Up Storybook
+
 Prerequisites:
 
 1. Storybook is installed when `package.json` lists a `storybook` dependency, of
