@@ -215,10 +215,12 @@ font-size: math.div($h1-font-size, 1.375);
 
 **Module migration blocker**: `_variables.scss:68` calls `negativify-map()`, a
 Bootstrap 5 internal available only via the global `@import` cascade. Full
-`@use`-based migration is deferred until Bootstrap 6. Until then,
-`silenceDeprecations: ['import']` in `vite.config.mts` and `.storybook/main.ts`
-suppresses deprecation warnings from our own partials; `quietDeps: true`
-suppresses Bootstrap's internal deprecations.
+`@use`-based migration is deferred until Bootstrap 6. Until then, the shared
+`SASS_PREPROCESSOR_OPTIONS` in `storybook-vite-policies.ts` is spread into the
+Sass options of both `vite.config.mts` and `.storybook/main.ts`:
+`silenceDeprecations` suppresses deprecation warnings from our own partials and
+`quietDeps: true` suppresses Bootstrap's internal deprecations. Change the
+options there, not per-config.
 
 ## Storybook
 

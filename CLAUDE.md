@@ -10,6 +10,19 @@ validation scripts.
 - `postinstall` runs `patch-package`; patched dependencies in `patches/` are
   applied automatically.
 
+## Repository policy
+
+`AGENTS.md` is the canonical repository policy and wins when instructions
+conflict, unless the task explicitly requires a policy change.
+
+- Write all new or modified authored text in English: code comments, test names,
+  error messages, documentation, fixtures, and commit messages.
+- Edit policy-sensitive files only when the task explicitly requests that policy
+  change.
+- Before reading any file, run `sonar analyze secrets <path>`. If it reports a
+  secret, do not read the file: tell the user to rotate the credential and
+  remove it from the file, and do not continue the request until it is removed.
+
 ## Validation
 
 - Run and build: `npm run dev` (`react-router dev`), `npm run build`
@@ -51,12 +64,10 @@ undocumented properties. Verify every design-system property with `docs-list`
 and `docs-show`; use `get-storybook-story-instructions` and finish with
 `test-run`.
 
-Resolve React `act(...)` warnings as ownership signals. If a warning is a
-documented false positive that cannot reasonably be resolved, use only a narrow,
-documented suppression. Form, lookup, and route stories should derive state
-synchronously or await settled UI with `findBy...`/`waitFor`. Use effect-driven
-derived visibility only when it depends on asynchronous external input, and
-document why the effect is needed.
+Do not suppress React `act(...)` warnings; treat them as ownership signals.
+Form, lookup, and route stories must derive state synchronously or await settled
+UI with `findBy...`/`waitFor`. Do not hide derived visibility behind `useEffect`
+plus `setState`.
 
 When using Storybook MCP, start `npm run storybook`, verify
 `http://localhost:6006/mcp` and the configured server, and restart the client if
