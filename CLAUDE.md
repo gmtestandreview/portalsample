@@ -25,9 +25,10 @@ conflict, unless the task explicitly requires a policy change.
 
 ## Validation
 
-- Run and build: `npm run dev` (`react-router dev`), `npm run build`
-  (`react-router build` plus the redirect bundle), `npm run storybook` (port
-  6006), `npm run build-storybook`.
+- Dev server: `npm run dev` (`react-router dev`).
+- Production build: `npm run build` (`react-router build` plus the redirect
+  bundle).
+- Storybook: `npm run storybook` (port 6006) and `npm run build-storybook`.
 - Type and lint: `npm run type-check`, `npm run lint`, `npm run lint:rules`.
 - Data and tests: `npm run validate:json`, `npm run test:unit`,
   `npm run test:storybook`.
@@ -53,10 +54,10 @@ Markdown headings; do not use emphasis as headings or weaken
 ## Stack
 
 React 19, TypeScript, React Router v7 Framework Mode, Azure AD B2C/MSAL, React
-Hook Form/Yup, Bootstrap 5/SCSS, NSwag API client, Application Insights/Google
-Analytics, Vite 8, Trusted Types, and DOMPurify.
+Hook Form/Yup, Bootstrap 5/Sassy CSS (SCSS), NSwag API client, Application
+Insights/Google Analytics, Vite 8, Trusted Types, and DOMPurify.
 
-## Storybook MCP and act() rules
+## Storybook Model Context Protocol (MCP) and act() rules
 
 For UI work, use the configured `my-storybook-mcp-server` for component and
 documentation knowledge. If unavailable, record that limitation and do not infer
@@ -65,9 +66,9 @@ and `docs-show`; use `get-storybook-story-instructions` and finish with
 `test-run`.
 
 Do not suppress React `act(...)` warnings; treat them as ownership signals.
-Form, lookup, and route stories must derive state synchronously or await settled
-UI with `findBy...`/`waitFor`. Do not hide derived visibility behind `useEffect`
-plus `setState`.
+Form, lookup, and route stories should derive state synchronously. When a story
+cannot, await the settled UI with `findBy...`/`waitFor` in its play function and
+note why. Do not hide derived visibility behind `useEffect` plus `setState`.
 
 When using Storybook MCP, start `npm run storybook`, verify
 `http://localhost:6006/mcp` and the configured server, and restart the client if
@@ -166,9 +167,9 @@ each skill at its step.
    npx storybook tools test run --changed    # the stories your changes affect
    ```
 
-4. When a UI change leaves a relevant Storybook state to inspect, tell the user:
-   "Use the /ui-review skill to see the changed components in Storybook." Skip
-   this suggestion when no relevant Storybook state exists or the user has
-   already reviewed it.
+4. When a story exists that renders a component you created or changed, tell the
+   user: "Use the /ui-review skill to see the changed components in Storybook."
+   Skip this suggestion when no such story exists or the user has already run
+   `/ui-review` in this session.
 
 <!-- END:storybook-skills -->

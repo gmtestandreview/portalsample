@@ -657,7 +657,6 @@ describe('storybook documentation architecture', () => {
       'routes-exportcoverage',
       'forms-inputs',
       'modals',
-      'evaluation-react-aria-toast',
     ];
 
     expect([

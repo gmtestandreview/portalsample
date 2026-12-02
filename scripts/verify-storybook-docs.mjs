@@ -73,40 +73,43 @@ const docsEntryIds = new Set(docsEntries.map((entry) => String(entry.id)));
 const docsSourceDirs = ['.storybook', 'ClientApp/src'];
 
 const readDocsSources = async (dir) => {
-  const absoluteDir = resolve(root, dir);
-  const results = [];
-  const pending = [absoluteDir];
-
-  while (pending.length > 0) {
-    const current = pending.pop();
+  const readDirectorySources = async (current) => {
     const children = await readOwnedDirectory(root, current);
+    const results = await Promise.all(
+      children.map((child) => {
+        const childPath = resolve(current, child.name);
 
-    for (const child of children) {
-      const childPath = resolve(current, child.name);
+        if (child.isDirectory()) {
+          return readDirectorySources(childPath);
+        }
 
-      if (child.isDirectory()) {
-        pending.push(childPath);
-        continue;
-      }
+        return Promise.resolve(
+          /\.(?:md|mdx)$/iu.test(child.name) ? [childPath] : [],
+        );
+      }),
+    );
 
-      if (/\.(?:md|mdx)$/iu.test(child.name)) {
-        results.push(childPath);
-      }
-    }
-  }
+    return results.flat();
+  };
 
-  return results;
+  return readDirectorySources(resolve(root, dir));
 };
 
 const markdownLinkPattern =
   /\]\((\/docs\/[^)\s]+)\)|href=["'](\/docs\/[^"']+)["']/gu;
 const internalDocsLinkFailures = [];
 
-for (const sourceFile of (
+const docsSources = (
   await Promise.all(docsSourceDirs.map(readDocsSources))
-).flat()) {
-  const source = await readOwnedFile(root, sourceFile);
+).flat();
+const docsSourceContents = await Promise.all(
+  docsSources.map(async (sourceFile) => ({
+    sourceFile,
+    source: await readOwnedFile(root, sourceFile),
+  })),
+);
 
+for (const { sourceFile, source } of docsSourceContents) {
   for (const match of source.matchAll(markdownLinkPattern)) {
     const href = match[1] ?? match[2];
     const docsId = href
@@ -156,10 +159,6 @@ if (reusableComponents.length === 0) {
  * props documents nothing, and Autodocs gives no build error when that happens.
  */
 const acceptedDocgenExceptions = new Map([
-  [
-    'evaluation-react-aria-toast',
-    'composite example: stories coordinate a toast region and trigger rather than document one public component API',
-  ],
   [
     'forms-inputs',
     'composite story collection: no single local component defines the shared story-level API',

@@ -386,7 +386,9 @@ Then('the component documentation page is visible', async ({ page }) => {
     page.getByRole('heading', { name: 'Pill', exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText('Presents a compact, colour-coded label', { exact: false }),
+    page
+      .getByText('Presents a compact, colour-coded label', { exact: false })
+      .first(),
   ).toBeVisible();
 });
 

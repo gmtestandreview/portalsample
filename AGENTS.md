@@ -453,9 +453,9 @@ each skill at its step.
    npx storybook tools test run --changed    # the stories your changes affect
    ```
 
-4. When a UI change leaves a relevant Storybook state to inspect, tell the user:
-   "Use the /ui-review skill to see the changed components in Storybook." Skip
-   this suggestion when no relevant Storybook state exists or the user has
-   already reviewed it.
+4. When a story exists that renders a component you created or changed, tell the
+   user: "Use the /ui-review skill to see the changed components in Storybook."
+   Skip this suggestion when no such story exists or the user has already run
+   `/ui-review` in this session.
 
 <!-- END:storybook-skills -->
