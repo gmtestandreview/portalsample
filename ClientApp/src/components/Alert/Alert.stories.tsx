@@ -1,6 +1,33 @@
 import preview from '../../../../.storybook/preview';
+import { useState } from 'react';
 import { expect } from 'storybook/test';
 import { AlertError, AlertInfo, AlertSuccess, AlertWarning } from './index';
+
+const AlertContentChangeExample = () => {
+  const [message, setMessage] = useState('Original alert content.');
+
+  return (
+    <>
+      <button
+        type='button'
+        onClick={() => {
+          setMessage('Alternate alert content.');
+        }}
+      >
+        Use alternate alert
+      </button>
+      <button
+        type='button'
+        onClick={() => {
+          setMessage('Original alert content.');
+        }}
+      >
+        Restore original alert
+      </button>
+      <AlertInfo canClose>{message}</AlertInfo>
+    </>
+  );
+};
 
 /**
  * Alert Component Storybook Configuration
@@ -61,5 +88,25 @@ export const ErrorDismissible = meta.story({
     await expect(
       canvas.getByRole('button', { name: 'Close alert' }),
     ).toBeVisible();
+  },
+});
+
+export const PreviouslyDismissedContentStaysHidden = meta.story({
+  render: () => <AlertContentChangeExample />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Close alert' }));
+    await expect(canvas.getByRole('status')).not.toHaveClass('show');
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Use alternate alert' }),
+    );
+    await expect(
+      await canvas.findByText('Alternate alert content.'),
+    ).toBeVisible();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Restore original alert' }),
+    );
+    await expect(canvas.getByRole('status')).not.toHaveClass('show');
   },
 });

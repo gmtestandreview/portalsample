@@ -93,9 +93,27 @@ export const DismissibleError = meta.story({
     canClose: true,
     onClose: fn(),
   },
-  play: async ({ canvas }) => {
+  play: async ({ args, canvas, userEvent }) => {
     const closeButton = canvas.getByRole('button', { name: 'Close alert' });
 
     await expect(closeButton).toBeVisible();
+    await userEvent.click(closeButton);
+    await expect(args.onClose).toHaveBeenCalledTimes(1);
+    await expect(canvas.getByRole('alert')).not.toHaveClass('show');
+  },
+});
+
+export const UnknownSeverityFallsBackToError = meta.story({
+  args: {
+    severity: 'Unknown' as unknown as NotificationSeverity,
+    message: 'Unknown severity uses error presentation.',
+  },
+  play: async ({ canvas }) => {
+    const alert = canvas.getByRole('alert');
+
+    await expect(
+      canvas.getByText('Unknown severity uses error presentation.'),
+    ).toBeVisible();
+    await expect(alert).toHaveAttribute('aria-live', 'assertive');
   },
 });

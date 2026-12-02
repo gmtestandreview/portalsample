@@ -18,9 +18,11 @@ import * as AlertStories from './Alert.stories';
 ## Alert Components
 
 The Alert component system provides visual feedback and important information to
-users through four distinct variants: Success, Info, Warning, and Error. Each
-variant uses appropriate colors, icons, and ARIA announcements for
-accessibility.
+users through four distinct variants: Success, Info, Warning, and Error. The
+variants use appropriate colors and default ARIA semantics.
+`NotificationMessage` adds a severity icon to each notification.
+
+`NotificationMessage` uses the Error variant when severity is absent or unknown.
 
 ### Use Cases
 
@@ -31,10 +33,11 @@ accessibility.
 
 ### Accessibility Features
 
-- **ARIA Live Regions** — Automatically announce alerts to screen readers
-- **Semantic HTML** — Proper heading and paragraph structure
-- **Color + Icons** — Not reliant on color alone to convey meaning
-- **Dismissible Options** — Close button with proper focus management
+- **ARIA Live Regions** — Variant defaults can be overridden with `ariaLive`
+- **Semantic Content** — Supply headings and paragraphs through `children` when
+  the message structure calls for them
+- **Severity Icons** — `NotificationMessage` uses icons alongside message text
+- **Dismissible Options** — Optional close button and `onClose` callback
 
 <Primary />
 
@@ -114,12 +117,12 @@ export function DismissibleErrorExample() {
 
 ## Component Variants
 
-| Type    | ARIA live behaviour       | Use for              |
-| ------- | ------------------------- | -------------------- |
-| Success | Polite                    | Successful actions   |
-| Info    | Polite status messaging   | Information messages |
-| Warning | Polite alert messaging    | Cautions and tips    |
-| Error   | Assertive alert messaging | Errors and failures  |
+| Type    | Default role | Default ARIA live | Use for              |
+| ------- | ------------ | ----------------- | -------------------- |
+| Success | `alert`      | `polite`          | Successful actions   |
+| Info    | `status`     | `polite`          | Information messages |
+| Warning | `alert`      | `polite`          | Cautions and tips    |
+| Error   | `alert`      | `assertive`       | Errors and failures  |
 
 ## Dismissible Alerts
 
@@ -132,15 +135,18 @@ providing the `onClose` callback:
 </AlertSuccess>
 ```
 
-`canClose` controls whether the close button appears. `onClose` receives the
-dismiss action when the close button is used.
+`canClose` controls whether the close button appears. `onClose` runs when the
+close button is used. After dismissal, the last dismissed content stays hidden
+if it is supplied again; changing to different content shows the alert.
 
 ## ARIA Announcements
 
-- **Success/Info/Warning** use `aria-live="polite"` for non-urgent announcements
-- **Error** uses `aria-live="assertive"` for immediate, urgent announcements
-- All alerts include proper `role="alert"` attributes
-- Automatically announced to screen readers when content changes
+- Success, Info, and Warning default to `aria-live="polite"`.
+- Error defaults to `aria-live="assertive"`.
+- Info defaults to `role="status"`; the other variants default to
+  `role="alert"`.
+- `role` and `ariaLive` can be overridden. `NotificationMessage` selects their
+  defaults from the notification severity.
 
 ## Styling with NMI Design System
 

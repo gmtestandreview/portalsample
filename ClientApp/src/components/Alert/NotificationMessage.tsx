@@ -3,7 +3,21 @@ import { NotificationSeverity } from '../../storage/types';
 import { AlertSuccess, AlertInfo, AlertWarning, AlertError } from '.';
 import type { NotificationMessageProps } from './types';
 
-const alertBySeverity = {
+interface AlertConfiguration {
+  component: typeof AlertError;
+  id: string;
+  icon: string;
+}
+
+const errorAlert: AlertConfiguration = {
+  component: AlertError,
+  id: 'notif-error-message',
+  icon: 'icon-warning',
+};
+
+const alertBySeverity: Partial<
+  Record<NotificationSeverity, AlertConfiguration>
+> = {
   [NotificationSeverity.Success]: {
     component: AlertSuccess,
     id: 'notif-success-message',
@@ -19,11 +33,7 @@ const alertBySeverity = {
     id: 'notif-warning-message',
     icon: 'icon-warning',
   },
-  [NotificationSeverity.Error]: {
-    component: AlertError,
-    id: 'notif-error-message',
-    icon: 'icon-warning',
-  },
+  [NotificationSeverity.Error]: errorAlert,
 };
 
 /**
@@ -52,11 +62,9 @@ const NotificationMessage = (props: Readonly<NotificationMessageProps>) => {
       : 'assertive',
   } = props;
 
-  const {
-    component: AlertComponent,
-    id: defaultId,
-    icon,
-  } = alertBySeverity[severity ?? NotificationSeverity.Error];
+  const severityConfig =
+    alertBySeverity[severity ?? NotificationSeverity.Error] ?? errorAlert;
+  const { component: AlertComponent, id: defaultId, icon } = severityConfig;
 
   return (
     <AlertComponent
