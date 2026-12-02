@@ -1,13 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '../../../../.storybook/preview';
 import AcceptQuoteStepInfo from './AcceptQuoteStepInfo';
 
-const meta = {
+const meta = preview.meta({
   title: 'Routes/AcceptQuote/AcceptQuoteStepInfo',
   component: AcceptQuoteStepInfo,
-} satisfies Meta<typeof AcceptQuoteStepInfo>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const infoContent = (
   <>
@@ -16,26 +13,26 @@ const infoContent = (
   </>
 );
 
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     children: infoContent,
     isLoading: false,
     showInfo: true,
   },
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   args: {
     children: infoContent,
     isLoading: true,
     showInfo: true,
   },
-};
+});
 
-export const HiddenForSummary: Story = {
+export const HiddenForSummary = meta.story({
   args: {
     children: infoContent,
     isLoading: false,
     showInfo: false,
   },
-};
+});

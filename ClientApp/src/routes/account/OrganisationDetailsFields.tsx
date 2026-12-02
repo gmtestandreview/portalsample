@@ -6,7 +6,7 @@ import RhfHidableField from '../../components/forms/RhfHidableField';
 import RhfNumberInput from '../../components/Inputs/RhfNumberInput';
 import RhfOrganisationNameLookup from '../../components/Inputs/RhfOrganisationNameLookup';
 
-interface OrganisationDetailsFieldsProps {
+export interface OrganisationDetailsFieldsProps {
   streetAddressPlaceholder: string;
   postalAddressPlaceholder: string;
 }

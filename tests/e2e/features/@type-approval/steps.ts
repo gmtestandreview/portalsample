@@ -32,6 +32,7 @@ Given(
 When(
   String.raw`the applicant starts a new pattern\/type approval application`,
   async ({ page }) => {
+    await expect(page.getByRole('tabpanel', { name: 'Drafts' })).toBeVisible();
     const newApplicationLink = page.getByRole('link', {
       name: 'New application',
       exact: true,
@@ -236,6 +237,7 @@ When(
   'the applicant opens the submitted type-approval application',
   async ({ page }) => {
     await page
+      .getByRole('tabpanel', { name: 'Applications' })
       .getByRole('button', { name: 'View application details', exact: true })
       .first()
       .click();

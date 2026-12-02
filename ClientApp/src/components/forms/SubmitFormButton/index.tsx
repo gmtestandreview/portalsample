@@ -4,7 +4,7 @@ import type { IntentButtonChildren } from '../IntentButton';
 import { useRhfFormApi } from '../RhfForm/rhfFormApiContext';
 import { omitUndefined } from '../../../utils/omitUndefined';
 
-interface SubmitFormButtonProps {
+export interface SubmitFormButtonProps {
   children?: IntentButtonChildren;
 }
 

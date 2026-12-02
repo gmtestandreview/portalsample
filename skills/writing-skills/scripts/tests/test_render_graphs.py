@@ -310,3 +310,35 @@ def test_boundary_dots_and_reserved_names_remain_portable(tmp_path: Path, name: 
     result = _run(skill)
     assert result.returncode == 0, result.stderr
     assert [svg.name for svg in (skill / 'diagrams').glob('*.svg')] == [filename]
+
+
+@pytest.mark.parametrize(
+    ('header', 'filename'),
+    [
+        ('digraph plain_name', 'plain_name.svg'),
+        ('digraph "with space"', 'with_space.svg'),
+        ('digraph "esc\\"aped"', 'esc__aped.svg'),
+        ('digraph', 'graph_1.svg'),
+        ('strict digraph tight', 'tight.svg'),
+    ],
+)
+def test_graph_header_name_selects_output_filename(tmp_path: Path, header: str, filename: str):
+    skill = _skill(tmp_path, f'```dot\n{header} {{ a; }}\n```')
+    result = _run(skill)
+    assert result.returncode == 0, result.stderr
+    assert [svg.name for svg in (skill / 'diagrams').glob('*.svg')] == [filename]
+
+
+def test_unclosed_quoted_name_fails_only_its_own_diagram(tmp_path: Path):
+    markdown = '```dot\ndigraph "broken { a; }\n```\n\n```dot\ndigraph ok { a; }\n```'
+    result = _run(_skill(tmp_path, markdown))
+    assert result.returncode == 1
+    assert 'Failed diagram 1' in result.stderr
+    assert (tmp_path / 'graph-skill' / 'diagrams' / 'ok.svg').is_file()
+
+
+def test_long_whitespace_after_digraph_keyword_is_linear(tmp_path: Path):
+    skill = _skill(tmp_path, f'```dot\ndigraph{' ' * 200000}\n```')
+    result = _run(skill)
+    assert result.returncode == 1
+    assert not list((skill / 'diagrams').glob('*.svg'))

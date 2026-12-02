@@ -329,7 +329,7 @@ describe('lint cohort', () => {
     ['@eslint-react/eslint-plugin', '5.30.7'],
     ['eslint-plugin-react-hooks', '7.1.1'],
     ['@stylistic/eslint-plugin', '6.0.1'],
-    ['globals', '17.14.0'],
+    ['globals', '17.15.0'],
   ]);
 
   it.each([...cohort])(
@@ -473,7 +473,7 @@ describe('coverage remapping cohort', () => {
   it('keeps the coverage provider aligned with the Vitest cohort', () => {
     expect.hasAssertions();
 
-    expect(installedVersions('@vitest/coverage-v8')).toStrictEqual(['5.1.1']);
+    expect(installedVersions('@vitest/coverage-v8')).toStrictEqual(['5.1.2']);
   });
 
   it('holds the Storybook test cohort on the same Vitest 5 release', () => {

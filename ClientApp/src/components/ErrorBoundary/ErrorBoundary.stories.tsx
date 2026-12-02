@@ -51,6 +51,7 @@ const ResetableErrorBoundaryWrapper = ({
 
 const meta = preview.meta({
   title: 'Components/ErrorBoundary',
+  component: ErrorBoundary,
   parameters: { layout: 'padded' },
 });
 

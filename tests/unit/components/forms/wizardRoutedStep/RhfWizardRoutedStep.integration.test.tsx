@@ -11,7 +11,6 @@ import {
 import {
   AccountStateCtx,
   AccountDispatchCtx,
-  type AccountDispatchContext,
 } from '../../../../../ClientApp/src/authentication/accountContext';
 import RhfWizardRoutedStep from '../../../../../ClientApp/src/components/forms/WizardForm/RhfWizardRoutedStep';
 import type { RhfWizardRoutedStepProps } from '../../../../../ClientApp/src/components/forms/WizardForm/RhfWizardRoutedStep';
@@ -21,10 +20,8 @@ import type {
   FormValues,
 } from '../../../../../ClientApp/src/components/forms/types';
 import RhfTextInput from '../../../../../ClientApp/src/components/Inputs/RhfTextInput';
-import type AppLoggerModule from '../../../../../ClientApp/src/instrumentation/AppLogger';
 import { getDashboardNotification } from '../../../../../ClientApp/src/storage/notification';
 
-type AppLogger = typeof AppLoggerModule;
 type SaveHandler = NonNullable<
   RhfWizardRoutedStepProps<FormValues>['onSaveAndNext']
 >;
@@ -33,87 +30,37 @@ type ExitHandler = NonNullable<
 >;
 type LoadStepHandler = RhfWizardRoutedStepProps<FormValues>['loadStepValues'];
 import { defined } from '../../../helpers/defined';
-
-// ── Mocks ────────────────────────────────────────────────────────────────────
-
-vi.mock(
-  import('../../../../../ClientApp/src/instrumentation/AppLogger'),
-  (() =>
-    ({
-      default: {
-        verbose: vi.fn<AppLogger['verbose']>(),
-        error: vi.fn<AppLogger['error']>(),
-        trace: vi.fn<AppLogger['trace']>(),
-      },
-    }) satisfies __ExactMockModule<__TestMockModule5>) as unknown as __DynamicPartialMockFactory<__TestMockModule5>,
-);
-
-// WizardStep wraps ErrorBoundary (needs AppInsights) + GoogleAnalytics.
-// Both are irrelevant to these tests; stub them out.
-vi.mock(
-  import('../../../../../ClientApp/src/components/forms/WizardForm/WizardStep'),
-  (() =>
-    ({
-      default: ({ children }: { children?: React.ReactNode }) => (
-        <>{children}</>
-      ),
-    }) satisfies __ExactMockModule<__TestMockModule24>) as unknown as __DynamicPartialMockFactory<__TestMockModule24>,
-);
-
-vi.mock(
-  import('../../../../../ClientApp/src/analytics/GoogleAnalyticsTracker'),
-  (() =>
-    ({
-      default: ({ children }: { children?: React.ReactNode }) => (
-        <>{children}</>
-      ),
-    }) satisfies __ExactMockModule<__TestMockModule160>) as unknown as __DynamicPartialMockFactory<__TestMockModule160>,
-);
+import {
+  createMockWizardAccountDispatch,
+  MOCK_WIZARD_ACCOUNT_STATE,
+} from '../../../helpers/wizardAccountContextMocks';
 
 // ── Test helpers ─────────────────────────────────────────────────────────────
 
-const mockStateValue = {
-  isLoading: false,
-  details: {
-    homeAccountId: 'test-account-id',
-    organisation: 'Test Org',
-    trading: '',
-    branch: '',
-    abn: '12345678901',
-    email: 'test@test.com',
-    givenName: 'Test',
-    familyName: 'User',
-    userAcceptedTermsOfUse: true,
-    accountCreationCompleted: true,
-    accountContactCompleted: true,
-    currentTermsVersion: '1',
-    isDefaultOrganisation: true,
-    showBranchSelector: false,
-    organisationIsCompleted: true,
-    defaultOrganisationId: 1,
-    targetOrganisation: {
-      targetOrganisationAbn: '',
-      targetOrganisationName: '',
-    },
-  },
+const mockDispatch = createMockWizardAccountDispatch();
+
+interface AccountOverride {
+  state: typeof MOCK_WIZARD_ACCOUNT_STATE;
+  dispatch: typeof mockDispatch | null;
+}
+
+const DEFAULT_ACCOUNT: AccountOverride = {
+  state: MOCK_WIZARD_ACCOUNT_STATE,
+  dispatch: mockDispatch,
 };
 
-const mockDispatch = {
-  setAgree: vi.fn<AccountDispatchContext['setAgree']>(),
-  setCompleted: vi.fn<AccountDispatchContext['setCompleted']>(),
-  setContactCompleted: vi.fn<AccountDispatchContext['setContactCompleted']>(),
-  setDefaultOrganisationId:
-    vi.fn<AccountDispatchContext['setDefaultOrganisationId']>(),
-  setTargetOrganisation:
-    vi.fn<AccountDispatchContext['setTargetOrganisation']>(),
-  setOrganisationAndBranch:
-    vi.fn<AccountDispatchContext['setOrganisationAndBranch']>(),
-  setUserProfile: vi.fn<AccountDispatchContext['setUserProfile']>(),
-  setShowBranchSelector:
-    vi.fn<AccountDispatchContext['setShowBranchSelector']>(),
-  setShowRFQSelectModal:
-    vi.fn<AccountDispatchContext['setShowRFQSelectModal']>(),
-};
+function AccountProviders({
+  children,
+  account = DEFAULT_ACCOUNT,
+}: Readonly<{ children: React.ReactNode; account?: AccountOverride }>) {
+  return (
+    <AccountStateCtx.Provider value={account.state}>
+      <AccountDispatchCtx.Provider value={account.dispatch}>
+        {children}
+      </AccountDispatchCtx.Provider>
+    </AccountStateCtx.Provider>
+  );
+}
 
 function makeStepElement() {
   // A minimal React element whose .props satisfy WizardStepProps reads inside
@@ -143,16 +90,14 @@ function makeStepElementAt(location: string, title: string) {
   );
 }
 
-function makeRouter(
-  propsOverride: Partial<RhfWizardRoutedStepProps<FormValues>>,
-  extraRoutes: { path: string; element: React.ReactNode }[] = [],
-  accountState = mockStateValue,
-  accountDispatch: typeof mockDispatch | null = mockDispatch,
-) {
+function buildStepProps(
+  propsOverride: Partial<RhfWizardRoutedStepProps<FormValues>> = {},
+): RhfWizardRoutedStepProps<FormValues> {
   const defaultStatuses: FormStepStatusDto[] = [
     { status: FormStepStatus.NotStarted },
   ];
-  const defaultProps: RhfWizardRoutedStepProps<FormValues> = {
+
+  return {
     title: 'Test Step',
     location: '/step-1',
     url: '',
@@ -165,29 +110,125 @@ function makeRouter(
     bannerTitle: 'Test Wizard',
     ...propsOverride,
   };
+}
 
+const TARGET_ROUTES = [
+  { path: '/not-found', element: <div>Not Found Page</div> },
+  { path: '/server-error', element: <div>Server Error Page</div> },
+  { path: '/dashboard', element: <div>Dashboard Page</div> },
+  { path: '/sign-out', element: <div>Sign Out Page</div> },
+  { path: '/done', element: <div>Done Page</div> },
+];
+
+function makeRouter(
+  propsOverride: Partial<RhfWizardRoutedStepProps<FormValues>>,
+  extraRoutes: { path: string; element: React.ReactNode }[] = [],
+  account: AccountOverride = DEFAULT_ACCOUNT,
+) {
   return createMemoryRouter(
     [
       {
         path: '/step-1',
         element: (
-          <AccountStateCtx.Provider value={accountState}>
-            <AccountDispatchCtx.Provider value={accountDispatch}>
-              <RhfWizardRoutedStep {...defaultProps} />
-            </AccountDispatchCtx.Provider>
-          </AccountStateCtx.Provider>
+          <AccountProviders account={account}>
+            <RhfWizardRoutedStep {...buildStepProps(propsOverride)} />
+          </AccountProviders>
         ),
       },
-      { path: '/not-found', element: <div>Not Found Page</div> },
-      { path: '/server-error', element: <div>Server Error Page</div> },
-      { path: '/dashboard', element: <div>Dashboard Page</div> },
-      { path: '/sign-out', element: <div>Sign Out Page</div> },
-      { path: '/done', element: <div>Done Page</div> },
+      ...TARGET_ROUTES,
       ...extraRoutes,
     ],
     { initialEntries: ['/step-1'] },
   );
 }
+
+function renderStep(
+  propsOverride: Partial<RhfWizardRoutedStepProps<FormValues>> = {},
+  extraRoutes: { path: string; element: React.ReactNode }[] = [],
+  account: AccountOverride = DEFAULT_ACCOUNT,
+) {
+  render(
+    <RouterProvider router={makeRouter(propsOverride, extraRoutes, account)} />,
+  );
+}
+
+async function clickTestId(testId: string) {
+  const user = userEvent.setup();
+  await user.click(await screen.findByTestId(testId));
+}
+
+type StepPropsBuilder = (
+  callbackVersion: number,
+  loadStepValues: LoadStepHandler,
+) => Partial<RhfWizardRoutedStepProps<FormValues>>;
+
+function CallbackChangeHarness({
+  buttonLabel,
+  loadStepValues,
+  buildOverride,
+}: Readonly<{
+  buttonLabel: string;
+  loadStepValues: LoadStepHandler;
+  buildOverride: StepPropsBuilder;
+}>) {
+  const [callbackVersion, setCallbackVersion] = useState(0);
+
+  return (
+    <AccountProviders>
+      <button
+        type='button'
+        onClick={() => {
+          setCallbackVersion((currentVersion) => currentVersion + 1);
+        }}
+      >
+        {buttonLabel}
+      </button>
+      <RhfWizardRoutedStep
+        {...buildStepProps(buildOverride(callbackVersion, loadStepValues))}
+      />
+    </AccountProviders>
+  );
+}
+
+const CALLBACK_IDENTITY_CASES: {
+  title: string;
+  buttonLabel: string;
+  buildOverride: StepPropsBuilder;
+}[] = [
+  {
+    title: 'redirection',
+    buttonLabel: 'Change redirect callback',
+    buildOverride: (callbackVersion, loadStepValues) => ({
+      loadStepValues,
+      getRedirectionLocationOnError: () =>
+        callbackVersion === 0 ? '/custom-a' : '/custom-b',
+    }),
+  },
+  {
+    title: 'load',
+    buttonLabel: 'Change load callback',
+    buildOverride: (_callbackVersion, loadStepValues) => ({
+      loadStepValues: () => loadStepValues(),
+    }),
+  },
+];
+
+const ROOT_EXIT_CASES: {
+  title: string;
+  buildOverride: () => Partial<RhfWizardRoutedStepProps<FormValues>>;
+}[] = [
+  {
+    title: 'exits without a save callback and defaults the destination to root',
+    buildOverride: () => ({}),
+  },
+  {
+    title:
+      'falls back to root after save and exit without a configured destination',
+    buildOverride: () => ({
+      onSaveAndExit: vi.fn<ExitHandler>().mockResolvedValue(undefined),
+    }),
+  },
+];
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -202,12 +243,11 @@ describe('wizardRoutedStep — error navigation', () => {
 
     resetWizardRoutedStepIntegration();
 
-    const router = makeRouter({
+    renderStep({
       loadStepValues: vi
         .fn<LoadStepHandler>()
         .mockRejectedValue({ status: 404, title: 'Not Found' }),
     });
-    render(<RouterProvider router={router} />);
 
     await waitFor(() => {
       expect(screen.getByText('Not Found Page')).toBeInTheDocument();
@@ -219,12 +259,11 @@ describe('wizardRoutedStep — error navigation', () => {
 
     resetWizardRoutedStepIntegration();
 
-    const router = makeRouter({
+    renderStep({
       loadStepValues: vi
         .fn<LoadStepHandler>()
         .mockRejectedValue({ status: 500, title: 'Internal Server Error' }),
     });
-    render(<RouterProvider router={router} />);
 
     await waitFor(() => {
       expect(screen.getByText('Server Error Page')).toBeInTheDocument();
@@ -236,7 +275,7 @@ describe('wizardRoutedStep — error navigation', () => {
 
     resetWizardRoutedStepIntegration();
 
-    const router = makeRouter(
+    renderStep(
       {
         loadStepValues: vi
           .fn<LoadStepHandler>()
@@ -245,141 +284,53 @@ describe('wizardRoutedStep — error navigation', () => {
       },
       [{ path: '/custom-gone', element: <div>Custom Gone Page</div> }],
     );
-    render(<RouterProvider router={router} />);
 
     await waitFor(() => {
       expect(screen.getByText('Custom Gone Page')).toBeInTheDocument();
     });
   });
 
-  it('does not reload step values when the redirection callback identity changes', async () => {
-    expect.hasAssertions();
+  it.each(CALLBACK_IDENTITY_CASES)(
+    'does not reload step values when the $title callback identity changes',
+    async ({ buttonLabel, buildOverride }) => {
+      expect.hasAssertions();
 
-    resetWizardRoutedStepIntegration();
+      resetWizardRoutedStepIntegration();
 
-    const loadStepValues = vi
-      .fn<LoadStepHandler>()
-      .mockResolvedValue({ stepValues: {} });
-
-    const ChangingCallbackStep = () => {
-      const [callbackVersion, setCallbackVersion] = useState(0);
-
-      return (
-        <AccountStateCtx.Provider value={mockStateValue}>
-          <AccountDispatchCtx.Provider value={mockDispatch}>
-            <button
-              type='button'
-              onClick={() => {
-                setCallbackVersion((currentVersion) => currentVersion + 1);
-              }}
-            >
-              Change redirect callback
-            </button>
-            <RhfWizardRoutedStep
-              title='Test Step'
-              location='/step-1'
-              url=''
-              initialValues={{}}
-              stepStatuses={[{ status: FormStepStatus.NotStarted }]}
-              loadStepValues={loadStepValues}
-              allSteps={[makeStepElement()]}
-              currentStepIndex={0}
-              locationOnCompletion='/done'
-              bannerTitle='Test Wizard'
-              getRedirectionLocationOnError={() =>
-                callbackVersion === 0 ? '/custom-a' : '/custom-b'
-              }
-            />
-          </AccountDispatchCtx.Provider>
-        </AccountStateCtx.Provider>
+      const loadStepValues = vi
+        .fn<LoadStepHandler>()
+        .mockResolvedValue({ stepValues: {} });
+      const router = createMemoryRouter(
+        [
+          {
+            path: '/step-1',
+            element: (
+              <CallbackChangeHarness
+                buttonLabel={buttonLabel}
+                loadStepValues={loadStepValues}
+                buildOverride={buildOverride}
+              />
+            ),
+          },
+          { path: '/custom-a', element: <div>Custom A</div> },
+          { path: '/custom-b', element: <div>Custom B</div> },
+        ],
+        { initialEntries: ['/step-1'] },
       );
-    };
+      render(<RouterProvider router={router} />);
 
-    const router = createMemoryRouter(
-      [
-        { path: '/step-1', element: <ChangingCallbackStep /> },
-        { path: '/custom-a', element: <div>Custom A</div> },
-        { path: '/custom-b', element: <div>Custom B</div> },
-      ],
-      { initialEntries: ['/step-1'] },
-    );
-    render(<RouterProvider router={router} />);
+      await waitFor(() => {
+        expect(loadStepValues).toHaveBeenCalledTimes(1);
+        expect(screen.getByTestId('form')).toBeInTheDocument();
+      });
 
-    await waitFor(() => {
-      expect(loadStepValues).toHaveBeenCalledTimes(1);
-      expect(screen.getByTestId('form')).toBeInTheDocument();
-    });
+      fireEvent.click(screen.getByRole('button', { name: buttonLabel }));
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Change redirect callback' }),
-    );
-
-    await waitFor(() => {
-      expect(loadStepValues).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  it('does not reload step values when the load callback identity changes', async () => {
-    expect.hasAssertions();
-
-    resetWizardRoutedStepIntegration();
-
-    const loadStepValues = vi
-      .fn<LoadStepHandler>()
-      .mockResolvedValue({ stepValues: {} });
-
-    const ChangingLoadCallbackStep = () => {
-      const [, setCallbackVersion] = useState(0);
-
-      return (
-        <AccountStateCtx.Provider value={mockStateValue}>
-          <AccountDispatchCtx.Provider value={mockDispatch}>
-            <button
-              type='button'
-              onClick={() => {
-                setCallbackVersion((currentVersion) => currentVersion + 1);
-              }}
-            >
-              Change load callback
-            </button>
-            <RhfWizardRoutedStep
-              title='Test Step'
-              location='/step-1'
-              url=''
-              initialValues={{}}
-              stepStatuses={[{ status: FormStepStatus.NotStarted }]}
-              loadStepValues={() => {
-                return loadStepValues();
-              }}
-              allSteps={[makeStepElement()]}
-              currentStepIndex={0}
-              locationOnCompletion='/done'
-              bannerTitle='Test Wizard'
-            />
-          </AccountDispatchCtx.Provider>
-        </AccountStateCtx.Provider>
-      );
-    };
-
-    const router = createMemoryRouter(
-      [{ path: '/step-1', element: <ChangingLoadCallbackStep /> }],
-      { initialEntries: ['/step-1'] },
-    );
-    render(<RouterProvider router={router} />);
-
-    await waitFor(() => {
-      expect(loadStepValues).toHaveBeenCalledTimes(1);
-      expect(screen.getByTestId('form')).toBeInTheDocument();
-    });
-
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Change load callback' }),
-    );
-
-    await waitFor(() => {
-      expect(loadStepValues).toHaveBeenCalledTimes(1);
-    });
-  });
+      await waitFor(() => {
+        expect(loadStepValues).toHaveBeenCalledTimes(1);
+      });
+    },
+  );
 
   it('rehydrates copied RFQ values when entering the instrument step', async () => {
     expect.hasAssertions();
@@ -399,54 +350,52 @@ describe('wizardRoutedStep — error navigation', () => {
       currentStepIndex.value = stepIndex;
 
       return (
-        <AccountStateCtx.Provider value={mockStateValue}>
-          <AccountDispatchCtx.Provider value={mockDispatch}>
-            <button
-              type='button'
-              onClick={() => {
-                setStepIndex(1);
-              }}
-            >
-              Enter copied instrument step
-            </button>
-            <RhfWizardRoutedStep
-              title='Instrument and request'
-              location='/instrument-and-request'
-              url='/request-for-quote/RFQ-2023-009012-COPY'
-              initialValues={{}}
-              stepStatuses={[
-                { status: FormStepStatus.Completed },
-                { status: FormStepStatus.NotStarted },
-              ]}
-              loadStepValues={loadStepValues}
-              allSteps={[
-                <WizardStep
-                  key='organisation'
-                  title='Organisation and contact'
-                  location='/organisation-and-contact'
-                  initialValues={{}}
-                  stepStatuses={[]}
-                  loadStepValues={() => Promise.resolve({ stepValues: {} })}
-                >
-                  <RhfTextInput name='organisation' label='Organisation' />
-                </WizardStep>,
-                <WizardStep
-                  key='instrument'
-                  title='Instrument and request'
-                  location='/instrument-and-request'
-                  initialValues={{}}
-                  stepStatuses={[]}
-                  loadStepValues={() => Promise.resolve({ stepValues: {} })}
-                >
-                  <RhfTextInput name='manufacturer' label='Manufacturer' />
-                </WizardStep>,
-              ]}
-              currentStepIndex={stepIndex}
-              locationOnCompletion='/done'
-              bannerTitle='Request for quote'
-            />
-          </AccountDispatchCtx.Provider>
-        </AccountStateCtx.Provider>
+        <AccountProviders>
+          <button
+            type='button'
+            onClick={() => {
+              setStepIndex(1);
+            }}
+          >
+            Enter copied instrument step
+          </button>
+          <RhfWizardRoutedStep
+            title='Instrument and request'
+            location='/instrument-and-request'
+            url='/request-for-quote/RFQ-2023-009012-COPY'
+            initialValues={{}}
+            stepStatuses={[
+              { status: FormStepStatus.Completed },
+              { status: FormStepStatus.NotStarted },
+            ]}
+            loadStepValues={loadStepValues}
+            allSteps={[
+              <WizardStep
+                key='organisation'
+                title='Organisation and contact'
+                location='/organisation-and-contact'
+                initialValues={{}}
+                stepStatuses={[]}
+                loadStepValues={() => Promise.resolve({ stepValues: {} })}
+              >
+                <RhfTextInput name='organisation' label='Organisation' />
+              </WizardStep>,
+              <WizardStep
+                key='instrument'
+                title='Instrument and request'
+                location='/instrument-and-request'
+                initialValues={{}}
+                stepStatuses={[]}
+                loadStepValues={() => Promise.resolve({ stepValues: {} })}
+              >
+                <RhfTextInput name='manufacturer' label='Manufacturer' />
+              </WizardStep>,
+            ]}
+            currentStepIndex={stepIndex}
+            locationOnCompletion='/done'
+            bannerTitle='Request for quote'
+          />
+        </AccountProviders>
       );
     };
 
@@ -486,8 +435,7 @@ describe('wizardRoutedStep — error navigation', () => {
       .mockRejectedValueOnce({ status: 409, title: 'Conflict' })
       .mockResolvedValue({ stepValues: {} });
 
-    const router = makeRouter({ loadStepValues });
-    render(<RouterProvider router={router} />);
+    renderStep({ loadStepValues });
 
     // After the 409, the concurrency effect triggers a reload.
     // Wait until loadStepValues has been called twice AND the form is visible —
@@ -510,13 +458,12 @@ describe('wizardRoutedStep — error navigation', () => {
       value: replace,
     });
     vi.spyOn(globalThis, 'location', 'get').mockReturnValue(locationMock);
-    const router = makeRouter({
+
+    renderStep({
       loadStepValues: vi
         .fn<LoadStepHandler>()
         .mockRejectedValue({ status: 410, title: 'Gone' }),
     });
-
-    render(<RouterProvider router={router} />);
 
     await waitFor(() => {
       expect(replace).toHaveBeenCalledWith('/sign-out');
@@ -528,13 +475,12 @@ describe('wizardRoutedStep — error navigation', () => {
 
     resetWizardRoutedStepIntegration();
 
-    const router = makeRouter({
+    renderStep({
       loadStepValues: vi.fn<LoadStepHandler>().mockRejectedValue({
         status: 403,
         title: 'No third-party access to this resource',
       }),
     });
-    render(<RouterProvider router={router} />);
 
     await waitFor(() => {
       expect(screen.getByText('Dashboard Page')).toBeInTheDocument();
@@ -551,7 +497,7 @@ describe('wizardRoutedStep — error navigation', () => {
 
     resetWizardRoutedStepIntegration();
 
-    const router = makeRouter(
+    renderStep(
       {
         loadStepValues: vi.fn<LoadStepHandler>().mockRejectedValue({
           status: 403,
@@ -559,10 +505,8 @@ describe('wizardRoutedStep — error navigation', () => {
         }),
       },
       [],
-      mockStateValue,
-      null,
+      { ...DEFAULT_ACCOUNT, dispatch: null },
     );
-    render(<RouterProvider router={router} />);
 
     await waitFor(() => {
       expect(screen.getByText('Dashboard Page')).toBeInTheDocument();
@@ -577,14 +521,14 @@ describe('wizardRoutedStep — error navigation', () => {
     resetWizardRoutedStepIntegration();
 
     const accountWithoutOrganisation = {
-      ...mockStateValue,
+      ...MOCK_WIZARD_ACCOUNT_STATE,
       details: {
-        ...mockStateValue.details,
+        ...MOCK_WIZARD_ACCOUNT_STATE.details,
         abn: undefined,
         organisation: undefined,
       },
     };
-    const router = makeRouter(
+    renderStep(
       {
         loadStepValues: vi.fn<LoadStepHandler>().mockRejectedValue({
           status: 403,
@@ -592,9 +536,12 @@ describe('wizardRoutedStep — error navigation', () => {
         }),
       },
       [],
-      accountWithoutOrganisation as unknown as typeof mockStateValue,
+      {
+        ...DEFAULT_ACCOUNT,
+        state:
+          accountWithoutOrganisation as unknown as typeof MOCK_WIZARD_ACCOUNT_STATE,
+      },
     );
-    render(<RouterProvider router={router} />);
 
     await waitFor(() => {
       expect(screen.getByText('Dashboard Page')).toBeInTheDocument();
@@ -609,10 +556,13 @@ describe('wizardRoutedStep — error navigation', () => {
     resetWizardRoutedStepIntegration();
 
     const accountWithoutTarget = {
-      ...mockStateValue,
-      details: { ...mockStateValue.details, targetOrganisation: undefined },
+      ...MOCK_WIZARD_ACCOUNT_STATE,
+      details: {
+        ...MOCK_WIZARD_ACCOUNT_STATE.details,
+        targetOrganisation: undefined,
+      },
     };
-    const router = makeRouter(
+    renderStep(
       {
         loadStepValues: vi.fn<LoadStepHandler>().mockRejectedValue({
           status: 403,
@@ -620,9 +570,12 @@ describe('wizardRoutedStep — error navigation', () => {
         }),
       },
       [],
-      accountWithoutTarget as unknown as typeof mockStateValue,
+      {
+        ...DEFAULT_ACCOUNT,
+        state:
+          accountWithoutTarget as unknown as typeof MOCK_WIZARD_ACCOUNT_STATE,
+      },
     );
-    render(<RouterProvider router={router} />);
 
     await waitFor(() => {
       expect(screen.getByText('Dashboard Page')).toBeInTheDocument();
@@ -638,12 +591,11 @@ describe('wizardRoutedStep — error navigation', () => {
 
     resetWizardRoutedStepIntegration();
 
-    const router = makeRouter({
+    renderStep({
       loadStepValues: vi
         .fn<LoadStepHandler>()
         .mockRejectedValue(new DOMException('Aborted', 'AbortError')),
     });
-    render(<RouterProvider router={router} />);
 
     await waitFor(() => {
       expect(screen.getByTestId('form')).toBeInTheDocument();
@@ -664,24 +616,22 @@ describe('wizardRoutedStep — error navigation', () => {
         {
           path: '/step-2',
           element: (
-            <AccountStateCtx.Provider value={mockStateValue}>
-              <AccountDispatchCtx.Provider value={mockDispatch}>
-                <RhfWizardRoutedStep
-                  title='Second'
-                  location='/step-2'
-                  url=''
-                  initialValues={{}}
-                  stepStatuses={[
-                    { status: FormStepStatus.NotStarted },
-                    { status: FormStepStatus.NotStarted },
-                  ]}
-                  loadStepValues={() => Promise.resolve({ stepValues: {} })}
-                  allSteps={steps}
-                  currentStepIndex={1}
-                  locationOnCompletion='/done'
-                />
-              </AccountDispatchCtx.Provider>
-            </AccountStateCtx.Provider>
+            <AccountProviders>
+              <RhfWizardRoutedStep
+                title='Second'
+                location='/step-2'
+                url=''
+                initialValues={{}}
+                stepStatuses={[
+                  { status: FormStepStatus.NotStarted },
+                  { status: FormStepStatus.NotStarted },
+                ]}
+                loadStepValues={() => Promise.resolve({ stepValues: {} })}
+                allSteps={steps}
+                currentStepIndex={1}
+                locationOnCompletion='/done'
+              />
+            </AccountProviders>
           ),
         },
         { path: '/step-1', element: <div>First Step Page</div> },
@@ -708,14 +658,12 @@ describe('wizardRoutedStep — prop mutation fix', () => {
     const stepStatuses: FormStepStatusDto[] = [originalDto];
     const onSaveAndNext = vi.fn<SaveHandler>().mockResolvedValue({});
 
-    const router = makeRouter({
+    renderStep({
       stepStatuses,
       onSaveAndNext,
       loadStepValues: () => Promise.resolve({ stepValues: {} }),
       locationOnCompletion: '/done',
     });
-
-    render(<RouterProvider router={router} />);
 
     // Wait for the loading spinner to go away and the form to be ready
     await waitFor(() => {
@@ -752,7 +700,7 @@ describe('wizardRoutedStep — prop mutation fix', () => {
       makeStepElementAt('/step-1', 'First'),
       makeStepElementAt('/step-2', 'Second'),
     ];
-    const router = makeRouter(
+    renderStep(
       {
         initialValues: { name: 'initial' },
         loadStepValues: () =>
@@ -771,7 +719,6 @@ describe('wizardRoutedStep — prop mutation fix', () => {
         },
       ],
     );
-    render(<RouterProvider router={router} />);
 
     await waitFor(() => {
       expect(screen.getByTestId('form')).toBeInTheDocument();
@@ -794,9 +741,8 @@ describe('wizardRoutedStep — prop mutation fix', () => {
 
     resetWizardRoutedStepIntegration();
 
-    const user = userEvent.setup();
     const onSaveAndExit = vi.fn<ExitHandler>().mockResolvedValue(undefined);
-    const router = makeRouter(
+    renderStep(
       {
         initialValues: { name: 'initial' },
         loadStepValues: () =>
@@ -807,12 +753,8 @@ describe('wizardRoutedStep — prop mutation fix', () => {
       },
       [{ path: '/after-exit', element: <div>After Exit Page</div> }],
     );
-    render(<RouterProvider router={router} />);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('save-and-exit-button')).toBeInTheDocument();
-    });
-    await user.click(screen.getByTestId('save-and-exit-button'));
+    await clickTestId('save-and-exit-button');
 
     await waitFor(() => {
       expect(screen.getByText('After Exit Page')).toBeInTheDocument();
@@ -825,24 +767,17 @@ describe('wizardRoutedStep — prop mutation fix', () => {
     );
   });
 
-  it('exits without a save callback and defaults the destination to root', async () => {
+  it.each(ROOT_EXIT_CASES)('$title', async ({ buildOverride }) => {
     expect.hasAssertions();
 
     resetWizardRoutedStepIntegration();
 
-    const user = userEvent.setup();
-    const router = makeRouter(
-      {
-        canSaveDraft: true,
-      },
-      [{ path: '/', element: <div>Root Page</div> }],
-    );
-    render(<RouterProvider router={router} />);
+    renderStep({ ...buildOverride(), canSaveDraft: true }, [
+      { path: '/', element: <div>Root Page</div> },
+    ]);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('save-and-exit-button')).toBeInTheDocument();
-    });
-    await user.click(screen.getByTestId('save-and-exit-button'));
+    await clickTestId('save-and-exit-button');
+
     await waitFor(() => {
       expect(screen.getByText('Root Page')).toBeInTheDocument();
     });
@@ -853,7 +788,6 @@ describe('wizardRoutedStep — prop mutation fix', () => {
 
     resetWizardRoutedStepIntegration();
 
-    const user = userEvent.setup();
     const onSaveAndNext = vi
       .fn<SaveHandler>()
       .mockRejectedValueOnce({ status: 500, title: 'Failure' })
@@ -862,19 +796,15 @@ describe('wizardRoutedStep — prop mutation fix', () => {
         title: 'Forbidden',
         headers: { server: 'Microsoft-Azure-Application-Gateway/v2' },
       });
-    const router = makeRouter({ onSaveAndNext });
-    render(<RouterProvider router={router} />);
+    renderStep({ onSaveAndNext });
 
-    await waitFor(() => {
-      expect(screen.getByTestId('save-and-next-button')).toBeInTheDocument();
-    });
-    await user.click(screen.getByTestId('save-and-next-button'));
+    await clickTestId('save-and-next-button');
 
     await expect(
       screen.findByText('Server error'),
     ).resolves.toBeInTheDocument();
 
-    await user.click(screen.getByTestId('save-and-next-button'));
+    await clickTestId('save-and-next-button');
 
     await expect(
       screen.findByText(/form contains invalid characters/i),
@@ -886,20 +816,15 @@ describe('wizardRoutedStep — prop mutation fix', () => {
 
     resetWizardRoutedStepIntegration();
 
-    const user = userEvent.setup();
     const onSaveAndExit = vi
       .fn<ExitHandler>()
       .mockRejectedValue({ status: 500, title: 'Failure' });
-    const router = makeRouter({
+    renderStep({
       onSaveAndExit,
       canSaveDraft: true,
     });
-    render(<RouterProvider router={router} />);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('save-and-exit-button')).toBeInTheDocument();
-    });
-    await user.click(screen.getByTestId('save-and-exit-button'));
+    await clickTestId('save-and-exit-button');
 
     await expect(
       screen.findByText('Server error'),
@@ -912,38 +837,11 @@ describe('wizardRoutedStep — prop mutation fix', () => {
 
     resetWizardRoutedStepIntegration();
 
-    const user = userEvent.setup();
-    const router = makeRouter({});
-    render(<RouterProvider router={router} />);
+    renderStep();
 
-    await waitFor(() => {
-      expect(screen.getByTestId('save-and-next-button')).toBeInTheDocument();
-    });
-    await user.click(screen.getByTestId('save-and-next-button'));
+    await clickTestId('save-and-next-button');
 
     expect(screen.getByTestId('form')).toBeInTheDocument();
-  });
-
-  it('falls back to root after save and exit without a configured destination', async () => {
-    expect.hasAssertions();
-
-    resetWizardRoutedStepIntegration();
-
-    const user = userEvent.setup();
-    const onSaveAndExit = vi.fn<ExitHandler>().mockResolvedValue(undefined);
-    const router = makeRouter({ onSaveAndExit, canSaveDraft: true }, [
-      { path: '/', element: <div>Root Page</div> },
-    ]);
-    render(<RouterProvider router={router} />);
-
-    await waitFor(() => {
-      expect(screen.getByTestId('save-and-exit-button')).toBeInTheDocument();
-    });
-    await user.click(screen.getByTestId('save-and-exit-button'));
-
-    await waitFor(() => {
-      expect(screen.getByText('Root Page')).toBeInTheDocument();
-    });
   });
 
   it('runs discard and cancel callbacks before navigating', async () => {
@@ -951,10 +849,9 @@ describe('wizardRoutedStep — prop mutation fix', () => {
 
     resetWizardRoutedStepIntegration();
 
-    const user = userEvent.setup();
     const onDiscard = vi.fn<NonNullable<DiscardProps['onDiscard']>>();
     const onCancel = vi.fn<NonNullable<DiscardProps['onCancel']>>();
-    const router = makeRouter(
+    renderStep(
       {
         discard: {
           showCancelButton: true,
@@ -966,12 +863,8 @@ describe('wizardRoutedStep — prop mutation fix', () => {
       },
       [{ path: '/cancelled', element: <div>Cancelled Page</div> }],
     );
-    render(<RouterProvider router={router} />);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('cancel-button')).toBeInTheDocument();
-    });
-    await user.click(screen.getByTestId('cancel-button'));
+    await clickTestId('cancel-button');
 
     await waitFor(() => {
       expect(screen.getByText('Cancelled Page')).toBeInTheDocument();
@@ -987,7 +880,7 @@ describe('wizardRoutedStep — prop mutation fix', () => {
     resetWizardRoutedStepIntegration();
 
     const user = userEvent.setup();
-    const router = makeRouter(
+    renderStep(
       {
         showSaveAndNextButton: false,
         discard: {
@@ -998,7 +891,6 @@ describe('wizardRoutedStep — prop mutation fix', () => {
       },
       [{ path: '/discarded', element: <div>Discarded Page</div> }],
     );
-    render(<RouterProvider router={router} />);
 
     await waitFor(() => {
       expect(screen.getByTestId('cancel-button')).toBeInTheDocument();
@@ -1020,8 +912,7 @@ describe('wizardRoutedStep — prop mutation fix', () => {
 
     resetWizardRoutedStepIntegration();
 
-    const user = userEvent.setup();
-    const router = makeRouter(
+    renderStep(
       {
         discard: {
           showCancelButton: true,
@@ -1030,12 +921,8 @@ describe('wizardRoutedStep — prop mutation fix', () => {
       },
       [{ path: '/', element: <div>Root Cancel Page</div> }],
     );
-    render(<RouterProvider router={router} />);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('cancel-button')).toBeInTheDocument();
-    });
-    await user.click(screen.getByTestId('cancel-button'));
+    await clickTestId('cancel-button');
 
     await waitFor(() => {
       expect(screen.getByText('Root Cancel Page')).toBeInTheDocument();
@@ -1047,20 +934,15 @@ describe('wizardRoutedStep — prop mutation fix', () => {
 
     resetWizardRoutedStepIntegration();
 
-    const user = userEvent.setup();
-    const router = makeRouter({
+    renderStep({
       discard: {
         showCancelButton: true,
         cancelButtonTitle: 'Leave portal',
         locationOnDiscard: 'https://external.example.test/path',
       },
     });
-    render(<RouterProvider router={router} />);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('cancel-button')).toBeInTheDocument();
-    });
-    await user.click(screen.getByTestId('cancel-button'));
+    await clickTestId('cancel-button');
 
     expect(screen.getByTestId('form')).toBeInTheDocument();
   });

@@ -24,6 +24,7 @@ import {
 
 const meta = preview.meta({
   title: 'Modals',
+  component: BranchSelectorModal,
   decorators: modalsMetaOptions.decorators,
   beforeEach: () => modalsMetaOptions.beforeEach(),
   parameters: {

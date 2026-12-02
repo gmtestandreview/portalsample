@@ -10,13 +10,13 @@ accurate as the implementation changes.
 
 ## Version provenance and upstream wording
 
-The installed project line is Storybook 10.6.9. This guide records the current
+The installed project line is Storybook 11.0.1. This guide records the current
 repository configuration and the evidence used to interpret its generated
 documentation; historical investigations are labelled as historical rather than
 treated as current runtime evidence.
 
 The “Storybook 9 Essential Changes for Story Writing” heading is upstream
-guidance retained for compatibility context. If Storybook 10.6.9 or its MCP
+guidance retained for compatibility context. If Storybook 11.0.1 or its MCP
 documentation serializer reproduces that wording, the discrepancy is an upstream
 presentation issue tracked by reproduction and version, not a local wording fix.
 This guide does not claim that changing its prose repairs the tool output; it
@@ -24,13 +24,13 @@ records the distinction so the issue is not misattributed.
 
 ### RouteLeavingGuard serializer reproduction
 
-With Storybook 10.6.9, `docs-show` for `components-routeleavingguard` currently
-serializes the generated Props prose as `title?: ReactNode = Unsaved changes`,
-`body?: ReactNode = ...`, and similar unquoted assignments. The source defaults
-remain the runtime contract, while the existing Guard stories provide the
-supported type/default presentation through `argTypes`. This is a versioned
-MCP/docs serializer reproduction; the component source types are not rewritten
-to accommodate it.
+With Storybook 10.6.9 (not re-verified after the 11.0.1 upgrade), `docs-show`
+for `components-routeleavingguard` currently serializes the generated Props
+prose as `title?: ReactNode = Unsaved changes`, `body?: ReactNode = ...`, and
+similar unquoted assignments. The source defaults remain the runtime contract,
+while the existing Guard stories provide the supported type/default presentation
+through `argTypes`. This is a versioned MCP/docs serializer reproduction; the
+component source types are not rewritten to accommodate it.
 
 ## Autodocs policy
 
@@ -527,12 +527,13 @@ exception becomes stale so it can be removed. Route and page stories are
 validated as executable examples by the Storybook build, interaction tests, and
 Storybook BDD suite rather than being forced to expose a reusable component API.
 
-The following story groups intentionally have no single public component API.
-Keep their story-level purpose descriptions, and do not attach an unrelated
-`meta.component` just to make API extraction succeed:
+The following story group intentionally has no single public component API. Keep
+its story-level purpose description:
 
-| Story ID                | Documentation reason                                              |
-| ----------------------- | ----------------------------------------------------------------- |
-| `routes-exportcoverage` | Exercises distinct route exports under shared portal providers.   |
-| `forms-inputs`          | Shows several React Hook Form input components in one collection. |
-| `modals`                | Demonstrates separate modal wrappers and interaction flows.       |
+| Story ID                | Documentation reason                                            |
+| ----------------------- | --------------------------------------------------------------- |
+| `routes-exportcoverage` | Exercises distinct route exports under shared portal providers. |
+
+`forms-inputs` and `modals` are multi-component galleries that each name a
+primary component in `meta.component` (`RhfTextInput` and `BranchSelectorModal`)
+so Storybook 11 can extract their props.

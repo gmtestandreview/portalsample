@@ -45,27 +45,7 @@ export default defineMain({
   ],
 
   features: {
-    changeDetection: true,
     componentsManifest: true,
-    experimentalReview: true,
-  },
-
-  typescript: {
-    reactDocgen: 'react-docgen-typescript',
-    reactDocgenTypescriptOptions: {
-      compilerOptions: {
-        allowSyntheticDefaultImports: false,
-        esModuleInterop: false,
-      },
-      include: [
-        'ClientApp/src/components/**/*.tsx',
-        'ClientApp/src/routes/**/*.tsx',
-      ],
-      shouldExtractLiteralValuesFromEnum: true,
-      exclude: ['**/*.stories.tsx', '**/.storybook/**'],
-      propFilter: (prop) =>
-        prop.parent ? !prop.parent.fileName.includes('node_modules') : true,
-    },
   },
 
   addons: [

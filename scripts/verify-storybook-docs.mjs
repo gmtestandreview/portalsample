@@ -136,7 +136,36 @@ const manifest = JSON.parse(
   ),
 );
 
-const components = Object.values(manifest.components ?? {});
+/**
+ * Storybook 11 stores each component's docgen result in its own snapshot and
+ * leaves only a `$ref` in components.json. Merge the snapshot back so `path`
+ * and `error` read the same as in the inline manifest format.
+ */
+const resolveDocgenSnapshot = async (component) => {
+  const reference = component.docgen?.$ref;
+
+  if (reference === undefined) {
+    return component;
+  }
+
+  const [snapshotPath, pointer = ''] = reference.split('#');
+  const snapshot = JSON.parse(
+    await readOwnedFile(
+      staticDir,
+      resolve(staticDir, 'manifests', snapshotPath),
+    ),
+  );
+  const componentId = pointer.split('/').at(-1) ?? component.id;
+  const snapshotComponent = Object.entries(snapshot.components ?? {}).find(
+    ([id]) => id === componentId,
+  )?.[1];
+
+  return { ...component, ...snapshotComponent };
+};
+
+const components = await Promise.all(
+  Object.values(manifest.components ?? {}).map(resolveDocgenSnapshot),
+);
 
 if (components.length === 0) {
   throw new Error('Storybook component manifest contains no components.');
@@ -158,16 +187,7 @@ if (reusableComponents.length === 0) {
  * not listed here must produce docgen output: a component that silently loses its
  * props documents nothing, and Autodocs gives no build error when that happens.
  */
-const acceptedDocgenExceptions = new Map([
-  [
-    'forms-inputs',
-    'composite story collection: no single local component defines the shared story-level API',
-  ],
-  [
-    'modals',
-    'multi-component gallery: each story renders a different modal wrapper, so no single component defines the page API',
-  ],
-]);
+const acceptedDocgenExceptions = new Map();
 
 /** Route galleries are documented and tested as pages, not reusable component APIs. */
 const routePageStoryPrefix = './ClientApp/src/routes/';

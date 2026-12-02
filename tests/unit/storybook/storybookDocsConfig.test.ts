@@ -249,11 +249,11 @@ describe('storybook documentation architecture', () => {
     );
   });
 
-  it('records Storybook 10.6.9 provenance and upstream wording ownership', () => {
+  it('records Storybook 11.0.1 provenance and upstream wording ownership', () => {
     expect.hasAssertions();
 
     expect([
-      componentDocsGuide.includes('Storybook 10.6.9'),
+      componentDocsGuide.includes('Storybook 11.0.1'),
       componentDocsGuide.includes('Storybook 9 Essential Changes'),
       componentDocsGuide.includes('upstream'),
       /not a local\s+wording fix/.test(componentDocsGuide),
@@ -297,12 +297,12 @@ describe('storybook documentation architecture', () => {
     ];
 
     for (const packageName of storybookPackages) {
-      expect(declaredVersion(packageName)).toBe('10.6.9');
+      expect(declaredVersion(packageName)).toBe('11.0.1');
     }
 
-    expect(declaredVersion('@storybook/addon-mcp')).toBe('10.6.9');
-    expect(declaredVersion('eslint-plugin-storybook')).toBe('10.6.9');
-    expect(declaredVersion('@chromatic-com/storybook')).toBe('5.6.0');
+    expect(declaredVersion('@storybook/addon-mcp')).toBe('11.0.1');
+    expect(declaredVersion('eslint-plugin-storybook')).toBe('11.0.1');
+    expect(declaredVersion('@chromatic-com/storybook')).toBe('5.6.1');
     expect(declaredVersion('msw-storybook-addon')).toBe('3.0.3');
   });
 
@@ -318,13 +318,11 @@ describe('storybook documentation architecture', () => {
     expect(allDependencies).not.toHaveProperty('@storybook/addon-designs');
   });
 
-  it('scopes TypeScript docgen to component and route source files', () => {
+  it('uses the default docgen server instead of deprecated builder docgen', () => {
     expect.hasAssertions();
 
-    expect(main).toMatch(/reactDocgen:\s*['"]react-docgen-typescript['"]/);
-    expect(main).toContain("'ClientApp/src/components/**/*.tsx'");
-    expect(main).toContain("'ClientApp/src/routes/**/*.tsx'");
-    expect(main).not.toContain("include: ['**/*.tsx']");
+    expect(main).not.toContain('reactDocgen');
+    expect(main).not.toContain('reactDocgenTypescriptOptions');
   });
 
   it('keeps accessibility interaction helpers out of Storybook presets', () => {
@@ -338,11 +336,12 @@ describe('storybook documentation architecture', () => {
     );
   });
 
-  it('enables agentic review for direct Storybook MCP clients', () => {
+  it('keeps the components manifest on and drops the retired review flags', () => {
     expect.hasAssertions();
 
-    expect(main).toMatch(/features:\s*\{[\s\S]*experimentalReview:\s*true/);
-    expect(main).toMatch(/features:\s*\{[\s\S]*changeDetection:\s*true/);
+    expect(main).toMatch(/features:\s*\{[\s\S]*componentsManifest:\s*true/);
+    expect(main).not.toContain('experimentalReview');
+    expect(main).not.toContain('changeDetection');
   });
 
   it('removes the React Router framework plugins from Storybook Vite config', async () => {
@@ -653,11 +652,7 @@ describe('storybook documentation architecture', () => {
   it('limits strict docgen verification to reusable component stories', () => {
     expect.hasAssertions();
 
-    const noSingleComponentApiGroupIds = [
-      'routes-exportcoverage',
-      'forms-inputs',
-      'modals',
-    ];
+    const noSingleComponentApiGroupIds = ['routes-exportcoverage'];
 
     expect([
       docsVerifier.includes('./ClientApp/src/components/'),

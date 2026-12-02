@@ -1,4 +1,4 @@
-interface CustomPaginationHeaderProps {
+export interface CustomPaginationHeaderProps {
   totalCount: number;
   pageSize: number;
   currentPage: number;

@@ -30,10 +30,10 @@ const defaultDotPaths = {
 
 function readFence(line) {
   const indent = /^ {0,3}/.exec(line)[0].length;
-  const marker = line[indent];
+  const marker = line.at(indent);
   if (marker !== '`' && marker !== '~') return null;
   let end = indent;
-  while (line[end] === marker) end++;
+  while (line.at(end) === marker) end++;
   if (end - indent < 3) return null;
   return { marker: line.slice(indent, end), info: line.slice(end) };
 }
@@ -45,13 +45,47 @@ function isClosingFence(line, fence) {
   );
 }
 
+const DIGRAPH_KEYWORD = /\bdigraph\b/g;
+const WHITESPACE_RUN = /\s+/y;
+const BARE_GRAPH_NAME = /[^\s{]+/y;
+const OPENING_BRACE = /\s*\{/y;
+
+function matchAt(pattern, content, index) {
+  pattern.lastIndex = index;
+  return pattern.exec(content);
+}
+
+// Linear scans only: nested quantifiers on author-controlled text risk
+// catastrophic backtracking. An unclosed quote falls back to a bare name.
+function readNameAt(content, cursor) {
+  if (content.at(cursor) === '"') {
+    const end = findQuoteEnd(content, cursor);
+    if (end !== -1) return { name: content.slice(cursor + 1, end - 1), end };
+  }
+  const bare = matchAt(BARE_GRAPH_NAME, content, cursor);
+  return bare && { name: bare[0], end: cursor + bare[0].length };
+}
+
+// Returns { name } for a `digraph [name] {` header after the keyword, else null.
+function readHeaderAt(content, start) {
+  const gap = matchAt(WHITESPACE_RUN, content, start);
+  const label = gap && readNameAt(content, start + gap[0].length);
+  const end = label ? label.end : start + (gap?.[0].length ?? 0);
+  return matchAt(OPENING_BRACE, content, end) ? { name: label?.name } : null;
+}
+
+function readGraphName(content) {
+  for (const keyword of content.matchAll(DIGRAPH_KEYWORD)) {
+    const header = readHeaderAt(content, keyword.index + keyword[0].length);
+    if (header) return header.name;
+  }
+  return undefined;
+}
+
 function dotBlock(body, index) {
   const content = body.join('\n').trim();
   // The name affects only a portable filename; Graphviz parses DOT.
-  const header = /\bdigraph(?:\s+(?:"((?:\\.|[^"\\])*)"|([^\s{]+)))?\s*\{/.exec(
-    content,
-  );
-  const name = header?.[1] ?? header?.[2] ?? `graph_${index + 1}`;
+  const name = readGraphName(content) ?? `graph_${index + 1}`;
   return { name, content };
 }
 
@@ -90,13 +124,20 @@ function skipDelimited(content, start, opening, closing, error) {
   return end + closing.length;
 }
 
-function skipQuotedString(content, start) {
+// Index just past the closing quote of the string opening at `start`, or -1.
+function findQuoteEnd(content, start) {
   let cursor = start + 1;
   while (cursor < content.length) {
-    if (content[cursor] === '"') return cursor + 1;
-    cursor += content[cursor] === '\\' ? 2 : 1;
+    if (content.at(cursor) === '"') return cursor + 1;
+    cursor += content.at(cursor) === '\\' ? 2 : 1;
   }
-  throw unclosedGraph();
+  return -1;
+}
+
+function skipQuotedString(content, start) {
+  const end = findQuoteEnd(content, start);
+  if (end === -1) throw unclosedGraph();
+  return end;
 }
 
 function skipHtmlSpecial(content, cursor, inTag) {
@@ -109,7 +150,7 @@ function skipHtmlSpecial(content, cursor, inTag) {
       new Error('Unclosed HTML comment in DOT.'),
     );
   }
-  const char = content[cursor];
+  const char = content.at(cursor);
   if (inTag && (char === '"' || char === "'")) {
     return skipDelimited(content, cursor, char, char, unclosedGraph());
   }
@@ -126,7 +167,7 @@ function skipHtmlString(content, start) {
       cursor = next;
       continue;
     }
-    const char = content[cursor];
+    const char = content.at(cursor);
     if (char === '<') {
       depth++;
       inTag = true;
@@ -141,19 +182,19 @@ function skipHtmlString(content, start) {
 }
 
 function skipDotTrivia(content, cursor) {
-  if (content[cursor] === '#' || content.startsWith('//', cursor)) {
+  if (content.at(cursor) === '#' || content.startsWith('//', cursor)) {
     const end = content.indexOf('\n', cursor);
     return end === -1 ? content.length : end + 1;
   }
   if (content.startsWith('/*', cursor)) {
     return skipDelimited(content, cursor, '/*', '*/', unclosedGraph());
   }
-  return /\s/.test(content[cursor]) ? cursor + 1 : cursor;
+  return /\s/.test(content.at(cursor)) ? cursor + 1 : cursor;
 }
 
 function skipDotString(content, cursor) {
-  if (content[cursor] === '"') return skipQuotedString(content, cursor);
-  if (content[cursor] === '<') return skipHtmlString(content, cursor);
+  if (content.at(cursor) === '"') return skipQuotedString(content, cursor);
+  if (content.at(cursor) === '<') return skipHtmlString(content, cursor);
   return cursor + 1;
 }
 
@@ -171,7 +212,7 @@ function assertOneGraph(content) {
     }
     if (complete)
       throw new Error('Each DOT block must contain exactly one graph.');
-    const char = content[cursor];
+    const char = content.at(cursor);
     if (char === '{') depth++;
     else if (char === '}') {
       depth--;
@@ -236,7 +277,7 @@ function resolveDotExecutable() {
 function trimBoundaryDots(stem) {
   let start = 0;
   let end = stem.length;
-  while (stem[start] === '.') start++;
+  while (stem.at(start) === '.') start++;
   while (end > start && stem[end - 1] === '.') end--;
   return stem.slice(start, end);
 }
@@ -253,15 +294,15 @@ function portableStem(name) {
   return stem;
 }
 
-function uniqueStems(blocks) {
+function withUniqueStems(blocks) {
   const used = new Set();
   return blocks.map((block) => {
     const base = portableStem(block.name);
-    let candidate = base;
+    let stem = base;
     let suffix = 2;
-    while (used.has(candidate.toLowerCase())) candidate = `${base}_${suffix++}`;
-    used.add(candidate.toLowerCase());
-    return candidate;
+    while (used.has(stem.toLowerCase())) stem = `${base}_${suffix++}`;
+    used.add(stem.toLowerCase());
+    return { ...block, stem };
   });
 }
 
@@ -321,14 +362,12 @@ function combineSvgs(svgs) {
     const opening = /<svg\b[^>]*>/.exec(svg)?.[0] ?? '';
     const graphWidth = Number(/\bwidth="([\d.]+)pt"/.exec(opening)?.[1]);
     const graphHeight = Number(/\bheight="([\d.]+)pt"/.exec(opening)?.[1]);
-    if (
-      !(
-        graphWidth > 0 &&
-        graphHeight > 0 &&
-        Number.isFinite(graphWidth) &&
-        Number.isFinite(graphHeight)
-      )
-    ) {
+    if (!(
+      graphWidth > 0 &&
+      graphHeight > 0 &&
+      Number.isFinite(graphWidth) &&
+      Number.isFinite(graphHeight)
+    )) {
       throw new Error(
         'Graphviz returned SVG without supported finite dimensions.',
       );
@@ -385,13 +424,12 @@ function main() {
       blocks.map((block) => block.content).join('\n\n'),
     );
   } else {
-    const stems = uniqueStems(blocks);
     let failed = false;
-    for (const [index, block] of blocks.entries()) {
+    for (const [index, block] of withUniqueStems(blocks).entries()) {
       try {
         writeArtifact(
           outputDir,
-          `${stems[index]}.svg`,
+          `${block.stem}.svg`,
           runDot(dot, block.content),
         );
       } catch (error) {

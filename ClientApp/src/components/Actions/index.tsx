@@ -45,7 +45,7 @@ export interface DropdownActionItem {
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
-interface ActionsProps {
+export interface ActionsProps {
   id?: string;
   as?: 'icon';
   dropDownActions: DropdownActionItem[];

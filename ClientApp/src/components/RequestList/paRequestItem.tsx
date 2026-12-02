@@ -35,7 +35,7 @@ const isNonEmptyReferenceId = (
 ): referenceId is string =>
   typeof referenceId === 'string' && referenceId.trim().length > 0;
 
-interface PaRequestItemProps {
+export interface PaRequestItemProps {
   request: PatternApprovalDashboardDetailsDto;
   tab: DashboardTab;
   setDeleteSuccess: (success: boolean) => void;

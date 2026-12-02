@@ -45,6 +45,7 @@ const RhfStoryForm = ({
 
 const meta = preview.meta({
   title: 'Forms/Inputs',
+  component: RhfTextInput,
   parameters: {
     layout: 'padded',
     docs: {

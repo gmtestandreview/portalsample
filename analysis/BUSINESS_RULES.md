@@ -113,9 +113,9 @@ SEC-011 closed 2026-06-01 (CRD-029, CRD-031).
 ### RULE-001: Account Creation Gate
 
 **Category:** Lifecycle **Priority:** P0 **Source:**
-`ClientApp/src/routes/preConditions/PreConditions.tsx:91-95` **Plain English:**
-A newly authenticated user who has not completed account creation is always
-redirected to `/create-account`, overriding any other navigation target.
+`ClientApp/src/routes/preConditions/PreConditions.tsx:101-105` **Plain
+English:** A newly authenticated user who has not completed account creation is
+always redirected to `/create-account`, overriding any other navigation target.
 **Specification:**
 
 ```text
@@ -202,7 +202,7 @@ And    on acceptance, call AccountLoginClient.acceptTerms; setAgree() in Account
 ### RULE-005: Branch Selection Gate
 
 **Category:** Lifecycle **Priority:** P0 **Source:**
-`ClientApp/src/routes/preConditions/PreConditions.tsx:84-88`,
+`ClientApp/src/routes/preConditions/PreConditions.tsx:123-128`,
 `ClientApp/src/components/modals/BranchSelectorModal/branchSelectorHelpers.tsx:51-84`
 **Plain English:** After accepting T&C, if the user has no default organisation
 selected, a blocking branch-selector modal is shown. The user cannot dismiss it

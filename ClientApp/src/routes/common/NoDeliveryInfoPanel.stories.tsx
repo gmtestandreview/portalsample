@@ -1,18 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '../../../../.storybook/preview';
 import NoDeliveryInfoPanel from './NoDeliveryInfoPanel';
 
-const meta = {
+const meta = preview.meta({
   title: 'Routes/Common/NoDeliveryInfoPanel',
   component: NoDeliveryInfoPanel,
-} satisfies Meta<typeof NoDeliveryInfoPanel>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Basic: Story = {
+export const Basic = meta.story({
   args: { variant: 'basic' },
-};
+});
 
-export const Information: Story = {
+export const Information = meta.story({
   args: { variant: 'info' },
-};
+});

@@ -62,6 +62,7 @@ const manageFetch: typeof globalThis.fetch = (input) => {
 
 const meta = preview.meta({
   title: 'Routes/ExportCoverage',
+  component: SignIn,
   decorators: [withPortalProviders],
   parameters: {
     layout: 'fullscreen',
@@ -110,7 +111,9 @@ export const AccountCreated = meta.story({
       }),
       'route-wrapper-mounted',
     ).toBeVisible();
-    await expect(canvas.getByTestId('go-to-dashboard-button')).toBeVisible();
+    await expect(
+      canvas.getByTestId('go-to-services-we-offer-button'),
+    ).toBeVisible();
   },
 });
 

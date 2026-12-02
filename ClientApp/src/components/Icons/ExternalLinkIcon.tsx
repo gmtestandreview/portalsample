@@ -1,4 +1,4 @@
-interface ClassName {
+export interface ClassName {
   className?: string;
 }
 

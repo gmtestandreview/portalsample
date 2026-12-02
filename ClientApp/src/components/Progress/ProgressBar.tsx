@@ -1,6 +1,6 @@
 import type React from 'react';
 
-interface ProgressBarProps {
+export interface ProgressBarProps {
   percent: number;
   status: string;
 }

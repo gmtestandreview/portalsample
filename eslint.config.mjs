@@ -36,6 +36,7 @@ const packageJsonPath = fileURLToPath(
     'scripts/safe-file-io.test.mjs',
     'tests/unit/helpers/safeTestFilesystem.test.ts',
     'tests/unit/storybook/worklist.test.ts',
+    'skills/writing-skills/scripts/render-graphs.js'
   ],
   appJsxFiles = ['ClientApp/src/**/*.{jsx,tsx}', '.storybook/**/*.{jsx,tsx}'],
   jsxFiles = [...appJsxFiles, 'tests/unit/**/*.{jsx,tsx}'],

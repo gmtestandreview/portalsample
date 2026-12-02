@@ -1,8 +1,8 @@
-import type React from 'react';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, type Mock } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
+import '../../../helpers/wizardStepModuleMocks';
 import {
   FormStepStatus,
   type FormStepStatusDto,
@@ -10,51 +10,26 @@ import {
 import {
   AccountStateCtx,
   AccountDispatchCtx,
-  type AccountDispatchContext,
 } from '../../../../../ClientApp/src/authentication/accountContext';
 import RhfWizardForm from '../../../../../ClientApp/src/components/forms/WizardForm/RhfWizardForm';
 import type { FormValues } from '../../../../../ClientApp/src/components/forms/types';
 import WizardStep from '../../../../../ClientApp/src/components/forms/WizardForm/WizardStep';
 import type { WizardStepProps } from '../../../../../ClientApp/src/components/forms/WizardForm/types';
-import type AppLoggerModule from '../../../../../ClientApp/src/instrumentation/AppLogger';
+import {
+  createMockWizardAccountDispatch,
+  MOCK_WIZARD_ACCOUNT_STATE,
+} from '../../../helpers/wizardAccountContextMocks';
 
-type AppLogger = typeof AppLoggerModule;
 type SaveStepFn = NonNullable<WizardStepProps<FormValues>['onSaveAndNext']>;
+
+const { NotStarted, Completed } = FormStepStatus;
+const SPLIT_ROUTE_PATH = '/request-for-quote/:id';
+const SPLIT_ROUTE_STEP_1 = '/request-for-quote/abc-123/step-1';
 
 // ── Mocks ────────────────────────────────────────────────────────────────────
 
-vi.mock(
-  import('../../../../../ClientApp/src/instrumentation/AppLogger'),
-  (() =>
-    ({
-      default: {
-        verbose: vi.fn<AppLogger['verbose']>(),
-        error: vi.fn<AppLogger['error']>(),
-        trace: vi.fn<AppLogger['trace']>(),
-      },
-    }) satisfies __ExactMockModule<__TestMockModule5>) as unknown as __DynamicPartialMockFactory<__TestMockModule5>,
-);
-
-vi.mock(
-  import('../../../../../ClientApp/src/components/forms/WizardForm/WizardStep'),
-  (() =>
-    ({
-      default: ({ children }: { children?: React.ReactNode }) => (
-        <>{children}</>
-      ),
-    }) satisfies __ExactMockModule<__TestMockModule24>) as unknown as __DynamicPartialMockFactory<__TestMockModule24>,
-);
-
-vi.mock(
-  import('../../../../../ClientApp/src/analytics/GoogleAnalyticsTracker'),
-  (() =>
-    ({
-      default: ({ children }: { children?: React.ReactNode }) => (
-        <>{children}</>
-      ),
-    }) satisfies __ExactMockModule<__TestMockModule160>) as unknown as __DynamicPartialMockFactory<__TestMockModule160>,
-);
-
+// AppLogger, WizardStep and GoogleAnalyticsTracker are mocked by
+// helpers/wizardStepModuleMocks (imported above).
 vi.mock(
   import('../../../../../ClientApp/src/components/SteppedNavigation'),
   (() =>
@@ -65,166 +40,118 @@ vi.mock(
 
 // ── Shared mock context values ────────────────────────────────────────────────
 
-const mockStateValue = {
-  isLoading: false,
-  details: {
-    homeAccountId: 'test-account-id',
-    organisation: 'Test Org',
-    trading: '',
-    branch: '',
-    abn: '12345678901',
-    email: 'test@test.com',
-    givenName: 'Test',
-    familyName: 'User',
-    userAcceptedTermsOfUse: true,
-    accountCreationCompleted: true,
-    accountContactCompleted: true,
-    currentTermsVersion: '1',
-    isDefaultOrganisation: true,
-    showBranchSelector: false,
-    organisationIsCompleted: true,
-    defaultOrganisationId: 1,
-    targetOrganisation: {
-      targetOrganisationAbn: '',
-      targetOrganisationName: '',
-    },
-  },
-};
+const mockDispatch = createMockWizardAccountDispatch();
 
-const mockDispatch = {
-  setAgree: vi.fn<AccountDispatchContext['setAgree']>(),
-  setCompleted: vi.fn<AccountDispatchContext['setCompleted']>(),
-  setContactCompleted: vi.fn<AccountDispatchContext['setContactCompleted']>(),
-  setDefaultOrganisationId:
-    vi.fn<AccountDispatchContext['setDefaultOrganisationId']>(),
-  setTargetOrganisation:
-    vi.fn<AccountDispatchContext['setTargetOrganisation']>(),
-  setOrganisationAndBranch:
-    vi.fn<AccountDispatchContext['setOrganisationAndBranch']>(),
-  setUserProfile: vi.fn<AccountDispatchContext['setUserProfile']>(),
-  setShowBranchSelector:
-    vi.fn<AccountDispatchContext['setShowBranchSelector']>(),
-  setShowRFQSelectModal:
-    vi.fn<AccountDispatchContext['setShowRFQSelectModal']>(),
-};
+// ── Fixtures ──────────────────────────────────────────────────────────────────
+
+// The wizard replaces entries of the array it is given, so every test needs a
+// fresh array rather than a shared constant.
+const makeStepStatuses = (...statuses: FormStepStatus[]): FormStepStatusDto[] =>
+  statuses.map((status) => ({ status }));
+
+const makeStep = (
+  stepNumber: number,
+  statuses: FormStepStatusDto[],
+  onSaveAndNext: Mock<SaveStepFn>,
+) => (
+  <WizardStep
+    title={`Step ${stepNumber}`}
+    location={`/step-${stepNumber}`}
+    initialValues={{}}
+    stepStatuses={statuses}
+    loadStepValues={() => ({ stepValues: {} })}
+    onSaveAndNext={onSaveAndNext}
+    bannerTitle='Test Wizard'
+  >
+    <div data-testid={`step-${stepNumber}-content`}>
+      Step {stepNumber} Content
+    </div>
+  </WizardStep>
+);
+
+const makeWizardElement = (
+  statuses: FormStepStatusDto[],
+  step1Save: Mock<SaveStepFn>,
+) => (
+  <AccountStateCtx.Provider value={MOCK_WIZARD_ACCOUNT_STATE}>
+    <AccountDispatchCtx.Provider value={mockDispatch}>
+      <RhfWizardForm locationOnCompletion='/done' canSaveDraft={false}>
+        {makeStep(1, statuses, step1Save)}
+        {makeStep(2, statuses, vi.fn<SaveStepFn>().mockResolvedValue({}))}
+      </RhfWizardForm>
+    </AccountDispatchCtx.Provider>
+  </AccountStateCtx.Provider>
+);
+
+const TERMINAL_ROUTES = [
+  { path: '/done', element: <div>Done Page</div> },
+  { path: '/not-found', element: <div>Not Found Page</div> },
+  { path: '/server-error', element: <div>Server Error Page</div> },
+];
+
+interface TwoStepRouterOptions {
+  statuses: FormStepStatusDto[];
+  step1Save?: Mock<SaveStepFn>;
+  routePath?: string;
+  initialPath?: string;
+}
 
 // ── Router factory ────────────────────────────────────────────────────────────
 
-function makeTwoStepRouter(
-  statuses: FormStepStatusDto[],
+function makeTwoStepRouter({
+  statuses,
   step1Save = vi.fn<SaveStepFn>().mockResolvedValue({}),
-  step2Save = vi.fn<SaveStepFn>().mockResolvedValue({}),
+  routePath = '/wizard',
   initialPath = '/wizard/step-1',
-) {
+}: TwoStepRouterOptions) {
   return createMemoryRouter(
     [
       {
-        path: '/wizard',
+        path: routePath,
         children: [
-          {
-            path: '*',
-            element: (
-              <AccountStateCtx.Provider value={mockStateValue}>
-                <AccountDispatchCtx.Provider value={mockDispatch}>
-                  <RhfWizardForm
-                    locationOnCompletion='/done'
-                    canSaveDraft={false}
-                  >
-                    <WizardStep
-                      title='Step 1'
-                      location='/step-1'
-                      initialValues={{}}
-                      stepStatuses={statuses}
-                      loadStepValues={() => ({ stepValues: {} })}
-                      onSaveAndNext={step1Save}
-                      bannerTitle='Test Wizard'
-                    >
-                      <div data-testid='step-1-content'>Step 1 Content</div>
-                    </WizardStep>
-                    <WizardStep
-                      title='Step 2'
-                      location='/step-2'
-                      initialValues={{}}
-                      stepStatuses={statuses}
-                      loadStepValues={() => ({ stepValues: {} })}
-                      onSaveAndNext={step2Save}
-                      bannerTitle='Test Wizard'
-                    >
-                      <div data-testid='step-2-content'>Step 2 Content</div>
-                    </WizardStep>
-                  </RhfWizardForm>
-                </AccountDispatchCtx.Provider>
-              </AccountStateCtx.Provider>
-            ),
-          },
+          { path: '*', element: makeWizardElement(statuses, step1Save) },
         ],
       },
-      { path: '/done', element: <div>Done Page</div> },
-      { path: '/not-found', element: <div>Not Found Page</div> },
-      { path: '/server-error', element: <div>Server Error Page</div> },
+      ...TERMINAL_ROUTES,
     ],
     { initialEntries: [initialPath] },
   );
 }
 
-function makeSplitSplatTwoStepRouter(
-  statuses: FormStepStatusDto[],
-  step1Save = vi.fn<SaveStepFn>().mockResolvedValue({}),
-) {
-  return createMemoryRouter(
-    [
-      {
-        path: '/request-for-quote/:id',
-        children: [
-          {
-            path: '*',
-            element: (
-              <AccountStateCtx.Provider value={mockStateValue}>
-                <AccountDispatchCtx.Provider value={mockDispatch}>
-                  <RhfWizardForm
-                    locationOnCompletion='/done'
-                    canSaveDraft={false}
-                  >
-                    <WizardStep
-                      title='Step 1'
-                      location='/step-1'
-                      initialValues={{}}
-                      stepStatuses={statuses}
-                      loadStepValues={() => ({ stepValues: {} })}
-                      onSaveAndNext={step1Save}
-                      bannerTitle='Test Wizard'
-                    >
-                      <div data-testid='step-1-content'>Step 1 Content</div>
-                    </WizardStep>
-                    <WizardStep
-                      title='Step 2'
-                      location='/step-2'
-                      initialValues={{}}
-                      stepStatuses={statuses}
-                      loadStepValues={() => ({ stepValues: {} })}
-                      onSaveAndNext={vi.fn<SaveStepFn>().mockResolvedValue({})}
-                      bannerTitle='Test Wizard'
-                    >
-                      <div data-testid='step-2-content'>Step 2 Content</div>
-                    </WizardStep>
-                  </RhfWizardForm>
-                </AccountDispatchCtx.Provider>
-              </AccountStateCtx.Provider>
-            ),
-          },
-        ],
-      },
-      { path: '/done', element: <div>Done Page</div> },
-      { path: '/not-found', element: <div>Not Found Page</div> },
-      { path: '/server-error', element: <div>Server Error Page</div> },
-    ],
-    {
-      initialEntries: ['/request-for-quote/abc-123/step-1'],
-      future: {
-        v7_relativeSplatPath: true,
-      },
-    },
-  );
+function renderWizardAtStep2(...statuses: FormStepStatus[]) {
+  const router = makeTwoStepRouter({
+    statuses: makeStepStatuses(...statuses),
+    initialPath: '/wizard/step-2',
+  });
+  render(<RouterProvider router={router} />);
+}
+
+async function clickSaveAndNext(readyTestId = 'form') {
+  await screen.findByTestId(readyTestId);
+  await userEvent.click(screen.getByTestId('save-and-next-button'));
+}
+
+async function expectOnlyStepVisible(visibleStep: 1 | 2) {
+  const hiddenStep = visibleStep === 1 ? 2 : 1;
+
+  await expect(
+    screen.findByTestId(`step-${visibleStep}-content`),
+  ).resolves.toBeInTheDocument();
+  expect(
+    screen.queryByTestId(`step-${hiddenStep}-content`),
+  ).not.toBeInTheDocument();
+}
+
+async function advanceSplitRouteToStep2(baseUrl: unknown) {
+  const router = makeTwoStepRouter({
+    statuses: makeStepStatuses(NotStarted, NotStarted),
+    step1Save: vi.fn<SaveStepFn>().mockResolvedValue({ baseUrl }),
+    routePath: SPLIT_ROUTE_PATH,
+    initialPath: SPLIT_ROUTE_STEP_1,
+  });
+  render(<RouterProvider router={router} />);
+  await clickSaveAndNext('step-1-content');
+  return router;
 }
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
@@ -239,18 +166,12 @@ describe('wizardForm — step navigation', () => {
 
     resetWizardNavigation();
 
-    const statuses: FormStepStatusDto[] = [
-      { status: FormStepStatus.NotStarted },
-      { status: FormStepStatus.NotStarted },
-    ];
-    const router = makeTwoStepRouter(statuses);
+    const router = makeTwoStepRouter({
+      statuses: makeStepStatuses(NotStarted, NotStarted),
+    });
     render(<RouterProvider router={router} />);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('step-1-content')).toBeInTheDocument();
-    });
-
-    expect(screen.queryByTestId('step-2-content')).not.toBeInTheDocument();
+    await expectOnlyStepVisible(1);
   });
 
   it('navigates forward from step 1 to step 2 after successful submit', async () => {
@@ -258,25 +179,17 @@ describe('wizardForm — step navigation', () => {
 
     resetWizardNavigation();
 
-    const statuses: FormStepStatusDto[] = [
-      { status: FormStepStatus.NotStarted },
-      { status: FormStepStatus.NotStarted },
-    ];
     const step1Save = vi.fn<SaveStepFn>().mockResolvedValue({});
-    const router = makeTwoStepRouter(statuses, step1Save);
+    const router = makeTwoStepRouter({
+      statuses: makeStepStatuses(NotStarted, NotStarted),
+      step1Save,
+    });
     render(<RouterProvider router={router} />);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('form')).toBeInTheDocument();
-    });
+    await clickSaveAndNext();
 
-    await userEvent.click(screen.getByTestId('save-and-next-button'));
+    await expectOnlyStepVisible(2);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('step-2-content')).toBeInTheDocument();
-    });
-
-    expect(screen.queryByTestId('step-1-content')).not.toBeInTheDocument();
     // Confirm form submission was triggered (navigation is driven by onSaveAndNext resolving)
     expect(step1Save).toHaveBeenCalledTimes(1);
   });
@@ -287,18 +200,17 @@ describe('wizardForm — step navigation', () => {
     resetWizardNavigation();
 
     const step1Save = vi.fn<SaveStepFn>().mockResolvedValue({});
-    const router = makeTwoStepRouter([], step1Save);
+    const router = makeTwoStepRouter({
+      statuses: makeStepStatuses(),
+      step1Save,
+    });
     render(<RouterProvider router={router} />);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('form')).toBeInTheDocument();
-    });
-    await userEvent.click(screen.getByTestId('save-and-next-button'));
+    await clickSaveAndNext();
 
-    await waitFor(() => {
-      expect(screen.getByTestId('step-2-content')).toBeInTheDocument();
-    });
-
+    await expect(
+      screen.findByTestId('step-2-content'),
+    ).resolves.toBeInTheDocument();
     expect(step1Save).toHaveBeenCalledTimes(1);
   });
 
@@ -307,29 +219,12 @@ describe('wizardForm — step navigation', () => {
 
     resetWizardNavigation();
 
-    const statuses: FormStepStatusDto[] = [
-      { status: FormStepStatus.Completed },
-      { status: FormStepStatus.NotStarted },
-    ];
-    const router = makeTwoStepRouter(
-      statuses,
-      undefined,
-      undefined,
-      '/wizard/step-2',
-    );
-    render(<RouterProvider router={router} />);
+    renderWizardAtStep2(Completed, NotStarted);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('step-2-content')).toBeInTheDocument();
-    });
-
+    await screen.findByTestId('step-2-content');
     await userEvent.click(screen.getByTestId('back-button'));
 
-    await waitFor(() => {
-      expect(screen.getByTestId('step-1-content')).toBeInTheDocument();
-    });
-
-    expect(screen.queryByTestId('step-2-content')).not.toBeInTheDocument();
+    await expectOnlyStepVisible(1);
   });
 
   it('linear guard: navigating directly to step 2 with step 1 incomplete redirects to step 1', async () => {
@@ -337,23 +232,9 @@ describe('wizardForm — step navigation', () => {
 
     resetWizardNavigation();
 
-    const statuses: FormStepStatusDto[] = [
-      { status: FormStepStatus.NotStarted },
-      { status: FormStepStatus.NotStarted },
-    ];
-    const router = makeTwoStepRouter(
-      statuses,
-      undefined,
-      undefined,
-      '/wizard/step-2',
-    );
-    render(<RouterProvider router={router} />);
+    renderWizardAtStep2(NotStarted, NotStarted);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('step-1-content')).toBeInTheDocument();
-    });
-
-    expect(screen.queryByTestId('step-2-content')).not.toBeInTheDocument();
+    await expectOnlyStepVisible(1);
   });
 
   it('navigates to locationOnCompletion after the final step submits successfully', async () => {
@@ -361,27 +242,11 @@ describe('wizardForm — step navigation', () => {
 
     resetWizardNavigation();
 
-    const statuses: FormStepStatusDto[] = [
-      { status: FormStepStatus.Completed },
-      { status: FormStepStatus.NotStarted },
-    ];
-    const router = makeTwoStepRouter(
-      statuses,
-      undefined,
-      undefined,
-      '/wizard/step-2',
-    );
-    render(<RouterProvider router={router} />);
+    renderWizardAtStep2(Completed, NotStarted);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('form')).toBeInTheDocument();
-    });
+    await clickSaveAndNext();
 
-    await userEvent.click(screen.getByTestId('save-and-next-button'));
-
-    await waitFor(() => {
-      expect(screen.getByText('Done Page')).toBeInTheDocument();
-    });
+    await expect(screen.findByText('Done Page')).resolves.toBeInTheDocument();
   });
 
   it('smoke: preserves the resolved wizard base path for split splat route step navigation', async () => {
@@ -389,21 +254,7 @@ describe('wizardForm — step navigation', () => {
 
     resetWizardNavigation();
 
-    const statuses: FormStepStatusDto[] = [
-      { status: FormStepStatus.NotStarted },
-      { status: FormStepStatus.NotStarted },
-    ];
-    const step1Save = vi
-      .fn<SaveStepFn>()
-      .mockResolvedValue({ baseUrl: '/request-for-quote/abc-123' });
-    const router = makeSplitSplatTwoStepRouter(statuses, step1Save);
-    render(<RouterProvider router={router} />);
-
-    await waitFor(() => {
-      expect(screen.getByTestId('step-1-content')).toBeInTheDocument();
-    });
-
-    await userEvent.click(screen.getByTestId('save-and-next-button'));
+    const router = await advanceSplitRouteToStep2('/request-for-quote/abc-123');
 
     await waitFor(() => {
       expect(screen.getByTestId('step-2-content')).toBeInTheDocument();
@@ -427,15 +278,13 @@ describe('wizardForm — step navigation', () => {
 
     resetWizardNavigation();
 
-    const statuses: FormStepStatusDto[] = [
-      { status: FormStepStatus.NotStarted },
-    ];
+    const statuses = makeStepStatuses(NotStarted);
     const router = createMemoryRouter(
       [
         {
           path: '*',
           element: (
-            <AccountStateCtx.Provider value={mockStateValue}>
+            <AccountStateCtx.Provider value={MOCK_WIZARD_ACCOUNT_STATE}>
               <AccountDispatchCtx.Provider value={mockDispatch}>
                 <RhfWizardForm
                   locationOnCompletion='/done'
@@ -463,9 +312,9 @@ describe('wizardForm — step navigation', () => {
 
     render(<RouterProvider router={router} />);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('root-step-content')).toBeInTheDocument();
-    });
+    await expect(
+      screen.findByTestId('root-step-content'),
+    ).resolves.toBeInTheDocument();
   });
 
   it('keeps the current wizard path when the submitted base path is not a string', async () => {
@@ -473,18 +322,7 @@ describe('wizardForm — step navigation', () => {
 
     resetWizardNavigation();
 
-    const statuses: FormStepStatusDto[] = [
-      { status: FormStepStatus.NotStarted },
-      { status: FormStepStatus.NotStarted },
-    ];
-    const step1Save = vi.fn<SaveStepFn>().mockResolvedValue({ baseUrl: 123 });
-    const router = makeSplitSplatTwoStepRouter(statuses, step1Save);
-    render(<RouterProvider router={router} />);
-
-    await waitFor(() => {
-      expect(screen.getByTestId('step-1-content')).toBeInTheDocument();
-    });
-    await userEvent.click(screen.getByTestId('save-and-next-button'));
+    const router = await advanceSplitRouteToStep2(123);
 
     await waitFor(() => {
       expect(screen.getByTestId('step-2-content')).toBeInTheDocument();

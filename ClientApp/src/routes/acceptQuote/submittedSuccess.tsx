@@ -1,5 +1,4 @@
 import { useParams, Link } from 'react-router';
-import { Col, Container, Row } from 'react-bootstrap';
 import { useEffect, useState } from 'react';
 import { useMsal } from '@azure/msal-react';
 import useBodyClass from '../../components/Utilities/useBodyClass';
@@ -11,6 +10,7 @@ import { silentRequestFor } from '../../authentication/silentRequest';
 import BlockUISpinner from '../../components/BlockUISpinner';
 import AppLogger from '../../instrumentation/AppLogger';
 import { formatBannerTitle } from '../common/helperFunctions';
+import PageContent from '../../components/PageContent';
 
 /** Shows the confirmation page after a quote has been accepted. */
 const SubmittedSuccess = () => {
@@ -74,47 +74,41 @@ const SubmittedSuccess = () => {
         subTitle={formatBannerTitle(accountDetails)}
         showGoToDashboardButton
       />
-      <Container fluid id='main' role='main' className='px-0' tabIndex={-1}>
-        <Container className='py-5'>
-          <Row className='mb-5'>
-            <Col sm={12} md={10} lg={8} className='mx-auto'>
-              <h1 id='page-title' tabIndex={-1}>
-                Your accepted quote has been successfully submitted
-              </h1>
-              {!isPrepaid && (
-                <p>
-                  <strong>
-                    Invoices must be paid within 30 days of NMI invoice date.
-                  </strong>
-                  {postpaidText}
-                </p>
-              )}
-              {isPrepaid && (
-                <p>
-                  <strong>Prepayment required</strong>
-                  {prepaidText}
-                </p>
-              )}
-              <p>
-                <strong>
-                  An invoice will be forwarded to your organisation following
-                  the quotation acceptance
-                </strong>
-              </p>
-              <div className='d-grid d-md-block'>
-                <Link
-                  data-testid='go-to-dashboard-button'
-                  to='/dashboard'
-                  replace
-                  className='btn btn-primary'
-                >
-                  Go to dashboard
-                </Link>
-              </div>
-            </Col>
-          </Row>
-        </Container>
-      </Container>
+      <PageContent>
+        <h1 id='page-title' tabIndex={-1}>
+          Your accepted quote has been successfully submitted
+        </h1>
+        {!isPrepaid && (
+          <p>
+            <strong>
+              Invoices must be paid within 30 days of NMI invoice date.
+            </strong>
+            {postpaidText}
+          </p>
+        )}
+        {isPrepaid && (
+          <p>
+            <strong>Prepayment required</strong>
+            {prepaidText}
+          </p>
+        )}
+        <p>
+          <strong>
+            An invoice will be forwarded to your organisation following the
+            quotation acceptance
+          </strong>
+        </p>
+        <div className='d-grid d-md-block'>
+          <Link
+            data-testid='go-to-dashboard-button'
+            to='/dashboard'
+            replace
+            className='btn btn-primary'
+          >
+            Go to dashboard
+          </Link>
+        </div>
+      </PageContent>
     </>
   );
 };

@@ -12,6 +12,11 @@ const repositoryRoot = join(
   '../../..',
 );
 const temporaryRoots: string[] = [];
+const addonPeerPatchedPackages = [
+  'storybook-addon-code-editor',
+  'storybook-addon-oversight',
+  'storybook-addon-remix-react-router',
+];
 
 interface ResolveGitOptions {
   directories?: string[];
@@ -57,10 +62,10 @@ async function createPatchFixture() {
       'node_modules/@storybook/addon-mcp/dist/preset.js',
       'node_modules/@storybook/addon-mcp/dist/preset.js',
     ],
-    [
-      'node_modules/@react-router/dev/dist/vite.js',
-      'node_modules/@react-router/dev/dist/vite.js',
-    ],
+    ...addonPeerPatchedPackages.map((name): [string, string] => [
+      `node_modules/${name}/package.json`,
+      `node_modules/${name}/package.json`,
+    ]),
   ];
 
   for (const [source, destination] of packageFiles) {
@@ -104,7 +109,7 @@ describe('repository-owned local patches', () => {
 
     expect(runPatchApplicator(root).status).toBe(0);
 
-    const [htmlReactParserPackage, storybookPreset, reactRouterVite] =
+    const [htmlReactParserPackage, storybookPreset, ...addonPackages] =
       await Promise.all([
         readTextFile(
           join(root, 'node_modules/html-react-parser/package.json'),
@@ -114,17 +119,18 @@ describe('repository-owned local patches', () => {
           join(root, 'node_modules/@storybook/addon-mcp/dist/preset.js'),
           root,
         ),
-        readTextFile(
-          join(root, 'node_modules/@react-router/dev/dist/vite.js'),
-          root,
+        ...addonPeerPatchedPackages.map((name) =>
+          readTextFile(join(root, `node_modules/${name}/package.json`), root),
         ),
       ]);
 
     expect([
       htmlReactParserPackage.includes('"default": "./esm/index.mjs"'),
       storybookPreset.includes('function normalizeTestRunData(data)'),
-      reactRouterVite.includes('envDir: false'),
-    ]).toStrictEqual([true, true, true]);
+      ...addonPackages.map((content) =>
+        content.includes('"storybook": "^11.0.0"'),
+      ),
+    ]).toStrictEqual([true, true, true, true, true]);
 
     const firstRun = htmlReactParserPackage;
 

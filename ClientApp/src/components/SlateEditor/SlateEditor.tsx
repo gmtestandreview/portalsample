@@ -7,7 +7,7 @@ import { Slate, Editable, withReact } from 'slate-react';
 import PrimaryButton from '../Buttons/PrimaryButton';
 import { serializeToHtml, type CustomElement } from './slateHtml';
 
-interface SlateEditorProps {
+export interface SlateEditorProps {
   value: CustomElement[];
   setValue: (value: CustomElement[]) => void;
   placeholder?: string;

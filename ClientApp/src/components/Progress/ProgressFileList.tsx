@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { FileProgress } from '../../api/web-api-client';
 import { FileStatus } from '../../routes/ta/types';
 
-interface FileListProps {
+export interface FileListProps {
   files: FileProgress[];
   onCancelFile?: (fileName: string) => void;
 }

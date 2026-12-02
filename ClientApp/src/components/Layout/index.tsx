@@ -8,7 +8,7 @@ import RouteChangeScrollTop from '../Utilities/routeChangeScrollTop';
 import GoogleAnalytics from '../../analytics/GoogleAnalyticsTracker';
 import { useRouteAccessibility } from '../../hooks/useRouteAccessibility';
 
-interface LayoutProps {
+export interface LayoutProps {
   children: ReactNode;
 }
 

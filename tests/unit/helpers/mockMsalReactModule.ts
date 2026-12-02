@@ -6,6 +6,10 @@ import type {
 import type { IMsalContext } from '@azure/msal-react';
 import { vi } from 'vitest';
 
+/**
+ * Builds a mock of the MSAL React module whose `useMsal` hook returns a fixed,
+ * authenticated context for unit tests.
+ */
 export const createMockMsalReactModule = (
   acquireTokenSilentMock: IPublicClientApplication['acquireTokenSilent'],
 ) => {
@@ -50,13 +54,14 @@ export const createMockMsalReactModule = (
     getConfiguration: vi.fn<IPublicClientApplication['getConfiguration']>(),
     hydrateCache: vi.fn<IPublicClientApplication['hydrateCache']>(),
     clearCache: vi.fn<IPublicClientApplication['clearCache']>(),
+    loadDpopNonce: vi.fn<IPublicClientApplication['loadDpopNonce']>(),
   } satisfies IPublicClientApplication;
   const msalContext = {
     accounts: [mockAccount],
     instance: msalInstance,
     inProgress: InteractionStatus.None,
+    // Silence logger output in tests
     logger: new Logger({ loggerCallback: () => undefined }),
   } satisfies IMsalContext;
-
   return { useMsal: () => msalContext };
 };

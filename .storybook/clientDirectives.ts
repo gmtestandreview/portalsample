@@ -15,7 +15,7 @@ export function clientDirectives(): Plugin {
     transform: {
       filter: { moduleType: ['js', 'jsx', 'ts', 'tsx'], code: 'use client' },
       handler(code, id, options) {
-        const moduleType = options?.moduleType;
+        const moduleType = options.moduleType;
         let lang: 'js' | 'jsx' | 'ts' | 'tsx';
         switch (moduleType) {
           case 'tsx':

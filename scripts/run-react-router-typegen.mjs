@@ -12,7 +12,7 @@ const cliPath = path.join(
   'node_modules',
   '@react-router',
   'dev',
-  'bin.js',
+  'bin.cjs',
 );
 
 // `react-router typegen` resolves vite.config.mts in production mode, which
@@ -22,7 +22,5 @@ process.env.VITE_ENVIRONMENT = 'development';
 // Overwrite process.argv to simulate CLI invocation for react-router typegen,
 // ensuring the correct arguments are passed when running as a script.
 process.argv = [process.argv[0], cliPath, 'typegen', ...process.argv.slice(2)];
-
-await import(pathToFileURL(cliPath).href);
 
 await import(pathToFileURL(cliPath).href);
