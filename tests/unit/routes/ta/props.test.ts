@@ -1,7 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type {
-  IPublicClientApplication,
-} from '@azure/msal-browser';
+import type { IPublicClientApplication } from '@azure/msal-browser';
 import type { ErrorType } from '../../../../ClientApp/src/components/forms/WizardForm/types';
 import applicationAndInstrumentProps from '../../../../ClientApp/src/routes/ta/applicationAndInstrumentProps';
 import organisationAndContactProps from '../../../../ClientApp/src/routes/ta/organisationAndContactProps';
@@ -20,7 +18,11 @@ import {
   YesNo,
 } from '../../../../ClientApp/src/api/web-api-client';
 import { stepStatuses } from '../testFixtures';
-import { accountDetails, accounts, emptyAccounts } from '../sharedPropsFixtures';
+import {
+  accountDetails,
+  accounts,
+  emptyAccounts,
+} from '../sharedPropsFixtures';
 
 const mocks = vi.hoisted(() => ({
   setAuthToken: vi.fn<(...args: unknown[]) => unknown>(),

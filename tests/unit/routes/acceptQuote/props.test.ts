@@ -1,7 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type {
-  IPublicClientApplication,
-} from '@azure/msal-browser';
+import type { IPublicClientApplication } from '@azure/msal-browser';
 import deliveryAndReturnProps from '../../../../ClientApp/src/routes/acceptQuote/deliveryAndReturnProps';
 import paymentDetailsProps from '../../../../ClientApp/src/routes/acceptQuote/paymentDetailsProps';
 import reportRecipientProps from '../../../../ClientApp/src/routes/acceptQuote/reportRecipientProps';
@@ -24,7 +22,11 @@ import {
   type SummaryAndAcceptStep,
 } from '../../../../ClientApp/src/api/web-api-client';
 import { stepStatuses } from '../testFixtures';
-import { accountDetails, accounts, emptyAccounts } from '../sharedPropsFixtures';
+import {
+  accountDetails,
+  accounts,
+  emptyAccounts,
+} from '../sharedPropsFixtures';
 
 const mocks = vi.hoisted(() => ({
   setAuthToken: vi.fn<(...args: unknown[]) => unknown>(),

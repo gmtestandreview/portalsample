@@ -1,7 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type {
-  IPublicClientApplication,
-} from '@azure/msal-browser';
+import type { IPublicClientApplication } from '@azure/msal-browser';
 import instrumentAndRequestProps from '../../../../ClientApp/src/routes/requestForQuote/instrumentAndRequestProps';
 import organisationAndContactProps from '../../../../ClientApp/src/routes/requestForQuote/organisationAndContactProps';
 import requestForQuoteSummaryProps from '../../../../ClientApp/src/routes/requestForQuote/requestForQuoteSummaryProps';
@@ -15,7 +13,11 @@ import {
   type RequestForQuoteSummary,
 } from '../../../../ClientApp/src/api/web-api-client';
 import { stepStatuses } from '../testFixtures';
-import { accountDetails, accounts, emptyAccounts } from '../sharedPropsFixtures';
+import {
+  accountDetails,
+  accounts,
+  emptyAccounts,
+} from '../sharedPropsFixtures';
 import { toTitle } from '../../../../ClientApp/src/utils/apiEnumMappings';
 import { loadRequestForQuoteStep } from '../../../../ClientApp/src/routes/requestForQuote/stepPropsHelpers';
 

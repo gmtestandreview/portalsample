@@ -1,7 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type {
-  IPublicClientApplication,
-} from '@azure/msal-browser';
+import type { IPublicClientApplication } from '@azure/msal-browser';
 import appDetailsProps from '../../../../../ClientApp/src/routes/ta/manage/appDetailsProps';
 import { accounts, emptyAccounts } from '../../sharedPropsFixtures';
 import type * as WebApiClientModule from '../../../../../ClientApp/src/api/web-api-client';
