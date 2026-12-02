@@ -125,11 +125,7 @@ vi.mock(
   import('../../../../ClientApp/src/components/Pagination'),
   async () =>
     ({
-      default: (await import('../sharedMocks')).createPaginationMock({
-        nextPage: () => 2,
-        pageLabel: () => 'next page',
-        includeCurrentPage: true,
-      }),
+      default: (await import('../sharedMocks')).AppMessagesPaginationMock,
     }) satisfies __ExactMockModule<__TestMockModule98>,
 );
 
@@ -223,6 +219,13 @@ const resetApplicationMessagesMocks = async () => {
   clients.patternApproval.methods.addAppMessage
     .mockReset()
     .mockResolvedValue(undefined);
+};
+
+const submitEditorMessage = async () => {
+  await act(async () => {
+    editor.props.onSubmit();
+    await Promise.resolve();
+  });
 };
 
 describe('application messages', { timeout: 15_000 }, () => {
@@ -554,10 +557,7 @@ describe('application messages', { timeout: 15_000 }, () => {
 
       const rendersBefore = editor.renderCount;
 
-      await act(async () => {
-        editor.props.onSubmit();
-        await Promise.resolve();
-      });
+      await submitEditorMessage();
 
       await waitFor(() => {
         expect(
@@ -592,10 +592,7 @@ describe('application messages', { timeout: 15_000 }, () => {
       const fetchesBefore =
         clients.patternApproval.methods.getAppMessages.mock.calls.length;
 
-      await act(async () => {
-        editor.props.onSubmit();
-        await Promise.resolve();
-      });
+      await submitEditorMessage();
 
       await waitFor(() => {
         expect(
@@ -618,10 +615,7 @@ describe('application messages', { timeout: 15_000 }, () => {
         expect(screen.getByTestId('slate-editor')).toBeInTheDocument();
       });
 
-      await act(async () => {
-        editor.props.onSubmit();
-        await Promise.resolve();
-      });
+      await submitEditorMessage();
 
       await waitFor(() => {
         expect(mocks.appLoggerError).toHaveBeenCalledWith(
@@ -647,10 +641,7 @@ describe('application messages', { timeout: 15_000 }, () => {
         expect(screen.getByTestId('slate-editor')).toBeInTheDocument();
       });
 
-      await act(async () => {
-        editor.props.onSubmit();
-        await Promise.resolve();
-      });
+      await submitEditorMessage();
 
       expect(
         clients.patternApproval.methods.addAppMessage,

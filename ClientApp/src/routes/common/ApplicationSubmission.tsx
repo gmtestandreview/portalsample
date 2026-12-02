@@ -15,6 +15,10 @@ type ApplicationAction =
       sourceId: string | undefined;
     };
 
+type StartableApplicationAction =
+  | { type: 'create'; applicationType: ApplicationType }
+  | { type: 'copy'; applicationType: ApplicationType; sourceId: string };
+
 type ApplicationSubmissionProps = Readonly<{
   action: ApplicationAction;
   redirectTo: (applicationId: string) => string;
@@ -35,7 +39,18 @@ const ApplicationSubmission = ({
   const sourceId = action.type === 'copy' ? action.sourceId : undefined;
 
   useEffect(() => {
-    const submitApplication = async () => {
+    let startableAction: StartableApplicationAction | undefined;
+    if (actionType === 'copy') {
+      if (sourceId !== undefined) {
+        startableAction = { type: 'copy', applicationType, sourceId };
+      }
+    } else {
+      startableAction = { type: 'create', applicationType };
+    }
+
+    const submitApplication = async (
+      submissionAction: StartableApplicationAction,
+    ) => {
       if (lifecycle === 'wait-for-account') {
         isSavingRef.current = true;
       }
@@ -46,17 +61,15 @@ const ApplicationSubmission = ({
           silentRequestFor(accounts[0]),
         );
         client.setAuthToken(tokenResult.accessToken);
-        if (actionType === 'copy') {
-          if (sourceId === undefined) {
-            return;
-          }
-          const application = await client.copyApplication(sourceId, {
-            applicationType,
-          });
+        if (submissionAction.type === 'copy') {
+          const application = await client.copyApplication(
+            submissionAction.sourceId,
+            { applicationType: submissionAction.applicationType },
+          );
           setApplicationId(application.referenceId);
         } else {
           const application = await client.createApplication({
-            applicationType,
+            applicationType: submissionAction.applicationType,
           });
           setApplicationId(application.referenceId);
         }
@@ -65,7 +78,7 @@ const ApplicationSubmission = ({
           isSavingRef.current = false;
         }
         AppLogger.error(
-          actionType === 'copy'
+          submissionAction.type === 'copy'
             ? 'Failed to copy application'
             : 'Failed to create application',
           error as Error,
@@ -75,11 +88,10 @@ const ApplicationSubmission = ({
 
     const canStart =
       !isSavingRef.current &&
-      (lifecycle === 'lock-on-cleanup' || accounts.length > 0) &&
-      (actionType === 'create' || sourceId !== undefined);
+      (lifecycle === 'lock-on-cleanup' || accounts.length > 0);
 
-    if (canStart) {
-      void submitApplication();
+    if (canStart && startableAction !== undefined) {
+      void submitApplication(startableAction);
     }
 
     if (lifecycle === 'lock-on-cleanup') {

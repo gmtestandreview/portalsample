@@ -350,10 +350,7 @@ vi.mock(
   import('../../../ClientApp/src/components/Pagination'),
   async () =>
     ({
-      default: (await import('./sharedMocks')).createPaginationMock({
-        nextPage: (currentPage: number) => currentPage + 1,
-        pageLabel: (currentPage: number) => `Page ${currentPage}`,
-      }),
+      default: (await import('./sharedMocks')).QuotationPaginationMock,
     }) satisfies __ExactMockModule<__TestMockModule98>,
 );
 

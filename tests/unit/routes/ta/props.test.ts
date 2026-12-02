@@ -1,9 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type {
-  AccountInfo,
   IPublicClientApplication,
 } from '@azure/msal-browser';
-import type { AccountDetails } from '../../../../ClientApp/src/authentication/accountContext';
 import type { ErrorType } from '../../../../ClientApp/src/components/forms/WizardForm/types';
 import applicationAndInstrumentProps from '../../../../ClientApp/src/routes/ta/applicationAndInstrumentProps';
 import organisationAndContactProps from '../../../../ClientApp/src/routes/ta/organisationAndContactProps';
@@ -22,6 +20,7 @@ import {
   YesNo,
 } from '../../../../ClientApp/src/api/web-api-client';
 import { stepStatuses } from '../testFixtures';
+import { accountDetails, accounts, emptyAccounts } from '../sharedPropsFixtures';
 
 const mocks = vi.hoisted(() => ({
   setAuthToken: vi.fn<(...args: unknown[]) => unknown>(),
@@ -100,16 +99,9 @@ vi.mock(
     }) satisfies __ExactMockModule<__TestMockModule5>,
 );
 
-const accounts = [{ homeAccountId: 'account-1' }] as AccountInfo[];
-const emptyAccounts = [] as AccountInfo[];
 const instance = {
   acquireTokenSilent: mocks.acquireTokenSilent,
 } as unknown as IPublicClientApplication;
-const accountDetails = {
-  organisation: 'National Measurement Institute',
-  trading: 'Trading',
-  branch: 'Branch',
-} as AccountDetails;
 
 interface ApplicationHidingFields {
   isApplNewHide: (values: Partial<ApplicationAndInstrumentStepDto>) => boolean;

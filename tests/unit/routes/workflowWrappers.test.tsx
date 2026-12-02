@@ -781,6 +781,25 @@ describe('workflow route wrappers', () => {
     });
   });
 
+  it('does not start copying a request-for-quote application without a source ID', async () => {
+    expect.hasAssertions();
+
+    resetWorkflowWrapperMocks();
+
+    const CopyRequestForQuote = (
+      await import('../../../ClientApp/src/routes/requestForQuote/copy')
+    ).default;
+    renderAt(
+      '/request-for-quote-copy',
+      <CopyRequestForQuote />,
+      '/request-for-quote-copy',
+    );
+
+    expect(screen.getByTestId('block-spinner')).toHaveTextContent('Loading...');
+    expect(mocks.msalInstance.acquireTokenSilent).not.toHaveBeenCalled();
+    expect(mocks.copyApplication).not.toHaveBeenCalled();
+  });
+
   it('logs request-for-quote application creation failures', async () => {
     expect.hasAssertions();
 

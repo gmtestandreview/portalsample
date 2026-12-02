@@ -45,3 +45,14 @@ export const createPaginationMock =
       {pageLabel(currentPage)}
     </button>
   );
+
+export const QuotationPaginationMock = createPaginationMock({
+  nextPage: (currentPage) => currentPage + 1,
+  pageLabel: (currentPage) => `Page ${currentPage}`,
+});
+
+export const AppMessagesPaginationMock = createPaginationMock({
+  nextPage: () => 2,
+  pageLabel: () => 'next page',
+  includeCurrentPage: true,
+});

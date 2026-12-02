@@ -270,6 +270,7 @@ describe('vite config', () => {
       'ClientApp/webpack',
       'node_modules',
       'dist',
+      'dist/client',
       'storybook-static',
     ]);
   });

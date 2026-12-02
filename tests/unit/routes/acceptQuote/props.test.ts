@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 import type {
-  AccountInfo,
   IPublicClientApplication,
 } from '@azure/msal-browser';
 import deliveryAndReturnProps from '../../../../ClientApp/src/routes/acceptQuote/deliveryAndReturnProps';
@@ -10,7 +9,6 @@ import summaryAndAcceptProps from '../../../../ClientApp/src/routes/acceptQuote/
 import { ErrorType } from '../../../../ClientApp/src/components/forms/WizardForm/types';
 import { HttpStatusCode } from '../../../../ClientApp/src/types';
 import { setDashboardNotification } from '../../../../ClientApp/src/storage/notification';
-import type { AccountDetails } from '../../../../ClientApp/src/authentication/accountContext';
 import type * as WebApiClientModule from '../../../../ClientApp/src/api/web-api-client';
 import {
   InvoiceSentToValues,
@@ -26,6 +24,7 @@ import {
   type SummaryAndAcceptStep,
 } from '../../../../ClientApp/src/api/web-api-client';
 import { stepStatuses } from '../testFixtures';
+import { accountDetails, accounts, emptyAccounts } from '../sharedPropsFixtures';
 
 const mocks = vi.hoisted(() => ({
   setAuthToken: vi.fn<(...args: unknown[]) => unknown>(),
@@ -158,16 +157,9 @@ const captureError = async (invoke: () => unknown) => {
   }
 };
 
-const accounts = [{ homeAccountId: 'account-1' }] as AccountInfo[];
-const emptyAccounts = [] as AccountInfo[];
 const instance = {
   acquireTokenSilent: mocks.acquireTokenSilent,
 } as unknown as IPublicClientApplication;
-const accountDetails = {
-  organisation: 'National Measurement Institute',
-  trading: 'Trading',
-  branch: 'Branch',
-} as AccountDetails;
 const statuses = stepStatuses;
 
 const resetAcceptQuotePropsMocks = () => {

@@ -1,13 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
-
-// Use new URL('../package.json', import.meta.url) to resolve the path relative to this module.
-// This ensures compatibility with ES modules and works cross-platform.
-const packageJson = JSON.parse(
-  readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
-);
+import packageJson from '../package.json' with { type: 'json' };
 const { scripts } = packageJson;
+const scriptsByName = new Map(Object.entries(scripts));
 
 const TEST_E2E_SCRIPT =
   'npm run test:e2e:browser && npm run test:storybook:coverage';
@@ -59,10 +54,10 @@ test('aggregate checks include the repository quality gates', () => {
     if (includedScripts.has(scriptName)) return;
     includedScripts.add(scriptName);
 
-    const scriptBody = scripts[scriptName];
+    const scriptBody = scriptsByName.get(scriptName);
     if (typeof scriptBody !== 'string') return;
     for (const [, dependency] of scriptBody.matchAll(/npm run ([\w:-]+)/g)) {
-      if (Object.hasOwn(scripts, dependency)) visitScript(dependency);
+      if (scriptsByName.has(dependency)) visitScript(dependency);
     }
   };
 

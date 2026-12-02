@@ -450,17 +450,16 @@ describe('organisation and contact without a stored current contact', () => {
 
     render(
       <RhfForm initialValues={{}} onSubmit={() => undefined}>
-        <OrganisationAndContact
-          isSummary={false}
-          name='organisationAndContact'
-        />
+        <OrganisationAndContact name='organisationAndContact' />
       </RhfForm>,
     );
 
-    expect(
-      screen.getByTestId('radio-organisationAndContact.isPrincipalContact')
-        .textContent,
-    ).not.toContain('undefined');
+    const principalContact = screen.getByTestId(
+      'radio-organisationAndContact.isPrincipalContact',
+    );
+
+    expect(principalContact.textContent).not.toContain('undefined');
+    expect(principalContact.getAttribute('data-summary')).toBe('false');
   });
 });
 
