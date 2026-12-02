@@ -37,6 +37,8 @@ container) and `CustomAccordionBody` (individual items).
 - **ARIA Semantics** — Button expansion state and panel relationships from React
   Bootstrap
 - **Multi-line Headers** — Support for complex header layouts
+- **Right-side Header Content** — Optional status or action content beside the
+  title
 - **Bootstrap Integration** — NMI design system styling
 - **Default first section** — The wrapper opens the first item by default
 
@@ -116,11 +118,21 @@ The header supports three levels of information:
 </CustomAccordionBody>
 ```
 
-CSS classes for styling:
+Optional right-side content can display a status or other supplementary content:
 
-- `accordion-body-name` — Primary header (bold/large)
-- `accordion-body-name-part-two` — Secondary info (smaller text)
-- `accordion-body-name-part-three` — Tertiary info (smallest)
+```tsx
+<CustomAccordionBody
+  eventKey='0'
+  name='Application status'
+  nameRHS={<span>Under review</span>}
+  nameRHSClassName='text-nowrap'
+>
+  The application is being reviewed.
+</CustomAccordionBody>
+```
+
+The primary header uses `acd-title`. Secondary and tertiary header classes are
+provided through `namePartTwoClassName` and `namePartThreeClassName`.
 
 ## Accessibility Features
 

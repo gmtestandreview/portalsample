@@ -39,9 +39,10 @@ export interface PreConditionsProps {
 const PreConditions = (props: Readonly<PreConditionsProps>) => {
   const { children, displayHeaderAndFooter } = props;
   const isAuthenticated = useIsAuthenticated();
+  const accountDispatch = useAccountDispatch();
   const account = mergeCompleteAccountContext(
     useAccountState(),
-    useAccountDispatch(),
+    accountDispatch,
   );
   const location = useLocation();
   const path = location.pathname;
@@ -52,13 +53,17 @@ const PreConditions = (props: Readonly<PreConditionsProps>) => {
     branchSelectionModalMode: BranchSelectionModalMode.SelectAndEditOrg,
   }));
 
-  const setShowBranchSelector = useCallback((show: boolean) => {
-    setModalState((prev) => ({
-      ...prev,
-      showBranchSelector: show,
-      branchSelectionModalMode: BranchSelectionModalMode.SelectAndEditOrg,
-    }));
-  }, []);
+  const setShowBranchSelector = useCallback(
+    (show: boolean) => {
+      accountDispatch?.setShowBranchSelector(show);
+      setModalState((prev) => ({
+        ...prev,
+        showBranchSelector: show,
+        branchSelectionModalMode: BranchSelectionModalMode.SelectAndEditOrg,
+      }));
+    },
+    [accountDispatch],
+  );
 
   const setShowRFQDeleteModal = useCallback((show: boolean, rfqId: string) => {
     setModalState((prev) => ({ ...prev, showRFQDeleteModal: show, rfqId }));
@@ -66,6 +71,7 @@ const PreConditions = (props: Readonly<PreConditionsProps>) => {
 
   const setShowRFQSelectModal = useCallback(
     (show: boolean, rfqId: string, callingPath: string) => {
+      accountDispatch?.setShowRFQSelectModal(show, rfqId, callingPath);
       setModalState((prev) => ({
         ...prev,
         showBranchSelector: show,
@@ -74,7 +80,7 @@ const PreConditions = (props: Readonly<PreConditionsProps>) => {
         callingPath,
       }));
     },
-    [],
+    [accountDispatch],
   );
 
   const modalDispatch = useMemo(

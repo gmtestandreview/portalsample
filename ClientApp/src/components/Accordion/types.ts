@@ -27,6 +27,7 @@ export interface CustomAccordionBodyProps {
   namePartThree?: ReactNode;
   namePartThreeClassName?: string;
   nameRHS?: ReactNode;
+  nameRHSClassName?: string;
   eventKey: string;
   className?: string;
   children?: ReactNode;

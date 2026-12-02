@@ -94,6 +94,8 @@ export const CustomAccordionBody: FunctionComponent<
     namePartTwoClassName = '',
     namePartThree,
     namePartThreeClassName = '',
+    nameRHS,
+    nameRHSClassName = '',
     eventKey,
     children,
     className,
@@ -102,7 +104,7 @@ export const CustomAccordionBody: FunctionComponent<
   return (
     <Accordion.Item eventKey={eventKey} className='open'>
       <Accordion.Header id={id}>
-        <span className='d-block lh-lg'>
+        <span className='d-block me-3 w-100 lh-lg'>
           <span className='d-block acd-title'>{name}</span>
           {namePartTwo ? (
             <span className={`d-block ${namePartTwoClassName}`}>
@@ -117,6 +119,13 @@ export const CustomAccordionBody: FunctionComponent<
             </span>
           ) : null}
         </span>
+        {nameRHS ? (
+          <span
+            className={`d-block ms-auto me-3 fw-normal ${nameRHSClassName}`}
+          >
+            {nameRHS}
+          </span>
+        ) : null}
       </Accordion.Header>
       <Accordion.Body className={className}>{children}</Accordion.Body>
     </Accordion.Item>

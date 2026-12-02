@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import userEvent from '@testing-library/user-event';
 import type {
   AccountInfo,
@@ -18,6 +19,7 @@ import {
 } from '../../../ClientApp/src/authentication/hooks';
 import type * as TargetOrganisationModule from '../../../ClientApp/src/storage/targetOrganisation';
 import type * as AuthConfigModule from '../../../ClientApp/src/authentication/authConfig';
+import { BranchSelectionModalMode } from '../../../ClientApp/src/components/modals/BranchSelectorModal/enums';
 
 type InteractionStatusValue =
   (typeof MsalBrowserModule)['InteractionStatus'][keyof (typeof MsalBrowserModule)['InteractionStatus']];
@@ -158,10 +160,12 @@ vi.mock(
 const AccountConsumer = () => {
   const accountState = useAccountState();
   const accountDispatch = useAccountDispatch();
+  const [profileSaveResult, setProfileSaveResult] = useState<string>('');
 
   return (
     <>
       <pre data-testid='details'>{JSON.stringify(accountState?.details)}</pre>
+      <output data-testid='profile-save-result'>{profileSaveResult}</output>
       <button onClick={() => accountDispatch?.setAgree()} type='button'>
         agree
       </button>
@@ -240,17 +244,21 @@ const AccountConsumer = () => {
       </button>
       <button
         onClick={() => {
-          void accountDispatch?.setUserProfile({
-            testingCalibrationDashboard: {
-              filterActiveTab: '2',
-              filterCurrentPage: 3,
-              filterSearchText: 'needle',
-              filterSortOrder: '1',
-              filterStatusType: '4',
-              filterYearType: '2026',
-              filtersChanged: true,
-            },
-          });
+          void accountDispatch
+            ?.setUserProfile({
+              testingCalibrationDashboard: {
+                filterActiveTab: '2',
+                filterCurrentPage: 3,
+                filterSearchText: 'needle',
+                filterSortOrder: '1',
+                filterStatusType: '4',
+                filterYearType: '2026',
+                filtersChanged: true,
+              },
+            })
+            .then((saved) => {
+              setProfileSaveResult(String(saved));
+            });
         }}
         type='button'
       >
@@ -368,6 +376,11 @@ describe('accountProvider dispatch callbacks', () => {
     await user.click(
       screen.getByRole('button', { name: 'show branch selector' }),
     );
+
+    expect(screen.getByTestId('details')).toHaveTextContent(
+      `"branchSelectionModalMode":"${BranchSelectionModalMode.SelectAndEditOrg}"`,
+    );
+
     await user.click(screen.getByRole('button', { name: 'show rfq selector' }));
     await user.click(screen.getByRole('button', { name: 'set target org' }));
     await user.click(screen.getByRole('button', { name: 'set org branch' }));
@@ -382,6 +395,7 @@ describe('accountProvider dispatch callbacks', () => {
       '"defaultOrganisationId":42',
       '"organisationCRMGuid":"crm-42"',
       '"showBranchSelector":true',
+      `"branchSelectionModalMode":"${BranchSelectionModalMode.RFQSelectOrg}"`,
       '"rfqId":"rfq-123"',
       '"callingPath":"/requests"',
       '"targetOrganisationAbn":"99999999999"',
@@ -419,6 +433,8 @@ describe('accountProvider dispatch callbacks', () => {
         undefined,
       );
     });
+
+    expect(screen.getByTestId('profile-save-result')).toHaveTextContent('true');
   });
 
   it('logs profile save failures without removing provider children', async () => {
@@ -448,6 +464,9 @@ describe('accountProvider dispatch callbacks', () => {
     });
 
     expect(screen.getByTestId('details')).toHaveTextContent('userProfile');
+    expect(screen.getByTestId('profile-save-result')).toHaveTextContent(
+      'false',
+    );
   });
 
   it('clears account details while MSAL logout is in progress', () => {

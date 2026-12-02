@@ -102,6 +102,30 @@ describe('simple reusable runtime components', () => {
     ).toHaveClass('quote-body');
   });
 
+  it('renders right-side header content with its custom class', () => {
+    expect.hasAssertions();
+
+    resetSimpleRuntimeMocks();
+
+    render(
+      <CustomAccordion>
+        <CustomAccordionBody
+          eventKey='0'
+          name='Application status'
+          nameRHS={<span>Under review</span>}
+          nameRHSClassName='status-pill'
+        >
+          Application status details
+        </CustomAccordionBody>
+      </CustomAccordion>,
+    );
+
+    expect(screen.getByText('Under review')).toBeVisible();
+    expect(screen.getByText('Under review').parentElement).toHaveClass(
+      'status-pill',
+    );
+  });
+
   it('renders accordion content without optional header parts or wrapper classes', () => {
     expect.hasAssertions();
 

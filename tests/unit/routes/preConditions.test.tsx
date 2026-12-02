@@ -44,6 +44,8 @@ vi.mock(
               setDefaultOrganisationId:
                 vi.fn<(...args: unknown[]) => unknown>(),
               setTargetOrganisation: vi.fn<(...args: unknown[]) => unknown>(),
+              setShowBranchSelector: vi.fn<(...args: unknown[]) => unknown>(),
+              setShowRFQSelectModal: vi.fn<(...args: unknown[]) => unknown>(),
               setOrganisationAndBranch:
                 vi.fn<(...args: unknown[]) => unknown>(),
               setUserProfile: vi.fn<(...args: unknown[]) => unknown>(),

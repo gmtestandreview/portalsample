@@ -44,3 +44,25 @@ export const WithSubHeading = meta.story({
     id: 'wizard-accordion-subheading',
   },
 });
+
+export const WithRightSideContent = meta.story({
+  render: (args) => (
+    <CustomAccordion {...args}>
+      <CustomAccordionBody
+        id='application-status'
+        eventKey='0'
+        name='Application status'
+        nameRHS={<span>Under review</span>}
+        nameRHSClassName='text-nowrap'
+      >
+        The application is being reviewed.
+      </CustomAccordionBody>
+    </CustomAccordion>
+  ),
+  args: {
+    id: 'wizard-accordion-right-side-content',
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Under review')).toBeVisible();
+  },
+});
