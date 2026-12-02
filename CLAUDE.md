@@ -26,9 +26,10 @@ conflict, unless the task explicitly requires a policy change.
 ## Validation
 
 - Dev server: `npm run dev` (`react-router dev`).
-- Production build: `npm run build` (`react-router build` plus the redirect
-  bundle).
-- Storybook: `npm run storybook` (port 6006) and `npm run build-storybook`.
+- Production build: `npm run build` (`react-router build`).
+- The production build also creates the redirect bundle.
+- Start Storybook with `npm run storybook` (port 6006).
+- Build Storybook with `npm run build-storybook`.
 - Type and lint: `npm run type-check`, `npm run lint`, `npm run lint:rules`.
 - Data and tests: `npm run validate:json`, `npm run test:unit`,
   `npm run test:storybook`.
@@ -53,9 +54,10 @@ Markdown headings; do not use emphasis as headings or weaken
 
 ## Stack
 
-React 19, TypeScript, React Router v7 Framework Mode, Azure AD B2C/MSAL, React
-Hook Form/Yup, Bootstrap 5/Sassy CSS (SCSS), NSwag API client, Application
-Insights/Google Analytics, Vite 8, Trusted Types, and DOMPurify.
+React 19, TypeScript, React Router v7 Framework Mode, Azure Active Directory
+(AD) B2C/MSAL, React Hook Form/Yup, Bootstrap 5/Sassy CSS (SCSS), NSwag API
+client, Application Insights/Google Analytics, Vite 8, Trusted Types, and
+DOMPurify.
 
 ## Storybook Model Context Protocol (MCP) and act() rules
 
@@ -131,6 +133,29 @@ instrumentation: `ClientApp/src/instrumentation/AppInsightsService.ts`; storage:
   shared `SASS_PREPROCESSOR_OPTIONS` (`quietDeps: true`, `silenceDeprecations`)
   in `storybook-vite-policies.ts` is spread into the Sass options of both
   `vite.config.mts` and `.storybook/main.ts`; change it there, not per-config.
+
+## Code standards
+
+Write clean, maintainable code in every authored file you create or change.
+`AGENTS.md` ("Code Standards") is canonical; the requirements are:
+
+- **ESLint is binding.** Code must satisfy every rule in `eslint.config.mjs`.
+  Fix the cause of a finding; do not add `eslint-disable` comments, downgrade
+  rules, or edit the config unless the task explicitly requests a policy change.
+  Run `npm run lint` on touched files before reporting the work done.
+- **No duplicate code.** Search for an existing function, component, hook, type,
+  schema, fixture, or test helper before writing a new one; reuse or extend it.
+  Extract stable, semantically equivalent logic instead of copy-pasting. Use the
+  `dry-refactoring` skill (jscpd) to remove existing duplication.
+- **Follow the clean-code standards** in
+  [clean-code-standards.md](.claude/skills/refactor-plan/references/clean-code-standards.md)
+  for all new or materially changed code: SRP, DRY, KISS, YAGNI,
+  intent-revealing names, at most 20 implementation lines per function, at most
+  3 parameters, at most 2 nested control-flow levels, guard clauses, and named
+  constants. Do not add restating comments, abnormal defensive checks, or `any`
+  casts.
+- Improve only the code you touch, preserve observable behavior, and get
+  explicit approval before accepting any limit exception.
 
 ## Skills
 

@@ -20,7 +20,7 @@ const Layout = ({ children }: Readonly<LayoutProps>) => {
       <SkipLinks />
       <Header />
       <Container fluid id='main' role='main' className='px-0' tabIndex={-1}>
-        <GoogleAnalytics anonymiseIp={false} testMode={false} sendPageView>
+        <GoogleAnalytics anonymizeIp={false} testMode={false} sendPageView>
           {children}
         </GoogleAnalytics>
       </Container>

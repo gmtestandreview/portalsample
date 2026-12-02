@@ -11,7 +11,7 @@ const WizardStep = <T extends FormValues>(
 
   return (
     <ErrorBoundary appInsights={ai.reactPlugin}>
-      <GoogleAnalytics anonymiseIp={false} testMode={false} sendPageView>
+      <GoogleAnalytics anonymizeIp={false} testMode={false} sendPageView>
         {children}
       </GoogleAnalytics>
     </ErrorBoundary>

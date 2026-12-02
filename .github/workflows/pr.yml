@@ -454,7 +454,7 @@ jobs:
           path: |
             reports/playwright/**
             reports/test-results/**
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
   # Proves the declared floor itself installs, not merely "some Node 24". That is

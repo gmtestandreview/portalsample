@@ -267,6 +267,36 @@ requirement.
 Remember: when a story name might not reflect the property name correctly,
 verify the property through documentation or example stories before using it.
 
+## Code Standards
+
+Write clean, maintainable code in every authored file you create or change.
+
+- **ESLint is binding.** Code must satisfy every rule in `eslint.config.mjs`.
+  Fix the cause of a finding; do not silence it with `eslint-disable` comments,
+  rule downgrades, or config changes unless the task explicitly requests a
+  policy change. Run `npm run lint` on the files you touched before reporting
+  the work done.
+- **No duplicate code.** Before writing a function, component, hook, type,
+  schema, fixture, or test helper, search for an existing one and reuse or
+  extend it. Extract stable, semantically equivalent logic instead of
+  copy-pasting it; do not abstract differences that are deliberate. Use the
+  `dry-refactoring` skill (jscpd-based detection) when removing existing
+  duplication.
+- **Follow the clean-code standards.** Apply
+  [clean-code-standards.md](.claude/skills/refactor-plan/references/clean-code-standards.md)
+  to all new or materially changed code, not only refactors: SRP, DRY, KISS,
+  YAGNI, intent-revealing names, functions of at most 20 implementation lines,
+  at most 3 parameters, at most 2 nested control-flow levels, guard clauses, and
+  named constants instead of magic values. Do not add comments that restate the
+  code, extra defensive checks that are abnormal for the area, or casts to
+  `any`.
+- **Scope discipline.** Improve only the code you touch. Propose unrelated
+  cleanup separately, and preserve observable behavior, contracts, and error
+  semantics unless the task requires a change.
+- **Limit exceptions need approval.** If a standard conflicts with a required
+  signature, framework contract, or safety concern, record the measured
+  violation and the reason, and get explicit approval before accepting it.
+
 ## Edit Boundaries
 
 Edit freely:

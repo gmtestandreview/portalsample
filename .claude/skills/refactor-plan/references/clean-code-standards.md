@@ -69,3 +69,13 @@ responsibility or stable reuse justifies a boundary.
 | Deep nesting                     | Guard clauses and focused composition.                                             |
 | Magic numbers                    | Meaningful named constants.                                                        |
 | God functions                    | Split by cohesive responsibility and abstraction level.                            |
+
+## 6. What to Remove
+
+- Extra comments that a human wouldn't add or are inconsistent with the rest of
+  the file
+- Extra defensive checks or try/catch blocks that are abnormal for that area of
+  the codebase (especially if called by trusted/validated codepaths)
+- Casts to `any` to get around type issues
+- Inline imports in Python (move to top of file with other imports)
+- Any other style that is inconsistent with the file

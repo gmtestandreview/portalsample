@@ -300,7 +300,7 @@ describe('wizard control behavior', () => {
     expect(wrapperMocks.analytics).toHaveBeenCalledTimes(1);
     expect(wrapperMocks.analytics.mock.calls[0]?.[0]).toStrictEqual(
       expect.objectContaining({
-        anonymiseIp: false,
+        anonymizeIp: false,
         sendPageView: true,
         testMode: false,
       }),
