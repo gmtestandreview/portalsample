@@ -94,12 +94,16 @@ const RegistryConfirmation = ({
 
 const PostalAddressSuggestion = ({
   onApply,
-}: Readonly<{ onApply: () => void }>) => {
+}: Readonly<{ onApply: (address: string) => void }>) => {
   return (
     <div className='mb-3'>
       <p className='mt-3 mb-1'>Suggested postal address (optional)</p>
       <p>{POSTAL_SUGGESTION}</p>
-      <SecondaryButton onClick={onApply}>
+      <SecondaryButton
+        onClick={() => {
+          onApply(POSTAL_SUGGESTION);
+        }}
+      >
         Use suggested postal address
       </SecondaryButton>
     </div>
@@ -152,9 +156,6 @@ const LookupResultFields = ({
 
 const AddressFields = () => {
   const [postalAddress, setPostalAddress] = useState('');
-  const applySuggestion = () => {
-    setPostalAddress(POSTAL_SUGGESTION);
-  };
   return (
     <>
       <TextField
@@ -169,7 +170,7 @@ const AddressFields = () => {
           setPostalAddress(event.currentTarget.value);
         }}
       />
-      <PostalAddressSuggestion onApply={applySuggestion} />
+      <PostalAddressSuggestion onApply={setPostalAddress} />
     </>
   );
 };
