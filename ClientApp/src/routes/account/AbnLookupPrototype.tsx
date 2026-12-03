@@ -13,14 +13,7 @@ const SAMPLE_PROFILE = {
   phone: '02 5550 0100',
 };
 
-const REGISTRY_RESULTS = {
-  activeMatch: { status: 'Active', entityName: ORIGINAL_ENTITY_NAME },
-  changedName: { status: 'Active', entityName: 'Example Calibration Pty Ltd' },
-  cancelled: { status: 'Cancelled', entityName: ORIGINAL_ENTITY_NAME },
-} as const;
-
-type RegistryScenario = keyof typeof REGISTRY_RESULTS;
-type Scenario = RegistryScenario | 'unavailable';
+type Scenario = 'activeMatch' | 'changedName' | 'cancelled' | 'unavailable';
 type PrototypeProps = Readonly<{ scenario: Scenario }>;
 type TextFieldProps = Readonly<
   { label: string } & Pick<
@@ -29,7 +22,7 @@ type TextFieldProps = Readonly<
   >
 >;
 
-function TextField({ label, ...inputProps }: TextFieldProps) {
+const TextField = ({ label, ...inputProps }: TextFieldProps) => {
   const id = useId();
   return (
     <div className='mb-3'>
@@ -39,13 +32,17 @@ function TextField({ label, ...inputProps }: TextFieldProps) {
       <input className='form-control' id={id} {...inputProps} />
     </div>
   );
-}
+};
 
-function LookupSummary({ scenario }: PrototypeProps) {
+const LookupSummary = ({ scenario }: PrototypeProps) => {
   if (scenario === 'unavailable') {
     return <AlertWarning>ABN lookup is unavailable</AlertWarning>;
   }
-  const { status, entityName } = REGISTRY_RESULTS[scenario];
+  const status = scenario === 'cancelled' ? 'Cancelled' : 'Active';
+  const entityName =
+    scenario === 'changedName'
+      ? 'Example Calibration Pty Ltd'
+      : ORIGINAL_ENTITY_NAME;
   return (
     <dl>
       <dt>ABN status</dt>
@@ -54,7 +51,7 @@ function LookupSummary({ scenario }: PrototypeProps) {
       <dd>{entityName}</dd>
     </dl>
   );
-}
+};
 
 const CONFIRMATIONS = {
   changedName: {
@@ -67,14 +64,17 @@ const CONFIRMATIONS = {
   },
 };
 
-function RegistryConfirmation({
+const RegistryConfirmation = ({
   scenario,
   onChange,
 }: Readonly<{
   scenario: keyof typeof CONFIRMATIONS;
   onChange: (checked: boolean) => void;
-}>) {
-  const { label, warning } = CONFIRMATIONS[scenario];
+}>) => {
+  const { label, warning } =
+    scenario === 'changedName'
+      ? CONFIRMATIONS.changedName
+      : CONFIRMATIONS.cancelled;
   return (
     <div className='mb-3'>
       <AlertWarning>{warning}</AlertWarning>
@@ -82,42 +82,35 @@ function RegistryConfirmation({
         <input
           type='checkbox'
           className='me-2'
-          onChange={(event) => onChange(event.currentTarget.checked)}
+          onChange={(event) => {
+            onChange(event.currentTarget.checked);
+          }}
         />
         {label}
       </label>
     </div>
   );
-}
+};
 
-function PostalAddressSuggestion() {
-  const [postalAddress, setPostalAddress] = useState('');
+const PostalAddressSuggestion = ({
+  onApply,
+}: Readonly<{ onApply: () => void }>) => {
   return (
     <div className='mb-3'>
-      <TextField
-        label='Street address'
-        defaultValue={STREET_ADDRESS}
-        readOnly
-      />
-      <TextField
-        label='Postal address'
-        value={postalAddress}
-        onChange={(event) => setPostalAddress(event.currentTarget.value)}
-      />
       <p className='mt-3 mb-1'>Suggested postal address (optional)</p>
       <p>{POSTAL_SUGGESTION}</p>
-      <SecondaryButton onClick={() => setPostalAddress(POSTAL_SUGGESTION)}>
+      <SecondaryButton onClick={onApply}>
         Use suggested postal address
       </SecondaryButton>
     </div>
   );
-}
+};
 
 function focusHeading(heading: HTMLHeadingElement | null) {
   heading?.focus();
 }
 
-function ContactDetails() {
+const ContactDetails = () => {
   return (
     <section>
       <h2 tabIndex={-1} ref={focusHeading}>
@@ -136,30 +129,55 @@ function ContactDetails() {
       />
     </section>
   );
-}
+};
 
-function LookupResultFields({
+const LookupResultFields = ({
   scenario,
   onReadyChange,
-}: PrototypeProps & Readonly<{ onReadyChange: (isReady: boolean) => void }>) {
-  if (scenario === 'activeMatch') return <PostalAddressSuggestion />;
+}: PrototypeProps &
+  Readonly<{ onReadyChange: (isReady: boolean) => void }>) => {
+  if (scenario === 'activeMatch') return <AddressFields />;
   if (scenario === 'unavailable') {
     return (
       <TextField
         label='Entity name'
-        onChange={(event) =>
-          onReadyChange(event.currentTarget.value.trim() !== '')
-        }
+        onChange={(event) => {
+          onReadyChange(event.currentTarget.value.trim() !== '');
+        }}
       />
     );
   }
   return <RegistryConfirmation scenario={scenario} onChange={onReadyChange} />;
-}
+};
 
-function LookupResult({
+const AddressFields = () => {
+  const [postalAddress, setPostalAddress] = useState('');
+  const applySuggestion = () => {
+    setPostalAddress(POSTAL_SUGGESTION);
+  };
+  return (
+    <>
+      <TextField
+        label='Street address'
+        defaultValue={STREET_ADDRESS}
+        readOnly
+      />
+      <TextField
+        label='Postal address'
+        value={postalAddress}
+        onChange={(event) => {
+          setPostalAddress(event.currentTarget.value);
+        }}
+      />
+      <PostalAddressSuggestion onApply={applySuggestion} />
+    </>
+  );
+};
+
+const LookupResult = ({
   scenario,
   onContinue,
-}: PrototypeProps & Readonly<{ onContinue: () => void }>) {
+}: PrototypeProps & Readonly<{ onContinue: () => void }>) => {
   const [canContinue, setCanContinue] = useState(scenario === 'activeMatch');
   return (
     <>
@@ -173,9 +191,9 @@ function LookupResult({
       </PrimaryButton>
     </>
   );
-}
+};
 
-function LookupIntroduction() {
+const LookupIntroduction = () => {
   return (
     <>
       <h2>ABN lookup prototype</h2>
@@ -187,28 +205,26 @@ function LookupIntroduction() {
       />
     </>
   );
-}
+};
 
-function LookupFlow({ scenario }: PrototypeProps) {
+const LookupFlow = ({ scenario }: PrototypeProps) => {
   const [step, setStep] = useState<'lookup' | 'result' | 'contact'>('lookup');
   if (step === 'contact') return <ContactDetails />;
+  const advance = () => {
+    setStep(step === 'lookup' ? 'result' : 'contact');
+  };
   return (
     <section>
       <LookupIntroduction />
       {step === 'lookup' ? (
-        <PrimaryButton onClick={() => setStep('result')}>
-          Look up ABN
-        </PrimaryButton>
+        <PrimaryButton onClick={advance}>Look up ABN</PrimaryButton>
       ) : (
-        <LookupResult
-          scenario={scenario}
-          onContinue={() => setStep('contact')}
-        />
+        <LookupResult scenario={scenario} onContinue={advance} />
       )}
     </section>
   );
-}
+};
 
-export function AbnLookupPrototype({ scenario }: PrototypeProps) {
+export const AbnLookupPrototype = ({ scenario }: PrototypeProps) => {
   return <LookupFlow key={scenario} scenario={scenario} />;
-}
+};
