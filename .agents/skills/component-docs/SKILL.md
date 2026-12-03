@@ -2,7 +2,8 @@
 name: component-docs
 description:
   Run this skill yourself when the user asks about a component's props, API, or
-  usage. It looks up the components of a project with Storybook, with their
+  usage, and before you create or change UI that could reuse an existing
+  component. It looks up the components of a project with Storybook, with their
   props and usage examples as Storybook documents them, to answer such a
   question or to reuse existing components instead of building duplicates.
 ---
@@ -21,6 +22,7 @@ Prerequisites:
 Run every Storybook CLI command from the package where Storybook is installed
 (in a monorepo often a leaf package such as `packages/ui`).
 
-Run `npx storybook skills component-docs` in a command of its own before you
-read any component's source, and follow its output: it lists the commands that
-show this project's components, props, and usage examples, and when to use them.
+Run `npx storybook skills component-docs` in a command of its own (no `head` or
+`tail`) before you read any component's source, and follow its whole output: it
+lists the commands that show this project's components, props, and usage
+examples, and when to use them.
