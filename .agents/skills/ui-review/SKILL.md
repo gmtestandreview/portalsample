@@ -1,35 +1,33 @@
 ---
 name: ui-review
-description:
-  Run this skill yourself when the user asks for a review, or to see or be shown
-  components, stories, or their states in Storybook. It creates a Storybook
-  review, a page that shows them rendered, which a list in text does not, with
-  the stories a UI change affects or the components and stories the user asks to
-  see.
+description: >-
+  Use when users want a rendered Storybook UI review, want to see or browse
+  components, stories, or their states, or want to find stories affected by a UI
+  change. This is for Storybook views, not code or pull-request reviews.
 ---
 
 # Review UI in Storybook
 
-Prerequisites:
+Storybook 11 or later must be installed. Run CLI commands from the package where
+Storybook is installed. If Storybook is missing or unsupported, report the
+blocker and stop; a request for a UI review does not authorize installation or
+upgrade. Use `/component-docs` to answer component API questions and code review
+tools for code or pull-request review.
 
-1. Storybook must be installed in the project. Invoke the `/storybook-init`
-   skill to set up Storybook, but only if the user explicitly invoked this skill
-   and approves a Storybook installation.
-2. Storybook must be 11.0 or later. An 11.0 prerelease (`11.0.0-alpha.x`,
-   `-beta.x` or `-rc.x`) or a canary build (`0.0.0-pr-*`) also counts. Treat a
-   request to set up or install Storybook as approval to perform any required
-   Storybook upgrade. For other requests, invoke the `/storybook-upgrade` skill
-   only after the user explicitly approves an upgrade.
+Run `npx storybook skills ui-review` in its own command and read the complete
+output. Follow its project-specific instructions for finding stories, using the
+dev server, and creating a review. It is the source of current command syntax
+and server handling; do not guess story IDs or reconstruct command arguments.
 
-Run the Storybook dev server and every Storybook CLI command from the same
-working directory: the package where Storybook is installed (in a monorepo often
-a leaf package such as `packages/ui`).
+Creating a review publishes a Storybook review. Do so when the user or project
+instructions ask for a review, or when the user asks to see or browse
+components, stories, or their states. For changes, follow the generated
+instructions for finding stories after the final edit. Inspect the rendered
+result and report what was reviewed, the stories or states included, and any
+visual or runtime issues observed. If rendering or server startup fails, report
+the failure and do not describe the UI as reviewed. Do not make code changes as
+part of a review unless the user separately requests a fix.
 
-Run `npx storybook skills ui-review` in a command of its own, without `head` or
-`tail`, and follow its output: how to use the running Storybook dev server, and
-the commands that find the stories to show, of a change or of the components the
-user names, and create a review of them.
-
-When you create a review, end your final answer with the three lines
-`review create` prints, unchanged, and mention the review link nowhere else in
-it.
+After creating a review, end the final answer with the three lines printed by
+`review create`, unchanged. Do not repeat the review link elsewhere in the
+answer.

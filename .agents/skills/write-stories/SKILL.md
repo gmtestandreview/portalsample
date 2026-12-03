@@ -1,28 +1,29 @@
 ---
 name: write-stories
-description:
-  The rules for writing Storybook stories in a project. They cover which states
-  get a story, the imports, play functions, and mocks for network requests and
-  modules.
+description: >-
+  Use when creating or changing a component or Storybook story and you need
+  project-conforming story states, imports, play functions, or mocks.
 ---
 
 # Write Storybook Stories
 
-Prerequisites:
+Storybook 11 or later must be installed. Run Storybook CLI commands from the
+package where Storybook is installed. If Storybook is missing or older than 11,
+stop and report the blocker; this task does not authorize installation or
+upgrade. For questions about existing components, props, or examples, use
+`/component-docs` before reading source or editing UI. For a rendered review,
+use `/ui-review`; for testing, use `/test-stories`.
 
-1. Storybook must be installed in the project. Invoke the `/storybook-init`
-   skill to set up Storybook, but only if the user explicitly invoked this skill
-   and approves a Storybook installation.
-2. Storybook must be 11.0 or later. An 11.0 prerelease (`11.0.0-alpha.x`,
-   `-beta.x` or `-rc.x`) or a canary build (`0.0.0-pr-*`) also counts. Treat a
-   request to set up or install Storybook as approval to perform any required
-   Storybook upgrade. For other requests, invoke the `/storybook-upgrade` skill
-   only after the user explicitly approves an upgrade.
+Before writing a component or story, run `npx storybook skills write-stories` in
+its own command and read the complete output. Follow its project-specific rules
+for story format, states, imports, interactions, and mocks. Treat that output as
+the current source of truth; do not guess project conventions. Use documented
+component APIs, preserve existing conventions and behavior, and keep the change
+within the requested scope. If the generated instructions conflict with the
+request or repository policy, stop at the conflict and report it.
 
-Run every Storybook CLI command from the package where Storybook is installed
-(in a monorepo often a leaf package such as `packages/ui`).
-
-Run `npx storybook skills write-stories` in a command of its own, without `head`
-or `tail`, before you write a component or a story, and follow its output: the
-rules for the stories of this project, with its imports, `play` functions, and
-mocks.
+Before finishing, confirm every changed component has the required stories,
+states, and interactions from the generated instructions. Run the prescribed
+Storybook story checks when the project provides them. Report changed files,
+checks and results, and any unverified states or blockers; do not claim a check
+passed unless its output confirms it.
