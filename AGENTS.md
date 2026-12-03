@@ -224,12 +224,6 @@ options there, not per-config.
 
 ## Storybook
 
-For UI component work in a configured Storybook environment, use the
-`my-storybook-mcp-server` MCP tools to access Storybook's component and
-documentation knowledge before answering or taking any action. If the endpoint
-is unavailable, record that limitation and do not infer undocumented component
-properties.
-
 ### Storybook async/render hygiene
 
 Do not suppress React `act(...)` warnings in Storybook stories or setup. Treat
@@ -240,32 +234,9 @@ await the user-visible settled state in the story play function with
 behind `useEffect` + `setState`; it creates post-render updates outside the
 Storybook test interaction boundary.
 
-When a UI task uses Storybook MCP, first ensure `npm run storybook` is running
-and `http://localhost:6006/mcp` responds successfully. Confirm `codex mcp list`
-shows `my-storybook-mcp-server` enabled and
-`codex mcp get my-storybook-mcp-server` reports the expected URL. If Codex
-started before Storybook was ready and the tools are absent, restart the Codex
-client or extension after the endpoint is healthy; do not bypass the MCP
-requirement.
-
-- **CRITICAL: Never hallucinate component properties!** For each property on a
-  design-system component, including common-sounding ones like `shadow`, verify
-  it against the available MCP documentation or example stories before using it.
-  If that evidence is unavailable, do not infer the property.
-- Query `list-all-documentation` to get a list of all components
-- Query `get-documentation` for that component to see all available properties
-  and examples
-- Only use properties that are explicitly documented or shown in example stories
-- If a property isn't documented, do not assume properties based on naming
-  conventions or common patterns from other libraries. Check back with the user
-  in these cases.
-- Use the `get-storybook-story-instructions` tool to fetch the latest
-  instructions for creating or updating stories. This will ensure you follow
-  current conventions and recommendations.
-- Check your work by running `run-story-tests`.
-
-Remember: when a story name might not reflect the property name correctly,
-verify the property through documentation or example stories before using it.
+Use only component properties supported by project documentation or example
+stories. Do not infer undocumented properties; ask the user when the available
+evidence is unclear.
 
 ## Code Standards
 
@@ -467,24 +438,31 @@ file**. Instead:
 
 ## Storybook
 
-For every change to how the UI looks (you create, change, or delete a component,
-story, style, theme, or design token), follow these steps in order. First invoke
-the Storybook skills of steps 1 and 2, before you edit any file. Then follow
-each skill at its step.
+For every change to how the UI looks (creating, changing, or deleting a
+component, story, style, theme, or design token), follow these steps in order.
+Invoke the skills in steps 1 and 2 before editing any file, then follow each
+skill at its step.
 
 1. `/component-docs`: look up the components to reuse, with their props and
    usage examples, before you edit any file.
 2. `/write-stories`: every component you create or change gets stories, written
    with the current best practices for this Storybook version and this project.
-3. To test stories in the CLI run:
+3. If `.storybook/main.ts` lists `@storybook/addon-vitest`, test stories with:
 
    ```sh
-   npx storybook tools test run [files...]   # every story, or these story files
-   npx storybook tools test run --changed    # the stories your changes affect
+   npx storybook tools test run [files...]
+   npx storybook tools test run --changed
    ```
 
-4. ALWAYS inform the user about the `/ui-review` skill after a change the user
-   can see: "Use the /ui-review skill to see the changed components in
-   Storybook"
+   Skip this step when the Vitest addon is not configured.
+
+4. After a visible UI change, end the reply with this line:
+
+   `Use the /ui-review skill to see the changed components in Storybook`
+
+   This offers the skill; create a review only when the user asks for one.
+
+When asked about a component's props, API, or usage, use `/component-docs`. When
+asked for a review or to see components or stories, use `/ui-review`.
 
 <!-- END:storybook-skills -->

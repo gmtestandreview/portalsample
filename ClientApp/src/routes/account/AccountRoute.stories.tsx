@@ -72,5 +72,8 @@ export const OrganisationDetails = meta.story({
     await expect(within(suggestions).queryAllByRole('listitem')).toHaveLength(
       0,
     );
+
+    await userEvent.keyboard('{Escape}');
+    await expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   },
 });

@@ -249,19 +249,6 @@ describe('storybook documentation architecture', () => {
     );
   });
 
-  it('records Storybook 11.0.1 provenance and upstream wording ownership', () => {
-    expect.hasAssertions();
-
-    expect([
-      componentDocsGuide.includes('Storybook 11.0.1'),
-      componentDocsGuide.includes('Storybook 9 Essential Changes'),
-      componentDocsGuide.includes('upstream'),
-      /not a local\s+wording fix/.test(componentDocsGuide),
-      componentDocsGuide.includes('components-routeleavingguard'),
-      componentDocsGuide.includes('title?: ReactNode = Unsaved changes'),
-    ]).toStrictEqual([true, true, true, true, true, true]);
-  });
-
   it('keeps main.ts syntactically valid', () => {
     expect.hasAssertions();
 
@@ -300,7 +287,7 @@ describe('storybook documentation architecture', () => {
       expect(declaredVersion(packageName)).toBe('11.0.1');
     }
 
-    expect(declaredVersion('@storybook/addon-mcp')).toBe('11.0.1');
+    expect(allDependencies).not.toHaveProperty('@storybook/addon-mcp');
     expect(declaredVersion('eslint-plugin-storybook')).toBe('11.0.1');
     expect(declaredVersion('@chromatic-com/storybook')).toBe('5.6.1');
     expect(declaredVersion('msw-storybook-addon')).toBe('3.0.3');

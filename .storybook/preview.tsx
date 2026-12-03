@@ -31,6 +31,7 @@ import {
   PortalStoryRouter,
   type PortalStoryParameters,
 } from '../ClientApp/src/storybook/storybookHarness';
+import addonReactRouter from 'storybook-addon-remix-react-router';
 import { spyOn } from 'storybook/test';
 import './preview-setup';
 import { installActSafeEventWrapper } from './act-safe-event-wrapper';
@@ -50,6 +51,7 @@ const preview = definePreview({
     addonTest(),
     addonMsw(getStorybookWorker),
     addonLinks(),
+    addonReactRouter(),
   ],
   tags: ['autodocs'],
   decorators: [

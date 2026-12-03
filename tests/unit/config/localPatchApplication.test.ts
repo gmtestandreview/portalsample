@@ -15,7 +15,6 @@ const temporaryRoots: string[] = [];
 const addonPeerPatchedPackages = [
   'storybook-addon-code-editor',
   'storybook-addon-oversight',
-  'storybook-addon-remix-react-router',
 ];
 
 interface ResolveGitOptions {
@@ -57,10 +56,6 @@ async function createPatchFixture() {
     [
       'node_modules/html-react-parser/package.json',
       'node_modules/html-react-parser/package.json',
-    ],
-    [
-      'node_modules/@storybook/addon-mcp/dist/preset.js',
-      'node_modules/@storybook/addon-mcp/dist/preset.js',
     ],
     ...addonPeerPatchedPackages.map((name): [string, string] => [
       `node_modules/${name}/package.json`,
@@ -109,28 +104,22 @@ describe('repository-owned local patches', () => {
 
     expect(runPatchApplicator(root).status).toBe(0);
 
-    const [htmlReactParserPackage, storybookPreset, ...addonPackages] =
-      await Promise.all([
-        readTextFile(
-          join(root, 'node_modules/html-react-parser/package.json'),
-          root,
-        ),
-        readTextFile(
-          join(root, 'node_modules/@storybook/addon-mcp/dist/preset.js'),
-          root,
-        ),
-        ...addonPeerPatchedPackages.map((name) =>
-          readTextFile(join(root, `node_modules/${name}/package.json`), root),
-        ),
-      ]);
+    const [htmlReactParserPackage, ...addonPackages] = await Promise.all([
+      readTextFile(
+        join(root, 'node_modules/html-react-parser/package.json'),
+        root,
+      ),
+      ...addonPeerPatchedPackages.map((name) =>
+        readTextFile(join(root, `node_modules/${name}/package.json`), root),
+      ),
+    ]);
 
     expect([
       htmlReactParserPackage.includes('"default": "./esm/index.mjs"'),
-      storybookPreset.includes('function normalizeTestRunData(data)'),
       ...addonPackages.map((content) =>
         content.includes('"storybook": "^11.0.0"'),
       ),
-    ]).toStrictEqual([true, true, true, true, true]);
+    ]).toStrictEqual([true, true, true]);
 
     const firstRun = htmlReactParserPackage;
 

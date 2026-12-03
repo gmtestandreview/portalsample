@@ -65,16 +65,6 @@ export default defineMain({
         },
       },
     },
-    {
-      name: '@storybook/addon-mcp',
-      options: {
-        toolsets: {
-          dev: true,
-          docs: true,
-          test: true,
-        },
-      },
-    },
     'storybook-addon-remix-react-router',
     'storybook-addon-code-editor',
     'storybook-addon-oversight',

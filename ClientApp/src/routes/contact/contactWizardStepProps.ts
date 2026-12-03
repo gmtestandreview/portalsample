@@ -13,9 +13,10 @@ import { HttpStatusCode } from '../../types';
 import { setDashboardNotification } from '../../storage/notification';
 import { NotificationSeverity } from '../../storage/types';
 import type { AccountContextState } from '../../authentication/accountContext';
+import { ErrorType } from '../../components/forms/WizardForm/types';
 import type { WizardStepProps } from '../../components/forms/WizardForm/types';
-import contactSubmitValidation from './validation';
 import { redirectHomeOnPreconditionFailed } from '../common/accountContactWizardProps';
+import contactSubmitValidation from './validation';
 
 type ContactWizardStepOptions = Required<
   Pick<WizardStepProps<ContactFormStep>, 'bannerTitle' | 'discard'>
@@ -48,6 +49,11 @@ export const loadContactDetails =
       },
     };
   };
+
+const getContactErrorRedirect = (errorCode: number, errorType: ErrorType) =>
+  errorType === ErrorType.Load
+    ? redirectHomeOnPreconditionFailed(errorCode, errorType)
+    : undefined;
 
 const handleContactSaveError = (error: unknown) => {
   const problemDetails = error as ValidationProblemDetails | null;
@@ -100,6 +106,7 @@ export const completeContactDetails =
       });
     } catch (error) {
       handleContactSaveError(error);
+      throw error;
     }
   };
 
@@ -127,7 +134,7 @@ export const createContactWizardStepProps =
     onSaveAndNext: completeContactDetails(accounts, instance, accountContext),
     bannerTitle,
     discard,
-    getRedirectionLocationOnError: redirectHomeOnPreconditionFailed,
+    getRedirectionLocationOnError: getContactErrorRedirect,
   });
 
 export type ContactWizardStepPropsFactory = ReturnType<

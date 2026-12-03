@@ -380,19 +380,18 @@ const ApplicationDetails = () => {
                       name='Supporting documents'
                       eventKey='3'
                       className='mb-4 py-2'
-                      nameRHS={
-                        <button
-                          type='button'
-                          className='btn btn-link text-nowrap'
-                          title='Jump to the documents tab'
-                          onClick={(event) => {
-                            jumpToDocumentsTab(event, setActiveTab);
-                          }}
-                        >
-                          View documents
-                        </button>
-                      }
                     >
+                      {/* Lives in the body, not the header: a button inside the accordion header button is nested-interactive. */}
+                      <button
+                        type='button'
+                        className='btn btn-link text-nowrap px-0 mb-3'
+                        title='Jump to the documents tab'
+                        onClick={(event) => {
+                          jumpToDocumentsTab(event, setActiveTab);
+                        }}
+                      >
+                        View documents
+                      </button>
                       <RhfSupportingDocuments
                         isSummary
                         suppressDocChanges
@@ -545,7 +544,7 @@ const ApplicationDetails = () => {
       <Row className='gs-wrapper-sm -mb-5'>
         <Col md={12} lg={9}>
           <h1 id='page-title' tabIndex={-1} className='h2 banner-title mb-5'>
-            <span className='visually-hidden'>Pattern/type approval:</span>
+            <span className='visually-hidden'>Pattern/type approval: </span>
             {orIfEmpty(data.applicationDetails?.title, 'Application details')}
             <span className='visually-hidden'> manage</span>
           </h1>
@@ -570,7 +569,7 @@ const ApplicationDetails = () => {
         <Container fluid className='default-banner-background mb-5'>
           <Container>{renderTitle(appDetails)}</Container>
         </Container>
-        <Container style={{ marginTop: '-6.2rem' }}>
+        <Container style={{ marginTop: '-6.2rem', position: 'relative' }}>
           <Container>{renderTabSubView(appDetails)}</Container>
         </Container>
       </div>

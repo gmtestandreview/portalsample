@@ -102,7 +102,7 @@ vi.mock(
       }) => (
         <section aria-label={name}>
           <h3>{name}</h3>
-          {nameRHS}
+          <div data-testid='accordion-header-extra'>{nameRHS}</div>
           {children}
         </section>
       ),
@@ -310,6 +310,22 @@ describe('application details', () => {
 
       expect(screen.getByTestId('breadcrumb')).toHaveTextContent(
         'New certificate (APP-1)',
+      );
+    });
+
+    it('separates the hidden context words from the title in the heading name', async () => {
+      expect.hasAssertions();
+
+      await resetApplicationDetailsState();
+
+      await renderDetails();
+
+      // jsdom trims whitespace per inline element when it computes the
+      // accessible name, so assert the text content that browsers concatenate.
+      const heading = await screen.findByRole('heading', { level: 1 });
+
+      expect(heading.textContent).toBe(
+        'Pattern/type approval: Balance pattern approval manage',
       );
     });
 
@@ -717,6 +733,18 @@ describe('application details', () => {
       });
 
       expect(globalThis.scrollTo).toHaveBeenCalledWith(0, 0);
+    });
+
+    it('keeps the documents shortcut out of the accordion header button', async () => {
+      expect.hasAssertions();
+
+      await renderLoadedDetails();
+
+      const shortcut = screen.getByRole('button', { name: 'View documents' });
+
+      expect(
+        shortcut.closest('[data-testid="accordion-header-extra"]'),
+      ).toBeNull();
     });
 
     it.each([

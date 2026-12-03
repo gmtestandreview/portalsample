@@ -59,23 +59,16 @@ React 19, TypeScript, React Router v7 Framework Mode, Azure Active Directory
 client, Application Insights/Google Analytics, Vite 8, Trusted Types, and
 DOMPurify.
 
-## Storybook Model Context Protocol (MCP) and act() rules
+## Storybook and act() rules
 
-For UI work, use the configured `my-storybook-mcp-server` for component and
-documentation knowledge. If unavailable, record that limitation and do not infer
-undocumented properties. Verify every design-system property with `docs-list`
-and `docs-show`; use `get-storybook-story-instructions` and finish with
-`test-run`.
+For UI work, verify design-system properties against project documentation or
+example stories. Do not infer undocumented properties; ask the user when the
+available evidence is unclear.
 
 Do not suppress React `act(...)` warnings; treat them as ownership signals.
 Form, lookup, and route stories should derive state synchronously. When a story
 cannot, await the settled UI with `findBy...`/`waitFor` in its play function and
 note why. Do not hide derived visibility behind `useEffect` plus `setState`.
-
-When using Storybook MCP, start `npm run storybook`, verify
-`http://localhost:6006/mcp` and the configured server, and restart the client if
-the tools were unavailable before Storybook became ready. Never guess a prop;
-ask the user when documentation or examples do not establish it.
 
 ## Edit boundaries
 
