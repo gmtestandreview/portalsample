@@ -21,9 +21,9 @@
   manifest and CI baseline. Python scripts must remain compatible with Python
   3.14. Preserve ESM tooling conventions.
 - Use the package manager declared by the active manifest and lockfile. Existing
-  `npm run` examples name root scripts; do not use the corresponding `pnpm run` or
-  `yarn run`. Do not create
-  competing lockfiles or change runtime/tool versions without authorisation.
+  `npm run` examples name root scripts; do not use the corresponding `pnpm run`
+  or `yarn run`. Do not create competing lockfiles or change runtime/tool
+  versions without authorisation.
 
 ## Safety and edit boundaries
 
@@ -44,10 +44,9 @@
   negative type tests may use justified `@ts-expect-error` only when permitted
   by existing policy.
 
-Do not disclose detected
-secrets or raw secret-bearing scanner output. The protocol applies to
-agent-initiated reads, including supporting instructions; automatic host loading
-requires separately configured enforcement.
+Do not disclose detected secrets or raw secret-bearing scanner output. The
+protocol applies to agent-initiated reads, including supporting instructions;
+automatic host loading requires separately configured enforcement.
 
 ## Required discovery and workflow
 
