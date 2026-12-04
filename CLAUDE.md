@@ -1,192 +1,34 @@
 # CLAUDE.md
 
-## Workspace
+@AGENTS.md
 
-This is a source-map capture snapshot of `portal.measurement.gov.au`, the NMI
-customer portal. Work from the repository root; `package.json` contains the
-validation scripts.
+## Claude Code operating instructions
 
-- Node >= 24.21.0 is required by `engines` and `devEngines.onFail`.
-- `postinstall` runs `patch-package`; patched dependencies in `patches/` are
-  applied automatically.
-
-## Repository policy
-
-`AGENTS.md` is the canonical repository policy and wins when instructions
-conflict, unless the task explicitly requires a policy change.
-
-- Write all new or modified authored text in English: code comments, test names,
-  error messages, documentation, fixtures, and commit messages.
-- Edit policy-sensitive files only when the task explicitly requests that policy
-  change.
-- Before reading any file, run `sonar analyze secrets <path>`. If it reports a
-  secret, do not read the file: tell the user to rotate the credential and
-  remove it from the file, and do not continue the request until it is removed.
-
-## Validation
-
-- Dev server: `npm run dev` (`react-router dev`).
-- Production build: `npm run build` (`react-router build`).
-- The production build also creates the redirect bundle.
-- Start Storybook with `npm run storybook` (port 6006).
-- Build Storybook with `npm run build-storybook`.
-- Type and lint: `npm run type-check`, `npm run lint`, `npm run lint:rules`.
-- Data and tests: `npm run validate:json`, `npm run test:unit`,
-  `npm run test:storybook`.
-- Full gates: `npm run test:ci`, `npm run migration-check`.
-- BDD: `npm run test:e2e:app` and `npm run test:e2e:storybook`.
-
-Vitest runs use
-`node --max-old-space-size=8192 ./node_modules/vitest/vitest.mjs` with
-`--configLoader bundle`. Use the appropriate `vitest.unit.config.ts` or
-`vitest.storybook.config.ts` config for targeted tests. The watch script retains
-the heap setting.
-
-BDD configs enable `aiFix.promptAttachment`; for a failing suite, open the HTML
-report under `reports/playwright/app` or `reports/playwright/storybook` and copy
-the AI-fix attachment into the coding assistant.
-
-## Markdown
-
-`MD013/line-length` is disabled. Wrap only for readability or Oxfmt. Use real
-Markdown headings; do not use emphasis as headings or weaken
-`MD036/no-emphasis-as-heading`.
-
-## Stack
-
-React 19, TypeScript, React Router v7 Framework Mode, Azure Active Directory
-(AD) B2C/MSAL, React Hook Form/Yup, Bootstrap 5/Sassy CSS (SCSS), NSwag API
-client, Application Insights/Google Analytics, Vite 8, Trusted Types, and
-DOMPurify.
-
-## Storybook and act() rules
-
-For UI work, verify design-system properties against project documentation or
-example stories. Do not infer undocumented properties; ask the user when the
-available evidence is unclear.
-
-Do not suppress React `act(...)` warnings; treat them as ownership signals.
-Form, lookup, and route stories should derive state synchronously. When a story
-cannot, await the settled UI with `findBy...`/`waitFor` in its play function and
-note why. Do not hide derived visibility behind `useEffect` plus `setState`.
-
-## Edit boundaries
-
-Edit freely: `ClientApp/src/**/*.ts`, `ClientApp/src/**/*.tsx`, and
-`ClientApp/src/styles/**/*.scss`.
-
-Do not directly edit generated or vendor files: the NSwag client,
-`ClientApp/src/main.*.js`, `ClientApp/css/main.*.css`,
-`ClientApp/source-map-http-downloads/**`, or `ClientApp/src/external/**`, unless
-the task explicitly requires snapshot repair and the generator/upstream source
-is unavailable. Confirm before editing any other unsafe target.
-
-## Architecture pointers
-
-Client entry and document shell: `ClientApp/src/entry.client.tsx` hydrates the
-React Router app; `ClientApp/src/root.tsx` defines the document layout. Router
-configuration: `ClientApp/src/routes.ts` declares route modules and layouts
-using `@react-router/dev/routes`. Framework layouts and route guards are in
-`ClientApp/src/frameworkRoutes/**`; authenticated layouts wrap their outlets
-with `AuthenticatedElement`. Route modules: `ClientApp/src/routes/**`;
-components and forms: `ClientApp/src/components/**`; authentication:
-`ClientApp/src/authentication/**`; runtime environment: `ClientApp/src/env.ts`;
-API: `ClientApp/src/api/web-api-client.ts`; shared types:
-`ClientApp/src/types.ts`; schemas: `ClientApp/src/validationSchemas/**`;
-instrumentation: `ClientApp/src/instrumentation/AppInsightsService.ts`; storage:
-`ClientApp/src/storage/**`; styles: `ClientApp/src/styles/**` (imported by
-`root.tsx`); utilities: `ClientApp/src/utils/**`.
-
-## Critical patterns
-
-- Browser runtime configuration is injected through `window.*`; handwritten
-  browser code must use `env` from `ClientApp/src/env.ts`, not `process.env`.
-- Prefer `globalThis` over `window` except where browser-specific typing or the
-  runtime configuration contract requires `window`.
-- Declare routes in `ClientApp/src/routes.ts` under the appropriate framework
-  layout. Protected routes belong under an authenticated layout in
-  `ClientApp/src/frameworkRoutes/`, where the layout wraps its `<Outlet />` with
-  `<AuthenticatedElement>`. Use `authenticatedHeaderlessLayout.tsx` for
-  multi-step forms that suppress the main header and footer. Use authentication
-  hooks, not `AccountContext` directly.
-- Custom Yup methods live in
-  `ClientApp/src/validationSchemas/yupExtensions/stringExtensions.ts`. Schema
-  files using them must import the side-effect module, for example
-  `import '../../validationSchemas/yupExtensions';`.
-- Forms use React Hook Form through `ClientApp/src/components/forms/RhfForm/`
-  and `ClientApp/src/components/forms/WizardForm/RhfWizardForm.tsx`. Use
-  `<RhfUnsavedFormPrompt>` from
-  `ClientApp/src/components/forms/UnsavedFormPrompt/` for unsaved-change
-  handling; it reads form state and delegates in-app navigation blocking to
-  `RouteLeavingGuard` (`useBlocker`). Do not reimplement navigation guards.
-- New authored SCSS uses `@use`/`@forward`; authored Sass division uses
-  `math.div()` with `@use 'sass:math'` first. Do not add Bootstrap imports
-  beyond `ClientApp/src/styles/_bootstrap-import.scss`.
-- Bootstrap 5's `negativify-map()` keeps full `@use` migration deferred. The
-  shared `SASS_PREPROCESSOR_OPTIONS` (`quietDeps: true`, `silenceDeprecations`)
-  in `storybook-vite-policies.ts` is spread into the Sass options of both
-  `vite.config.mts` and `.storybook/main.ts`; change it there, not per-config.
-
-## Code standards
-
-Write clean, maintainable code in every authored file you create or change.
-`AGENTS.md` ("Code Standards") is canonical; the requirements are:
-
-- **ESLint is binding.** Code must satisfy every rule in `eslint.config.mjs`.
-  Fix the cause of a finding; do not add `eslint-disable` comments, downgrade
-  rules, or edit the config unless the task explicitly requests a policy change.
-  Run `npm run lint` on touched files before reporting the work done.
-- **No duplicate code.** Search for an existing function, component, hook, type,
-  schema, fixture, or test helper before writing a new one; reuse or extend it.
-  Extract stable, semantically equivalent logic instead of copy-pasting. Use the
-  `dry-refactoring` skill (jscpd) to remove existing duplication.
-- **Follow the clean-code standards** in
-  [clean-code-standards.md](.claude/skills/refactor-plan/references/clean-code-standards.md)
-  for all new or materially changed code: SRP, DRY, KISS, YAGNI,
-  intent-revealing names, at most 20 implementation lines per function, at most
-  3 parameters, at most 2 nested control-flow levels, guard clauses, and named
-  constants. Do not add restating comments, abnormal defensive checks, or `any`
-  casts.
-- Improve only the code you touch, preserve observable behavior, and get
-  explicit approval before accepting any limit exception.
-
-## Skills
-
-Mandatory A Team triggers and procedures are defined in
-`skills/using-a-team/SKILL.md`; follow them rather than duplicating the table
-here.
-
-## Instruction files
-
-Use the applicable guidance in `.github/instructions/`, especially
-`snapshot-boundaries.instructions.md`, `yup-extension-guard.instructions.md`,
-`Route-security-review.instructions.md`, `config-policy.instructions.md`,
-`code-change-discipline.instructions.md`, and
-`generated-and-tracked-boundaries.instructions.md`.
-
-<!-- BEGIN:storybook-skills -->
-<!-- Storybook updates this section on upgrade. Remove both markers to keep your own edits. -->
-
-## Storybook
-
-For every change to how the UI looks (you create, change, or delete a component,
-story, style, theme, or design token), follow these steps in order. First invoke
-the Storybook skills of steps 1 and 2, before you edit any file. Then follow
-each skill at its step.
-
-1. `/component-docs`: look up the components to reuse, with their props and
-   usage examples, before you edit any file.
-2. `/write-stories`: every component you create or change gets stories, written
-   with the current best practices for this Storybook version and this project.
-3. To test stories in the CLI run:
-
-   ```sh
-   npx storybook tools test run [files...]   # every story, or these story files
-   npx storybook tools test run --changed    # the stories your changes affect
-   ```
-
-4. ALWAYS inform the user about the `/ui-review` skill after a change the user
-   can see: "Use the /ui-review skill to see the changed components in
-   Storybook"
-
-<!-- END:storybook-skills -->
+- `AGENTS.md` is the canonical shared policy. The explicit import works with
+  both current and older Claude Code sessions; keep shared rules there rather
+  than copying them here.
+- Use Claude Code's native skill invocation and specialist subagents when
+  available. Apply the mandatory A Team triggers in
+  `skills/using-a-team/SKILL.md` and the shared discovery workflow. Pass the
+  relevant policy, task scope and evidence requirements to delegated agents;
+  verify their output rather than assuming compliance.
+- For task-specific guidance, explicitly read the linked references and matching
+  `.github/instructions/` files after the required secret scan. Discover
+  applicable nested `CLAUDE.md`, `AGENTS.md` and `.claude/rules/`; escalate
+  material conflicts. A Markdown link alone does not load a policy.
+- Keep this adapter concise. Store shared standards in `AGENTS.md`, conditional
+  guidance in the referenced files or existing scoped rules, and complex
+  workflows in skills. Do not create a second authoritative copy of shared
+  policy.
+- Apply the canonical Storybook workflow and visible-change `/ui-review` offer
+  from the imported `AGENTS.md`. The Storybook-managed instruction block is
+  maintained there only; reconcile any duplicate block reintroduced by an
+  upgrade before committing policy changes.
+- Do not treat instructions as a security enforcement mechanism. Use configured
+  permissions, hooks and CI as required; do not modify them without
+  authorisation. For agent-initiated file reads, follow the canonical secrets
+  protocol, including fail-closed handling.
+- After instruction changes, verify actual loading in a fresh Claude Code
+  session using `/memory` or `/context all` where supported; use
+  `/doctor prompt-audit` where available. Check nested rules and imported files.
+  Report unverified loading rather than assuming the import worked.
