@@ -117,3 +117,16 @@ export const UnknownSeverityFallsBackToError = meta.story({
     await expect(alert).toHaveAttribute('aria-live', 'assertive');
   },
 });
+
+export const MissingSeverityDefaultsToError = meta.story({
+  args: {
+    message: 'Missing severity defaults to the error alert.',
+  },
+  play: async ({ canvas }) => {
+    const alert = canvas.getByRole('alert');
+    await expect(alert).toHaveAttribute('aria-live', 'assertive');
+    await expect(
+      canvas.getByText('Missing severity defaults to the error alert.'),
+    ).toBeVisible();
+  },
+});

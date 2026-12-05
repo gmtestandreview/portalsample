@@ -116,3 +116,19 @@ export const QuotePdfFailure = meta.story({
     await expect(args.setIsLoading).toHaveBeenLastCalledWith(false);
   },
 });
+
+export const QuoteSizeLookupFailure = meta.story({
+  beforeEach({ msw }) {
+    msw.use(
+      http.get('/api/dashboard/get-quote-offer-pdf', () =>
+        HttpResponse.json({}, { status: 500 }),
+      ),
+    );
+  },
+  play: async ({ canvas, args }) => {
+    await expect(
+      await canvas.findByRole('button', { name: 'Download Quote' }),
+    ).toBeVisible();
+    await expect(args.setFileError).toHaveBeenCalledWith(true);
+  },
+});

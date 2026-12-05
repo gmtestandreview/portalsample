@@ -380,16 +380,10 @@ describe('formatting helpers', () => {
     ]).toStrictEqual(['0 Bytes', '1 kb', '1.5 kb', '2 kb']);
   });
 
-  it('falls back to bytes when the computed unit cannot be read', () => {
+  it('falls back to bytes when the byte count is not finite', () => {
     expect.hasAssertions();
 
-    const at = vi.spyOn(Array.prototype, 'at').mockReturnValueOnce(undefined);
-
-    try {
-      expect(utils.formatBytes(1024)).toBe('1 bytes');
-    } finally {
-      at.mockRestore();
-    }
+    expect(utils.formatBytes(Number.NaN)).toBe('NaN bytes');
   });
 
   it('formats calendar and financial reporting periods', () => {
@@ -439,17 +433,14 @@ describe('formatting helpers', () => {
     await expect(blob.text()).resolves.toBe('default slice');
   });
 
-  it('substitutes 0 when codePointAt returns undefined for a code unit', () => {
+  it('converts byte code units into Blob contents', async () => {
     expect.hasAssertions();
 
-    const spy = vi
-      .spyOn(String.prototype, 'codePointAt')
-      .mockReturnValueOnce(undefined);
     const blob = utils.base64toBlob(btoa('x'), 'text/plain', 512);
-    spy.mockRestore();
 
     expect(blob.type).toBe('text/plain');
     expect(blob.size).toBe(1);
+    await expect(blob.text()).resolves.toBe('x');
   });
 
   it('formats currency amounts and returns null for absent values', () => {

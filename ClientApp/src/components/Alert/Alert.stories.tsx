@@ -110,3 +110,16 @@ export const PreviouslyDismissedContentStaysHidden = meta.story({
     await expect(canvas.getByRole('status')).not.toHaveClass('show');
   },
 });
+
+export const UndefinedLiveSettingUsesPoliteDefault = meta.story({
+  args: {
+    children: 'Polite live announcement default.',
+    ariaLive: undefined,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('status')).toHaveAttribute(
+      'aria-live',
+      'polite',
+    );
+  },
+});

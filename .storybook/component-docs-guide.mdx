@@ -198,11 +198,11 @@ const preview = definePreview({
 
 Storybook's CSF Next documentation says addons listed in `definePreview` provide
 addon annotations and addon-owned types to story metadata. Local package
-inspection for Storybook `10.5.10` confirmed that `@storybook/addon-a11y`
-exports preview decorators, parameters, and globals, and that
-`@storybook/addon-vitest` exports a preview addon entrypoint. The project keeps
-both addons in `main.ts` for manager and preset registration and in
-`preview.tsx` for CSF Next composition.
+inspection for Storybook `11.0.1` confirmed that `@storybook/addon-a11y` exports
+preview decorators, parameters, and globals, and that `@storybook/addon-vitest`
+exports a preview addon entrypoint. The project keeps both addons in `main.ts`
+for manager and preset registration and in `preview.tsx` for CSF Next
+composition.
 
 The project also supplies a custom MSW worker setup in `preview.tsx` so shared
 handlers and the same-origin request policy have one owner. Story-specific
@@ -263,7 +263,11 @@ parameters: {
 },
 ```
 
-The Code Panel and Source Doc Block share `parameters.docs.source`:
+The Code Panel and Source Doc Block share `parameters.docs.source`. The project
+uses `type: 'auto'`: Storybook renders current arg values dynamically when the
+story and framework support it, otherwise it falls back to static story source.
+Use `type: 'dynamic'` only when dynamic output is required and the story renders
+with args. `type: 'code'` always displays static source.
 
 ```ts
 parameters: {

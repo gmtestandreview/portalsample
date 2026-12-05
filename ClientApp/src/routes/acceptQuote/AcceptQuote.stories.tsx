@@ -857,6 +857,36 @@ export const QuoteTermsWithoutPdfDataDoesNotOpenANewTab = meta.story({
   },
 });
 
+export const OpensTermsFromTheDirectLink = meta.story({
+  render: () => <SummaryAndAcceptRoute />,
+  beforeEach({ msw }) {
+    quoteTermsPdfRequest.mockClear();
+    msw.use(
+      summaryAndAcceptPdfHandler,
+      deliveryAndReturnHandler,
+      reportRecipientHandler,
+      paymentDetailsHandler,
+      quotationSummaryHandler,
+      http.get('/api/dashboard/get-quote-offer-pdf', () => {
+        quoteTermsPdfRequest();
+        return HttpResponse.json({});
+      }),
+    );
+  },
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: { initialEntries: ['/accept-quote/123/summary-and-accept'] },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByText(/Before you accept and submit our offer/i);
+    const termsLinks = await canvas.findAllByText('Terms');
+    const termsLink = termsLinks[1];
+    if (!termsLink) throw new Error('The quote terms link was not rendered.');
+    await userEvent.click(termsLink);
+    await waitFor(() => expect(quoteTermsPdfRequest).toHaveBeenCalledTimes(1));
+  },
+});
+
 export const SummaryPreloadFailureKeepsThePageAvailable = meta.story({
   render: () => <SummaryAndAcceptRoute />,
   beforeEach({ msw }) {
@@ -878,5 +908,36 @@ export const SummaryPreloadFailureKeepsThePageAvailable = meta.story({
     await expect(
       await canvas.findByText(/Before you accept and submit our offer/i),
     ).toBeVisible();
+  },
+});
+
+export const OpensTermsFromTheContractLink = meta.story({
+  render: () => <SummaryAndAcceptRoute />,
+  beforeEach({ msw }) {
+    quoteTermsPdfRequest.mockClear();
+    msw.use(
+      summaryAndAcceptPdfHandler,
+      deliveryAndReturnHandler,
+      reportRecipientHandler,
+      paymentDetailsHandler,
+      quotationSummaryHandler,
+      http.get('/api/dashboard/get-quote-offer-pdf', () => {
+        quoteTermsPdfRequest();
+        return HttpResponse.json({});
+      }),
+    );
+  },
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: { initialEntries: ['/accept-quote/123/summary-and-accept'] },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByText(/Before you accept and submit our offer/i);
+    await userEvent.click(
+      canvas.getByRole('button', { name: /Quotation terms and conditions/i }),
+    );
+    const contractLink = await canvas.findByText('terms and conditions');
+    await userEvent.click(contractLink);
+    await waitFor(() => expect(quoteTermsPdfRequest).toHaveBeenCalledTimes(1));
   },
 });

@@ -1,5 +1,5 @@
 import preview from '../../../../../.storybook/preview';
-import { expect, fn, screen, userEvent, within } from 'storybook/test';
+import { expect, fn, mocked, screen, userEvent, within } from 'storybook/test';
 import RhfAutoSuggest from './index';
 import RhfAutoSuggestContainer from './RhfAutoSuggestContainer';
 import { withPortalProviders } from '../../../storybook/storybookHarness';
@@ -164,5 +164,41 @@ export const Loading = meta.story({
     const loadingText = canvas.getByText(/loading options/i);
 
     await expect(loadingText).toBeVisible();
+  },
+});
+
+export const IgnoresFailureFromSupersededSearch = meta.story({
+  args: {
+    name: 'suburb',
+    label: 'Suburb',
+    getOptions: fn(),
+    onSelectedOption: fn(),
+    placeholder: 'Type to search...',
+  },
+  parameters: {
+    portal: { rhf: { defaultValues: { suburb: '' } } },
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    let rejectFirst: ((reason: Error) => void) | undefined;
+    mocked(args.getOptions)
+      .mockImplementationOnce(
+        () =>
+          new Promise((_resolve, reject) => {
+            rejectFirst = reject;
+          }),
+      )
+      .mockResolvedValueOnce([
+        { id: 'current', displayText: 'Current suburb', value: 'current' },
+      ]);
+    const input = canvas.getByRole('combobox', { name: /suburb/i });
+    await userEvent.type(input, 'syd');
+    await expect(args.getOptions).toHaveBeenCalledTimes(1);
+    await userEvent.type(input, 'n');
+    await expect(args.getOptions).toHaveBeenCalledTimes(2);
+    await expect(
+      await screen.findByRole('option', { name: 'Current suburb (1 of 1)' }),
+    ).toBeVisible();
+    rejectFirst?.(new Error('Superseded search failed'));
+    await expect(canvas.queryByText('Results could not be fetched')).toBeNull();
   },
 });

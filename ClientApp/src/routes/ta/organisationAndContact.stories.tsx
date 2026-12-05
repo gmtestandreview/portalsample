@@ -45,3 +45,29 @@ export const EditStep = meta.story({
     await expect(organisationName).toBeInTheDocument();
   },
 });
+
+export const SummaryStep = meta.story({
+  args: { isSummary: true },
+  parameters: {
+    portal: {
+      rhf: {
+        defaultValues: {
+          sourceReferenceId: '',
+          organisationAndContact: {
+            isManufacturer: 'Yes',
+            isPrincipalContact: 'Yes',
+            isPrincipalInvoiceContact: 'Yes',
+            name: 'Example Instruments',
+          },
+        },
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Organisation type')).toBeVisible();
+    await expect(
+      canvas.getByRole('heading', { name: 'Contact' }),
+    ).toBeVisible();
+    await expect(canvas.queryByText('Contact information')).toBeNull();
+  },
+});

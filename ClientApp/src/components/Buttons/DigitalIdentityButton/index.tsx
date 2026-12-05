@@ -4,11 +4,15 @@ import DICoatOfArms from '../../../assets/DI_CoatOfArms.svg';
 import { getButtonClassName } from '../buttonClassName';
 
 export interface DigitalIdentityButtonProps {
+  /** Route destination opened by the link. */
   to: ComponentProps<typeof Link>['to'];
+  /** Visible action label displayed beside the government coat of arms. */
   children: ReactNode;
+  /** Additional CSS classes applied to the link. */
   className?: string;
 }
 
+/** Links to a portal route using the digital identity button treatment. */
 const DigitalIdentityButton = ({
   to,
   children,

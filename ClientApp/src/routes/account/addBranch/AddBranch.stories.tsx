@@ -238,6 +238,55 @@ export const UpdatesDefaultOrganisationContextAfterSave = meta.story({
   },
 });
 
+export const MissingBranchNameUpdatesContextWithEmptyName = meta.story({
+  beforeEach({ msw }) {
+    resetObservations();
+    setOrganisationAndBranch.mockClear();
+    setDefaultOrganisationId.mockClear();
+    msw.use(
+      http.get('/api/forms/accounts/branch', () =>
+        HttpResponse.json({
+          id: 7,
+          stepValues: {
+            ...branchStepValues,
+            branchOrLocationName: undefined,
+            isDefaultOrganisation: true,
+          },
+        }),
+      ),
+      ...branchHandlers().slice(1),
+    );
+  },
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: {
+      accountDispatch: {
+        setOrganisationAndBranch,
+        setDefaultOrganisationId,
+      },
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByDisplayValue('Calibration Services Pty Ltd');
+    await userEvent.click(
+      canvas.getByRole('button', { name: SAVE_BUTTON_NAME }),
+    );
+    await userEvent.click(
+      within(
+        await within(document.body).findByRole('dialog', {
+          name: CONFIRMATION_TITLE,
+        }),
+      ).getByRole('button', { name: 'Yes, submit' }),
+    );
+    await waitFor(() => expect(setOrganisationAndBranch).toHaveBeenCalled());
+    await expect(setOrganisationAndBranch).toHaveBeenCalledWith(
+      'Calibration Services Pty Ltd',
+      'Calibration Services',
+      '',
+    );
+  },
+});
+
 export const DuplicateBranchSaveRequestsBranchSelection = meta.story({
   beforeEach({ msw }) {
     resetObservations();

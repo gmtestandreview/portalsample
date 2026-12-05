@@ -301,3 +301,53 @@ export const DefaultOrganisationUpdatesAccountContext = meta.story({
     );
   },
 });
+
+export const MissingOptionalNamesUseEmptyContextValues = meta.story({
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: {
+      accountDetails: { defaultOrganisationId: ORGANISATION_ID },
+      accountDispatch: { setCompleted, setOrganisationAndBranch },
+    },
+  },
+  beforeEach({ msw }) {
+    setCompleted.mockClear();
+    setOrganisationAndBranch.mockClear();
+    msw.use(
+      http.get('/api/forms/accounts/:organisationId', () =>
+        HttpResponse.json({
+          id: ORGANISATION_ID,
+          stepValues: {
+            ...accountStepValues,
+            businessOrTradingName: undefined,
+            branchOrLocationName: undefined,
+            isDefaultOrganisation: true,
+          },
+        }),
+      ),
+      ...accountHandlers().slice(1),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByDisplayValue('Calibration Services Pty Ltd');
+    await userEvent.click(
+      canvas.getByRole('button', { name: SAVE_BUTTON_NAME }),
+    );
+    await userEvent.click(
+      within(
+        await within(document.body).findByRole('dialog', {
+          name: CONFIRMATION_TITLE,
+        }),
+      ).getByRole('button', { name: 'Yes, submit' }),
+    );
+    await expect(
+      await canvas.findByRole('heading', { name: 'Home destination' }),
+    ).toBeVisible();
+    await expect(setCompleted).toHaveBeenCalledOnce();
+    await expect(setOrganisationAndBranch).toHaveBeenCalledWith(
+      accountStepValues.name,
+      '',
+      '',
+    );
+  },
+});

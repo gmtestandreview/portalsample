@@ -24,9 +24,11 @@ const assertDashboardNotifications = async () => {
     DashBoardNotifications.getServerErrorNotification,
   ];
 
-  for (const getNotification of notificationMethods) {
-    await expect(getNotification().severity).toBe('Error');
-  }
+  await Promise.all(
+    notificationMethods.map((getNotification) =>
+      expect(getNotification().severity).toBe('Error'),
+    ),
+  );
   await expect(
     DashBoardNotifications.getThirdPartyAccessNotification('Example').message,
   ).toContain('Example');
@@ -69,11 +71,14 @@ const assertDashboardNotifications = async () => {
     ],
   ] as const;
 
-  for (const [statusCode, message] of cases) {
-    await expect(
-      DashBoardNotifications.getDashboardErrorNotification(statusCode).message,
-    ).toBe(message);
-  }
+  await Promise.all(
+    cases.map(([statusCode, message]) =>
+      expect(
+        DashBoardNotifications.getDashboardErrorNotification(statusCode)
+          .message,
+      ).toBe(message),
+    ),
+  );
 };
 
 const assertUnexpectedErrorRoutes = async () => {
@@ -89,9 +94,11 @@ const assertUnexpectedErrorRoutes = async () => {
     [HttpStatusCode.NotFound, '/server-error'],
   ] as const;
 
-  for (const [status, route] of cases) {
-    await expect(getUnexpectedErrorRoute(status)).toBe(route);
-  }
+  await Promise.all(
+    cases.map(([status, route]) =>
+      expect(getUnexpectedErrorRoute(status)).toBe(route),
+    ),
+  );
 };
 
 const assertFailedFileErrors = async () => {

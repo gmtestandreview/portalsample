@@ -114,3 +114,17 @@ export const MissingTargetOrganisationDoesNotLoad = meta.story({
     await expect(state.lookups).toHaveLength(0);
   },
 });
+
+export const WaitsForAuthenticatedAccount = meta.story({
+  parameters: {
+    portal: {
+      msalContext: { accounts: [] },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('heading', { name: 'Report' }),
+    ).toBeVisible();
+    await expect(state.lookups).toHaveLength(0);
+  },
+});

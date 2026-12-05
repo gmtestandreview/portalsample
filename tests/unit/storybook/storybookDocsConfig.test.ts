@@ -508,14 +508,26 @@ describe('storybook documentation architecture', () => {
     expect(invalidStoryTags).toStrictEqual([]);
   });
 
-  it('enables Code Panel and shares static source configuration', () => {
+  it('enables Code Panel and shares automatic arg-aware source configuration', () => {
     expect.hasAssertions();
 
-    expect(preview).toMatch(/codePanel:\s*true/);
-    expect(preview).toMatch(/excludeDecorators:\s*true/);
-    expect(preview).toMatch(/type:\s*['"]code['"]/);
-    expect(preview).not.toMatch(/sourceState:\s*['"]shown['"]/);
-    expect(preview).not.toContain('hideNoControlsWarning');
+    expect({
+      enablesCodePanel: /codePanel:\s*true/.test(preview),
+      excludesDecorators: /excludeDecorators:\s*true/.test(preview),
+      usesAutomaticSource: /type:\s*['"]auto['"]/.test(preview),
+      usesNoStaticSource: !/type:\s*['"]code['"]/.test(preview),
+      showsNoSourcePanelByDefault: !/sourceState:\s*['"]shown['"]/.test(
+        preview,
+      ),
+      hasNoLegacyControlsWarning: !preview.includes('hideNoControlsWarning'),
+    }).toStrictEqual({
+      enablesCodePanel: true,
+      excludesDecorators: true,
+      usesAutomaticSource: true,
+      usesNoStaticSource: true,
+      showsNoSourcePanelByDefault: true,
+      hasNoLegacyControlsWarning: true,
+    });
   });
 
   it('uses the current MSW preview addon without legacy parameters', () => {

@@ -161,7 +161,7 @@ const preview = definePreview({
       },
       source: {
         excludeDecorators: true,
-        type: 'code',
+        type: 'auto',
       },
       page: () => (
         <>

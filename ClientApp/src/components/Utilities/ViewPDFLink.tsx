@@ -13,13 +13,19 @@ import { tokenRequest } from '../../authentication/authConfig';
 import AppLogger from '../../instrumentation/AppLogger';
 
 export interface ViewPdfQuoteTermsProps {
+  /** Text displayed before the Terms link. */
   prefixText: string;
+  /** Text displayed after the Terms link. */
   suffixText: string;
+  /** Quote data used to select and open the terms PDF. */
   quotationData: RequestForQuoteDetails | undefined;
+  /** Updates the surrounding form's file-error state. */
   setFileError: (value: boolean) => void;
+  /** Updates the surrounding form's loading state. */
   setIsLoading: (value: boolean) => void;
 }
 
+/** Opens the authenticated PDF page containing the quotation terms. */
 const ViewPdfQuoteTerms = (props: ViewPdfQuoteTermsProps) => {
   const { prefixText, suffixText, quotationData, setFileError, setIsLoading } =
     props;

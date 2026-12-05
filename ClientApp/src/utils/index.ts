@@ -282,7 +282,7 @@ export const base64toBlob = (
     const slice = byteCharacters.slice(offset, offset + sliceSize);
     const byteNumbers: number[] = [];
     for (let i = 0; i < slice.length; i += 1) {
-      byteNumbers.push(slice.codePointAt(i) ?? 0);
+      byteNumbers.push(slice.charCodeAt(i));
     }
     const byteArray = new Uint8Array(byteNumbers);
     byteArrays.push(byteArray);

@@ -113,10 +113,13 @@ export const LoadsAndSavesAuthenticatedQuoteSteps = meta.story({
 
 export const RejectsQuoteChangesWithoutAnAccount = meta.story({
   play: async () => {
-    for (const step of Object.values(getQuoteSteps([]))) {
-      await expect(step.loadStepValues()).rejects.toThrow(LOAD_ERROR);
-      await expect(step.onSaveAndExit?.({}, true)).rejects.toThrow(SAVE_ERROR);
-    }
+    const steps = Object.values(getQuoteSteps([]));
+    await Promise.all(
+      steps.flatMap((step) => [
+        expect(step.loadStepValues()).rejects.toThrow(LOAD_ERROR),
+        expect(step.onSaveAndExit?.({}, true)).rejects.toThrow(SAVE_ERROR),
+      ]),
+    );
   },
 });
 
@@ -130,18 +133,16 @@ export const SurfacesQuoteStepServerFailures = meta.story({
   },
   play: async () => {
     const { recipient, delivery, payment } = getQuoteSteps();
-    await expect(payment.loadStepValues()).rejects.toThrow(LOAD_ERROR);
-    await expect(recipient.loadStepValues()).rejects.toMatchObject({
-      status: 503,
-    });
-    await expect(delivery.loadStepValues()).rejects.toMatchObject({
-      status: 503,
-    });
-    for (const step of [recipient, delivery, payment]) {
-      await expect(step.onSaveAndNext?.({}, true)).rejects.toMatchObject({
-        status: 503,
-      });
-    }
+    await Promise.all([
+      expect(payment.loadStepValues()).rejects.toThrow(LOAD_ERROR),
+      expect(recipient.loadStepValues()).rejects.toMatchObject({ status: 503 }),
+      expect(delivery.loadStepValues()).rejects.toMatchObject({ status: 503 }),
+      ...[recipient, delivery, payment].map((step) =>
+        expect(step.onSaveAndNext?.({}, true)).rejects.toMatchObject({
+          status: 503,
+        }),
+      ),
+    ]);
   },
 });
 

@@ -403,3 +403,18 @@ export const BranchChangeDefaultsToDraftsWithoutSavedTab = meta.story({
     await waitFor(() => expect(branchProfileSave).toHaveBeenCalled());
   },
 });
+
+export const ShowsDashboardWithoutTargetOrganisation = meta.story({
+  parameters: {
+    portal: {
+      accountDetails: { targetOrganisation: undefined },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('heading', {
+        name: 'Manage Pattern/type approval',
+      }),
+    ).toBeVisible();
+  },
+});

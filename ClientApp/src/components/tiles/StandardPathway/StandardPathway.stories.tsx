@@ -1,4 +1,5 @@
 import preview from '../../../../../.storybook/preview';
+import { expect } from 'storybook/test';
 import StandardPathway from './index';
 import { withPortalProviders } from '../../../storybook/storybookHarness';
 
@@ -31,5 +32,26 @@ export const ExternalNavigation = meta.story({
     linkDescription: 'Open feedback survey',
     linkHref: 'https://industry.au1.qualtrics.com/jfe/form/SV_9X41DIbsi8FvCQu',
     target: '_blank',
+  },
+});
+
+export const ExternalLinkWithoutNewTabOrBodyText = meta.story({
+  args: {
+    type: 'external',
+    title: 'Account safety guidance',
+    linkDescription: 'Read account safety guidance',
+    linkHref: 'https://example.gov.au/account-safety',
+    target: '_self',
+  },
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole('link', {
+      name: /account safety guidance/i,
+    });
+    await expect(link).toHaveAttribute(
+      'href',
+      'https://example.gov.au/account-safety',
+    );
+    await expect(link).not.toHaveAttribute('rel');
+    await expect(link).not.toHaveTextContent('Opens in a new tab');
   },
 });

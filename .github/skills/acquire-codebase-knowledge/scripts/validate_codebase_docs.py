@@ -17,10 +17,10 @@ Exit codes:
 import argparse
 import json
 import re
-import sys
 from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from re import Pattern
 
 REQUIRED_DOCS: Sequence[str] = (
     'STACK.md',
@@ -114,7 +114,7 @@ PLACEHOLDER_RE = re.compile(
 
 # Credential-like values. These are intentionally conservative and should not
 # match plain env var names.
-SECRET_PATTERNS: Sequence[tuple[str, re.Pattern]] = (
+SECRET_PATTERNS: Sequence[tuple[str, Pattern[str]]] = (
     (
         'private key material',
         re.compile(r'-----BEGIN (?:RSA |DSA |EC |OPENSSH |PGP )?PRIVATE KEY-----'),
@@ -137,7 +137,7 @@ SECRET_PATTERNS: Sequence[tuple[str, re.Pattern]] = (
     ),
     (
         'bearer token',
-        re.compile(r'(?i)\bbearer\s+(?!\[REDACTED\])[-A-Za-z0-9._~+/=]{20,}\b'),
+        re.compile(r'\b[bB][eE][aA][rR][eE][rR]\s+(?!\[REDACTED\])[A-Za-z0-9._~+/=\-]{20,}\b'),
     ),
     (
         'credential-bearing URL',
@@ -216,7 +216,11 @@ def has_evidence_content(text: str) -> bool:
 
 
 def is_evidence_heading(line: str) -> bool:
-    return bool(re.match(r'^#{2,6}\s+.*Evidence\b', line.strip(), re.IGNORECASE))
+    heading = line.strip()
+    if not 2 <= len(heading) - len(heading.lstrip('#')) <= 6:
+        return False
+    title = heading.lstrip('#').strip()
+    return bool(re.search(r'\bEvidence\b', title, re.IGNORECASE))
 
 
 def section_has_evidence(lines: Iterable[str]) -> bool:
@@ -224,12 +228,12 @@ def section_has_evidence(lines: Iterable[str]) -> bool:
         stripped = line.strip()
         if re.match(r'^#{1,6}\s+', stripped):
             return False
-        if stripped.startswith('-') and ('path/to/' not in stripped and '[' not in stripped or '[TODO]' in stripped):
+        if stripped.startswith('-') and (('path/to/' not in stripped and '[' not in stripped) or '[TODO]' in stripped):
             return True
     return False
 
 
-def validate_docs_dir(project_root: Path, docs_dir: Path) -> list[Finding]:
+def validate_docs_dir(docs_dir: Path) -> list[Finding]:
     findings: list[Finding] = []
     if not docs_dir.exists():
         add(findings, 'error', str(docs_dir), 'docs directory does not exist')
@@ -320,7 +324,7 @@ def main() -> int:
     docs_dir_arg = Path(args.docs_dir)
     docs_dir = docs_dir_arg if docs_dir_arg.is_absolute() else project_root / docs_dir_arg
 
-    findings = validate_docs_dir(project_root, docs_dir)
+    findings = validate_docs_dir(docs_dir)
     error_count = sum(1 for finding in findings if finding.severity == 'error')
 
     result = {

@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { http, HttpResponse } from 'msw/http';
 import { InteractionStatus } from '@azure/msal-browser';
 import Dashboard from './index';
+import BranchSelectorModal from '../../components/modals/BranchSelectorModal';
 import { DashboardTab } from '../../components/SearchFilter/types';
 import type { UserProfile } from '../../components/SearchFilter/types';
 import { withPortalProviders } from '../../storybook/storybookHarness';
@@ -522,5 +523,71 @@ export const ShowsInstrumentLoadingState = meta.story({
   play: async ({ canvas }) => {
     const loadingMessages = await canvas.findAllByText('Loading data...');
     await expect(loadingMessages.length).toBeGreaterThan(0);
+  },
+});
+
+export const HoldsInstrumentContentWhileBranchModalIsOpen = meta.story({
+  render: () => (
+    <>
+      <Dashboard />
+      <BranchSelectorModal />
+    </>
+  ),
+  parameters: {
+    portal: {
+      accountDetails: {
+        userProfile: {
+          testingCalibrationDashboard: {
+            filterYearType: '',
+            filterStatusType: '',
+            filterSortOrder: 'descending',
+            filtersChanged: false,
+            filterCurrentPage: 1,
+            filterActiveTab: DashboardTab.Instruments,
+            filterSearchText: '',
+          },
+        },
+      },
+      modalState: {
+        showBranchSelector: true,
+        branchSelectionModalMode: BranchSelectionModalMode.SelectAndEditOrg,
+      },
+    },
+  },
+  beforeEach: ({ msw }) => {
+    msw.use(
+      http.get('/api/organisations/byabn', () =>
+        HttpResponse.json([
+          {
+            organisationId: 1,
+            name: 'Storybook Organisation',
+            businessOrTradingName: 'Precision Testing',
+            branchOrLocationName: 'Sydney Laboratory',
+            abn: '00000000000',
+            crmGuid: 'org-crm-guid-001',
+          },
+        ]),
+      ),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('tablist', {
+        name: 'Select your dashboard view',
+      }),
+    ).toBeVisible();
+    const instrumentPanel = canvas.getByRole('tabpanel', {
+      name: 'Instrument/artefacts',
+    });
+    await expect(
+      await within(instrumentPanel).findByRole('heading', {
+        name: /draft request for quote/i,
+      }),
+    ).toBeVisible();
+    await expect(
+      await within(document.body).findByRole('dialog', {
+        name: /manage your branch or location/i,
+      }),
+    ).toBeVisible();
   },
 });

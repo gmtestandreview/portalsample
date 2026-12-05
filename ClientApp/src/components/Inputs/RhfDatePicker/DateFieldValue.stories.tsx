@@ -21,6 +21,7 @@ const DateFieldValueCoverage = () => <output>Date field values</output>;
 const meta = {
   component: DateFieldValueCoverage,
   title: 'Components/Inputs/DateFieldValue',
+  tags: ['!autodocs'],
 } satisfies Meta<typeof DateFieldValueCoverage>;
 
 export default meta;
@@ -107,7 +108,7 @@ const createDateGroup = (
     const segment = document.createElement('span');
     segment.setAttribute('role', 'spinbutton');
     segment.textContent = value;
-    if (placeholder) segment.setAttribute('data-placeholder', 'true');
+    if (placeholder) segment.dataset['placeholder'] = 'true';
     group.append(segment);
   });
 

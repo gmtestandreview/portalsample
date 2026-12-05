@@ -37,6 +37,8 @@ const pagedListArtefactData: PagedListOfInstrumentArtefactDto = {
   ],
 };
 
+const requestedPage = fn<(page: number) => void>();
+
 const meta = preview.meta({
   title: 'Routes/MeasurementReport/ReportList',
   component: ReportList,
@@ -97,5 +99,36 @@ export const WithdrawnHidesView = meta.story({
     await expect(
       canvas.queryByRole('link', { name: 'View report' }),
     ).toBeNull();
+  },
+});
+
+export const HandlesMissingReportFieldsAndPagination = meta.story({
+  args: {
+    pagedListArtefactData: {
+      currentPage: 1,
+      totalPages: 2,
+      pageSize: 10,
+      totalCount: 1,
+      items: [
+        {
+          tmasTcReportName: 'RPT-1003',
+          tmasMeasurementReportCertificateRequired: 'Test report',
+          tmasMeasurementCategoryName: 'Mass',
+        },
+      ],
+    },
+    setCurrentPage: requestedPage,
+  },
+  beforeEach: () => requestedPage.mockClear(),
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText('RPT-1003')).toBeVisible();
+    await expect(canvas.getByText('N/A')).toBeVisible();
+    await expect(
+      canvas.getByRole('link', {
+        name: 'Request recalibration for this instrument/artefact',
+      }),
+    ).toHaveAttribute('href', '/request-for-quote-copy/');
+    await userEvent.click(canvas.getByRole('button', { name: 'Page 2' }));
+    await expect(requestedPage.mock.calls).toEqual([[2]]);
   },
 });

@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw/http';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { expect, waitFor } from 'storybook/test';
 import preview from '../../../../../.storybook/preview';
 import CreateAcceptQuote from '.';
@@ -28,6 +28,25 @@ const state: {
 const ReportRecipientDestination = () => {
   const { id } = useParams();
   return <h1>{`Report recipient for acceptance ${id ?? ''}`}</h1>;
+};
+
+const CurrentQuoteReference = () => {
+  const { id } = useParams();
+  return <h2>{`Current quote ${id ?? ''}`}</h2>;
+};
+
+const SwitchQuoteReference = () => {
+  const navigate = useNavigate();
+  return (
+    <button
+      type='button'
+      onClick={() => {
+        void navigate('/accept-quote-create/Q-2024-000789');
+      }}
+    >
+      Switch quote reference
+    </button>
+  );
 };
 
 const lookupHandler = (response: () => Response) =>
@@ -132,5 +151,49 @@ export const QuoteLookupFailureCreatesNothing = meta.story({
     await expect(
       canvas.queryByRole('heading', { name: /Report recipient/u }),
     ).not.toBeInTheDocument();
+  },
+});
+
+export const DoesNotRepeatSubmissionAfterRouteCleanup = meta.story({
+  render: () => (
+    <>
+      <CreateAcceptQuote />
+      <CurrentQuoteReference />
+      <SwitchQuoteReference />
+    </>
+  ),
+  beforeEach({ msw }) {
+    const gate = new Promise<void>((resolve) => {
+      state.release = resolve;
+    });
+    msw.use(
+      lookupHandler(() =>
+        HttpResponse.json({ crmQuoteRequestId: CRM_QUOTE_REQUEST_ID }),
+      ),
+      http.post('/api/application', async ({ request }) => {
+        state.requests.creates.push(await request.json());
+        await gate;
+        return HttpResponse.json({ referenceId: ACCEPT_REFERENCE });
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await waitFor(() => expect(state.requests.creates).toHaveLength(1));
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Switch quote reference' }),
+    );
+    await expect(
+      await canvas.findByRole('heading', {
+        name: 'Current quote Q-2024-000789',
+      }),
+    ).toBeVisible();
+    await expect(state.requests.lookups).toHaveLength(1);
+    state.release();
+    await expect(
+      await canvas.findByRole('heading', {
+        name: `Report recipient for acceptance ${ACCEPT_REFERENCE}`,
+      }),
+    ).toBeVisible();
+    await expect(state.requests.creates).toHaveLength(1);
   },
 });

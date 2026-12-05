@@ -182,13 +182,6 @@ if (reusableComponents.length === 0) {
   );
 }
 
-/**
- * Components whose missing prop metadata is accepted, with the reason. Anything
- * not listed here must produce docgen output: a component that silently loses its
- * props documents nothing, and Autodocs gives no build error when that happens.
- */
-const acceptedDocgenExceptions = new Map();
-
 /** Route galleries are documented and tested as pages, not reusable component APIs. */
 const routePageStoryPrefix = './ClientApp/src/routes/';
 const routePageComponents = components.filter((component) =>
@@ -213,24 +206,8 @@ if (staleAcceptedRoutePageDocgenExceptions.length > 0) {
   );
 }
 
-const reusableDocgenFailureIds = new Set(
-  reusableComponents
-    .filter((component) => component.error)
-    .map((component) => component.id),
-);
-const staleAcceptedDocgenExceptions = [
-  ...acceptedDocgenExceptions.keys(),
-].filter((componentId) => !reusableDocgenFailureIds.has(componentId));
-
-if (staleAcceptedDocgenExceptions.length > 0) {
-  throw new Error(
-    `Stale accepted docgen exceptions (remove or re-audit):\n  ${staleAcceptedDocgenExceptions.join('\n  ')}`,
-  );
-}
-
 const docgenFailures = reusableComponents
   .filter((component) => component.error)
-  .filter((component) => !acceptedDocgenExceptions.has(component.id))
   .map(
     (component) =>
       `${component.name} (${component.id}): ${component.error.name}`,
@@ -239,6 +216,43 @@ const docgenFailures = reusableComponents
 if (docgenFailures.length > 0) {
   throw new Error(
     `Components without generated prop metadata:\n  ${docgenFailures.join('\n  ')}`,
+  );
+}
+
+const statusPill = reusableComponents.find(
+  (component) => component.id === 'components-pill',
+);
+const statusPillProps = statusPill?.reactComponentMeta?.props ?? {};
+const expectedStatusPillProps = {
+  status: {
+    required: true,
+    type: 'string',
+    description:
+      'Workflow status whose label and semantic colour are displayed.',
+  },
+  className: {
+    required: false,
+    type: 'string',
+    description: 'Optional CSS classes applied to the rendered badge.',
+  },
+};
+const statusPillMetadataFailures = Object.entries(expectedStatusPillProps)
+  .filter(([name, expected]) => {
+    const actual =
+      name === 'status' ? statusPillProps.status : statusPillProps.className;
+
+    return (
+      actual?.required !== expected.required ||
+      actual?.type?.name !== expected.type ||
+      !actual?.description?.startsWith(expected.description) ||
+      actual?.defaultValue !== null
+    );
+  })
+  .map(([name]) => name);
+
+if (statusPillMetadataFailures.length > 0) {
+  throw new Error(
+    `StatusPill Autodocs metadata does not match its public props: ${statusPillMetadataFailures.join(', ')}`,
   );
 }
 

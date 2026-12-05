@@ -206,3 +206,65 @@ export const SavesCompletedSummaryAndAccept = meta.story({
     });
   },
 });
+
+export const SavesCompletedSummaryWithoutQuoteNumber = meta.story({
+  beforeEach: ({ msw }) => {
+    saveState.body = undefined;
+    msw.use(
+      http.put(
+        '/api/accept-quote/quote-123/summary-and-accept',
+        async ({ request }) => {
+          saveState.body = await request.json();
+          return new HttpResponse(null, { status: 204 });
+        },
+      ),
+    );
+  },
+  play: async () => {
+    const props = summaryAndAcceptProps(
+      'quote-123',
+      [account],
+      instance,
+      accountDetails,
+      [],
+      'Accept quote',
+    );
+    const values: SummaryAndAcceptStep = { acceptQuotePreInfo: {} };
+    await props.onSaveAndNext(values, false);
+    await expect(saveState.body).toEqual({
+      applicationId: 'quote-123',
+      formStep: values,
+      isCompletingStep: true,
+    });
+    await expect(
+      globalThis.sessionStorage.getItem('accepted-quote-id'),
+    ).toBeNull();
+  },
+});
+
+export const LoadsSummaryValues = meta.story({
+  beforeEach: ({ msw }) => {
+    msw.use(
+      http.get('/api/accept-quote/quote-123/summary-and-accept', () =>
+        HttpResponse.json({
+          acceptQuotePreInfo: { quoteRequestIdNum: '123' },
+        }),
+      ),
+    );
+  },
+  play: async () => {
+    const props = summaryAndAcceptProps(
+      'quote-123',
+      [account],
+      instance,
+      accountDetails,
+      [],
+      'Accept quote',
+    );
+    await expect(props.loadStepValues()).resolves.toEqual({
+      stepValues: {
+        acceptQuotePreInfo: { quoteRequestIdNum: '123' },
+      },
+    });
+  },
+});

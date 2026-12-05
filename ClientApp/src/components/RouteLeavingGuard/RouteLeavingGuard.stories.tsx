@@ -1,5 +1,5 @@
 import preview from '../../../../.storybook/preview';
-import { expect, userEvent, screen, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, screen, waitFor, within } from 'storybook/test';
 import { Routes, Route, Link } from 'react-router';
 import RouteLeavingGuard from './index';
 
@@ -9,12 +9,14 @@ const GuardHarness = ({
   body,
   cancelBtn,
   confirmBtn,
+  onProceed,
 }: {
   when?: boolean;
   title?: string;
   body?: string;
   cancelBtn?: string;
   confirmBtn?: string;
+  onProceed?: () => void;
 }) => (
   // No MemoryRouter here — the global Storybook decorator in preview.tsx provides
   // a RouterProvider via createMemoryRouter. Routes/Route consume that context.
@@ -29,6 +31,7 @@ const GuardHarness = ({
             body={body}
             cancelBtn={cancelBtn}
             confirmBtn={confirmBtn}
+            onProceed={onProceed}
           />
           <p>
             You are on the form page. Changes are{' '}
@@ -164,8 +167,9 @@ export const CustomCopy = meta.story({
 
 export const ProceedAfterConfirm = meta.story({
   name: 'Confirm navigation — modal clears and user proceeds',
-  render: () => <GuardHarness when={true} />,
-  play: async ({ canvas }) => {
+  args: { when: true, onProceed: fn() },
+  render: (args) => <GuardHarness {...args} />,
+  play: async ({ args, canvas }) => {
     const link = canvas.getByRole('link', { name: /leave this page/i });
     await userEvent.click(link);
     const dialog = await screen.findByRole('dialog', {
@@ -175,6 +179,7 @@ export const ProceedAfterConfirm = meta.story({
       name: /discard changes/i,
     });
     await userEvent.click(leaveButton);
+    await expect(args.onProceed).toHaveBeenCalledTimes(1);
 
     // After navigation the /other route replaces /form content in canvas
     await expect(

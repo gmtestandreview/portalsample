@@ -1224,3 +1224,128 @@ export const SummarySubmitFailureKeepsTheSummaryOpen = meta.story({
     await expect(state.observed.submitBodies).toHaveLength(0);
   },
 });
+
+export const OrganisationSaveFailureRoutesToNotFound = meta.story({
+  beforeEach({ msw }) {
+    msw.use(statuses(...orgSteps));
+    msw.use(...wizardHandlers());
+    msw.use(
+      http.put(
+        '/api/request-for-pattern-approval/:id/organisation-and-contact',
+        () => new HttpResponse(null, { status: 500 }),
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await waitForOrganisationLoaded(canvas);
+    await userEvent.click(
+      await canvas.findByRole('button', {
+        name: 'Save and exit',
+        hidden: true,
+      }),
+    );
+
+    await expect(
+      await canvas.findByRole('heading', { name: 'Not found destination' }),
+    ).toBeVisible();
+  },
+});
+
+export const ApplicationLoadFailureRoutesToServerError = meta.story({
+  parameters: { portal: { initialEntries: [`${BASE}/application-details`] } },
+  beforeEach({ msw }) {
+    msw.use(statuses(...appSteps));
+    msw.use(...wizardHandlers());
+    msw.use(
+      http.get(
+        '/api/request-for-pattern-approval/:id/application-and-instrument',
+        () => new HttpResponse(null, { status: 500 }),
+      ),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('heading', { name: 'Server error destination' }),
+    ).toBeVisible();
+  },
+});
+
+export const ApplicationSaveFailureRoutesToServerError = meta.story({
+  parameters: { portal: { initialEntries: [`${BASE}/application-details`] } },
+  beforeEach({ msw }) {
+    msw.use(statuses(...appSteps));
+    msw.use(...wizardHandlers());
+    msw.use(
+      http.put(
+        '/api/request-for-pattern-approval/:id/application-and-instrument',
+        () => new HttpResponse(null, { status: 500 }),
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(
+      await canvas.findByRole('heading', { name: 'Instrument details' }),
+    ).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByLabelText('Summary of application')).toHaveValue(
+        'A new scale',
+      ),
+    );
+    await userEvent.click(
+      await canvas.findByRole('button', {
+        name: 'Save and exit',
+        hidden: true,
+      }),
+    );
+
+    await expect(
+      await canvas.findByRole('heading', { name: 'Server error destination' }),
+    ).toBeVisible();
+  },
+});
+
+export const SupportingDocumentsLoadFailureRoutesToNotFound = meta.story({
+  parameters: { portal: { initialEntries: [`${BASE}/supporting-documents`] } },
+  beforeEach({ msw }) {
+    msw.use(statuses(...docSteps));
+    msw.use(...wizardHandlers());
+    msw.use(
+      http.get(
+        '/api/request-for-pattern-approval/:id/supporting-documents',
+        () => new HttpResponse(null, { status: 500 }),
+      ),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('heading', { name: 'Not found destination' }),
+    ).toBeVisible();
+  },
+});
+
+export const SupportingDocumentsSaveFailureRoutesToNotFound = meta.story({
+  parameters: { portal: { initialEntries: [`${BASE}/supporting-documents`] } },
+  beforeEach({ msw }) {
+    msw.use(statuses(...docSteps));
+    msw.use(...wizardHandlers());
+    msw.use(
+      http.put(
+        '/api/request-for-pattern-approval/:id/supporting-documents',
+        () => new HttpResponse(null, { status: 500 }),
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByRole('heading', { name: 'Supporting documents' });
+    await userEvent.click(
+      await canvas.findByRole('button', {
+        name: 'Save and exit',
+        hidden: true,
+      }),
+    );
+
+    await expect(
+      await canvas.findByRole('heading', { name: 'Not found destination' }),
+    ).toBeVisible();
+  },
+});

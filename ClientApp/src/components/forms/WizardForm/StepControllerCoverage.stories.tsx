@@ -154,6 +154,7 @@ const ControllerProbe = ({ options }: ProbeProps) => {
 
 const meta = preview.meta({
   title: 'Forms/Wizard step controller coverage',
+  tags: ['!autodocs'],
   component: ControllerProbe,
   decorators: [withPortalProviders],
 });

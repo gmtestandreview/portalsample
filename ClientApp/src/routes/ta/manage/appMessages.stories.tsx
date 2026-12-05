@@ -226,3 +226,27 @@ export const FailedSendKeepsTheDraft = meta.story({
     );
   },
 });
+
+export const UnauthenticatedDraftDoesNotSubmit = meta.story({
+  parameters: {
+    portal: { authenticated: false },
+  },
+  beforeEach() {
+    loadMessages.mockClear();
+    postMessage.mockClear();
+  },
+  play: async ({ canvas, userEvent }) => {
+    const editor = canvas.getByRole('textbox', { name: 'Message NMI' });
+    editor.focus();
+    await userEvent.pointer({ target: editor, offset: 0, keys: '[MouseLeft]' });
+    await userEvent.keyboard('Draft without an account');
+    await waitFor(() =>
+      expect(editor).toHaveTextContent('Draft without an account'),
+    );
+
+    await userEvent.click(canvas.getByRole('button', { name: /send/i }));
+
+    await expect(editor).toHaveTextContent('Draft without an account');
+    await expect(postMessage).not.toHaveBeenCalled();
+  },
+});

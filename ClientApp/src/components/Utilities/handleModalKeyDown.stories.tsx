@@ -63,6 +63,7 @@ const ModalFixture = ({
 const meta = {
   component: ModalFixture,
   title: 'Components/Utilities/handleModalKeyDown',
+  tags: ['!autodocs'],
   args: {
     empty: false,
     preventFirstTab: false,

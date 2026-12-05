@@ -55,6 +55,7 @@ const PathHarness = ({ scenario }: { scenario: PathScenario }) => {
 
 const meta = preview.meta({
   title: 'Components/Forms/Form path helpers',
+  tags: ['!autodocs'],
   component: PathHarness,
   args: { scenario: { operation: 'get', path: 'value', source: { value: 1 } } },
 });

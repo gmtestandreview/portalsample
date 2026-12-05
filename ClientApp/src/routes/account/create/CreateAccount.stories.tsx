@@ -233,3 +233,36 @@ export const InvalidSubmitShowsInlineFieldErrors = meta.story({
     );
   },
 });
+
+export const MissingOptionalNamesUseEmptyContextValues = meta.story({
+  parameters: { docs: { story: { inline: false } } },
+  beforeEach({ msw }) {
+    msw.use(
+      ...accountHandlers({
+        ...validStepValues,
+        name: undefined,
+        businessOrTradingName: undefined,
+        branchOrLocationName: undefined,
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByDisplayValue('12 345 678 901');
+    await userEvent.click(
+      canvas.getByRole('button', { name: CREATE_BUTTON_NAME }),
+    );
+    await userEvent.click(
+      within(
+        await within(document.body).findByRole('dialog', {
+          name: CONFIRMATION_TITLE,
+        }),
+      ).getByRole('button', { name: 'Yes, submit' }),
+    );
+    await expect(
+      await canvas.findByRole('heading', {
+        name: 'Account created destination',
+      }),
+    ).toBeVisible();
+    await expect(state.observed.organisationAndBranch).toEqual([['', '', '']]);
+  },
+});

@@ -37,3 +37,24 @@ export const Default = meta.story({
     ).toBeVisible();
   },
 });
+
+export const StartApplicationNavigates = meta.story({
+  parameters: {
+    portal: {
+      destinationRoutes: [
+        {
+          path: '/ta/type-approval-create',
+          element: <h1>Application creation</h1>,
+        },
+      ],
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Start application' }),
+    );
+    await expect(
+      await canvas.findByRole('heading', { name: 'Application creation' }),
+    ).toBeVisible();
+  },
+});

@@ -6,7 +6,10 @@ const TreeLookupHarness = () => (
   <output>Tree lookup cases are checked in play.</output>
 );
 
-const meta = preview.meta({ component: TreeLookupHarness });
+const meta = preview.meta({
+  component: TreeLookupHarness,
+  tags: ['!autodocs'],
+});
 
 export const FindsAncestorsAndHandlesMissingNodes = meta.story({
   play: async ({ canvas }) => {

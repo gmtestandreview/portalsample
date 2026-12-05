@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import * as yup from 'yup';
 import { createSaveAwareYupResolver } from './saveAwareYupResolver';
+import { flattenRhfErrors } from './ErrorSummary/rhfErrors';
 import {
   getInnerErrors,
   isFieldPathHidden,
@@ -187,11 +188,59 @@ const assertSaveAwareResolver = async () => {
   );
   await expect(hardResult.values).toEqual({});
   await expect(hardResult.errors.name?.message).toBe('Name is required');
+
+  const directSchema = yup.object({ name: yup.string() });
+  const directError = new yup.ValidationError(
+    'Name is invalid',
+    undefined,
+    'name',
+  );
+  Object.defineProperty(directError, 'inner', { value: [] });
+  directSchema.validate = () => Promise.reject(directError);
+  const directResolver = createSaveAwareYupResolver<{
+    name: string;
+    saveAndExit?: boolean;
+  }>(undefined, directSchema);
+  const directResult = await directResolver(
+    { name: '', saveAndExit: false },
+    undefined,
+    options,
+  );
+  await expect(directResult.errors.name?.message).toBe('Name is invalid');
+
+  const pathlessError = new yup.ValidationError('Form is invalid');
+  Object.defineProperty(pathlessError, 'inner', { value: undefined });
+  directSchema.validate = () => Promise.reject(pathlessError);
+  const pathlessResult = await directResolver(
+    { name: '', saveAndExit: false },
+    undefined,
+    options,
+  );
+  await expect(pathlessResult.errors).toEqual({});
+};
+
+const assertFlattenedRhfErrors = async () => {
+  const errors = {
+    contacts: [
+      {
+        firstName: { type: 'required', message: 'First name is required.' },
+        emptyMessage: { type: 'manual', message: '' },
+        nonStringMessage: { type: 'manual', message: 3 },
+      },
+    ],
+    missing: null,
+    scalar: 'ignored',
+  };
+  await expect(flattenRhfErrors(null)).toEqual({});
+  await expect(flattenRhfErrors(errors)).toEqual({
+    'contacts.0.firstName': 'First name is required.',
+  });
 };
 
 const meta = {
   component: () => <output>Form utility paths are checked in play.</output>,
   title: 'Forms/Form utility coverage',
+  tags: ['!autodocs'],
 } satisfies Meta;
 
 export default meta;
@@ -203,5 +252,6 @@ export const CoversFormUtilities: Story = {
     await assertHiddenValueRemoval();
     await assertValidationHelpers();
     await assertSaveAwareResolver();
+    await assertFlattenedRhfErrors();
   },
 };

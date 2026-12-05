@@ -191,9 +191,11 @@ const assertDisplayHelpers = async () => {
     ['portal.uat.measurement.gov.au', Environment.UAT],
     ['portal.measurement.gov.au', ''],
   ] as const;
-  for (const [hostname, environment] of environmentCases) {
-    await expect(getEnvironmentForHostname(hostname)).toBe(environment);
-  }
+  await Promise.all(
+    environmentCases.map(([hostname, environment]) =>
+      expect(getEnvironmentForHostname(hostname)).toBe(environment),
+    ),
+  );
   await expect(
     getMakeModelDetails({
       quoteRequestStatus: QuoteStatus.ReportInProgress,
@@ -367,24 +369,26 @@ const assertNetworkDownloadBranches = async () => {
       crmQuoteRequestId: 'request-id',
       crmQuoteId: 'quote-id',
     };
-    for (const quoteRequestStatus of [
-      QuoteStatus.QuoteAccepted,
-      QuoteStatus.ArtifactReceived,
-      QuoteStatus.ReportInProgress,
-    ]) {
-      await getFileDetails('token', { ...request, quoteRequestStatus }, true);
-    }
+    await Promise.all(
+      [
+        QuoteStatus.QuoteAccepted,
+        QuoteStatus.ArtifactReceived,
+        QuoteStatus.ReportInProgress,
+      ].map((quoteRequestStatus) =>
+        getFileDetails('token', { ...request, quoteRequestStatus }, true),
+      ),
+    );
     await getFileDetails(
       'token',
       { ...request, quoteRequestStatus: QuoteStatus.QuoteDeclined },
       false,
     );
-    for (const quoteRequestStatus of [
-      QuoteStatus.QuoteAvailable,
-      QuoteStatus.QuoteClosed,
-    ]) {
-      await getFileDetails('token', { ...request, quoteRequestStatus }, false);
-    }
+    await Promise.all(
+      [QuoteStatus.QuoteAvailable, QuoteStatus.QuoteClosed].map(
+        (quoteRequestStatus) =>
+          getFileDetails('token', { ...request, quoteRequestStatus }, false),
+      ),
+    );
     await getFileDetails(
       'token',
       { ...request, quoteRequestStatus: QuoteStatus.ReportIssued },
@@ -398,22 +402,24 @@ const assertNetworkDownloadBranches = async () => {
       false,
     );
 
-    for (const quoteRequestStatus of [
-      QuoteStatus.QuoteAccepted,
-      QuoteStatus.ArtifactReceived,
-      QuoteStatus.ReportIssued,
-      QuoteStatus.ReportInProgress,
-      QuoteStatus.ReportWithdrawn,
-      QuoteStatus.QuoteDeclined,
-      QuoteStatus.QuoteAvailable,
-      QuoteStatus.QuoteClosed,
-    ]) {
-      await getQuotationFileDetails(
-        'token',
-        { ...request, quoteRequestStatus },
-        true,
-      );
-    }
+    await Promise.all(
+      [
+        QuoteStatus.QuoteAccepted,
+        QuoteStatus.ArtifactReceived,
+        QuoteStatus.ReportIssued,
+        QuoteStatus.ReportInProgress,
+        QuoteStatus.ReportWithdrawn,
+        QuoteStatus.QuoteDeclined,
+        QuoteStatus.QuoteAvailable,
+        QuoteStatus.QuoteClosed,
+      ].map((quoteRequestStatus) =>
+        getQuotationFileDetails(
+          'token',
+          { ...request, quoteRequestStatus },
+          true,
+        ),
+      ),
+    );
     await expect(
       calls.get('getQuoteRequestAcceptedPDFByID'),
     ).toHaveBeenCalled();

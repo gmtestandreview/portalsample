@@ -143,28 +143,6 @@ const assertBinaryAndNameUtilities = async () => {
     base64toBlob('AQIDBA==', 'application/octet-stream', 2).size,
   ).toBe(4);
 
-  const codePointAtDescriptor = Object.getOwnPropertyDescriptor(
-    String.prototype,
-    'codePointAt',
-  );
-  let fallbackBlob: Blob | undefined;
-  try {
-    Object.defineProperty(String.prototype, 'codePointAt', {
-      configurable: true,
-      value: () => undefined,
-    });
-    fallbackBlob = base64toBlob('AQ==', 'application/octet-stream');
-  } finally {
-    if (codePointAtDescriptor) {
-      Object.defineProperty(
-        String.prototype,
-        'codePointAt',
-        codePointAtDescriptor,
-      );
-    }
-  }
-  await expect(fallbackBlob.size).toBe(1);
-
   await expect(joinNameParts('Ada', '', undefined, 'Lovelace')).toBe(
     'Ada Lovelace',
   );
@@ -178,24 +156,8 @@ const assertBinaryAndNameUtilities = async () => {
   await expect(formatCurrencyAmount(0)).toContain('$');
 };
 
-const assertUnreachableFallbacks = async () => {
-  const arrayAtDescriptor = Object.getOwnPropertyDescriptor(
-    Array.prototype,
-    'at',
-  );
-  let fallbackUnit: string | undefined;
-  try {
-    Object.defineProperty(Array.prototype, 'at', {
-      configurable: true,
-      value: () => undefined,
-    });
-    fallbackUnit = formatBytes(1);
-  } finally {
-    if (arrayAtDescriptor) {
-      Object.defineProperty(Array.prototype, 'at', arrayAtDescriptor);
-    }
-  }
-  await expect(fallbackUnit).toBe('1 bytes');
+const assertNonFiniteByteFallback = async () => {
+  await expect(formatBytes(Number.NaN)).toBe('NaN bytes');
 };
 
 const meta = {
@@ -213,6 +175,6 @@ export const CoversSharedUtilities: Story = {
     await assertDateUtilities();
     await assertFormattingUtilities();
     await assertBinaryAndNameUtilities();
-    await assertUnreachableFallbacks();
+    await assertNonFiniteByteFallback();
   },
 };

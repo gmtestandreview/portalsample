@@ -34,21 +34,22 @@ const runResolver = (
   );
 };
 
-const ResolverScenarios = () => (
-  <p role='status'>Wizard validation resolver scenarios</p>
-);
+const ResolverScenarios = () => <h1>Wizard validation resolver scenarios</h1>;
 
 const meta = preview.meta({
   title: 'Forms/RhfForm/WizardYupResolver',
+  tags: ['!autodocs'],
   component: ResolverScenarios,
 });
 
 export const ValidationScenarios = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const status = canvas.getByRole('status');
-    await expect(status).toBeVisible();
-    await expect(status).toHaveTextContent(
+    const heading = canvas.getByRole('heading', {
+      name: 'Wizard validation resolver scenarios',
+    });
+    await expect(heading).toBeVisible();
+    await expect(heading).toHaveTextContent(
       'Wizard validation resolver scenarios',
     );
 

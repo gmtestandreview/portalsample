@@ -16,6 +16,7 @@ const emptySchema = Yup.object({});
 const meta = {
   component: () => <output>Save aware validation scenarios</output>,
   title: 'Forms/RhfForm/SaveAwareYupResolver',
+  tags: ['!autodocs'],
 } satisfies Meta;
 
 export default meta;

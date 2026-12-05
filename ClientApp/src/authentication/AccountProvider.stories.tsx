@@ -123,6 +123,14 @@ const OrganisationActions = () => {
       </button>
       <button
         onClick={() =>
+          dispatch?.setOrganisationAndBranch('Nullish Org', null, undefined)
+        }
+        type='button'
+      >
+        Normalize missing trading and branch names
+      </button>
+      <button
+        onClick={() =>
           dispatch?.setTargetOrganisation('12345678901', 'Target Org')
         }
         type='button'
@@ -344,6 +352,33 @@ export const LoadsAccountAndExercisesDispatches = meta.story({
     await expect(
       await canvas.findByLabelText('Profile save result'),
     ).toHaveTextContent('true');
+  },
+});
+
+export const NormalizesMissingTradingAndBranchNames = meta.story({
+  render: () => <AccountHarness />,
+  beforeEach: ({ msw }) => {
+    clearTargetOrganisation();
+    msw.use(
+      http.post('/api/users/sign-in', () =>
+        HttpResponse.json(successfulAccount),
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await waitFor(() =>
+      expect(canvas.getByLabelText('Account details')).toHaveTextContent(
+        'Story Organisation',
+      ),
+    );
+    await userEvent.click(
+      canvas.getByRole('button', {
+        name: 'Normalize missing trading and branch names',
+      }),
+    );
+    await expect(canvas.getByLabelText('Account details')).toHaveTextContent(
+      '"trading":"","branch":""',
+    );
   },
 });
 

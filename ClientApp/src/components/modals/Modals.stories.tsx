@@ -142,7 +142,7 @@ const RfqSaveProbe = () => {
       >
         Save RFQ branch
       </button>
-      <p role='status'>{status}</p>
+      <output>{status}</output>
     </>
   );
 };
@@ -531,8 +531,10 @@ export const BranchSelectorSaveFailureShowsError = meta.story({
     await userEvent.click(
       within(dialog).getByRole('button', { name: /save and continue/iu }),
     );
-    await expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-      'Error trying to save default branch/location',
+    await waitFor(() =>
+      expect(within(dialog).getByRole('alert')).toHaveTextContent(
+        'Error trying to save default branch/location',
+      ),
     );
   },
 });
