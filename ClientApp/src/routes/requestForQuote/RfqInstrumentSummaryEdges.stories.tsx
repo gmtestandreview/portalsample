@@ -49,7 +49,7 @@ export const UnknownAnswersAndDateUseVisibleFallbacks = meta.story({
     const reportFallback = canvas.getByText(
       (text, element) =>
         text === 'No details added' &&
-        element.parentElement?.textContent.includes(
+        element?.parentElement?.textContent.includes(
           'Measurement report/certificate required',
         ) === true,
     );

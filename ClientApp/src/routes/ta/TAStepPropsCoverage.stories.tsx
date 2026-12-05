@@ -50,9 +50,11 @@ const isInvoiceTitleHideRule = (
   typeof value === 'function';
 
 const getInvoiceTitleHideRule = (fields: unknown) => {
-  if (!isRecord(fields) || !isRecord(fields.invoiceContact)) return undefined;
+  if (!isRecord(fields) || !isRecord(fields['invoiceContact'])) {
+    return undefined;
+  }
 
-  const rule = fields.invoiceContact.titleOther;
+  const rule = fields['invoiceContact']['titleOther'];
   return isInvoiceTitleHideRule(rule) ? rule : undefined;
 };
 

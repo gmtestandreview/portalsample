@@ -6,7 +6,7 @@ import DateColumn from './DateColumn';
 
 type RequestDetailsDisplay = 'instrument' | 'request';
 
-interface RequestDetailsContentProps {
+export interface RequestDetailsContentProps {
   requestForQuote: RequestForQuoteDto;
   sourceReferenceId: string | undefined;
   display: RequestDetailsDisplay;

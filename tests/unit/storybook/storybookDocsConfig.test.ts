@@ -656,7 +656,7 @@ describe('storybook documentation architecture', () => {
     expect([
       docsVerifier.includes('./ClientApp/src/components/'),
       docsVerifier.includes('reusableComponents'),
-      docsVerifier.includes('staleAcceptedDocgenExceptions'),
+      docsVerifier.includes('docgenFailures'),
       docsVerifier.includes('acceptedRoutePageDocgenExceptions'),
       componentDocsGuide.includes('Reusable components with public props'),
       componentDocsGuide.includes('Route and page stories'),

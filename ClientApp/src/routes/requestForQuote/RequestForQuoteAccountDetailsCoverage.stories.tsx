@@ -5,7 +5,7 @@ import { AccountStateCtx } from '../../authentication/accountContext';
 import { withPortalProviders } from '../../storybook/storybookHarness';
 
 const APPLICATION_ID = 'RFQ-2024-000777';
-const accountStateWithoutDetails = { isLoading: false, details: undefined };
+const accountStateWithoutDetails = { isLoading: false, details: null };
 
 const RequestForQuoteWithoutAccountDetails = () => (
   <AccountStateCtx.Provider value={accountStateWithoutDetails}>

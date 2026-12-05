@@ -155,6 +155,7 @@ export const QuoteLookupFailureCreatesNothing = meta.story({
 });
 
 export const DoesNotRepeatSubmissionAfterRouteCleanup = meta.story({
+  parameters: { docs: { story: { inline: false } } },
   render: () => (
     <>
       <CreateAcceptQuote />

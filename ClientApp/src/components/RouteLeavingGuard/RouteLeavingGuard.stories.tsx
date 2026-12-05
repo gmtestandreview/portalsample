@@ -2,22 +2,12 @@ import preview from '../../../../.storybook/preview';
 import { expect, fn, userEvent, screen, waitFor, within } from 'storybook/test';
 import { Routes, Route, Link } from 'react-router';
 import RouteLeavingGuard from './index';
+import type { RouteLeavingGuardProps } from './types';
 
 const GuardHarness = ({
   when = false,
-  title,
-  body,
-  cancelBtn,
-  confirmBtn,
-  onProceed,
-}: {
-  when?: boolean;
-  title?: string;
-  body?: string;
-  cancelBtn?: string;
-  confirmBtn?: string;
-  onProceed?: () => void;
-}) => (
+  ...guardProps
+}: Readonly<RouteLeavingGuardProps>) => (
   // No MemoryRouter here — the global Storybook decorator in preview.tsx provides
   // a RouterProvider via createMemoryRouter. Routes/Route consume that context.
   <Routes>
@@ -25,14 +15,7 @@ const GuardHarness = ({
       path='/form'
       element={
         <form>
-          <RouteLeavingGuard
-            when={when}
-            title={title}
-            body={body}
-            cancelBtn={cancelBtn}
-            confirmBtn={confirmBtn}
-            onProceed={onProceed}
-          />
+          <RouteLeavingGuard when={when} {...guardProps} />
           <p>
             You are on the form page. Changes are{' '}
             <strong>{when ? 'unsaved' : 'saved'}</strong>.

@@ -267,7 +267,6 @@ console.warn(
       components: components.length,
       reusableComponents: reusableComponents.length,
       routeAndPageComponents: components.length - reusableComponents.length,
-      acceptedDocgenExceptions: Object.fromEntries(acceptedDocgenExceptions),
       acceptedRoutePageDocgenExceptions: Object.fromEntries(
         acceptedRoutePageDocgenExceptions,
       ),

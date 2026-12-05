@@ -122,9 +122,15 @@ const OrganisationActions = () => {
         Clear trading and branch names
       </button>
       <button
-        onClick={() =>
-          dispatch?.setOrganisationAndBranch('Nullish Org', null, undefined)
-        }
+        onClick={() => {
+          if (dispatch) {
+            Reflect.apply(dispatch.setOrganisationAndBranch, null, [
+              'Nullish Org',
+              null,
+              undefined,
+            ]);
+          }
+        }}
         type='button'
       >
         Normalize missing trading and branch names

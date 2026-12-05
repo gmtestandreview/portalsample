@@ -4,7 +4,7 @@ import FormBanner from '../FormBanner';
 import type { DiscardProps } from '../types';
 import { omitUndefined } from '../../../utils/omitUndefined';
 
-interface FormBannerSlotProps {
+export interface FormBannerSlotProps {
   /** A caller-supplied banner replaces the standard one. */
   banner?: ReactNode;
   showBanner?: boolean | undefined;

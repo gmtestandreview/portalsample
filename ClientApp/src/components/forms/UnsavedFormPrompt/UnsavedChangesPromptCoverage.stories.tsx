@@ -4,7 +4,11 @@ import { Link, Route, Routes } from 'react-router';
 import { withPortalProviders } from '../../../storybook/storybookHarness';
 import UnsavedChangesPrompt from './UnsavedChangesPrompt';
 
-const LeaveForm = ({ onProceed }: { readonly onProceed: () => void }) => (
+const LeaveForm = ({
+  onProceed,
+}: {
+  readonly onProceed?: (() => void) | undefined;
+}) => (
   <Routes>
     <Route
       path='/create-contact/'
@@ -44,6 +48,7 @@ const meta = preview.meta({
   title: 'Forms/UnsavedFormPrompt/Coverage',
   component: UnsavedChangesPrompt,
   decorators: [withPortalProviders],
+  args: { isDirty: true, isValid: true, submitCount: 0 },
   parameters: {
     portal: { initialEntries: ['/create-contact/'] },
     docs: {

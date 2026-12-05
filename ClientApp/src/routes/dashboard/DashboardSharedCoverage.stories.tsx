@@ -13,8 +13,8 @@ const meta = preview.meta({
 });
 
 export const NoInfoNotificationRendersNothing = meta.story({
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await expect(canvas.queryByRole('alert')).not.toBeInTheDocument();
-    await expect(canvas.container).toBeEmptyDOMElement();
+    await expect(canvasElement).toBeEmptyDOMElement();
   },
 });

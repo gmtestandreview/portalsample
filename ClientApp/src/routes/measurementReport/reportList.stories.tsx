@@ -119,7 +119,9 @@ export const HandlesMissingReportFieldsAndPagination = meta.story({
     },
     setCurrentPage: requestedPage,
   },
-  beforeEach: () => requestedPage.mockClear(),
+  beforeEach: () => {
+    requestedPage.mockClear();
+  },
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByText('RPT-1003')).toBeVisible();
     await expect(canvas.getByText('N/A')).toBeVisible();

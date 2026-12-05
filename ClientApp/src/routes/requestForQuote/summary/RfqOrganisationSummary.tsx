@@ -7,7 +7,7 @@ import { isSummaryFieldHidden } from './types';
 import type { RfqCurrentContact, RfqSummarySectionProps } from './types';
 import FormattedAbn from '../../common/FormattedAbn';
 
-interface RfqOrganisationSummaryProps extends RfqSummarySectionProps {
+export interface RfqOrganisationSummaryProps extends RfqSummarySectionProps {
   /** Omit to leave the account holder out, as the editable summary always did. */
   currentContact?: RfqCurrentContact;
 }
