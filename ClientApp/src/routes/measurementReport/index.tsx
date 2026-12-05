@@ -13,9 +13,8 @@ import {
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
 import useBodyClass from '../../components/Utilities/useBodyClass';
 import { useAccountState } from '../../authentication/hooks';
-import CustomBreadcrumb from '../../components/Breadcrumb';
 import type { CustomBreadcrumbItem } from '../../components/Breadcrumb';
-import HeaderIntroText from '../../components/HeaderIntroText';
+import PageBanner from '../../components/PageBanner';
 import { ApplicationType, QuoteClient } from '../../api/web-api-client';
 import type { RequestForQuoteDetails } from '../../api/web-api-client';
 import ReportDetails from './reportDetails';
@@ -133,25 +132,9 @@ const MeasurementReport = () => {
       {!fileError && showDashboardMessage(dashboardMessage)}
       {!fileError && showDashboardMessage(dashboardInfoMessage)}
       <div aria-busy={isLoading} aria-live='polite'>
-        <Container fluid className='default-banner-background mb-5'>
-          <Container>
-            <Row>
-              <Col>
-                <CustomBreadcrumb breadcrumbs={breadcrumbs} />
-              </Col>
-            </Row>
-            <Row className='gs-wrapper-sm'>
-              <Col md={12} lg={9}>
-                <h1 id='page-title' tabIndex={-1} className='banner-title mb-2'>
-                  Report
-                </h1>
-                <HeaderIntroText>
-                  <strong>Testing and calibration service</strong>
-                </HeaderIntroText>
-              </Col>
-            </Row>
-          </Container>
-        </Container>
+        <PageBanner title='Report' breadcrumbs={breadcrumbs} compact>
+          <strong>Testing and calibration service</strong>
+        </PageBanner>
         <Container>{renderMeasurementReport()}</Container>
         <Container>
           <Row className='mb-4'>

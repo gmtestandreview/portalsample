@@ -1,10 +1,9 @@
 import { Col, Container, Row } from 'react-bootstrap';
 import { Link } from 'react-router';
-import CustomBreadcrumb from '../../components/Breadcrumb';
 import type { CustomBreadcrumbItem } from '../../components/Breadcrumb';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
 import useBodyClass from '../../components/Utilities/useBodyClass';
-import HeaderIntroText from '../../components/HeaderIntroText';
+import PageBanner from '../../components/PageBanner';
 import HashLink from '../../components/Utilities/hashLink';
 
 const FAQs = () => {
@@ -20,25 +19,12 @@ const FAQs = () => {
 
   return (
     <>
-      <Container fluid className='default-banner-background mb-5'>
-        <Container>
-          <Row>
-            <Col>
-              <CustomBreadcrumb breadcrumbs={breadcrumbs} />
-            </Col>
-          </Row>
-          <Row className='gs-wrapper'>
-            <Col md={12} lg={9}>
-              <h1 id='page-title' tabIndex={-1} className='banner-title mb-2'>
-                Frequently Asked Questions (FAQs)
-              </h1>
-              <HeaderIntroText>
-                <strong>Help guide</strong>
-              </HeaderIntroText>
-            </Col>
-          </Row>
-        </Container>
-      </Container>
+      <PageBanner
+        title='Frequently Asked Questions (FAQs)'
+        breadcrumbs={breadcrumbs}
+      >
+        <strong>Help guide</strong>
+      </PageBanner>
       <Container>
         <Row className='mb-4'>
           <Col md={4} lg={3}>

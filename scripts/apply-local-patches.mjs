@@ -5,14 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const projectRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 
-export const localPatches = [
-  'patches/html-react-parser+6.1.9.patch',
-  // Peer ranges for addons that have no Storybook 11 release yet. The addon
-  // migration guide only requires `storybook: ^11.0.0` for code that uses no
-  // removed API, which an audit of each addon's dist confirmed.
-  'patches/storybook-addon-code-editor+6.2.0.patch',
-  'patches/storybook-addon-oversight+0.7.1.patch',
-];
+export const localPatches = ['patches/html-react-parser+6.1.9.patch'];
 
 const windowsGitDirectories = [
   String.raw`C:\Program Files\Git\cmd`,

@@ -3,9 +3,8 @@ import { Link, useNavigate } from 'react-router';
 import { useMsal } from '@azure/msal-react';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
 
-import CustomBreadcrumb, {
-  type CustomBreadcrumbItem,
-} from '../../components/Breadcrumb';
+import type { CustomBreadcrumbItem } from '../../components/Breadcrumb';
+import PageBanner from '../../components/PageBanner';
 import useBodyClass from '../../components/Utilities/useBodyClass';
 import InTextLink from '../../components/InTextLink';
 import { downloadFileFromUrl } from '../common/helperFunctions';
@@ -25,27 +24,8 @@ const PreApplication = () => {
 
   return (
     <div aria-live='off'>
-      <Container fluid className='default-banner-background mb-5'>
-        <Container>
-          <Row>
-            <Col>
-              <CustomBreadcrumb breadcrumbs={breadcrumbs} />
-            </Col>
-          </Row>
-          <Row className='gs-wrapper'>
-            <Col md={12} lg={9}>
-              <h1 id='page-title' tabIndex={-1} className='banner-title mb-4'>
-                Pattern/type approval
-              </h1>
-              {/* <HeaderIntroText>
-                                    <strong>
-                                        New application
-                                    </strong>
-                                </HeaderIntroText> */}
-            </Col>
-          </Row>
-        </Container>
-      </Container>
+      <PageBanner title='Pattern/type approval' breadcrumbs={breadcrumbs} />
+      <Container></Container>
       <Container>
         <Row className='mb-4'>
           <Col>

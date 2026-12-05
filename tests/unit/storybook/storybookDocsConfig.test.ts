@@ -284,11 +284,11 @@ describe('storybook documentation architecture', () => {
     ];
 
     for (const packageName of storybookPackages) {
-      expect(declaredVersion(packageName)).toBe('11.0.1');
+      expect(declaredVersion(packageName)).toBe('11.0.2');
     }
 
     expect(allDependencies).not.toHaveProperty('@storybook/addon-mcp');
-    expect(declaredVersion('eslint-plugin-storybook')).toBe('11.0.1');
+    expect(declaredVersion('eslint-plugin-storybook')).toBe('11.0.2');
     expect(declaredVersion('@chromatic-com/storybook')).toBe('5.6.1');
     expect(declaredVersion('msw-storybook-addon')).toBe('3.0.3');
   });

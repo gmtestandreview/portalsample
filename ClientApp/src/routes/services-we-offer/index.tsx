@@ -6,9 +6,8 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { useMsal } from '@azure/msal-react';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
 import useBodyClass from '../../components/Utilities/useBodyClass';
-import CustomBreadcrumb, {
-  type CustomBreadcrumbItem,
-} from '../../components/Breadcrumb';
+import type { CustomBreadcrumbItem } from '../../components/Breadcrumb';
+import PageBanner from '../../components/PageBanner';
 import PrimaryButton from '../../components/Buttons/PrimaryButton';
 import {
   LookupClient,
@@ -472,23 +471,11 @@ const ServicesWeOffer = () => {
 
   return (
     <div aria-busy={isLoading} aria-live='off'>
-      <Container fluid className='default-banner-background mb-5'>
-        <Container>
-          <Row>
-            <Col hidden={!originalDefaultService}>
-              <CustomBreadcrumb breadcrumbs={breadcrumbs} />
-            </Col>
-          </Row>
-          <Row className='gs-wrapper'>
-            <Col md={12} lg={9}>
-              <h1 id='page-title' tabIndex={-1} className='banner-title mb-4'>
-                Services we offer
-              </h1>
-              {/* <HeaderIntroText>NMI offers a range of services, please choose your services below</HeaderIntroText> */}
-            </Col>
-          </Row>
-        </Container>
-      </Container>
+      <PageBanner
+        title='Services we offer'
+        breadcrumbs={breadcrumbs}
+        hideBreadcrumb={!originalDefaultService}
+      />
       {renderServicesSelector()}
     </div>
   );

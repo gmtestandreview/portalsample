@@ -12,10 +12,6 @@ const repositoryRoot = join(
   '../../..',
 );
 const temporaryRoots: string[] = [];
-const addonPeerPatchedPackages = [
-  'storybook-addon-code-editor',
-  'storybook-addon-oversight',
-];
 
 interface ResolveGitOptions {
   directories?: string[];
@@ -52,21 +48,8 @@ async function createPatchFixture() {
     recursive: true,
   });
 
-  const packageFiles: [string, string][] = [
-    [
-      'node_modules/html-react-parser/package.json',
-      'node_modules/html-react-parser/package.json',
-    ],
-    ...addonPeerPatchedPackages.map((name): [string, string] => [
-      `node_modules/${name}/package.json`,
-      `node_modules/${name}/package.json`,
-    ]),
-  ];
-
-  for (const [source, destination] of packageFiles) {
-    const destinationPath = join(root, destination);
-    await cp(join(repositoryRoot, source), destinationPath);
-  }
+  const packageFile = 'node_modules/html-react-parser/package.json';
+  await cp(join(repositoryRoot, packageFile), join(root, packageFile));
 
   const git = (await loadResolveGit())();
   const gitInit = spawnSync(git, ['init', '-q'], {
@@ -104,22 +87,12 @@ describe('repository-owned local patches', () => {
 
     expect(runPatchApplicator(root).status).toBe(0);
 
-    const [htmlReactParserPackage, ...addonPackages] = await Promise.all([
-      readTextFile(
-        join(root, 'node_modules/html-react-parser/package.json'),
-        root,
-      ),
-      ...addonPeerPatchedPackages.map((name) =>
-        readTextFile(join(root, `node_modules/${name}/package.json`), root),
-      ),
-    ]);
+    const htmlReactParserPackage = await readTextFile(
+      join(root, 'node_modules/html-react-parser/package.json'),
+      root,
+    );
 
-    expect([
-      htmlReactParserPackage.includes('"default": "./esm/index.mjs"'),
-      ...addonPackages.map((content) =>
-        content.includes('"storybook": "^11.0.0"'),
-      ),
-    ]).toStrictEqual([true, true, true]);
+    expect(htmlReactParserPackage).toContain('"default": "./esm/index.mjs"');
 
     const firstRun = htmlReactParserPackage;
 

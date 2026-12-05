@@ -39,7 +39,7 @@ export default defineMain({
   framework: '@storybook/react-vite',
 
   stories: [
-    '../.storybook/*.mdx',
+    './*.mdx',
     '../ClientApp/src/**/*.mdx',
     '../ClientApp/src/**/*.stories.tsx',
   ],
@@ -51,7 +51,6 @@ export default defineMain({
   addons: [
     '@storybook/addon-a11y',
     '@storybook/addon-links',
-    '@storybook/addon-vitest',
     ...(!isStorybookDevelopment ? ['@chromatic-com/storybook'] : []),
     {
       name: '@storybook/addon-docs',
@@ -66,13 +65,12 @@ export default defineMain({
       },
     },
     'storybook-addon-remix-react-router',
-    'storybook-addon-code-editor',
-    'storybook-addon-oversight',
+    '@github-ui/storybook-addon-performance-panel',
+    '@storybook/addon-vitest',
   ],
 
   docs: {
     defaultName: 'Documentation',
-    docsMode: false,
   },
 
   // Public assets supply the MSW worker; source fonts mount at the preview URLs.
@@ -84,13 +82,6 @@ export default defineMain({
   async viteFinal(viteConfig) {
     const { mergeConfig } = await import('vite');
 
-    // Bootstrap 5 still uses Sass APIs that emit deprecation warnings. Keep
-    // this compatibility layer until Bootstrap 6 enables a complete @use
-    // migration. The build settings below isolate the preview runtime and
-    // preserve Storybook's client directive on each output chunk.
-    // Storybook has no React Router framework config. These app plugins
-    // require Vite's configFile to create their child compiler, which the
-    // Storybook builder does not provide.
     const storybookViteConfig = {
       ...viteConfig,
       plugins: excludeReactRouterFrameworkPlugins(viteConfig.plugins),
@@ -107,6 +98,13 @@ export default defineMain({
           ignored: ['**/storybook-static/**'],
         },
       },
+      // Bootstrap 5 still uses Sass APIs that emit deprecation warnings. Keep
+      // this compatibility layer until Bootstrap 6 enables a complete @use
+      // migration. The build settings below isolate the preview runtime and
+      // preserve Storybook's client directive on each output chunk.
+      // Storybook has no React Router framework config. These app plugins
+      // require Vite's configFile to create their child compiler, which the
+      // Storybook builder does not provide.
       css: {
         preprocessorOptions: {
           scss: {
@@ -115,10 +113,10 @@ export default defineMain({
         },
       },
       build: {
-        // Storybook's generated iframe includes the preview runtime and is
-        // currently just over 1 MB minified. Keep warnings enabled for chunks
-        // materially larger than that known baseline.
-        chunkSizeWarningLimit: 1152,
+        // The largest chunks are prebuilt third-party code that cannot be split
+        // further: the Storybook preview runtime (~812 kB), the component docs
+        // bundle (~697 kB) and axe-core (~661 kB). Warn only above that baseline.
+        chunkSizeWarningLimit: 850,
         // `onLog` drops vendor `INVALID_ANNOTATION` / `PLUGIN_TIMINGS`
         // noise and forwards everything else untouched. Extracted to
         // ./rollupOnLog so the pass-through guarantee is unit-tested.

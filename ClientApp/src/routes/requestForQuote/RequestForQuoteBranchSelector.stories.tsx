@@ -1,12 +1,12 @@
 import { expect } from 'storybook/test';
 import preview from '../../../../.storybook/preview';
 import OrganisationAndContact from './organisationAndContact';
-import type { AccountDispatchContext } from '../../authentication/accountContext';
+import type { ModalDispatch } from '../../components/modals/ModalContext';
 import { withPortalProviders } from '../../storybook/storybookHarness';
 
 const APPLICATION_ID = 'RFQ-2024-000777';
 const observed = { show: false, applicationId: '', pathname: '' };
-const openBranchSelector: AccountDispatchContext['setShowRFQSelectModal'] = (
+const openBranchSelector: ModalDispatch['setShowRFQSelectModal'] = (
   show,
   applicationId,
   pathname,
@@ -30,7 +30,7 @@ const meta = preview.meta({
       initialEntries: [
         `/request-for-quote/${APPLICATION_ID}/organisation-and-contact`,
       ],
-      accountDispatch: { setShowRFQSelectModal: openBranchSelector },
+      modalDispatch: { setShowRFQSelectModal: openBranchSelector },
       rhf: {
         defaultValues: {
           abn: '12345678901',

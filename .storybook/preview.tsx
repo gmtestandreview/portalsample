@@ -26,7 +26,6 @@ import {
   isStorybookMswDebugEnabled,
   onUnhandledStorybookRequest,
 } from './msw-policy';
-import { OversightDocsContainer } from 'storybook-addon-oversight/blocks';
 import {
   PortalStoryRouter,
   type PortalStoryParameters,
@@ -36,6 +35,8 @@ import { sb, spyOn } from 'storybook/test';
 import './preview-setup';
 import { installActSafeEventWrapper } from './act-safe-event-wrapper';
 import * as storybookAddonRemixReactRouter from 'storybook-addon-remix-react-router/preview';
+import * as githubUiStorybookAddonPerformancePanel from '@github-ui/storybook-addon-performance-panel/preview';
+import * as mswStorybookAddon from 'msw-storybook-addon/preview';
 
 sb.mock(import('../ClientApp/src/instrumentation/AppInsightsService.ts'), {
   spy: true,
@@ -58,6 +59,8 @@ const preview = definePreview({
     addonLinks(),
     addonReactRouter(),
     storybookAddonRemixReactRouter,
+    githubUiStorybookAddonPerformancePanel,
+    mswStorybookAddon,
   ],
   tags: ['autodocs'],
   decorators: [
@@ -175,7 +178,6 @@ const preview = definePreview({
           <IconGallery />
         </>
       ),
-      container: OversightDocsContainer,
     },
   },
   initialGlobals: {

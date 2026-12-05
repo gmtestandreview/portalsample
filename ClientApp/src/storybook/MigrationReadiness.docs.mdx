@@ -110,23 +110,20 @@ npm run build-storybook
 
 ## Storybook 11 preparation
 
-The project is on Storybook 11.0.1. `storybook-addon-remix-react-router`,
-`storybook-addon-code-editor`, and `storybook-addon-oversight` have no Storybook
-11 release yet. Their shipped code was audited against the
-[addon migration guide](https://storybook.js.org/docs/addons/addon-migration-guide):
-all three register `PANEL` (not the removed `TAB`), and the internal components
-they import still exist, so only the peer range needed to change. The
-`overrides` in `package.json` let `npm install` resolve them against Storybook
-11, and local patches in `patches/` (applied by
-`scripts/apply-local-patches.mjs`) set their installed `storybook` peer to
-`^11.0.0`, which keeps `storybook doctor` clean. Drop the overrides and patches
-when upstream publishes Storybook 11 releases.
+The project is on Storybook 11.0.1. `storybook-addon-remix-react-router` 8.0.0
+declares the Storybook 11 peer range itself, so it needs no patch; its
+`overrides` entry in `package.json` only keeps `npm install` resolving it
+against the project's Storybook version. `storybook-addon-oversight` and
+`storybook-addon-code-editor` were removed: Oversight could not read the
+component manifest in `storybook dev` on Storybook 11 even with a local patch,
+and nothing in the project used the code editor. The only local patch left in
+`patches/` (applied by `scripts/apply-local-patches.mjs`) is for
+`html-react-parser`.
 
 `.storybook/main.ts` no longer sets `typescript.reactDocgen` or its
 `react-docgen-typescript` options: Storybook 11 deprecates the builder-based
 parser and extracts React docgen on the server by default. The generated
-manifest records `react-component-meta` as the extractor, which is the value
-`.storybook/manager.ts` gives `storybook-addon-oversight`. The recorded parser
+manifest records `react-component-meta` as the extractor. The recorded parser
 comparison in `docs/storybook/storybook-refactor-baseline.md` predates this
 change. `npm run storybook:verify:docs` reads each component's docgen snapshot
 and fails when a reusable component loses its prop metadata, so it is the check

@@ -172,8 +172,8 @@ to change behaviour. Report findings using these stable rule IDs.
   pre-existing failures and NOT RUN checks. No COMPLETE/READY with mandatory
   failures or missing required evidence.
 
-- **ENG-016 — SCSS Module System** All new authored SCSS files must use `@use` /
-  `@forward`, not `@import`. The `@import` rule is deprecated in Dart Sass and
+- **ENG-016 — SCSS Module System**: All new authored SCSS files must use `@use`
+  / `@forward`, not `@import`. The `@import` rule is deprecated in Dart Sass and
   will be removed in Sass 3; generated or vendored Sass follows its upstream
   source and is not edited here.
 
@@ -182,17 +182,9 @@ to change behaviour. Report findings using these stable rule IDs.
   shim (`@import './bootstrap-import'`) rather than Bootstrap directly. Do not
   add `@import 'bootstrap/scss/bootstrap'` anywhere else.
 
-- **ENG-016b —Division**: In authored SCSS, all Sass division must use
+- **ENG-016b — Division**: In authored SCSS, all Sass division must use
   `math.div()`. Any authored file using `math.div()` must declare
   `@use 'sass:math';` as its first `@use` statement.
-
-## Edit Boundaries
-
-Edit freely:
-
-- `ClientApp/src/**/*.ts`
-- `ClientApp/src/**/*.tsx`
-- `ClientApp/src/styles/**/*.scss`
 
 ## Code Standards
 

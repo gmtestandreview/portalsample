@@ -112,8 +112,8 @@ docs: {
 — the generated pages fall back to the name `Docs`.
 
 The preview defines a custom page composition: Title, Subtitle, Description,
-Primary, Controls, ArgTypes, Stories, and IconGallery, inside
-`OversightDocsContainer`. No global `docs.description.component` is set, so
+Primary, Controls, ArgTypes, Stories, and IconGallery, inside Storybook's
+default docs container. No global `docs.description.component` is set, so
 component descriptions come from each component's docgen metadata.
 
 ---

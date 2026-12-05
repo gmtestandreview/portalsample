@@ -1,5 +1,5 @@
 import preview from '../../../../../.storybook/preview';
-import { expect, fn, screen, within } from 'storybook/test';
+import { expect, fn, screen, waitFor, within } from 'storybook/test';
 import { Link, Route, Routes } from 'react-router';
 import { withPortalProviders } from '../../../storybook/storybookHarness';
 import UnsavedChangesPrompt from './UnsavedChangesPrompt';
@@ -70,9 +70,11 @@ export const CreateContactLogoutCopy = meta.story({
     const dialog = await screen.findByRole('dialog', {
       name: 'Are you sure you want to log out?',
     });
-    await expect(
-      within(dialog).getByRole('button', { name: 'Yes, logout' }),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole('button', { name: 'Yes, logout' }),
+      ).toBeVisible(),
+    );
     await userEvent.click(
       within(dialog).getByRole('button', { name: 'Yes, logout' }),
     );

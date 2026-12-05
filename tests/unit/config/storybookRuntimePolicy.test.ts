@@ -99,8 +99,12 @@ describe('storybook MSW diagnostic policy', () => {
   it('mounts source fonts at the preview font URLs', () => {
     expect.hasAssertions();
 
-    expect(storybookMain).toMatch(
-      /staticDirs:\s*\[\s*['"]\.\.\/ClientApp\/public['"],\s*\{\s*from:\s*['"]\.\.\/ClientApp\/src\/fonts['"],\s*to:\s*['"]\/fonts['"]\s*\},\s*\]/u,
+    const compactMain = storybookMain
+      .replaceAll(/\s+/gu, '')
+      .replaceAll('"', "'");
+
+    expect(compactMain).toContain(
+      "staticDirs:['../ClientApp/public',{from:'../ClientApp/src/fonts',to:'/fonts'}",
     );
   });
 

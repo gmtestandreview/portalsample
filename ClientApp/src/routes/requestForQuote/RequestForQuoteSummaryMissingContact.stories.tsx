@@ -25,7 +25,10 @@ export const IncompleteAccountContactIsOmitted = meta.story({
     msw.use(http.get('/api/lookup', () => HttpResponse.json([])));
   },
   play: async ({ canvas }) => {
-    await expect(await canvas.findByText('Request details')).toBeVisible();
+    // Only the first accordion panel is open by default, so gate on its heading.
+    await expect(
+      await canvas.findByRole('heading', { name: 'Contact' }),
+    ).toBeVisible();
     await expect(canvas.queryByText('taylor.nguyen@example.com')).toBeNull();
   },
 });
