@@ -162,11 +162,11 @@ def _check_file_tree(owner: str, name: str, pack: Pack, branch: str) -> list[str
     agents = sum(1 for path in paths if AGENT_PATH_RE.match(path))
     if skills != pack['skills']:
         errors.append(
-            f'DRIFT    {name}: repo has {skills} skills, packs.json says {pack['skills']}'
+            f'DRIFT    {name}: repo has {skills} skills, packs.json says {pack["skills"]}'
         )
     if agents != pack['agents']:
         errors.append(
-            f'DRIFT    {name}: repo has {agents} agents, packs.json says {pack['agents']}'
+            f'DRIFT    {name}: repo has {agents} agents, packs.json says {pack["agents"]}'
         )
     return errors
 
@@ -183,8 +183,8 @@ def _check_manifest(owner: str, name: str, pack: Pack, branch: str) -> list[str]
         )
         if manifest.get('version') != pack['version']:
             return [
-                f'DRIFT    {name}: manifest version {manifest.get('version')!r}, '
-                f'packs.json says {pack['version']!r}'
+                f'DRIFT    {name}: manifest version {manifest.get("version")!r}, '
+                f'packs.json says {pack["version"]!r}'
             ]
     except (urllib.error.URLError, KeyError, ValueError) as e:
         return [f'ERROR    {name}: could not read .claude-plugin/plugin.json: {e}']
@@ -197,7 +197,7 @@ def _check_description(repo: Repository, pack: Pack) -> list[str]:
     if match and (int(match[1]) != pack['skills'] or int(match[2]) != pack['agents']):
         return [
             f"DRIFT    {repo['name']}: GitHub description says '{match[0]}', "
-            f'repo truth is {pack['skills']} skills and {pack['agents']} agents'
+            f'repo truth is {pack["skills"]} skills and {pack["agents"]} agents'
         ]
     return []
 

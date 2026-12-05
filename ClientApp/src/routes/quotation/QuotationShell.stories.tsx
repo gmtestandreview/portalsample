@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw/http';
-import { expect, waitFor } from 'storybook/test';
+import { expect, screen, userEvent, waitFor } from 'storybook/test';
 import preview from '../../../../.storybook/preview';
 import Quotation from '.';
 import { QuoteStatus } from '../common/enums';
@@ -14,7 +14,10 @@ interface LookupObservation {
   quoteReference: string | null;
 }
 
-const state: { lookups: LookupObservation[] } = { lookups: [] };
+const state: { lookups: LookupObservation[]; declines: string[] } = {
+  lookups: [],
+  declines: [],
+};
 
 const lookupHandler = (respond: () => Response) =>
   http.get('/api/quote/get-quote-request-details-byrefid', ({ request }) => {
@@ -26,15 +29,25 @@ const lookupHandler = (respond: () => Response) =>
     return respond();
   });
 
+const declineHandler = (status = 200) =>
+  http.put('/api/quote/decline-quote', ({ request }) => {
+    state.declines.push(
+      new URL(request.url).searchParams.get('QuoteRequestId') ?? '',
+    );
+    return new HttpResponse(null, { status });
+  });
+
 const meta = preview.meta({
   title: 'Routes/Quotation/Shell',
   component: Quotation,
   decorators: [withPortalProviders],
   beforeEach: () => {
     state.lookups = [];
+    state.declines = [];
     globalThis.sessionStorage.removeItem(VIEW_QUOTE_KEY);
     return () => {
       state.lookups = [];
+      state.declines = [];
       globalThis.sessionStorage.removeItem(VIEW_QUOTE_KEY);
     };
   },
@@ -131,5 +144,97 @@ export const OtherQuoteKeepsAvailableStatus = meta.story({
 
     await expect(canvas.getByTestId('info-summary')).toBeVisible();
     await expect(canvas.queryByText('Quotation accepted')).toBeNull();
+  },
+});
+
+export const CancelsDeclineConfirmation = meta.story({
+  parameters: { docs: { story: { inline: false } } },
+  beforeEach({ msw }) {
+    msw.use(
+      lookupHandler(() => HttpResponse.json(requestForQuoteDetailsFixture)),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('MY12345678')).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Decline quote' }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'Decline quote' });
+    await waitFor(() => expect(dialog).toBeVisible());
+    await userEvent.click(screen.getByTestId('prompt-no-button'));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: 'Decline quote' }),
+      ).toBeNull(),
+    );
+    await expect(state.declines).toHaveLength(0);
+  },
+});
+
+export const DeclinesQuoteSuccessfully = meta.story({
+  parameters: { docs: { story: { inline: false } } },
+  beforeEach({ msw }) {
+    msw.use(
+      lookupHandler(() => HttpResponse.json(requestForQuoteDetailsFixture)),
+      declineHandler(),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('MY12345678')).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Decline quote' }),
+    );
+    await userEvent.click(await screen.findByTestId('prompt-yes-button'));
+    await waitFor(() =>
+      expect(state.declines).toEqual(['crm-RFQ-2024-000892']),
+    );
+  },
+});
+
+export const DeclineFailureKeepsQuotationVisible = meta.story({
+  parameters: { docs: { story: { inline: false } } },
+  beforeEach({ msw }) {
+    msw.use(
+      lookupHandler(() => HttpResponse.json(requestForQuoteDetailsFixture)),
+      declineHandler(500),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('MY12345678')).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Decline quote' }),
+    );
+    await userEvent.click(await screen.findByTestId('prompt-yes-button'));
+    await waitFor(() => expect(state.declines).toHaveLength(1));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: 'Decline quote' }),
+      ).toBeNull(),
+    );
+    await expect(canvas.getByText('MY12345678')).toBeVisible();
+  },
+});
+
+export const MissingCrmIdSkipsDeclineRequest = meta.story({
+  parameters: { docs: { story: { inline: false } } },
+  beforeEach({ msw }) {
+    msw.use(
+      lookupHandler(() =>
+        HttpResponse.json({
+          ...requestForQuoteDetailsFixture,
+          crmQuoteRequestId: undefined,
+        }),
+      ),
+      declineHandler(),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('MY12345678')).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Decline quote' }),
+    );
+    await userEvent.click(await screen.findByTestId('prompt-yes-button'));
+    await waitFor(() => expect(state.declines).toHaveLength(0));
+    await expect(canvas.getByText('MY12345678')).toBeVisible();
   },
 });

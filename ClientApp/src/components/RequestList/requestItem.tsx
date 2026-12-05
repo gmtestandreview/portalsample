@@ -1,6 +1,4 @@
-import type React from 'react';
-import { useMemo } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import type { NavigateFunction } from 'react-router';
 import { Row, Col, Tab, Card, Button } from 'react-bootstrap';
 import Nav from 'react-bootstrap/Nav';
@@ -8,15 +6,12 @@ import type {
   DashboardItemDto,
   DashboardQuoteDto,
   ReportDto,
-  RequestForQuoteDto,
 } from '../../api/web-api-client';
 import Actions from '../Actions';
 import type { DropdownActionItem } from '../Actions';
-import { useModalDispatch } from '../modals/ModalContext';
 import { DashboardItemStatus } from '../../routes/common/enums';
 import {
   validQuoteIdStatus,
-  viewArtefactHeadingStatus,
   viewQuotationAcceptMenu,
 } from '../../routes/common/quoteStatus';
 import StatusPill from '../Pill/StatusPill';
@@ -24,6 +19,9 @@ import ContactDetails from '../Utilities/contactDetails';
 import { trackGAEvent } from '../../analytics/GoogleAnalytics';
 import { formatFullName } from '../../utils';
 import { toDashboardItemStatus } from '../../routes/common/helperFunctions';
+import RequestDetailsContent from './RequestDetailsContent';
+import DateColumn from './DateColumn';
+import { formattedDate, useDashboardRequestItem } from './requestListUtils';
 
 enum RequestAction {
   Delete = 'Delete',
@@ -38,20 +36,6 @@ const resolveDefaultTabKey = (
   if (report) return 'report';
   if (quote) return 'quotation';
   return 'request';
-};
-
-const formattedDate = (dateToFormat: Date | string | undefined) =>
-  dateToFormat
-    ? new Date(dateToFormat).toLocaleDateString('en-AU', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      })
-    : '';
-
-const DateColumn = (props: Readonly<{ date: Date | string | undefined }>) => {
-  const { date } = props;
-  return <Col className='small'>{formattedDate(date)}</Col>;
 };
 
 const renderMultiLinkTooltip = (
@@ -75,111 +59,6 @@ const renderMultiLinkTooltip = (
     ))}
   </>
 );
-
-const renderRequestContent = (
-  requestForQuote: RequestForQuoteDto,
-  sourceReferenceId: string | undefined,
-) => {
-  const {
-    serialNumber,
-    manufacturer,
-    model,
-    description,
-    measurementCategory,
-    artefactType,
-    requestSubmitted,
-    contactDetails,
-  } = requestForQuote;
-
-  // Request tab content placeholder (1 col pairs)
-  return (
-    <Row>
-      <Col lg={4} md={6}>
-        {/*  Column 1 */}
-        <Row>
-          <Col>
-            <h4 className='h6 mb-0'>Instrument/artefact</h4>
-          </Col>
-        </Row>
-        {!!serialNumber && (
-          <Row>
-            <Col className='fw-bold small'>Serial:</Col>
-            <Col className='small text-break'>{serialNumber}</Col>
-          </Row>
-        )}
-        <Row>
-          <Col className='fw-bold small'>Manufacturer:</Col>
-          <Col className='small text-break'>{manufacturer}</Col>
-        </Row>
-        <Row>
-          <Col className='fw-bold small'>Model:</Col>
-          <Col className='small text-break'>{model}</Col>
-        </Row>
-        {!!description && (
-          <Row>
-            <Col className='fw-bold small'>Description:</Col>
-            <Col className='small text-break text-truncate text-truncate-2'>
-              {description}
-            </Col>
-          </Row>
-        )}
-      </Col>
-      <Col lg={4} md={6}>
-        {/*  Column 2 */}
-        <Row>
-          <Col>
-            <h4 className='h6 mb-0'>
-              <span className='visually-hidden'>Measurement type</span>
-              <br />
-            </h4>
-          </Col>
-        </Row>
-        <Row>
-          <Col className='fw-bold small'>Measurement category:</Col>
-          <Col className='small'>{measurementCategory}</Col>
-        </Row>
-        <Row>
-          <Col className='fw-bold small'>Instrument/artefact type:</Col>
-          <Col className='small'>{artefactType}</Col>
-        </Row>
-        {!!requestSubmitted && (
-          <Row>
-            <Col className='fw-bold small'>Request submitted:</Col>
-            <DateColumn date={requestSubmitted} />
-          </Row>
-        )}
-      </Col>
-      <Col lg={4} md={6}>
-        {/*  Column 3 */}
-        {!!sourceReferenceId && (
-          <Row>
-            <Col xs={6} md={5} lg={5} className='fw-bold small'>
-              <span className='text-nowrap'>
-                <i
-                  className='icon-info bgCircle me-1'
-                  aria-label='Info note: This is the previous request Ref ID'
-                  title='Info note: This is the previous request Ref ID'
-                />{' '}
-                Previous
-              </span>{' '}
-              <span className='text-nowrap'>Ref ID:</span>
-            </Col>
-            <Col xs={6} md={7} lg={7} className='small text-nowrap'>
-              {sourceReferenceId}
-            </Col>
-          </Row>
-        )}
-        <ContactDetails
-          label='Request main contact'
-          name={formatFullName(contactDetails)}
-          businessPhone={contactDetails?.businessPhone}
-          mobilePhone={contactDetails?.mobilePhone}
-          email={contactDetails?.email}
-        />
-      </Col>
-    </Row>
-  );
-};
 
 const renderQuotationContent = (
   dashboardQuoteDto: DashboardQuoteDto,
@@ -406,6 +285,7 @@ const renderReportDtoContent = (
   </>
 );
 
+/** Renders a dashboard request with its status, details, and available actions. */
 const RequestItem = (props: Readonly<{ request: DashboardItemDto }>) => {
   const { request } = props;
 
@@ -419,34 +299,17 @@ const RequestItem = (props: Readonly<{ request: DashboardItemDto }>) => {
     requestForQuote,
     sourceReferenceId,
   } = request;
-  const mappedStatus = toDashboardItemStatus(status);
-
-  const showArtefactHeading = useMemo(
-    () =>
-      mappedStatus !== undefined &&
-      viewArtefactHeadingStatus.includes(mappedStatus),
-    [mappedStatus],
-  );
-  const headingNoArtefact = requestForQuote?.manufacturer
-    ? `${requestForQuote.manufacturer} ${requestForQuote.model ?? ''}` // If Model null display empty string
-    : 'Draft Request For Quote';
-  const heading = showArtefactHeading ? quote?.artefactName : headingNoArtefact;
-  const requestForQuoteId = request.quote?.quotationId;
-  const modalDispatch = useModalDispatch();
-
-  const onDelete = () => (e: React.MouseEvent<HTMLElement>) => {
-    e.preventDefault();
-    onShowRFQDeleteModalClick();
-  };
-
-  const navigate = useNavigate();
+  const {
+    mappedStatus,
+    heading,
+    requestForQuoteId,
+    navigate,
+    onDelete,
+    onShowRFQDeleteModalClick,
+  } = useDashboardRequestItem(request, quote?.artefactName);
 
   // Every route, id and test-id below is built from the reference id.
   if (referenceId === undefined) return null;
-
-  const onShowRFQDeleteModalClick = () => {
-    modalDispatch?.setShowRFQDeleteModal(true, referenceId);
-  };
 
   const getActions = (): DropdownActionItem[] => {
     const actions: DropdownActionItem[] = [];
@@ -703,10 +566,11 @@ const RequestItem = (props: Readonly<{ request: DashboardItemDto }>) => {
                   <Tab.Content id={cardTabContentId}>
                     {requestForQuote && (
                       <Tab.Pane eventKey='request'>
-                        {renderRequestContent(
-                          requestForQuote,
-                          sourceReferenceId,
-                        )}
+                        <RequestDetailsContent
+                          requestForQuote={requestForQuote}
+                          sourceReferenceId={sourceReferenceId}
+                          display='request'
+                        />
                       </Tab.Pane>
                     )}
                     {quote && (

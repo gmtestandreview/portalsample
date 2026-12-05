@@ -1,5 +1,5 @@
 import preview from '../../../../.storybook/preview';
-import { fn } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 import type { ComponentType } from 'react';
 import {
   AccountStateCtx,
@@ -10,6 +10,11 @@ import RequestItem from './requestItem';
 import { DashboardItemStatus } from '../../routes/common/enums';
 import type { DashboardItemDto } from '../../api/web-api-client';
 import { omitUndefined } from '../../utils/omitUndefined';
+import {
+  formattedDate,
+  resolveRequestHeading,
+  useDashboardItemControls,
+} from './requestListUtils';
 
 const noop = fn();
 
@@ -151,6 +156,45 @@ const reportIssuedRequest: DashboardItemDto = {
   },
 };
 
+const clonedRequest: DashboardItemDto = {
+  ...draftRequest,
+  referenceId: 'RFQ-2024-000010',
+  status: DashboardItemStatus.QuoteAccepted,
+  sourceReferenceId: 'RFQ-2023-000009',
+  quote: quoteAvailableRequest.quote,
+  report: undefined,
+  requestForQuote: {
+    ...draftRequest.requestForQuote,
+    clonedReferenceIds: ['RFQ-2023-000009', 'RFQ-2023-000008'],
+    isClone: true,
+    isClonedFromRef: 'RFQ-2023-000009',
+  },
+};
+
+const withdrawnReportRequest: DashboardItemDto = {
+  ...reportIssuedRequest,
+  referenceId: 'RFQ-2023-009013',
+  status: DashboardItemStatus.ReportWithdrawn,
+};
+
+const reportWithoutQuote: DashboardItemDto = {
+  ...reportIssuedRequest,
+  quote: undefined,
+};
+const withdrawnReportWithoutQuote: DashboardItemDto = {
+  ...withdrawnReportRequest,
+  quote: undefined,
+};
+const reportWithoutId: DashboardItemDto = {
+  ...reportIssuedRequest,
+  report: { ...reportIssuedRequest.report, reportId: undefined },
+};
+const unknownStatusRequest: DashboardItemDto = {
+  ...draftRequest,
+  status: undefined,
+  requestForQuote: undefined,
+};
+
 const mockStateValue = {
   ...omitUndefined({ isLoading: mockAccountContext.isLoading }),
   details: mockAccountContext.details,
@@ -165,6 +209,22 @@ const mockDispatchValue = {
   setShowBranchSelector: mockAccountContext.setShowBranchSelector,
   setShowRFQSelectModal: mockAccountContext.setShowRFQSelectModal,
   setUserProfile: mockAccountContext.setUserProfile,
+};
+
+const RequestListUtilityHarness = () => {
+  const missingReference = useDashboardItemControls(undefined);
+  const validReference = useDashboardItemControls('RFQ-2024-001234');
+
+  return (
+    <>
+      <a href='/delete' onClick={missingReference.onDelete()}>
+        Delete without reference
+      </a>
+      <button type='button' onClick={validReference.onShowRFQDeleteModalClick}>
+        Delete with reference
+      </button>
+    </>
+  );
 };
 
 const DashboardDecorator = (Story: ComponentType) => (
@@ -186,9 +246,45 @@ const meta = preview.meta({
   decorators: [DashboardDecorator],
 });
 
+export const ExercisesRequestListHelpers = meta.story({
+  render: () => <RequestListUtilityHarness />,
+  play: async ({ canvas, userEvent }) => {
+    await expect(formattedDate(undefined)).toBe('');
+    await expect(formattedDate(new Date('2024-04-01'))).toBeTruthy();
+    await expect(resolveRequestHeading(undefined, undefined, undefined)).toBe(
+      'Draft Request For Quote',
+    );
+    await expect(
+      resolveRequestHeading(undefined, { manufacturer: 'Fluke' }, undefined),
+    ).toBe('Fluke ');
+    await expect(
+      resolveRequestHeading(
+        DashboardItemStatus.ReportIssued,
+        undefined,
+        'Report',
+      ),
+    ).toBe('Report');
+
+    const deleteLink = canvas.getByRole('link', {
+      name: 'Delete without reference',
+    });
+    await userEvent.click(deleteLink);
+    await expect(window.location.pathname).not.toBe('/delete');
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Delete with reference' }),
+    );
+  },
+});
+
 export const DraftRequest = meta.story({
   args: {
     request: draftRequest,
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
+    await userEvent.click(
+      await canvas.findByRole('menuitem', { name: 'Edit request' }),
+    );
   },
 });
 
@@ -196,11 +292,42 @@ export const QuoteAvailable = meta.story({
   args: {
     request: quoteAvailableRequest,
   },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
+    await userEvent.click(
+      await canvas.findByRole('menuitem', {
+        name: 'View/accept quotation',
+      }),
+    );
+  },
 });
 
 export const ReportIssued = meta.story({
   args: {
     request: reportIssuedRequest,
+  },
+  play: async ({ canvas, userEvent }) => {
+    const openActions = () =>
+      userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
+
+    await openActions();
+    await userEvent.click(
+      await canvas.findByRole('menuitem', { name: 'View report' }),
+    );
+    await openActions();
+    await userEvent.click(
+      await canvas.findByRole('menuitem', { name: 'View quotation' }),
+    );
+    await openActions();
+    await userEvent.click(
+      await canvas.findByRole('menuitem', { name: 'View request' }),
+    );
+    await openActions();
+    await userEvent.click(
+      await canvas.findByRole('menuitem', { name: 'Request recalibration' }),
+    );
+    await userEvent.click(canvas.getByRole('tab', { name: 'Report' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'View report' }));
   },
 });
 
@@ -213,4 +340,132 @@ export const AllRequestStates = meta.story({
       <RequestItem request={reportIssuedRequest} />
     </>
   ),
+  play: async ({ canvas, userEvent }) => {
+    const [requestTab] = canvas.getAllByRole('tab', { name: 'Request' });
+    if (!requestTab) throw new Error('The request tab was not rendered.');
+    await userEvent.click(requestTab);
+    const [quotationTab] = canvas.getAllByRole('tab', { name: 'Quotation' });
+    if (!quotationTab) {
+      throw new Error('The quotation tab was not rendered.');
+    }
+    await userEvent.click(quotationTab);
+    const [viewQuotationButton] = canvas.getAllByRole('button', {
+      name: 'View quotation',
+    });
+    if (!viewQuotationButton) {
+      throw new Error('The view quotation button was not rendered.');
+    }
+    await userEvent.click(viewQuotationButton);
+    await expect(
+      (await canvas.findAllByText('Quotation ID:'))[0],
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole('tab', { name: 'Report' }));
+    await expect(canvas.getByText('Report ID:')).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'View report' }));
+
+    const [draftActions] = canvas.getAllByRole('button', { name: 'Actions' });
+    if (!draftActions) {
+      throw new Error('The draft request actions button was not rendered.');
+    }
+    await userEvent.click(draftActions);
+    await expect(
+      canvas.getByRole('menuitem', { name: 'Delete request' }),
+    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole('menuitem', { name: 'Delete request' }),
+    );
+  },
+});
+
+export const ClonedRequest = meta.story({
+  args: { request: clonedRequest },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('heading', { name: /Keysight U1242C/i }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByLabelText(/copied from previous Ref ID/i),
+    ).toBeInTheDocument();
+  },
+});
+
+export const WithdrawnReport = meta.story({
+  args: { request: withdrawnReportRequest },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
+    await userEvent.click(
+      await canvas.findByRole('menuitem', { name: 'Request recalibration' }),
+    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
+    await userEvent.click(
+      await canvas.findByRole('menuitem', { name: 'View quotation' }),
+    );
+    await userEvent.click(canvas.getByRole('tab', { name: 'Report' }));
+    await expect(canvas.getByText('Report ID:')).toBeVisible();
+    await expect(
+      canvas.getByRole('link', { name: 'Request recalibration' }),
+    ).toBeVisible();
+  },
+});
+
+export const HiddenRequest = meta.story({
+  args: {
+    request: {
+      ...draftRequest,
+      requestForQuote: {
+        ...draftRequest.requestForQuote,
+        hideFromDashboard: true,
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.queryByRole('heading', { name: 'Fluke 87V' }),
+    ).not.toBeInTheDocument();
+  },
+});
+
+export const MissingOptionalReportData = meta.story({
+  args: { request: reportWithoutQuote },
+  render: () => (
+    <>
+      <RequestItem request={reportWithoutQuote} />
+      <RequestItem request={withdrawnReportWithoutQuote} />
+      <RequestItem request={reportWithoutId} />
+      <RequestItem request={unknownStatusRequest} />
+    </>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await expect(
+      canvas.getAllByRole('heading', { name: 'Draft request for Quote' }),
+    ).toHaveLength(2);
+    await expect(canvas.getByText('Unknown status')).toBeVisible();
+
+    const [reportTab] = canvas.getAllByRole('tab', { name: 'Report' });
+    if (!reportTab) throw new Error('The report tab was not rendered.');
+    await userEvent.click(reportTab);
+    await expect(canvas.getAllByText('Report ID:')).toHaveLength(3);
+
+    const [actions] = canvas.getAllByRole('button', { name: 'Actions' });
+    if (!actions) throw new Error('The request actions were not rendered.');
+    await userEvent.click(actions);
+    await expect(
+      canvas.queryByRole('menuitem', { name: 'View report' }),
+    ).not.toBeInTheDocument();
+    await expect(
+      canvas.queryByRole('menuitem', { name: 'View quotation' }),
+    ).not.toBeInTheDocument();
+  },
+});
+
+export const MissingReferenceId = meta.story({
+  args: {
+    request: {
+      ...draftRequest,
+      referenceId: undefined,
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('article')).not.toBeInTheDocument();
+  },
 });

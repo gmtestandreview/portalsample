@@ -69,12 +69,14 @@ def main() -> None:
         return
 
     print(
-        json.dumps({
-            'hookSpecificOutput': {
-                'hookEventName': 'PostToolUse',
-                'additionalContext': REMINDER,
+        json.dumps(
+            {
+                'hookSpecificOutput': {
+                    'hookEventName': 'PostToolUse',
+                    'additionalContext': REMINDER,
+                }
             }
-        })
+        )
     )
 
 

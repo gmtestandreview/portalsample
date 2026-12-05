@@ -1,8 +1,8 @@
 import { Row, Col } from 'react-bootstrap';
 import RhfSelectInput from '../RhfSelectInput';
 import RhfTextInput from '../RhfTextInput';
-import states from '../AddressLookup/constants';
-import type { ManualAddressInputProps } from '../AddressLookup/types';
+import states from './constants';
+import type { ManualAddressInputProps } from './types';
 import { omitUndefined } from '../../../utils/omitUndefined';
 
 /**

@@ -1,7 +1,6 @@
 # Hook TypeScript Patterns
 
-Type-safe hook patterns for useState, useRef, useReducer, useContext, and custom
-hooks.
+Type-safe hook patterns for useState, useRef, useReducer, use, and custom hooks.
 
 ## useState
 
@@ -160,13 +159,13 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
 }
 
 function useAuth() {
-  const context = useContext(AuthContext);
+  const context = use(AuthContext);
   if (!context) throw new Error('useAuth must be used within AuthProvider');
   return context;
 }
 ```
 
-## useContext
+## use
 
 Typed context with and without default values.
 
@@ -176,7 +175,7 @@ type Theme = 'light' | 'dark';
 const ThemeContext = createContext<Theme>('light');
 
 function useTheme() {
-  return useContext(ThemeContext); // Always Theme, never null
+  return use(ThemeContext); // Always Theme, never null
 }
 
 // Context without default (must handle null)
@@ -184,7 +183,7 @@ type User = { id: string; name: string };
 const UserContext = createContext<User | null>(null);
 
 function useUser() {
-  const user = useContext(UserContext);
+  const user = use(UserContext);
   if (!user) throw new Error('useUser must be used within UserProvider');
   return user; // Type narrowed to User
 }
@@ -201,7 +200,7 @@ type AppContextValue = {
 const AppContext = createContext<AppContextValue | null>(null);
 
 function useApp() {
-  const context = useContext(AppContext);
+  const context = use(AppContext);
   if (!context) throw new Error('useApp must be used within AppProvider');
   return context;
 }

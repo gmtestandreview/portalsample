@@ -1,25 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
-import type React from 'react';
 import { Col, Row, Container, Button } from 'react-bootstrap';
-import { InteractionStatus } from '@azure/msal-browser';
 import { useMsal } from '@azure/msal-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import BlockUISpinner from '../../components/BlockUISpinner';
 import {
-  getDashboardNotification,
   clearDashboardNotification,
-  setDashboardNotification,
-  getDashboardInfoNotification,
   clearDashboardInfoNotification,
+  setDashboardNotification,
 } from '../../storage/notification';
-import NotificationMessage from '../../components/Alert/NotificationMessage';
+import {
+  setNotification,
+  setInfoNotification,
+  showDashboardMessage,
+} from '../dashboard/dashboardShared';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
 import useBodyClass from '../../components/Utilities/useBodyClass';
 import { useAccountState } from '../../authentication/hooks';
 import { NotificationSeverity } from '../../storage/types';
-import CustomBreadcrumb from '../../components/Breadcrumb';
 import type { CustomBreadcrumbItem } from '../../components/Breadcrumb';
-import HeaderIntroText from '../../components/HeaderIntroText';
+import PageBanner from '../../components/PageBanner';
 import type { QuotationtProps } from './types';
 import { ApplicationType, QuoteClient } from '../../api/web-api-client';
 import type { RequestForQuoteDetails } from '../../api/web-api-client';
@@ -32,62 +31,16 @@ import { QuoteStatus } from '../common/enums';
 import ViewPdfQuoteTerms from '../../components/Utilities/ViewPdfQuoteTerms';
 import ViewPdfQuote from '../../components/Utilities/ViewPdfQuote';
 import { proceedDeclineValidStatuses } from '../common/quoteStatus';
-import { toQuoteStatus } from '../common/helperFunctions';
+import { handleAlertScroll, toQuoteStatus } from '../common/helperFunctions';
 import AppLogger from '../../instrumentation/AppLogger';
 import SessionStorageCache from '../../storage/sessionStorageCache';
 
-const showDashboardMessage = (message: React.JSX.Element | null) => (
-  <>
-    {message && (
-      <Container>
-        <Row>
-          <Col>{message}</Col>
-        </Row>
-      </Container>
-    )}
-  </>
-);
-
-const setNotification = () => {
-  const dashboardNotification = getDashboardNotification();
-  return dashboardNotification ? (
-    <NotificationMessage
-      id='notif-message-1'
-      canClose
-      onClose={clearDashboardNotification}
-      {...dashboardNotification}
-    />
-  ) : null;
-};
-
-const setInfoNotification = () => {
-  const dashboardInfoNotification = getDashboardInfoNotification();
-  return dashboardInfoNotification ? (
-    <NotificationMessage
-      id='notif-info-message-2'
-      canClose
-      onClose={clearDashboardInfoNotification}
-      {...dashboardInfoNotification}
-    />
-  ) : null;
-};
-
-const handleAlertScroll = () => {
-  window.scrollTo(0, 0);
-  setTimeout(() => {
-    const el = document.querySelector<HTMLElement>('[id^="#notif-"]');
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    el?.focus();
-  }, 100);
-};
-
+/** Shows a quotation and handles its available review actions. */
 const Quotation = (props: Readonly<QuotationtProps>) => {
   const { id } = useParams<{ id?: string }>();
   const { isSummary } = props;
-  const { inProgress, accounts, instance } = useMsal();
+  const { accounts, instance } = useMsal();
   const [isLoading, setIsLoading] = useState(false);
-  const [reload, setReload] = useState(false);
-  const [scrollToTop, setScrollToTop] = useState(false);
   const [quotationData, setQuotationData] = useState<
     RequestForQuoteDetails | undefined
   >();
@@ -142,27 +95,6 @@ const Quotation = (props: Readonly<QuotationtProps>) => {
       setIsLoading(false);
     }
   };
-
-  useEffect(() => {
-    if (
-      accountState?.details?.targetOrganisation?.targetOrganisationAbn &&
-      inProgress === InteractionStatus.None &&
-      accounts.length > 0
-    ) {
-      setReload(false);
-    }
-
-    if (scrollToTop) {
-      handleAlertScroll();
-    }
-  }, [
-    accountState,
-    accountState?.details?.targetOrganisation?.targetOrganisationAbn,
-    accounts.length,
-    inProgress,
-    reload,
-    scrollToTop,
-  ]);
 
   useEffect(() => {
     let isActive = true;
@@ -223,7 +155,7 @@ const Quotation = (props: Readonly<QuotationtProps>) => {
 
   useEffect(() => {
     if (fileError) {
-      setScrollToTop(true);
+      handleAlertScroll();
       setDashboardNotification({
         message:
           'Oops - An unexpected error has occurred with downloading the PDF quote.' +
@@ -231,7 +163,6 @@ const Quotation = (props: Readonly<QuotationtProps>) => {
         severity: NotificationSeverity.Error,
       });
     } else {
-      setScrollToTop(false);
       clearDashboardNotification();
     }
   }, [fileError]);
@@ -295,25 +226,9 @@ const Quotation = (props: Readonly<QuotationtProps>) => {
       {!fileError && showDashboardMessage(dashboardMessage)}
       {!fileError && showDashboardMessage(dashboardInfoMessage)}
       <div aria-busy={isLoading} aria-live='polite'>
-        <Container fluid className='default-banner-background mb-5'>
-          <Container>
-            <Row>
-              <Col>
-                <CustomBreadcrumb breadcrumbs={breadcrumbs} />
-              </Col>
-            </Row>
-            <Row className='gs-wrapper-sm'>
-              <Col md={12} lg={9}>
-                <h1 id='page-title' tabIndex={-1} className='banner-title mb-2'>
-                  Quotation
-                </h1>
-                <HeaderIntroText>
-                  <strong>Testing and calibration service</strong>
-                </HeaderIntroText>
-              </Col>
-            </Row>
-          </Container>
-        </Container>
+        <PageBanner title='Quotation' breadcrumbs={breadcrumbs} compact>
+          <strong>Testing and calibration service</strong>
+        </PageBanner>
         <Container>{renderQuotationSummary()}</Container>
         <Container>
           <Row className='mb-4'>

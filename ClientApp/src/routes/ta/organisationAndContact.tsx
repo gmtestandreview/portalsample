@@ -1,23 +1,23 @@
 import Row from 'react-bootstrap/Row';
-import { useField } from 'formik';
+import { useWatch } from 'react-hook-form';
 import type { TAOrganisationAndContactProps } from './types';
-import ContactDetailsInput from '../../components/forms/CommonForms/ContactDetails';
-import HidableField from '../../components/forms/HidableField';
-import RadioButtonGroup from '../../components/Inputs/RadioButtonGroup';
-import AuthorisedAgent from '../../components/Inputs/AuthorisedAgent';
-import TextInput from '../../components/Inputs/TextInput';
-import AddressLookup from '../../components/Inputs/AddressLookup';
+import RhfContactDetails from '../../components/forms/CommonForms/RhfContactDetails';
+import RhfHidableField from '../../components/forms/RhfHidableField';
+import RhfRadioButtonGroup from '../../components/Inputs/RhfRadioButtonGroup';
+import RhfAuthorisedAgent from '../../components/Inputs/RhfAuthorisedAgent';
+import RhfTextInput from '../../components/Inputs/RhfTextInput';
+import RhfAddressLookup from '../../components/Inputs/RhfAddressLookup';
+import PrincipalContactSelection, {
+  ContactSelectionHelp,
+} from '../common/PrincipalContactSelection';
 
+/** Shows one form value as text; re-renders as the value changes. */
 const GetFieldValue = ({ fieldName }: Readonly<{ fieldName: string }>) => {
-  const [_field] = useField(fieldName);
-  return <>{_field.value}</>;
+  const value: unknown = useWatch({ name: fieldName });
+  return <>{typeof value === 'string' ? value : ''}</>;
 };
 
-/* const GetFieldValueString = ({ fieldName }: { fieldName: string }) => {
-    const [_field] = useField(fieldName);
-    return _field.value;
-}; */
-
+/** Renders the organisation and contact details section of a type approval form. */
 const OrganisationAndContact = (
   props: Readonly<TAOrganisationAndContactProps>,
 ) => {
@@ -29,63 +29,14 @@ const OrganisationAndContact = (
     return name ? `${name}.${localName}` : localName;
   }
 
-  const renderMyContactDetails = () => (
-    <>
-      <GetFieldValue fieldName={getName('currentContact.title')} />{' '}
-      <GetFieldValue fieldName={getName('currentContact.firstName')} />{' '}
-      <GetFieldValue fieldName={getName('currentContact.lastName')} />
-      <br />
-      <GetFieldValue fieldName={getName('currentContact.email')} />
-      <br />
-    </>
-  );
-
-  const renderHelpUseMyContact = () => (
-    <>
-      To update your contact details go to
-      <br />
-      Dashboard &gt;
-      {'  Settings menu '}
-      <i className='icon-settings me-1' />
-      &gt;
-      {' My contact details '}
-    </>
-  );
-
-  const renderHelpUseOtherContact = () => (
-    <>
-      Enter the contact details of another person. Please ensure this person has
-      access to the NMI Services portal for the organisation to progress the
-      request.
-    </>
-  );
-
   const renderHelpUseOtherInvoiceContact = () => (
     <>Enter the contact details of another person.</>
-  );
-
-  const renderHelpContact = () => (
-    <div className='text-small'>
-      For the following options:
-      <ul>
-        <li className=''>
-          Use my contact details
-          <br />
-          {renderHelpUseMyContact()}
-        </li>
-        <li>
-          A different contact person
-          <br />
-          {renderHelpUseOtherContact()}
-        </li>
-      </ul>
-    </div>
   );
 
   return (
     <>
       <Row className={isSummary ? '' : 'mb-4'}>
-        <RadioButtonGroup
+        <RhfRadioButtonGroup
           legend='Organisation type'
           name={getName('isManufacturer')}
           id='q-isManufacturer'
@@ -110,13 +61,13 @@ const OrganisationAndContact = (
         />
       </Row>
       <Row>
-        <HidableField name={getName('isCurrentOrganisationHide')}>
-          <TextInput
+        <RhfHidableField name={getName('isCurrentOrganisationHide')}>
+          <RhfTextInput
             label='Organisation name'
             isSummary={isSummary}
             name={getName('name')}
           />
-          <AddressLookup
+          <RhfAddressLookup
             isSummary={isSummary}
             name={getName('streetAddress')}
             label='Business address'
@@ -124,70 +75,52 @@ const OrganisationAndContact = (
             key='returnAddress'
             placeholder='Start typing and then select your address from the drop-down list'
           />
-        </HidableField>
-        <HidableField name={getName('isManufacturerHide')}>
-          <AuthorisedAgent
+        </RhfHidableField>
+        <RhfHidableField name={getName('isManufacturerHide')}>
+          <RhfAuthorisedAgent
             key='authorisedAgent'
             name={getName('authorisedAgent')}
             isSummary={isSummary}
           />
-        </HidableField>
+        </RhfHidableField>
       </Row>
       <Row className='mb-4'>
         <h2 className={isSummary ? 'h3 my-3' : ''}>
           Contact
           {!isSummary ? ' information' : ''}
         </h2>
-        <RadioButtonGroup
+        <PrincipalContactSelection
           legend='Who is the main contact person for this application?'
           name={getName('isPrincipalContact')}
           id='q-isPrincipalContact'
-          inlineHelpTitle="What's this?"
-          inlineHelp={renderHelpContact()}
-          isSummary={isSummary}
-          options={[
-            {
-              label: 'Use my contact details',
-              descriptor: (
-                <>
-                  <span className='body-mini-text'>
-                    {renderMyContactDetails()}
-                  </span>
-                  <span className='body-mini-text' aria-hidden='true'>
-                    {renderHelpUseMyContact()}
-                  </span>
-                </>
-              ),
-              value: 'Yes',
-              id: 'isPrincipalContact-Yes',
-            },
-            {
-              label: 'A different contact person',
-              descriptor: (
-                <span className='body-mini-text' aria-hidden='true'>
-                  {renderHelpUseOtherContact()}
-                </span>
-              ),
-              value: 'No',
-              id: 'isPrincipalContact-No',
-            },
-          ]}
+          optionIdPrefix='isPrincipalContact'
+          isSummary={isSummary ?? false}
+          currentContactDetails={
+            <>
+              <GetFieldValue fieldName={getName('currentContact.title')} />{' '}
+              <GetFieldValue fieldName={getName('currentContact.firstName')} />{' '}
+              <GetFieldValue fieldName={getName('currentContact.lastName')} />
+              <br />
+              <GetFieldValue fieldName={getName('currentContact.email')} />
+              <br />
+            </>
+          }
         />
-        <HidableField name={getName('principalContactHide')}>
-          <ContactDetailsInput
+        <RhfHidableField name={getName('principalContactHide')}>
+          <RhfContactDetails
             key='contact'
             name={getName('contact')}
             isSummary={isSummary}
           />
-        </HidableField>
+        </RhfHidableField>
       </Row>
       <Row>
-        <RadioButtonGroup
+        <RhfRadioButtonGroup
           legend='Invoice/Account contact person'
           name={getName('isPrincipalInvoiceContact')}
           id='q-isPrincipalInvoiceContact'
           inlineHelpTitle="What's this?"
-          inlineHelp={renderHelpContact()}
+          inlineHelp={<ContactSelectionHelp />}
           isSummary={isSummary}
           options={[
             {
@@ -208,13 +141,13 @@ const OrganisationAndContact = (
             },
           ]}
         />
-        <HidableField name={getName('principalInvoiceContactHide')}>
-          <ContactDetailsInput
+        <RhfHidableField name={getName('principalInvoiceContactHide')}>
+          <RhfContactDetails
             key='invoiceContact'
             name={getName('invoiceContact')}
             isSummary={isSummary}
           />
-        </HidableField>
+        </RhfHidableField>
       </Row>
     </>
   );

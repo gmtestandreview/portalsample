@@ -1,6 +1,9 @@
 import { Dropdown } from 'react-bootstrap';
-import { forwardRef } from 'react';
-import type { ButtonHTMLAttributes, ComponentPropsWithoutRef } from 'react';
+import type {
+  ButtonHTMLAttributes,
+  ComponentPropsWithoutRef,
+  Ref,
+} from 'react';
 import { Link } from 'react-router';
 
 /**
@@ -42,7 +45,7 @@ export interface DropdownActionItem {
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
-interface ActionsProps {
+export interface ActionsProps {
   id?: string;
   as?: 'icon';
   dropDownActions: DropdownActionItem[];
@@ -57,24 +60,25 @@ interface ActionsProps {
 
 type ActionMenuLinkProps = ComponentPropsWithoutRef<typeof Link> & {
   'aria-selected'?: boolean;
+  ref?: Ref<HTMLAnchorElement>;
 };
 
-const ActionMenuLink = forwardRef<HTMLAnchorElement, ActionMenuLinkProps>(
-  ({ 'aria-selected': _ariaSelected, ...props }, ref) => (
-    <Link ref={ref} {...props} />
-  ),
-);
+const ActionMenuLink = ({
+  'aria-selected': _ariaSelected,
+  ...props
+}: ActionMenuLinkProps) => <Link {...props} />;
 
 type ActionMenuButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   'aria-selected'?: boolean;
+  ref?: Ref<HTMLButtonElement>;
 };
 
-const ActionMenuButton = forwardRef<HTMLButtonElement, ActionMenuButtonProps>(
-  ({ 'aria-selected': _ariaSelected, ...props }, ref) => (
-    <button type='button' ref={ref} {...props} />
-  ),
-);
+const ActionMenuButton = ({
+  'aria-selected': _ariaSelected,
+  ...props
+}: ActionMenuButtonProps) => <button type='button' {...props} />;
 
+/** Displays a dropdown menu of actions as a text or icon button. */
 const Actions = (props: Readonly<ActionsProps>) => {
   const {
     id,

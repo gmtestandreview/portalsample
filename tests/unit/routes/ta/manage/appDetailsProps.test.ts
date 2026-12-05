@@ -1,9 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import type {
-  AccountInfo,
-  IPublicClientApplication,
-} from '@azure/msal-browser';
+import type { IPublicClientApplication } from '@azure/msal-browser';
 import appDetailsProps from '../../../../../ClientApp/src/routes/ta/manage/appDetailsProps';
+import { accounts, emptyAccounts } from '../../sharedPropsFixtures';
 import type * as WebApiClientModule from '../../../../../ClientApp/src/api/web-api-client';
 import {
   PatternApprovalRequiredValueOptions,
@@ -57,8 +55,6 @@ vi.mock(
     }) satisfies __ExactMockModule<__TestMockModule5>) as unknown as __DynamicPartialMockFactory<__TestMockModule5>,
 );
 
-const accounts = [{ homeAccountId: 'account-1' }] as AccountInfo[];
-const emptyAccounts = [] as AccountInfo[];
 const instance = {
   acquireTokenSilent: mocks.acquireTokenSilent,
 } as unknown as IPublicClientApplication;

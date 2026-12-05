@@ -13,10 +13,7 @@ import type {
   FormStepStatusDto,
 } from '../../api/web-api-client';
 import { createAuthenticatedClient } from '../../authentication/authenticatedClient';
-import type {
-  WizardFormStepValues,
-  WizardStepProps,
-} from '../../components/forms/WizardForm/types';
+import type { WizardStepProps } from '../../components/forms/WizardForm/types';
 import { discardChanges } from '../common/constants';
 import type { AccountDetails } from '../../authentication/accountContext';
 import {
@@ -26,29 +23,20 @@ import {
 
 import { acceptQuoteRedirectionOnError } from './redirection';
 import { formatBannerTitle } from '../common/helperFunctions';
+import loadAcceptQuoteStepValues from './loadAcceptQuoteStepValues';
 
-const loadDeliveryAndReturn =
-  (id: string, accounts: AccountInfo[], instance: IPublicClientApplication) =>
-  async (abortSignal?: AbortSignal) => {
-    if (accounts.length > 0) {
-      const client = await createAuthenticatedClient(
-        AcceptQuoteClient,
-        accounts,
-        instance,
-      );
-      const deliveryAndReturn = await client.getDeliveryAndReturn(
-        id,
-        abortSignal,
-      );
-      const wizardStepValues: WizardFormStepValues<DeliveryAndReturnStep> = {
-        stepValues: { ...deliveryAndReturn },
-      };
-
-      return wizardStepValues;
-    }
-
-    throw new Error('There was an error retrieving your details.');
-  };
+const loadDeliveryAndReturn = (
+  id: string,
+  accounts: AccountInfo[],
+  instance: IPublicClientApplication,
+) =>
+  loadAcceptQuoteStepValues(
+    id,
+    accounts,
+    instance,
+    (client, applicationId, abortSignal) =>
+      client.getDeliveryAndReturn(applicationId, abortSignal),
+  );
 
 const saveStep =
   (
@@ -82,17 +70,38 @@ const saveStep =
     }
   };
 
+const isReturnContactHidden = (x: DeliveryAndReturnStep) =>
+  x.returnContactType === ReturnContactTypeValues.SamePerson;
+
+const isCarrierHidden = (x: DeliveryAndReturnStep) =>
+  x.returnMethod !== ReturnMethodValues.ClientWillProvide;
+
+/**
+ * Hide rules. `contactHide` and `carrierHide` drive the UI wrappers; the data
+ * keys below them (`contact`, the carrier fields, `returnAddress`) are what
+ * `removeHidden` strips from the submitted payload, so a value typed before the
+ * user changed their answer is not saved unvalidated.
+ */
 export const deliveryAndReturnHidingFields = {
-  contactHide: (x: DeliveryAndReturnStep) =>
-    x.returnContactType === ReturnContactTypeValues.SamePerson,
+  contactHide: isReturnContactHidden,
   contact: {
+    this: isReturnContactHidden,
     titleOther: (x: DeliveryAndReturnStep) =>
       String(x.contact?.title) !== 'Other',
   },
   returnAddress: (x: DeliveryAndReturnStep) =>
     x.returnAddressType !== ReturnAddressTypeValues.Other,
-  carrierHide: (x: DeliveryAndReturnStep) =>
-    x.returnMethod !== ReturnMethodValues.ClientWillProvide,
+  carrierHide: isCarrierHidden,
+  packagingNotes: isCarrierHidden,
+  carrierName: isCarrierHidden,
+  carrierAccountNumber: isCarrierHidden,
+  carrierContactPerson: isCarrierHidden,
+  carrierContactPhone: isCarrierHidden,
+  shipmentMode: isCarrierHidden,
+  shipmentPriority: isCarrierHidden,
+  insuranceNotes: isCarrierHidden,
+  customsValue: isCarrierHidden,
+  specialInstructions: isCarrierHidden,
 };
 
 const deliveryAndReturnProps = (

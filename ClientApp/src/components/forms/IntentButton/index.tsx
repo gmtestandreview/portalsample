@@ -6,7 +6,7 @@ export type IntentButtonChildren =
   | string
   | ((onClick: MouseEventHandler<HTMLButtonElement>) => ReactNode);
 
-interface IntentButtonProps {
+export interface IntentButtonProps {
   children?: IntentButtonChildren;
   onClick: MouseEventHandler<HTMLButtonElement>;
   testId: string;

@@ -1,6 +1,6 @@
 import { Title } from '../../../api/web-api-client';
 import { toTitle } from '../../../utils/apiEnumMappings';
-import type { SelectInputOption } from '../../Inputs/SelectInput/types';
+import type { SelectInputOption } from '../../Inputs/RhfSelectInput/types';
 
 /** Title select options, skipping any value without a display title. */
 export const getTitles = (): SelectInputOption<string>[] => {

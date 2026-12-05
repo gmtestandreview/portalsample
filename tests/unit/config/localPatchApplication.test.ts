@@ -48,21 +48,8 @@ async function createPatchFixture() {
     recursive: true,
   });
 
-  const packageFiles: [string, string][] = [
-    [
-      'node_modules/html-react-parser/package.json',
-      'node_modules/html-react-parser/package.json',
-    ],
-    [
-      'node_modules/@storybook/addon-mcp/dist/preset.js',
-      'node_modules/@storybook/addon-mcp/dist/preset.js',
-    ],
-  ];
-
-  for (const [source, destination] of packageFiles) {
-    const destinationPath = join(root, destination);
-    await cp(join(repositoryRoot, source), destinationPath);
-  }
+  const packageFile = 'node_modules/html-react-parser/package.json';
+  await cp(join(repositoryRoot, packageFile), join(root, packageFile));
 
   const git = (await loadResolveGit())();
   const gitInit = spawnSync(git, ['init', '-q'], {
@@ -100,35 +87,22 @@ describe('repository-owned local patches', () => {
 
     expect(runPatchApplicator(root).status).toBe(0);
 
-    await expect(
-      readTextFile(
-        join(root, 'node_modules/html-react-parser/package.json'),
-        root,
-      ),
-    ).resolves.toContain('"default": "./esm/index.mjs"');
-    await expect(
-      readTextFile(
-        join(root, 'node_modules/@storybook/addon-mcp/dist/preset.js'),
-        root,
-      ),
-    ).resolves.toContain('function normalizeTestRunData(data)');
+    const htmlReactParserPackage = await readTextFile(
+      join(root, 'node_modules/html-react-parser/package.json'),
+      root,
+    );
 
-    const firstRun = await Promise.all([
-      readTextFile(
-        join(root, 'node_modules/html-react-parser/package.json'),
-        root,
-      ),
-    ]);
+    expect(htmlReactParserPackage).toContain('"default": "./esm/index.mjs"');
+
+    const firstRun = htmlReactParserPackage;
 
     expect(runPatchApplicator(root).status).toBe(0);
 
     await expect(
-      Promise.all([
-        readTextFile(
-          join(root, 'node_modules/html-react-parser/package.json'),
-          root,
-        ),
-      ]),
+      readTextFile(
+        join(root, 'node_modules/html-react-parser/package.json'),
+        root,
+      ),
     ).resolves.toStrictEqual(firstRun);
   });
 });

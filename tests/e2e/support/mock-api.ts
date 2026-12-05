@@ -484,6 +484,18 @@ export async function installMockApi(
     await json(route, {});
   });
 
+  await page.route('**/api/abn-lookup', async (route) => {
+    if (state.abnLookupUnavailable) {
+      await json(route, { status: 503, title: 'ABR Lookup unavailable' }, 503);
+      return;
+    }
+    if (state.abnLookupRecord) {
+      await json(route, state.abnLookupRecord);
+      return;
+    }
+    await route.fallback();
+  });
+
   await page.route(
     '**/api/forms/accounts/create-account/new',
     async (route) => {
@@ -491,7 +503,7 @@ export async function installMockApi(
         id: 1,
         stepValues: {
           id: 1,
-          abn: '00000000000',
+          abn: state.abnLookupRecord?.abn ?? '00000000000',
           name: 'Test Organisation',
           businessOrTradingName: 'Test Organisation Pty Ltd',
           branchOrLocationName: 'Main Branch',
@@ -511,7 +523,10 @@ export async function installMockApi(
   );
 
   await page.route('**/api/forms/accounts/1', async (route) => {
-    await json(route, { id: 1, stepValues: buildAccountForm() });
+    await json(route, {
+      id: 1,
+      stepValues: buildAccountForm('Main Branch', state.abnLookupRecord?.abn),
+    });
   });
 
   await page.route('**/api/forms/accounts/branch', async (route) => {
@@ -546,7 +561,7 @@ export async function installMockApi(
   );
 
   await page.route('**/api/contact/usercontact**', async (route) => {
-    await json(route, buildContactForm());
+    await json(route, buildContactForm(state.email));
   });
 
   await page.route('**/api/contact/save-contact', async (route) => {

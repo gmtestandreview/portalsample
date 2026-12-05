@@ -73,40 +73,43 @@ const docsEntryIds = new Set(docsEntries.map((entry) => String(entry.id)));
 const docsSourceDirs = ['.storybook', 'ClientApp/src'];
 
 const readDocsSources = async (dir) => {
-  const absoluteDir = resolve(root, dir);
-  const results = [];
-  const pending = [absoluteDir];
-
-  while (pending.length > 0) {
-    const current = pending.pop();
+  const readDirectorySources = async (current) => {
     const children = await readOwnedDirectory(root, current);
+    const results = await Promise.all(
+      children.map((child) => {
+        const childPath = resolve(current, child.name);
 
-    for (const child of children) {
-      const childPath = resolve(current, child.name);
+        if (child.isDirectory()) {
+          return readDirectorySources(childPath);
+        }
 
-      if (child.isDirectory()) {
-        pending.push(childPath);
-        continue;
-      }
+        return Promise.resolve(
+          /\.(?:md|mdx)$/iu.test(child.name) ? [childPath] : [],
+        );
+      }),
+    );
 
-      if (/\.(?:md|mdx)$/iu.test(child.name)) {
-        results.push(childPath);
-      }
-    }
-  }
+    return results.flat();
+  };
 
-  return results;
+  return readDirectorySources(resolve(root, dir));
 };
 
 const markdownLinkPattern =
   /\]\((\/docs\/[^)\s]+)\)|href=["'](\/docs\/[^"']+)["']/gu;
 const internalDocsLinkFailures = [];
 
-for (const sourceFile of (
+const docsSources = (
   await Promise.all(docsSourceDirs.map(readDocsSources))
-).flat()) {
-  const source = await readOwnedFile(root, sourceFile);
+).flat();
+const docsSourceContents = await Promise.all(
+  docsSources.map(async (sourceFile) => ({
+    sourceFile,
+    source: await readOwnedFile(root, sourceFile),
+  })),
+);
 
+for (const { sourceFile, source } of docsSourceContents) {
   for (const match of source.matchAll(markdownLinkPattern)) {
     const href = match[1] ?? match[2];
     const docsId = href
@@ -133,7 +136,36 @@ const manifest = JSON.parse(
   ),
 );
 
-const components = Object.values(manifest.components ?? {});
+/**
+ * Storybook 11 stores each component's docgen result in its own snapshot and
+ * leaves only a `$ref` in components.json. Merge the snapshot back so `path`
+ * and `error` read the same as in the inline manifest format.
+ */
+const resolveDocgenSnapshot = async (component) => {
+  const reference = component.docgen?.$ref;
+
+  if (reference === undefined) {
+    return component;
+  }
+
+  const [snapshotPath, pointer = ''] = reference.split('#');
+  const snapshot = JSON.parse(
+    await readOwnedFile(
+      staticDir,
+      resolve(staticDir, 'manifests', snapshotPath),
+    ),
+  );
+  const componentId = pointer.split('/').at(-1) ?? component.id;
+  const snapshotComponent = Object.entries(snapshot.components ?? {}).find(
+    ([id]) => id === componentId,
+  )?.[1];
+
+  return { ...component, ...snapshotComponent };
+};
+
+const components = await Promise.all(
+  Object.values(manifest.components ?? {}).map(resolveDocgenSnapshot),
+);
 
 if (components.length === 0) {
   throw new Error('Storybook component manifest contains no components.');
@@ -150,68 +182,32 @@ if (reusableComponents.length === 0) {
   );
 }
 
-/**
- * Components whose missing prop metadata is accepted, with the reason. Anything
- * not listed here must produce docgen output: a component that silently loses its
- * props documents nothing, and Autodocs gives no build error when that happens.
- */
-const acceptedDocgenExceptions = new Map([
+/** Route galleries are documented and tested as pages, not reusable component APIs. */
+const routePageStoryPrefix = './ClientApp/src/routes/';
+const routePageComponents = components.filter((component) =>
+  String(component.path ?? '').startsWith(routePageStoryPrefix),
+);
+const acceptedRoutePageDocgenExceptions = new Map([
   [
-    'evaluation-react-aria-toast',
-    'composite example: stories coordinate a toast region and trigger rather than document one public component API',
-  ],
-  [
-    'components-footer',
-    'prop-less portal shell component whose behaviour comes from application context',
-  ],
-  [
-    'components-header',
-    'prop-less portal shell component whose behaviour comes from application context',
-  ],
-  [
-    'components-home',
-    'prop-less composition component with no public prop API',
-  ],
-  [
-    'components-utilities-routeaccessiblenavigation',
-    'prop-less accessibility utility with no public prop API',
-  ],
-  [
-    'components-welcome',
-    'prop-less composition component with no public prop API',
-  ],
-  [
-    'forms-inputs',
-    'meta.component resolves to a react-bootstrap component inside node_modules',
-  ],
-  [
-    'routes-home-getstarted',
-    'prop-less reusable composition component with no public prop API',
-  ],
-  [
-    'modals',
-    'multi-component gallery: every story renders a local wrapper or a different modal, so no single meta.component describes the page',
+    'routes-exportcoverage',
+    'route coverage gallery: stories mount distinct route exports, so the group has no single reusable component API',
   ],
 ]);
-
-const reusableDocgenFailureIds = new Set(
-  reusableComponents
-    .filter((component) => component.error)
-    .map((component) => component.id),
+const staleAcceptedRoutePageDocgenExceptions = [
+  ...acceptedRoutePageDocgenExceptions.keys(),
+].filter(
+  (componentId) =>
+    !routePageComponents.some((component) => component.id === componentId),
 );
-const staleAcceptedDocgenExceptions = [
-  ...acceptedDocgenExceptions.keys(),
-].filter((componentId) => !reusableDocgenFailureIds.has(componentId));
 
-if (staleAcceptedDocgenExceptions.length > 0) {
+if (staleAcceptedRoutePageDocgenExceptions.length > 0) {
   throw new Error(
-    `Stale accepted docgen exceptions (remove or re-audit):\n  ${staleAcceptedDocgenExceptions.join('\n  ')}`,
+    `Stale accepted route/page docgen exceptions (remove or re-audit):\n  ${staleAcceptedRoutePageDocgenExceptions.join('\n  ')}`,
   );
 }
 
 const docgenFailures = reusableComponents
   .filter((component) => component.error)
-  .filter((component) => !acceptedDocgenExceptions.has(component.id))
   .map(
     (component) =>
       `${component.name} (${component.id}): ${component.error.name}`,
@@ -220,6 +216,43 @@ const docgenFailures = reusableComponents
 if (docgenFailures.length > 0) {
   throw new Error(
     `Components without generated prop metadata:\n  ${docgenFailures.join('\n  ')}`,
+  );
+}
+
+const statusPill = reusableComponents.find(
+  (component) => component.id === 'components-pill',
+);
+const statusPillProps = statusPill?.reactComponentMeta?.props ?? {};
+const expectedStatusPillProps = {
+  status: {
+    required: true,
+    type: 'string',
+    description:
+      'Workflow status whose label and semantic colour are displayed.',
+  },
+  className: {
+    required: false,
+    type: 'string',
+    description: 'Optional CSS classes applied to the rendered badge.',
+  },
+};
+const statusPillMetadataFailures = Object.entries(expectedStatusPillProps)
+  .filter(([name, expected]) => {
+    const actual =
+      name === 'status' ? statusPillProps.status : statusPillProps.className;
+
+    return (
+      actual?.required !== expected.required ||
+      actual?.type?.name !== expected.type ||
+      !actual?.description?.startsWith(expected.description) ||
+      actual?.defaultValue !== null
+    );
+  })
+  .map(([name]) => name);
+
+if (statusPillMetadataFailures.length > 0) {
+  throw new Error(
+    `StatusPill Autodocs metadata does not match its public props: ${statusPillMetadataFailures.join(', ')}`,
   );
 }
 
@@ -234,7 +267,9 @@ console.warn(
       components: components.length,
       reusableComponents: reusableComponents.length,
       routeAndPageComponents: components.length - reusableComponents.length,
-      acceptedDocgenExceptions: Object.fromEntries(acceptedDocgenExceptions),
+      acceptedRoutePageDocgenExceptions: Object.fromEntries(
+        acceptedRoutePageDocgenExceptions,
+      ),
     },
     null,
     2,

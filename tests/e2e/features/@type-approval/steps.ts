@@ -32,14 +32,13 @@ Given(
 When(
   String.raw`the applicant starts a new pattern\/type approval application`,
   async ({ page }) => {
+    await expect(page.getByRole('tabpanel', { name: 'Drafts' })).toBeVisible();
     const newApplicationLink = page.getByRole('link', {
       name: 'New application',
       exact: true,
     });
-    await Promise.all([
-      page.waitForURL(/\/ta\/type-approval-create-pre$/),
-      newApplicationLink.click(),
-    ]);
+    await newApplicationLink.click();
+    await expect(page).toHaveURL(/\/ta\/type-approval-create-pre$/);
   },
 );
 
@@ -70,6 +69,7 @@ Then(
       throw new Error(`Unsupported type-approval step: ${title}`);
     }
 
+    await expect(page.getByTestId('form')).toBeVisible({ timeout: 15_000 });
     await expect(page).toHaveURL((url) => {
       const segments = url.pathname.split('/').filter(Boolean);
       return (
@@ -78,7 +78,6 @@ Then(
         segments[2] === location
       );
     });
-    await expect(page.getByTestId('form')).toBeVisible();
     await expect
       .poll(async () =>
         (await page.getByRole('heading', { level: 1 }).allInnerTexts()).some(
@@ -119,7 +118,10 @@ When(
     await page
       .getByLabel('New Certificate of Approval (CoA)', { exact: true })
       .check();
-    await page.locator('label[for="q-appl-new-nmiapprcert"]').click();
+    await page
+      .getByRole('group', { name: 'Select all that apply' })
+      .getByText(/^NMI Pattern Approval Certificate/)
+      .click();
     await page
       .getByLabel('Select the category of your instrument')
       .selectOption({
@@ -138,11 +140,13 @@ When(
 When(
   'the applicant uploads {string} as a {string}',
   async ({ page }, fileName: string, category: string) => {
-    await page.locator('input[type="file"]').setInputFiles({
-      name: fileName,
-      mimeType: 'application/pdf',
-      buffer: Buffer.from('%PDF-1.4 type approval evidence'),
-    });
+    await page
+      .getByLabel('click browse files to choose uploads', { exact: true })
+      .setInputFiles({
+        name: fileName,
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('%PDF-1.4 type approval evidence'),
+      });
 
     await expect(page.getByText(fileName, { exact: true })).toBeVisible();
 
@@ -154,9 +158,24 @@ When(
 When(
   'the applicant accepts the declarations and submits the application',
   async ({ page }) => {
-    await page.locator('label[for="acceptNMIP106"]').click();
-    await page.locator('label[for="acceptTermsAndConditions"]').click();
-    await page.locator('label[for="acceptDeclaration"]').click();
+    await page
+      .getByText(
+        'I have read NMI P 106 (approval and certification procedures)',
+        { exact: true },
+      )
+      .click();
+    await page
+      .getByText(
+        'I have read and accept the terms and conditions associated with this application',
+        { exact: true },
+      )
+      .click();
+    await page
+      .getByText(
+        'I declare that the measuring Instrument has been designed and contracted to the relevant Australian safety standards and, where appropriate, that the measuring Instrument complies with the relevant safety test scheme',
+        { exact: true },
+      )
+      .click();
     await page.getByTestId('save-and-next-button').click();
     await page
       .getByRole('dialog')
@@ -218,6 +237,7 @@ When(
   'the applicant opens the submitted type-approval application',
   async ({ page }) => {
     await page
+      .getByRole('tabpanel', { name: 'Applications' })
       .getByRole('button', { name: 'View application details', exact: true })
       .first()
       .click();
@@ -253,14 +273,19 @@ When(
 );
 
 Then('the message appears in the application thread', async ({ page }) => {
-  await expect(page.locator('#application-messages')).toContainText(
-    'Please confirm that the certificate was received.',
-  );
+  await expect(
+    page.getByText('Please confirm that the certificate was received.', {
+      exact: true,
+    }),
+  ).toBeVisible();
 });
 
 When(
   'the applicant chooses the new-certificate application option',
   async ({ page }) => {
-    await page.locator('label[for="q-appl-new-nmiapprcert"]').click();
+    await page
+      .getByRole('group', { name: 'Select all that apply' })
+      .getByText(/^NMI Pattern Approval Certificate/)
+      .click();
   },
 );

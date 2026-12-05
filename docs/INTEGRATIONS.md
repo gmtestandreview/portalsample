@@ -234,10 +234,10 @@ Preserve the _intent_ of this policy during migration, not this implementation.
 
 ## 6) Address Lookup
 
-**Component**: `ClientApp/src/components/Inputs/AddressLookup/`\
+**Component**: `ClientApp/src/components/Inputs/RhfAddressLookup/`\
 **Usage**: Used in account/contact creation forms for Australian address
 autocomplete\
-**Constants**: `ClientApp/src/components/Inputs/AddressLookup/constants.ts` —
+**Constants**: `ClientApp/src/components/Inputs/RhfAddressLookup/constants.ts` —
 Australian state/territory options only
 
 > **Corrected 2026-09-01.** This is **not a third-party integration** and needs

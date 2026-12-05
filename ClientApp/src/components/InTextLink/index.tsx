@@ -12,6 +12,7 @@ const ExternalLink = () => (
   </>
 );
 
+/** Renders an inline link within a block of text. */
 const InTextLink = ({
   target,
   children,

@@ -1,5 +1,6 @@
 import { defineMain } from '@storybook/react-vite/node';
 import remarkGfm from 'remark-gfm';
+import type { PluginOption } from 'vite';
 import { clientDirectives } from './clientDirectives.ts';
 import { onLog } from './rollupOnLog.ts';
 import {
@@ -13,40 +14,43 @@ import {
 // provider in production builds, where the visual-test workflow is supported.
 const isStorybookDevelopment = process.env['NODE_ENV'] !== 'production';
 
+const excludeReactRouterFrameworkPlugins = (
+  plugins: PluginOption[] = [],
+): PluginOption[] =>
+  plugins.flatMap((plugin) => {
+    if (Array.isArray(plugin)) {
+      return excludeReactRouterFrameworkPlugins(plugin);
+    }
+
+    const pluginName =
+      typeof plugin === 'object' &&
+      plugin !== null &&
+      'name' in plugin &&
+      typeof plugin.name === 'string'
+        ? plugin.name
+        : undefined;
+
+    return pluginName?.startsWith('react-router') || pluginName === 'prerender'
+      ? []
+      : [plugin];
+  });
+
 export default defineMain({
   framework: '@storybook/react-vite',
 
   stories: [
-    '../.storybook/*.mdx',
+    './*.mdx',
     '../ClientApp/src/**/*.mdx',
     '../ClientApp/src/**/*.stories.tsx',
   ],
 
   features: {
-    changeDetection: true,
     componentsManifest: true,
-    experimentalReview: true,
-  },
-
-  typescript: {
-    reactDocgen: 'react-docgen-typescript',
-    reactDocgenTypescriptOptions: {
-      compilerOptions: {
-        allowSyntheticDefaultImports: false,
-        esModuleInterop: false,
-      },
-      include: ['**/*.tsx'],
-      shouldExtractLiteralValuesFromEnum: true,
-      exclude: ['**/*.stories.tsx', '**/.storybook/**'],
-      propFilter: (prop) =>
-        prop.parent ? !prop.parent.fileName.includes('node_modules') : true,
-    },
   },
 
   addons: [
     '@storybook/addon-a11y',
     '@storybook/addon-links',
-    '@storybook/addon-vitest',
     ...(!isStorybookDevelopment ? ['@chromatic-com/storybook'] : []),
     {
       name: '@storybook/addon-docs',
@@ -60,34 +64,30 @@ export default defineMain({
         },
       },
     },
-    {
-      name: '@storybook/addon-mcp',
-      options: {
-        toolsets: {
-          dev: true,
-          docs: true,
-          test: true,
-        },
-      },
-    },
+    'storybook-addon-remix-react-router',
+    '@github-ui/storybook-addon-performance-panel',
+    '@storybook/addon-vitest',
   ],
 
   docs: {
     defaultName: 'Documentation',
-    docsMode: false,
   },
 
-  // ClientApp/public owns the MSW worker and captured portal assets.
-  staticDirs: ['../ClientApp/public'],
+  // Public assets supply the MSW worker; source fonts mount at the preview URLs.
+  staticDirs: [
+    '../ClientApp/public',
+    { from: '../ClientApp/src/fonts', to: '/fonts' },
+  ],
 
   async viteFinal(viteConfig) {
     const { mergeConfig } = await import('vite');
 
-    // Bootstrap 5 still uses Sass APIs that emit deprecation warnings. Keep
-    // this compatibility layer until Bootstrap 6 enables a complete @use
-    // migration. The build settings below isolate the preview runtime and
-    // preserve Storybook's client directive on each output chunk.
-    return mergeConfig(viteConfig, {
+    const storybookViteConfig = {
+      ...viteConfig,
+      plugins: excludeReactRouterFrameworkPlugins(viteConfig.plugins),
+    };
+
+    return mergeConfig(storybookViteConfig, {
       plugins: [clientDirectives()],
       server: {
         watch: {
@@ -98,6 +98,13 @@ export default defineMain({
           ignored: ['**/storybook-static/**'],
         },
       },
+      // Bootstrap 5 still uses Sass APIs that emit deprecation warnings. Keep
+      // this compatibility layer until Bootstrap 6 enables a complete @use
+      // migration. The build settings below isolate the preview runtime and
+      // preserve Storybook's client directive on each output chunk.
+      // Storybook has no React Router framework config. These app plugins
+      // require Vite's configFile to create their child compiler, which the
+      // Storybook builder does not provide.
       css: {
         preprocessorOptions: {
           scss: {
@@ -106,10 +113,10 @@ export default defineMain({
         },
       },
       build: {
-        // Storybook's generated iframe includes the preview runtime and is
-        // currently just over 1 MB minified. Keep warnings enabled for chunks
-        // materially larger than that known baseline.
-        chunkSizeWarningLimit: 1152,
+        // The largest chunks are prebuilt third-party code that cannot be split
+        // further: the Storybook preview runtime (~812 kB), the component docs
+        // bundle (~697 kB) and axe-core (~661 kB). Warn only above that baseline.
+        chunkSizeWarningLimit: 850,
         // `onLog` drops vendor `INVALID_ANNOTATION` / `PLUGIN_TIMINGS`
         // noise and forwards everything else untouched. Extracted to
         // ./rollupOnLog so the pass-through guarantee is unit-tested.

@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type {
-  AccountInfo,
-  IPublicClientApplication,
-} from '@azure/msal-browser';
-import type { AccountDetails } from '../../../../ClientApp/src/authentication/accountContext';
+import type { IPublicClientApplication } from '@azure/msal-browser';
 import type { ErrorType } from '../../../../ClientApp/src/components/forms/WizardForm/types';
 import applicationAndInstrumentProps from '../../../../ClientApp/src/routes/ta/applicationAndInstrumentProps';
 import organisationAndContactProps from '../../../../ClientApp/src/routes/ta/organisationAndContactProps';
@@ -22,6 +18,11 @@ import {
   YesNo,
 } from '../../../../ClientApp/src/api/web-api-client';
 import { stepStatuses } from '../testFixtures';
+import {
+  accountDetails,
+  accounts,
+  emptyAccounts,
+} from '../sharedPropsFixtures';
 
 const mocks = vi.hoisted(() => ({
   setAuthToken: vi.fn<(...args: unknown[]) => unknown>(),
@@ -100,16 +101,9 @@ vi.mock(
     }) satisfies __ExactMockModule<__TestMockModule5>,
 );
 
-const accounts = [{ homeAccountId: 'account-1' }] as AccountInfo[];
-const emptyAccounts = [] as AccountInfo[];
 const instance = {
   acquireTokenSilent: mocks.acquireTokenSilent,
 } as unknown as IPublicClientApplication;
-const accountDetails = {
-  organisation: 'National Measurement Institute',
-  trading: 'Trading',
-  branch: 'Branch',
-} as AccountDetails;
 
 interface ApplicationHidingFields {
   isApplNewHide: (values: Partial<ApplicationAndInstrumentStepDto>) => boolean;
@@ -317,6 +311,52 @@ describe('application and instrument loading and visibility', () => {
       bannerSubTitle: 'Trading - Branch - National Measurement Institute',
       hidingFields: [false, true, false, false, false],
     });
+  });
+});
+
+describe('application and instrument default type', () => {
+  it('starts an unsaved step as a new certificate', async () => {
+    expect.hasAssertions();
+
+    resetTaPropsMocks();
+    mocks.getApplicationAndInstrument.mockResolvedValueOnce({});
+
+    const props = applicationAndInstrumentProps(
+      'PA-1',
+      accounts,
+      instance,
+      accountDetails,
+      stepStatuses,
+      'Type approval',
+    );
+    const loaded = await props.loadStepValues();
+
+    expect(loaded.stepValues.patternApprovalType).toBe(
+      PatternApprovalRequiredValues.NewCertificate,
+    );
+  });
+
+  it('keeps the application type that was already saved', async () => {
+    expect.hasAssertions();
+
+    resetTaPropsMocks();
+    mocks.getApplicationAndInstrument.mockResolvedValueOnce({
+      patternApprovalType: PatternApprovalRequiredValues.Variation,
+    });
+
+    const props = applicationAndInstrumentProps(
+      'PA-1',
+      accounts,
+      instance,
+      accountDetails,
+      stepStatuses,
+      'Type approval',
+    );
+    const loaded = await props.loadStepValues();
+
+    expect(loaded.stepValues.patternApprovalType).toBe(
+      PatternApprovalRequiredValues.Variation,
+    );
   });
 });
 

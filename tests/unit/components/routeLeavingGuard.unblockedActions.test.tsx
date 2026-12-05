@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { Formik } from 'formik';
 import RouteLeavingGuard from '@/components/RouteLeavingGuard';
 
 const resetBlocker = vi.fn<() => void>();
@@ -18,7 +17,9 @@ vi.mock(
     }) satisfies __ExactMockModule<__TestMockModule11>) as unknown as __DynamicPartialMockFactory<__TestMockModule11>,
 );
 
-vi.mock(import('react-bootstrap/Modal'), (() => {
+vi.mock(import('react-bootstrap/Modal'), (async () => {
+  const { bootstrapModalParts } =
+    await import('../helpers/bootstrapModalParts');
   const Modal = ({
     children,
     onHide,
@@ -33,42 +34,17 @@ vi.mock(import('react-bootstrap/Modal'), (() => {
       {children}
     </div>
   );
-  Modal.Header = function ModalHeader({
-    children,
-  }: {
-    children: React.ReactNode;
-  }) {
-    return <div>{children}</div>;
-  };
-  Modal.Title = function ModalTitle({
-    children,
-  }: {
-    children: React.ReactNode;
-  }) {
-    return <h3>{children}</h3>;
-  };
-  Modal.Body = function ModalBody({ children }: { children: React.ReactNode }) {
-    return <div>{children}</div>;
-  };
-  Modal.Footer = function ModalFooter({
-    children,
-  }: {
-    children: React.ReactNode;
-  }) {
-    return <div>{children}</div>;
-  };
-  return { default: Modal } satisfies __ExactMockModule<__TestMockModule51>;
+  const ModalWithParts = Object.assign(Modal, bootstrapModalParts);
+  return {
+    default: ModalWithParts,
+  } satisfies __ExactMockModule<__TestMockModule51>;
 }) as unknown as __DynamicPartialMockFactory<__TestMockModule51>);
 
 describe('routeLeavingGuard unblocked actions', () => {
   it('ignores close and confirm actions when navigation is not blocked', () => {
     expect.hasAssertions();
 
-    render(
-      <Formik initialValues={{}} onSubmit={vi.fn<() => void>()}>
-        <RouteLeavingGuard />
-      </Formik>,
-    );
+    render(<RouteLeavingGuard />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Hide modal' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));

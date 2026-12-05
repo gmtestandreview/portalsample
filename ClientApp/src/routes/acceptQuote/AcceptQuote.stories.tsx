@@ -1,12 +1,15 @@
 import preview from '../../../../.storybook/preview';
 import { http, HttpResponse } from 'msw/http';
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { Route, Routes, useNavigate } from 'react-router';
 import ReportRecipient from './reportRecipient';
 import PaymentDetails from './paymentDetails';
 import DeliveryAndReturn from './deliveryAndReturn';
+import { runIfRequestActive } from './deliveryAndReturnHelpers';
 import QuotationSummary from './quotationSummary';
 import SummaryAndAccept from './summaryAndAccept';
 import { withPortalProviders } from '../../storybook/storybookHarness';
+import { toState } from '../../utils/apiEnumMappings';
 
 const reportRecipientHandler = http.get(
   '/api/accept-quote/:id/report-recipient',
@@ -107,8 +110,8 @@ const meta = preview.meta({
     },
     portal: {
       initialEntries: ['/accept-quote/123/report-recipient'],
-      formik: {
-        initialValues: {
+      rhf: {
+        defaultValues: {
           organisationName: 'Storybook Organisation',
           reportAddressType: 'BusinessAddress',
           businessStreetAddress: {},
@@ -155,7 +158,23 @@ export const ReportRecipientStep = meta.story({
 });
 
 export const ReportRecipientSummaryOtherAddress = meta.story({
-  render: () => <ReportRecipient id='123' isSummary />,
+  render: () => (
+    <ReportRecipient
+      id='123'
+      isSummary
+      summaryValues={{
+        reportRecipient: {
+          organisationName: 'Storybook Organisation',
+          businessStreetAddress: {
+            line1: '200 Custom Street',
+            suburb: 'Sydney',
+            state: toState('NSW'),
+            postcode: '2000',
+          },
+        },
+      }}
+    />
+  ),
   beforeEach({ msw }) {
     msw.use(reportRecipientOtherAddressHandler);
   },
@@ -163,8 +182,8 @@ export const ReportRecipientSummaryOtherAddress = meta.story({
     docs: { story: { inline: false } },
     portal: {
       initialEntries: ['/accept-quote/123/summary-and-accept'],
-      formik: {
-        initialValues: {
+      rhf: {
+        defaultValues: {
           reportRecipient: {
             organisationName: 'Storybook Organisation',
             businessStreetAddress: {
@@ -188,7 +207,7 @@ export const ReportRecipientSummaryOtherAddress = meta.story({
       canvas.getByText(/organisation name for report/i),
     ).toBeVisible();
     // Both assertions above are static summary chrome and pass before the fetch resolves.
-    // The "Other" address is the settled-state contract: its value comes from Formik and
+    // The "Other" address is the settled-state contract: its value comes from RHF and
     // is available immediately, but it is only rendered once reportRecipientStep has
     // loaded and reports reportAddressType 'Other'.
     await expect(await canvas.findByText(/200 Custom Street/)).toBeVisible();
@@ -204,8 +223,8 @@ export const PaymentDetailsStep = meta.story({
       providerLifecycleSentinel: 'payment-details-prepaid',
       accountContextLifecycleSentinel: 'payment-details-prepaid',
       sessionStorageSentinel: 'storybook:accept-quote:payment-details:prepaid',
-      formik: {
-        initialValues: {
+      rhf: {
+        defaultValues: {
           purchaseOrderNo: 'PO-4455',
           invoiceSentTo: 'DifferentPerson',
           contact: {
@@ -256,8 +275,8 @@ export const PaymentDetailsPostpaid = meta.story({
       providerLifecycleSentinel: 'payment-details-postpaid',
       accountContextLifecycleSentinel: 'payment-details-postpaid',
       sessionStorageSentinel: 'storybook:accept-quote:payment-details:postpaid',
-      formik: {
-        initialValues: {
+      rhf: {
+        defaultValues: {
           purchaseOrderNo: '',
           invoiceSentTo: 'SamePerson',
           contact: {
@@ -278,6 +297,32 @@ export const PaymentDetailsPostpaid = meta.story({
     // pre-settlement, so the quotation id in the PO inline help is the anchor instead:
     // it appears only when acceptQuotePreInfo has arrived.
     await expect(await canvas.findByText(/Q-2024-000456/)).toBeVisible();
+
+    const purchaseOrder = canvas.getByLabelText(
+      /purchase order \(po\) number/i,
+    );
+    await userEvent.clear(purchaseOrder);
+    await userEvent.type(purchaseOrder, '  PO-4455  ');
+    await userEvent.tab();
+    await expect(purchaseOrder).toHaveValue('PO-4455');
+
+    await userEvent.click(
+      canvas.getByRole('radio', { name: /different invoice contact person/i }),
+    );
+    await expect(
+      canvas.getByRole('heading', { name: /invoice contact person/i }),
+    ).toBeVisible();
+    await userEvent.selectOptions(
+      canvas.getByLabelText(/title \(optional\)/i),
+      'Other',
+    );
+    await expect(canvas.getByLabelText(/if "other"/i)).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole('radio', { name: /main contact person/i }),
+    );
+    await expect(
+      canvas.queryByRole('heading', { name: /invoice contact person/i }),
+    ).not.toBeInTheDocument();
   },
 });
 
@@ -312,6 +357,46 @@ const deliveryAndReturnHandler = http.get(
     }),
 );
 
+const noDeliveryAndReturnHandler = http.get(
+  '/api/accept-quote/:id/delivery-and-return',
+  () =>
+    HttpResponse.json({
+      acceptQuotePreInfo: { receiptAndDispatchNA: true },
+    }),
+);
+
+let deliveryRequestStarted: Promise<void> = Promise.resolve();
+let resolveDeliveryRequest: () => void = () => undefined;
+
+const ExitDeliveryRoute = () => {
+  const navigate = useNavigate();
+  return (
+    <button
+      type='button'
+      onClick={() => {
+        void navigate('/away');
+      }}
+    >
+      Leave quote
+    </button>
+  );
+};
+
+const DeliveryAndReturnAbortRoute = () => (
+  <Routes>
+    <Route
+      path='/accept-quote/:id/delivery-and-return'
+      element={
+        <>
+          <DeliveryAndReturn id='123' />
+          <ExitDeliveryRoute />
+        </>
+      }
+    />
+    <Route path='/away' element={<p>Left quote</p>} />
+  </Routes>
+);
+
 export const DeliveryAndReturnStep = meta.story({
   render: () => <DeliveryAndReturn id='123' />,
   beforeEach({ msw }) {
@@ -321,8 +406,8 @@ export const DeliveryAndReturnStep = meta.story({
     docs: { story: { inline: false } },
     portal: {
       initialEntries: ['/accept-quote/123/delivery-and-return'],
-      formik: {
-        initialValues: {
+      rhf: {
+        defaultValues: {
           returnContactType: 'SamePerson',
           returnAddressType: 'BusinessAddress',
           returnOrganisationName: '',
@@ -341,6 +426,117 @@ export const DeliveryAndReturnStep = meta.story({
         'Please deliver to the loading dock at the rear of the building.',
       ),
     ).toBeVisible();
+  },
+});
+
+export const DeliveryAndReturnLoadFailure = meta.story({
+  render: () => <DeliveryAndReturn id='123' />,
+  beforeEach({ msw }) {
+    msw.use(
+      http.get('/api/accept-quote/:id/delivery-and-return', () =>
+        HttpResponse.json({}, { status: 500 }),
+      ),
+    );
+  },
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: { initialEntries: ['/accept-quote/123/delivery-and-return'] },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByText(
+        /could not load your delivery and return details/i,
+      ),
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole('heading', { name: /instrument\/artefact delivery/i }),
+    ).not.toBeInTheDocument();
+  },
+});
+
+export const NoDeliveryOrReturnRequired = meta.story({
+  render: () => <DeliveryAndReturn id='123' />,
+  beforeEach({ msw }) {
+    msw.use(noDeliveryAndReturnHandler);
+  },
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: { initialEntries: ['/accept-quote/123/delivery-and-return'] },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByText(/does not require the delivery or return/i),
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole('heading', { name: /instrument\/artefact delivery/i }),
+    ).not.toBeInTheDocument();
+  },
+});
+
+export const NoDeliveryOrReturnRequiredSummary = meta.story({
+  render: () => <DeliveryAndReturn id='123' isSummary />,
+  beforeEach({ msw }) {
+    msw.use(noDeliveryAndReturnHandler);
+  },
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: { initialEntries: ['/accept-quote/123/summary-and-accept'] },
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('status')).toHaveTextContent(
+      /does not require the delivery or return/i,
+    );
+    await expect(
+      canvas.queryByRole('heading', { name: /instrument\/artefact delivery/i }),
+    ).not.toBeInTheDocument();
+  },
+});
+
+export const AbortsDeliveryLoadWhenLeavingTheRoute = meta.story({
+  render: () => <DeliveryAndReturnAbortRoute />,
+  beforeEach({ msw }) {
+    let markRequestStarted: () => void = () => undefined;
+    deliveryRequestStarted = new Promise<void>((resolve) => {
+      markRequestStarted = resolve;
+    });
+    const responseGate = new Promise<void>((resolve) => {
+      resolveDeliveryRequest = resolve;
+    });
+    msw.use(
+      http.get('/api/accept-quote/:id/delivery-and-return', async () => {
+        markRequestStarted();
+        await responseGate;
+        return HttpResponse.json({});
+      }),
+    );
+    return () => {
+      resolveDeliveryRequest();
+    };
+  },
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: { initialEntries: ['/accept-quote/123/delivery-and-return'] },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByText('Loading...');
+    await deliveryRequestStarted;
+    await userEvent.click(canvas.getByRole('button', { name: 'Leave quote' }));
+    await expect(await canvas.findByText('Left quote')).toBeVisible();
+    resolveDeliveryRequest();
+    await expect(canvas.queryByRole('alert')).not.toBeInTheDocument();
+  },
+});
+
+export const IgnoresAResolvedDeliveryAfterAbort = meta.story({
+  parameters: {
+    docs: { story: { inline: false } },
+  },
+  play: async () => {
+    const controller = new AbortController();
+    const updateLoaded = fn();
+    controller.abort();
+    runIfRequestActive(controller.signal, updateLoaded);
+    await expect(updateLoaded).not.toHaveBeenCalled();
   },
 });
 
@@ -369,9 +565,6 @@ export const QuotationSummaryStep = meta.story({
     docs: { story: { inline: false } },
     portal: {
       initialEntries: ['/accept-quote/123/quotation-summary'],
-      formik: {
-        initialValues: {},
-      },
     },
   },
   play: async ({ canvasElement }) => {
@@ -380,6 +573,7 @@ export const QuotationSummaryStep = meta.story({
     // QuoteDetails renders the quotation id only when quotationData has arrived, so this
     // is the settled-state contract for the QuotationSummary and ViewPdfQuote subtree.
     await expect(await canvas.findByText('Q-2024-000456')).toBeVisible();
+    await expect(canvasElement.querySelector('form form')).toBeNull();
   },
 });
 
@@ -406,10 +600,13 @@ const summaryAndAcceptHandler = http.get(
       },
       rfqOrganisation: {
         businessOrTradingName: 'Storybook Organisation',
+        branchOrLocationName: 'Sydney Laboratory',
         name: 'Storybook Organisation Pty Ltd',
         abn: '12 345 678 901',
         streetAddress: {
           line1: '100 Example Street',
+          line2: 'Building 2',
+          line3: 'Level 4',
           suburb: 'Canberra',
           state: 'ACT',
           postcode: '2601',
@@ -418,8 +615,27 @@ const summaryAndAcceptHandler = http.get(
     }),
 );
 
+const SummaryAndAcceptRoute = ({
+  isSubmitted = false,
+}: {
+  isSubmitted?: boolean;
+}) => (
+  <Routes>
+    <Route
+      path='/accept-quote/:id/summary-and-accept'
+      element={<SummaryAndAccept isSubmitted={isSubmitted} />}
+    />
+  </Routes>
+);
+
+const SummaryAndAcceptRouteWithoutId = () => (
+  <Routes>
+    <Route path='/accept-quote/*' element={<SummaryAndAccept />} />
+  </Routes>
+);
+
 export const SummaryAndAcceptStep = meta.story({
-  render: () => <SummaryAndAccept id='123' />,
+  render: () => <SummaryAndAcceptRoute />,
   beforeEach({ msw }) {
     msw.use(
       summaryAndAcceptHandler,
@@ -433,23 +649,295 @@ export const SummaryAndAcceptStep = meta.story({
     docs: { story: { inline: false } },
     portal: {
       initialEntries: ['/accept-quote/123/summary-and-accept'],
-      formik: {
-        initialValues: {
+      rhf: {
+        defaultValues: {
           associatedDisputes: 'No',
           acceptanceOfQuote: false,
         },
       },
     },
   },
-  play: async ({ canvas }) => {
+  play: async ({ canvas, userEvent }) => {
     const heading = await canvas.findByText(
       /Before you accept and submit our offer/i,
     );
 
     await expect(heading).toBeVisible();
-    // The heading is static chrome and appears before the fetches resolve. The embedded
-    // QuotationSummary's quotation id is the actual settled-state contract, and is what
-    // holds the story open until ViewPdfQuote has stopped scheduling updates.
+    await userEvent.click(
+      canvas.getByRole('button', { name: /Quotation terms and conditions/i }),
+    );
+    await expect(await canvas.findByText('Dr. Jane Smith')).toBeVisible();
+    await expect(
+      canvas.getByText('Storybook Organisation - Sydney Laboratory'),
+    ).toBeVisible();
     await expect(await canvas.findByText('Q-2024-000456')).toBeVisible();
+  },
+});
+
+const summaryAndAcceptMinimalHandler = http.get(
+  '/api/accept-quote/:id/summary-and-accept',
+  () =>
+    HttpResponse.json({
+      acceptQuotePreInfo: { quotationIdNum: 'Q-MINIMAL' },
+      requestForQuote: { contact: { firstName: 'Alex' } },
+      rfqOrganisation: {
+        businessOrTradingName: 'Regional Laboratory',
+        streetAddress: { suburb: 'Hobart' },
+      },
+    }),
+);
+
+const summaryAndAcceptPdfHandler = http.get(
+  '/api/accept-quote/:id/summary-and-accept',
+  () =>
+    HttpResponse.json({
+      acceptQuotePreInfo: { crmQuoteId: 'crm-quote-123' },
+      requestForQuote: {},
+      rfqOrganisation: {},
+    }),
+);
+
+const quoteTermsPdf = {
+  fileData: 'cGRm',
+  mimeType: 'application/pdf',
+  filename: 'quote.pdf',
+};
+
+const openQuoteTermsPdf = fn(() => null);
+const quoteTermsPdfRequest = fn();
+
+export const SummaryAndAcceptSubmittedMinimalDetails = meta.story({
+  render: () => <SummaryAndAcceptRoute isSubmitted />,
+  beforeEach({ msw }) {
+    msw.use(
+      summaryAndAcceptMinimalHandler,
+      deliveryAndReturnHandler,
+      reportRecipientHandler,
+      paymentDetailsHandler,
+      quotationSummaryHandler,
+    );
+  },
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: {
+      initialEntries: ['/accept-quote/123/summary-and-accept'],
+      rhf: {
+        defaultValues: {
+          associatedDisputes: 'No',
+          acceptanceOfQuote: false,
+        },
+      },
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: /Quotation terms and conditions/i }),
+    );
+    await expect(await canvas.findByText('Alex')).toBeVisible();
+    await expect(await canvas.findByText('Regional Laboratory')).toBeVisible();
+    await expect(canvas.getByTestId('back-button')).toBeVisible();
+    await expect(
+      canvas.queryByText(/Before you accept and submit our offer/i),
+    ).not.toBeInTheDocument();
+  },
+});
+
+export const DownloadsQuoteTermsPdf = meta.story({
+  render: () => <SummaryAndAcceptRoute />,
+  beforeEach({ msw }) {
+    const originalOpen = globalThis.open;
+    globalThis.open = openQuoteTermsPdf;
+    openQuoteTermsPdf.mockClear();
+    msw.use(
+      summaryAndAcceptPdfHandler,
+      deliveryAndReturnHandler,
+      reportRecipientHandler,
+      paymentDetailsHandler,
+      quotationSummaryHandler,
+      http.get('/api/dashboard/get-quote-offer-pdf', () =>
+        HttpResponse.json(quoteTermsPdf),
+      ),
+    );
+    return () => {
+      globalThis.open = originalOpen;
+    };
+  },
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: { initialEntries: ['/accept-quote/123/summary-and-accept'] },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByText(/Before you accept and submit our offer/i);
+    const termsLinks = await canvas.findAllByText('Terms');
+    const termsLink = termsLinks[1];
+    if (!termsLink) throw new Error('The quote terms link was not rendered.');
+    await userEvent.click(termsLink);
+    await waitFor(() => expect(openQuoteTermsPdf).toHaveBeenCalledTimes(1));
+    await expect(openQuoteTermsPdf).toHaveBeenCalledWith(
+      expect.stringMatching(/^blob:.*#page=2$/),
+      '_blank',
+      'noopener,noreferrer',
+    );
+  },
+});
+
+export const QuoteTermsApiFailureKeepsTheSummaryAvailable = meta.story({
+  render: () => <SummaryAndAcceptRoute />,
+  beforeEach({ msw }) {
+    quoteTermsPdfRequest.mockClear();
+    msw.use(
+      summaryAndAcceptPdfHandler,
+      deliveryAndReturnHandler,
+      reportRecipientHandler,
+      paymentDetailsHandler,
+      quotationSummaryHandler,
+      http.get('/api/dashboard/get-quote-offer-pdf', () => {
+        quoteTermsPdfRequest();
+        return HttpResponse.json({}, { status: 500 });
+      }),
+    );
+  },
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: { initialEntries: ['/accept-quote/123/summary-and-accept'] },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByText(/Before you accept and submit our offer/i);
+    const termsLinks = await canvas.findAllByText('Terms');
+    const termsLink = termsLinks[1];
+    if (!termsLink) throw new Error('The quote terms link was not rendered.');
+    await userEvent.click(termsLink);
+    await waitFor(() => expect(quoteTermsPdfRequest).toHaveBeenCalledTimes(1));
+    await expect(
+      canvas.getByRole('heading', { name: 'Quotation terms and conditions' }),
+    ).toBeVisible();
+  },
+});
+
+export const SummaryWithoutAnIdSkipsThePreload = meta.story({
+  render: () => <SummaryAndAcceptRouteWithoutId />,
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: { initialEntries: ['/accept-quote/summary-and-accept'] },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('heading', { name: 'Quotation summary' }),
+    ).toBeVisible();
+  },
+});
+
+export const QuoteTermsWithoutPdfDataDoesNotOpenANewTab = meta.story({
+  render: () => <SummaryAndAcceptRoute />,
+  beforeEach({ msw }) {
+    msw.use(
+      summaryAndAcceptPdfHandler,
+      deliveryAndReturnHandler,
+      reportRecipientHandler,
+      paymentDetailsHandler,
+      quotationSummaryHandler,
+      http.get('/api/dashboard/get-quote-offer-pdf', () =>
+        HttpResponse.json({}),
+      ),
+    );
+  },
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: { initialEntries: ['/accept-quote/123/summary-and-accept'] },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByText(/Before you accept and submit our offer/i);
+    const termsLinks = await canvas.findAllByText('Terms');
+    const termsLink = termsLinks[1];
+    if (!termsLink) throw new Error('The quote terms link was not rendered.');
+    await userEvent.click(termsLink);
+    await expect(
+      canvas.getByRole('heading', { name: 'Quotation terms and conditions' }),
+    ).toBeVisible();
+  },
+});
+
+export const OpensTermsFromTheDirectLink = meta.story({
+  render: () => <SummaryAndAcceptRoute />,
+  beforeEach({ msw }) {
+    quoteTermsPdfRequest.mockClear();
+    msw.use(
+      summaryAndAcceptPdfHandler,
+      deliveryAndReturnHandler,
+      reportRecipientHandler,
+      paymentDetailsHandler,
+      quotationSummaryHandler,
+      http.get('/api/dashboard/get-quote-offer-pdf', () => {
+        quoteTermsPdfRequest();
+        return HttpResponse.json({});
+      }),
+    );
+  },
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: { initialEntries: ['/accept-quote/123/summary-and-accept'] },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByText(/Before you accept and submit our offer/i);
+    const termsLinks = await canvas.findAllByText('Terms');
+    const termsLink = termsLinks[1];
+    if (!termsLink) throw new Error('The quote terms link was not rendered.');
+    await userEvent.click(termsLink);
+    await waitFor(() => expect(quoteTermsPdfRequest).toHaveBeenCalledTimes(1));
+  },
+});
+
+export const SummaryPreloadFailureKeepsThePageAvailable = meta.story({
+  render: () => <SummaryAndAcceptRoute />,
+  beforeEach({ msw }) {
+    msw.use(
+      http.get('/api/accept-quote/:id/summary-and-accept', () =>
+        HttpResponse.json({}, { status: 500 }),
+      ),
+      deliveryAndReturnHandler,
+      reportRecipientHandler,
+      paymentDetailsHandler,
+      quotationSummaryHandler,
+    );
+  },
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: { initialEntries: ['/accept-quote/123/summary-and-accept'] },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByText(/Before you accept and submit our offer/i),
+    ).toBeVisible();
+  },
+});
+
+export const OpensTermsFromTheContractLink = meta.story({
+  render: () => <SummaryAndAcceptRoute />,
+  beforeEach({ msw }) {
+    quoteTermsPdfRequest.mockClear();
+    msw.use(
+      summaryAndAcceptPdfHandler,
+      deliveryAndReturnHandler,
+      reportRecipientHandler,
+      paymentDetailsHandler,
+      quotationSummaryHandler,
+      http.get('/api/dashboard/get-quote-offer-pdf', () => {
+        quoteTermsPdfRequest();
+        return HttpResponse.json({});
+      }),
+    );
+  },
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: { initialEntries: ['/accept-quote/123/summary-and-accept'] },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByText(/Before you accept and submit our offer/i);
+    await userEvent.click(
+      canvas.getByRole('button', { name: /Quotation terms and conditions/i }),
+    );
+    const contractLink = await canvas.findByText('terms and conditions');
+    await userEvent.click(contractLink);
+    await waitFor(() => expect(quoteTermsPdfRequest).toHaveBeenCalledTimes(1));
   },
 });

@@ -1,9 +1,14 @@
 import preview from '../../../../.storybook/preview';
-import { useArgs } from 'storybook/preview-api';
+import { useState } from 'react';
 import type { ComponentProps } from 'react';
-import { within, expect, fn, userEvent } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 import SlateEditor from './SlateEditor';
-import type { CustomElement } from './slateHtml';
+import {
+  isBreakTag,
+  isEmptyParagraphContent,
+  serializeToHtml,
+  type CustomElement,
+} from './slateHtml';
 
 /**
  * `SlateEditor` is the rich-text message composer used in the type-approval messaging
@@ -18,16 +23,18 @@ const initialValue: CustomElement[] = [
     children: [{ text: 'Thanks for the update on the application.' }],
   },
 ];
+const emptyMessageSubmit = fn();
+const limitedMessageSubmit = fn();
 
 const SlateEditorStory = (args: ComponentProps<typeof SlateEditor>) => {
-  const [storyArgs, updateArgs] = useArgs<ComponentProps<typeof SlateEditor>>();
+  const [value, setValue] = useState(args.value);
 
-  const setValue = (next: CustomElement[]) => {
-    updateArgs({ value: next });
+  const handleValueChange = (next: CustomElement[]) => {
+    setValue(next);
     args.setValue(next);
   };
 
-  return <SlateEditor {...storyArgs} setValue={setValue} />;
+  return <SlateEditor {...args} value={value} setValue={handleValueChange} />;
 };
 
 const meta = preview.meta({
@@ -47,9 +54,7 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
+  play: async ({ canvas, userEvent }) => {
     // The Slate Editable surface is exposed as a textbox. Slate renders a contenteditable
     // div, which takes no accessible name from its placeholder the way a native input
     // would, so the name is asserted by role rather than just the element's presence.
@@ -77,11 +82,17 @@ export const Default = meta.story({
 export const Empty = meta.story({
   args: {
     value: [{ type: 'paragraph', children: [{ text: '' }] }],
+    onSubmit: emptyMessageSubmit,
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
+  beforeEach: () => {
+    emptyMessageSubmit.mockClear();
+  },
+  play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByText(/0\s*\/\s*500/)).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: /send/i }));
+    await expect(
+      canvas.getByText('Message cannot be empty or spaces only'),
+    ).toBeVisible();
 
     await canvas.findByText('Type your message…');
     const textbox = canvas.getByRole('textbox');
@@ -100,5 +111,112 @@ export const Empty = meta.story({
     // can run first under CI load; findByText retries until it lands.
     await expect(canvas.findByText('Hi')).resolves.toBeVisible();
     await expect(canvas.findByText(/9\s*\/\s*500/)).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: /send/i }));
+    await waitFor(() => expect(emptyMessageSubmit).toHaveBeenCalledOnce());
+  },
+});
+
+export const FormattingControlsToggleMarks = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const textbox = canvas.getByRole('textbox');
+    textbox.focus();
+    await userEvent.pointer({
+      target: textbox,
+      offset: 0,
+      keys: '[MouseLeft]',
+    });
+    await userEvent.click(canvas.getByRole('button', { name: 'Bold' }));
+    await userEvent.keyboard('Bold');
+    await expect(textbox.querySelector('strong')).toHaveTextContent('Bold');
+    await userEvent.click(canvas.getByRole('button', { name: 'Bold' }));
+    await userEvent.keyboard(' plain');
+    await expect(textbox).toHaveTextContent(/Bold plain/);
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Italic' }));
+    await userEvent.keyboard(' italic');
+    await expect(textbox.querySelector('em')).toHaveTextContent('italic');
+    await userEvent.click(canvas.getByRole('button', { name: 'Underline' }));
+    await userEvent.keyboard(' underline');
+    await expect(textbox.querySelector('u')).toHaveTextContent('underline');
+  },
+});
+
+export const CharacterLimitPreventsSendingAndClearsWhenCorrected = meta.story({
+  args: {
+    value: [{ type: 'paragraph', children: [{ text: '' }] }],
+    maxCharacters: 10,
+    onSubmit: limitedMessageSubmit,
+  },
+  beforeEach: () => {
+    limitedMessageSubmit.mockClear();
+  },
+  play: async ({ canvas, userEvent }) => {
+    const textbox = canvas.getByRole('textbox');
+    textbox.focus();
+    await userEvent.pointer({
+      target: textbox,
+      offset: 0,
+      keys: '[MouseLeft]',
+    });
+    await userEvent.keyboard('Hello');
+    await expect(
+      canvas.findByText(
+        'Message cannot exceed 10 characters (including formatting)',
+      ),
+    ).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: /send/i }));
+    await expect(limitedMessageSubmit).not.toHaveBeenCalled();
+
+    textbox.focus();
+    await userEvent.pointer({
+      target: textbox,
+      offset: 0,
+      keys: '[MouseLeft]',
+    });
+    await userEvent.keyboard('{Control>}a{/Control}Hi');
+    await expect(
+      canvas.queryByText(
+        'Message cannot exceed 10 characters (including formatting)',
+      ),
+    ).toBeNull();
+    await userEvent.click(canvas.getByRole('button', { name: /send/i }));
+    await waitFor(() => expect(limitedMessageSubmit).toHaveBeenCalledOnce());
+  },
+});
+
+export const UsesTheDefaultLimitWithoutAnEditorSelection = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Bold' }));
+    await expect(canvas.getByText(/0\s*\/\s*500/)).toBeVisible();
+  },
+});
+
+export const CoversSlateHtmlConversionHelpers = meta.story({
+  play: async () => {
+    const html = serializeToHtml([
+      {
+        type: 'paragraph',
+        children: [
+          { text: `&<>"'`, bold: true, italic: true, underline: true },
+          { text: 'plain' },
+        ],
+      },
+    ]);
+
+    await expect(html).toBe(
+      '<p><u><em><strong>&amp;&lt;&gt;&quot;&#39;</strong></em></u>plain</p>',
+    );
+    await expect(serializeToHtml([])).toBe('');
+    await expect(isBreakTag('<br>')).toBe(true);
+    await expect(isBreakTag('<br/>')).toBe(true);
+    await expect(isBreakTag('<br class="line">')).toBe(false);
+    await expect(isBreakTag('plain text')).toBe(false);
+    await expect(isBreakTag('<br')).toBe(false);
+    await expect(isEmptyParagraphContent(' &nbsp;&#xFEFF;<br><BR />')).toBe(
+      true,
+    );
+    await expect(isEmptyParagraphContent('<br')).toBe(false);
+    await expect(isEmptyParagraphContent('<br class="line">')).toBe(false);
+    await expect(isEmptyParagraphContent('content')).toBe(false);
   },
 });

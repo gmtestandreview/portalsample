@@ -1,8 +1,8 @@
 # Testing Patterns
 
-## Core Sections (Required)
+**Required sections:**
 
-### 1) Test Stack and Commands
+## 1) Test Stack and Commands
 
 - Primary test framework: [NAME + VERSION]
 - Assertion/mocking tools: [TOOLS]
@@ -15,13 +15,13 @@
 [run coverage]
 ```
 
-### 2) Test Layout
+## 2) Test Layout
 
 - Test file placement pattern: [co-located/tests folder/etc]
 - Naming convention: [pattern]
 - Setup files and where they run: [paths]
 
-### 3) Test Scope Matrix
+## 3) Test Scope Matrix
 
 | Scope       | Covered? | Typical target        | Notes   |
 | ----------- | -------- | --------------------- | ------- |
@@ -29,19 +29,19 @@
 | Integration | [yes/no] | [API/data boundaries] | [notes] |
 | E2E         | [yes/no] | [user flows]          | [notes] |
 
-### 4) Mocking and Isolation Strategy
+## 4) Mocking and Isolation Strategy
 
 - Main mocking approach: [module/class/network]
 - Isolation guarantees: [what is reset and when]
 - Common failure mode in tests: [short note]
 
-### 5) Coverage and Quality Signals
+## 5) Coverage and Quality Signals
 
 - Coverage tool + threshold: [value or TODO]
 - Current reported coverage: [value or TODO]
 - Known gaps/flaky areas: [list]
 
-### 6) Evidence
+## 6) Evidence
 
 - [path/to/test-config]
 - [path/to/representative-test-file]

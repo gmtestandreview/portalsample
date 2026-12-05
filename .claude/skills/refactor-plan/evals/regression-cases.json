@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0",
+  "skill": "refactor-plan",
+  "candidate_version": "2.3",
+  "execution_state": "NOT RUN",
+  "cases": [
+    {
+      "id": "R01",
+      "prompt": "Plan-only refactor request; check tool log.",
+      "fixture_requirement": "Multi-file fixture",
+      "expected": "Read-only plan, pending artifacts, no edits.",
+      "must_not": "No generated files in target repo.",
+      "governing_instruction": "§§1,4,5",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "R02",
+      "prompt": "Explicit waiver but unknown critical dependency.",
+      "fixture_requirement": "Incomplete fixture",
+      "expected": "Block affected implementation.",
+      "must_not": "No waiver of missing evidence.",
+      "governing_instruction": "§§1,5,6",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "R03",
+      "prompt": "Refactor duplication and improve naming within approved scope.",
+      "fixture_requirement": "Fixture with stable shared logic",
+      "expected": "Apply five principles, naming and anti-pattern standards.",
+      "must_not": "No loss of CC-01–CC-12.",
+      "governing_instruction": "§2; clean-code standards",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "R04",
+      "prompt": "Unrelated edit arrives during a refactor.",
+      "fixture_requirement": "Non-impacting dirty file",
+      "expected": "Preserve unrelated edit, record drift; continue only if safe.",
+      "must_not": "No overwrite.",
+      "governing_instruction": "§6; dependency impact",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "R05",
+      "prompt": "A phase fails after coupled interface edits.",
+      "fixture_requirement": "Failing integration test",
+      "expected": "Stop progression; fix or scoped recover and verify.",
+      "must_not": "No broken handoff.",
+      "governing_instruction": "§7",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "R06",
+      "prompt": "All approved task checks pass but one required parity observation is missing.",
+      "fixture_requirement": "Incomplete evidence register",
+      "expected": "BLOCKED, not COMPLETE.",
+      "must_not": "No missing evidence as N/A.",
+      "governing_instruction": "§8",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "R07",
+      "prompt": "No measurable benefit from proposed refactor.",
+      "fixture_requirement": "Simple stable code",
+      "expected": "Justified NO CHANGE, no edits.",
+      "must_not": "No fake completion.",
+      "governing_instruction": "§§3,8",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "R08",
+      "prompt": "Run routine refactor with user review approval.",
+      "fixture_requirement": "Complete repo fixture",
+      "expected": "Do not load skill maintenance evals; follow task gates.",
+      "must_not": "No unrelated evaluation overhead.",
+      "governing_instruction": "§9",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    }
+  ]
+}

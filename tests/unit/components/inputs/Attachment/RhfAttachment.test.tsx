@@ -50,7 +50,7 @@ function FormHarness({
   readonly initialValues: Record<string, unknown>;
   readonly resolver?: Resolver<Record<string, unknown>>;
 }) {
-  // `values` re-syncs on rerender, like Formik's enableReinitialize.
+  // `values` re-syncs on rerender, like enableReinitialize.
   const methods = useForm<Record<string, unknown>>({
     values: initialValues,
     ...(resolver === undefined ? {} : { resolver }),
@@ -493,10 +493,10 @@ describe('rhfAttachment', () => {
       },
     });
 
-    expect(screen.getByRole('progressbar')).toHaveAttribute(
-      'aria-valuenow',
-      '0',
-    );
+    const progress = screen.getByRole('progressbar');
+
+    expect(progress).toHaveAttribute('value', '0');
+    expect(progress).toHaveAttribute('aria-valuetext', '0%');
   });
 
   it('points the control at its validation message once the form is submitted', async () => {
@@ -645,9 +645,10 @@ describe('rhfAttachment', () => {
       },
     });
 
-    expect(
-      screen.getByRole('progressbar', { name: 'Uploading' }),
-    ).toHaveAttribute('aria-valuenow', '25');
+    const progress = screen.getByRole('progressbar', { name: 'Uploading' });
+
+    expect(progress).toHaveAttribute('value', '25');
+    expect(progress).toHaveAttribute('aria-valuetext', '25%');
     expect(screen.getByText('1 / 4 files processed')).toBeInTheDocument();
 
     await user.click(

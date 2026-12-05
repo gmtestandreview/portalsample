@@ -35,7 +35,7 @@ const isNonEmptyReferenceId = (
 ): referenceId is string =>
   typeof referenceId === 'string' && referenceId.trim().length > 0;
 
-interface PaRequestItemProps {
+export interface PaRequestItemProps {
   request: PatternApprovalDashboardDetailsDto;
   tab: DashboardTab;
   setDeleteSuccess: (success: boolean) => void;
@@ -47,6 +47,7 @@ enum PaRequestAction {
   Messages = 'Messages',
 }
 
+/** Renders a pattern approval request item with its status and actions. */
 const PaRequestItem = ({
   request,
   tab,

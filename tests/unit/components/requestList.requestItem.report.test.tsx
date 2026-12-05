@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import RequestItem from '@/components/RequestList/requestItem';
@@ -11,12 +11,8 @@ import {
   resetRequestListMocks,
 } from '../helpers/requestListFixtures';
 
-vi.mock(
-  import('@/analytics/GoogleAnalytics'),
-  () =>
-    ({
-      trackGAEvent: vi.fn<() => void>(),
-    }) satisfies __ExactMockModule<__TestMockModule22>,
+vi.mock(import('@/analytics/GoogleAnalytics'), async () =>
+  (await import('../helpers/commonModuleMocks')).googleAnalyticsModule(),
 );
 
 const expectRequestReportDetails = () => {

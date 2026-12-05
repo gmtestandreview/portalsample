@@ -40,12 +40,17 @@ const handleHashLinkClick = (
 };
 
 interface HashLinkProps {
+  /** Hash or element ID to scroll to when the link is activated. */
   to: string;
+  /** Additional CSS classes applied to the anchor. */
   className?: string;
+  /** Accessible name override for the anchor. */
   aria?: string;
+  /** Vertical alignment used when scrolling to the target. */
   scrollToBlock?: 'center' | 'start';
 }
 
+/** Scrolls to and focuses an in-page target when activated. */
 const HashLink = (props: Readonly<PropsWithChildren<HashLinkProps>>) => {
   const { to: href, className, aria, children, scrollToBlock } = props;
   return (

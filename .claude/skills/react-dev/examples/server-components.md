@@ -324,7 +324,7 @@ export function UserProfile({ userPromise }: Props) {
 
 ## use() with Context
 
-use() also unwraps context — alternative to useContext.
+use() also unwraps context — alternative to use.
 
 ```typescript
 'use client';
@@ -333,7 +333,7 @@ import { use } from 'react';
 import { ThemeContext } from './ThemeProvider';
 
 export function ThemedButton() {
-  const theme = use(ThemeContext); // Same as useContext(ThemeContext)
+  const theme = use(ThemeContext); // Same as use(ThemeContext)
 
   return <button className={theme.mode}>{theme.primaryColor}</button>;
 }

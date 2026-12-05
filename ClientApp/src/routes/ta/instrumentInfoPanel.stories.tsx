@@ -1,5 +1,6 @@
 import preview from '../../../../.storybook/preview';
 import { within, expect } from 'storybook/test';
+import { http, HttpResponse } from 'msw';
 import { withPortalProviders } from '../../storybook/storybookHarness';
 import InstrumentInfoPanel from './instrumentInfoPanel';
 
@@ -55,5 +56,56 @@ export const NoSelection = meta.story({
     await expect(
       canvas.getByText(/no references for this instrument type/i),
     ).toBeInTheDocument();
+  },
+});
+
+export const LoadsResourceContentForValidSelection = meta.story({
+  args: {
+    selectedInstrumentCategoryId: '123e4567-e89b-12d3-a456-426614174000',
+    selectedInstrumentTypeId: '223e4567-e89b-12d3-a456-426614174000',
+    isNewCustomer: false,
+  },
+  beforeEach: ({ msw }) => {
+    msw.use(
+      http.get('*/api/lookup/info-panel-content', () =>
+        HttpResponse.json([
+          {
+            requirementsLink: 'https://measurement.gov.au/reference',
+            requirements: 'Review the reference guide.',
+          },
+        ]),
+      ),
+    );
+  },
+  play: async ({ canvas }) => {
+    const reference = await canvas.findByRole('link', {
+      name: /review the reference guide/i,
+    });
+    await expect(reference).toHaveAttribute(
+      'href',
+      'https://measurement.gov.au/reference',
+    );
+    await expect(
+      canvas.queryByRole('link', { name: /download credit check/i }),
+    ).not.toBeInTheDocument();
+  },
+});
+
+export const UsesDefaultReferenceWhenNoContentIsReturned = meta.story({
+  args: {
+    selectedInstrumentCategoryId: '123e4567-e89b-12d3-a456-426614174000',
+    selectedInstrumentTypeId: '223e4567-e89b-12d3-a456-426614174000',
+  },
+  beforeEach: ({ msw }) => {
+    msw.use(
+      http.get('*/api/lookup/info-panel-content', () => HttpResponse.json([])),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByText(
+        'Select an instrument category and type to see more details.',
+      ),
+    ).toBeVisible();
   },
 });

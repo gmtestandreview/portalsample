@@ -58,6 +58,15 @@ describe('searchFilter behavior', () => {
     vi.clearAllMocks();
   };
 
+  const renderFilterMenuWithState = (initialFilters: UserProfile) =>
+    render(
+      <FilterMenu
+        initialFilters={initialFilters}
+        setInitialFilters={vi.fn<FilterStateSetter>()}
+        setCurrentPage={vi.fn<PageStateSetter>()}
+      />,
+    );
+
   it('submits and clears SearchBox keywords through the public callback', async () => {
     expect.hasAssertions();
 
@@ -231,19 +240,13 @@ describe('searchFilter behavior', () => {
     resetSearchFilterMocks();
 
     const user = userEvent.setup();
-    render(
-      <FilterMenu
-        initialFilters={{
-          ...defaultFilters,
-          filterYearType: '2024',
-          filterStatusType: StatusEnumDto.ReportIssued,
-          filterSortOrder: 'ascending',
-          filtersChanged: true,
-        }}
-        setInitialFilters={vi.fn<FilterStateSetter>()}
-        setCurrentPage={vi.fn<PageStateSetter>()}
-      />,
-    );
+    renderFilterMenuWithState({
+      ...defaultFilters,
+      filterYearType: '2024',
+      filterStatusType: StatusEnumDto.ReportIssued,
+      filterSortOrder: 'ascending',
+      filtersChanged: true,
+    });
 
     const toggle = screen.getByRole('button', { name: /filters/i });
 
@@ -261,17 +264,11 @@ describe('searchFilter behavior', () => {
     resetSearchFilterMocks();
 
     const user = userEvent.setup();
-    render(
-      <FilterMenu
-        initialFilters={{
-          ...defaultFilters,
-          filterSortOrder: 'ascending',
-          filtersChanged: true,
-        }}
-        setInitialFilters={vi.fn<FilterStateSetter>()}
-        setCurrentPage={vi.fn<PageStateSetter>()}
-      />,
-    );
+    renderFilterMenuWithState({
+      ...defaultFilters,
+      filterSortOrder: 'ascending',
+      filtersChanged: true,
+    });
 
     const toggle = screen.getByRole('button', { name: /filters/i });
 

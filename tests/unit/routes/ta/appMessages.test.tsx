@@ -123,30 +123,10 @@ vi.mock(
 
 vi.mock(
   import('../../../../ClientApp/src/components/Pagination'),
-  (() =>
+  async () =>
     ({
-      default: ({
-        currentPage,
-        totalPages,
-        onPageChange,
-      }: {
-        currentPage: number;
-        totalPages: number;
-        onPageChange: (page: number) => void;
-      }) => (
-        <button
-          type='button'
-          data-testid='pagination'
-          data-current={currentPage}
-          data-total={totalPages}
-          onClick={() => {
-            onPageChange(2);
-          }}
-        >
-          next page
-        </button>
-      ),
-    }) satisfies __ExactMockModule<__TestMockModule98>) as unknown as __DynamicPartialMockFactory<__TestMockModule98>,
+      default: (await import('../sharedMocks')).AppMessagesPaginationMock,
+    }) satisfies __ExactMockModule<__TestMockModule98>,
 );
 
 vi.mock(
@@ -239,6 +219,13 @@ const resetApplicationMessagesMocks = async () => {
   clients.patternApproval.methods.addAppMessage
     .mockReset()
     .mockResolvedValue(undefined);
+};
+
+const submitEditorMessage = async () => {
+  await act(async () => {
+    editor.props.onSubmit();
+    await Promise.resolve();
+  });
 };
 
 describe('application messages', { timeout: 15_000 }, () => {
@@ -570,10 +557,7 @@ describe('application messages', { timeout: 15_000 }, () => {
 
       const rendersBefore = editor.renderCount;
 
-      await act(async () => {
-        editor.props.onSubmit();
-        await Promise.resolve();
-      });
+      await submitEditorMessage();
 
       await waitFor(() => {
         expect(
@@ -608,10 +592,7 @@ describe('application messages', { timeout: 15_000 }, () => {
       const fetchesBefore =
         clients.patternApproval.methods.getAppMessages.mock.calls.length;
 
-      await act(async () => {
-        editor.props.onSubmit();
-        await Promise.resolve();
-      });
+      await submitEditorMessage();
 
       await waitFor(() => {
         expect(
@@ -634,10 +615,7 @@ describe('application messages', { timeout: 15_000 }, () => {
         expect(screen.getByTestId('slate-editor')).toBeInTheDocument();
       });
 
-      await act(async () => {
-        editor.props.onSubmit();
-        await Promise.resolve();
-      });
+      await submitEditorMessage();
 
       await waitFor(() => {
         expect(mocks.appLoggerError).toHaveBeenCalledWith(
@@ -663,10 +641,7 @@ describe('application messages', { timeout: 15_000 }, () => {
         expect(screen.getByTestId('slate-editor')).toBeInTheDocument();
       });
 
-      await act(async () => {
-        editor.props.onSubmit();
-        await Promise.resolve();
-      });
+      await submitEditorMessage();
 
       expect(
         clients.patternApproval.methods.addAppMessage,

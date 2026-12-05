@@ -18,6 +18,7 @@ export interface ButtonGroupProps {
   right: () => React.JSX.Element;
 }
 
+/** Groups related buttons into a shared layout. */
 const ButtonGroup = (props: Readonly<ButtonGroupProps>) => {
   const { left, right } = props;
   return (

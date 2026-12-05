@@ -1,8 +1,8 @@
 # Codebase Structure
 
-## Core Sections (Required)
+**Required sections:**
 
-### 1) Top-Level Map
+## 1) Top-Level Map
 
 List only meaningful top-level directories and files.
 
@@ -10,25 +10,25 @@ List only meaningful top-level directories and files.
 | ------- | --------- | -------- |
 | [path/] | [purpose] | [source] |
 
-### 2) Entry Points
+## 2) Entry Points
 
 - Main runtime entry: [FILE]
 - Secondary entry points (worker/cli/jobs): [FILES or NONE]
 - How entry is selected (script/config): [NOTE]
 
-### 3) Module Boundaries
+## 3) Module Boundaries
 
 | Boundary       | What belongs here | What must not be here |
 | -------------- | ----------------- | --------------------- |
 | [module/layer] | [responsibility]  | [forbidden logic]     |
 
-### 4) Naming and Organization Rules
+## 4) Naming and Organization Rules
 
 - File naming pattern: [kebab/camel/Pascal + examples]
 - Directory organization pattern: [feature/layer/domain]
 - Import aliasing or path conventions: [RULE]
 
-### 5) Evidence
+## 5) Evidence
 
 - [path/to/root-tree-source]
 - [path/to/entry-config]

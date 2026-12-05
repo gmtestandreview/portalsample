@@ -33,7 +33,7 @@ Both skills are **divergent optimization branches of the same original**
 both hardened against the **same** supplied `nmi-portal` config snapshots.
 SOURCE-SUPPORTED: `vitest/MAINTENANCE.md` and
 `vitest-skill-validated/OPTIMIZATION-REPORT.md` both cite the same upstream SHA,
-the same Vitest `5.0.5` / Node `>=24.21.0` / Storybook `10.6.5` pins, and the
+the same Vitest `5.1.1` / Node `>=24.21.0` / Storybook `10.6.5` pins, and the
 same runner-ownership model.
 
 - **`vitest` (Branch A):** longer SKILL (116 lines), rich `metadata:`
@@ -81,8 +81,8 @@ provenance docs only.
 
 | Source                                                | Purpose                                              | Key Responsibilities                                                                              | Notable Constraints                                                                        | Unique Material                                                                                                                                                                         |
 | ----------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Branch A** `.claude/skills/vitest/`                 | Vitest 5 API reference **and** nmi-portal governance | Ownership/precedence routing; smallest-change + evidence discipline; 16-topic conditional loading | Vitest 5.0.5; activate only on established Vitest ownership; snapshot ≠ global default     | `metadata:` provenance frontmatter; `vitest-5-compatibility.md`; 16 granular API refs; Markdown evals (P17–P22, R01–R04); `MAINTENANCE.md`, `GENERATION.md`                             |
-| **Branch B** `.claude/skills/vitest-skill-validated/` | nmi-portal Vitest governance + Vitest 5 API          | "Decide ownership first" routing; execution boundaries; per-suite contract preservation           | Vitest 5.0.5; `license: MIT`; `watch:false`, unit 100% threshold, Storybook runtime bridge | `supplied-test-contracts.md` (7-suite GREEN/RED/AMBER); `storybook-browser.md`; JSON evals + recorded source-mapping results; `OPTIMIZATION-REPORT.md`, `GREEN-RED-AMBER-VALIDATION.md` |
+| **Branch A** `.claude/skills/vitest/`                 | Vitest 5 API reference **and** nmi-portal governance | Ownership/precedence routing; smallest-change + evidence discipline; 16-topic conditional loading | Vitest 5.1.1; activate only on established Vitest ownership; snapshot ≠ global default     | `metadata:` provenance frontmatter; `vitest-5-compatibility.md`; 16 granular API refs; Markdown evals (P17–P22, R01–R04); `MAINTENANCE.md`, `GENERATION.md`                             |
+| **Branch B** `.claude/skills/vitest-skill-validated/` | nmi-portal Vitest governance + Vitest 5 API          | "Decide ownership first" routing; execution boundaries; per-suite contract preservation           | Vitest 5.1.1; `license: MIT`; `watch:false`, unit 100% threshold, Storybook runtime bridge | `supplied-test-contracts.md` (7-suite GREEN/RED/AMBER); `storybook-browser.md`; JSON evals + recorded source-mapping results; `OPTIMIZATION-REPORT.md`, `GREEN-RED-AMBER-VALIDATION.md` |
 
 **Reviewed in full:** both `SKILL.md`; A `project-nmi-portal.md`; B
 `project-contract.md`, `supplied-test-contracts.md`; both branches' provenance/
@@ -101,7 +101,7 @@ all `evals/*` in both branches.
 - **Name:** `vitest` — SOURCE-SUPPORTED (both branches already use this; the
   merge must resolve to exactly one skill with this name).
 - **Purpose:** Hybrid — enforce nmi-portal Vitest testing contracts **and**
-  supply version-correct Vitest 5.0.5 API guidance. SOURCE-SUPPORTED (both state
+  supply version-correct Vitest 5.1.1 API guidance. SOURCE-SUPPORTED (both state
   this).
 - **Activation description:** `[missing]` as a single agreed string.
   **RECOMMENDED** synthesis: adopt Branch B's concrete config-file naming
@@ -115,7 +115,7 @@ all `evals/*` in both branches.
 - **Intended users:** `[missing]` (not stated in either skill). INFERRED:
   agents/ developers doing Vitest work in the nmi-portal snapshot repo.
 - **Expected outputs:** smallest correct test/config/diagnosis/review that is
-  behaviorally correct, Vitest 5.0.5-compatible, project-consistent, with run
+  behaviorally correct, Vitest 5.1.1-compatible, project-consistent, with run
   commands + outcomes or explicit `Needs Human Review`. SOURCE-SUPPORTED (both
   "Objective/Acceptance" sections agree).
 
@@ -132,7 +132,7 @@ material.
 | B `supplied-test-contracts.md`                                        | 7-suite GREEN/RED/AMBER playbook; negative-assertion-is-success rule; "tested subject ≠ runner owner"; exact regex/path/sentinel preservation                                       | Unique, safety/correctness-critical governance with no equivalent in A | **Critical** |
 | A + B — runner/ownership matrix                                       | Unit vs Storybook Browser Mode vs Playwright E2E/BDD/API-contract separation; no cross-owner migration without authorization                                                        | Core correct-execution contract; prevents mis-routing                  | **Critical** |
 | A `project-nmi-portal.md` + B `project-contract.md` — coverage policy | Unit 100% thresholds; verbatim exclusion arrays; `reportOnFailure`; Storybook ≠ unit thresholds; never add `coverage.all`                                                           | Safety: prevents silent coverage weakening                             | **Critical** |
-| A + B — version guard                                                 | Vitest 5.0.5 only; reject `coverage.all`, legacy string Browser provider, `poolOptions.threads`; verify against installed types                                                     | Correctness/compat; prevents removed-API regressions                   | **Critical** |
+| A + B — version guard                                                 | Vitest 5.1.1 only; reject `coverage.all`, legacy string Browser provider, `poolOptions.threads`; verify against installed types                                                     | Correctness/compat; prevents removed-API regressions                   | **Critical** |
 | A + B — evidence/NHR discipline                                       | Run narrowest check first; report exact commands/outcomes or `Needs Human Review`; never claim unexecuted passes; don't mask with `.only`/`allowOnly`/retries/relaxed thresholds    | Reliability + integrity guardrail                                      | **Critical** |
 | A `project-nmi-portal.md` runtime constraints                         | `VITEST_STORYBOOK` direct-leaf branch (~2s vs ~50s, 30s addon abort); `watch:false` default; `127.0.0.1:47005`; `optimizeDeps`; `vitest.storybook.runtime.ts` JSON-exclusion bridge | Project-specific workarounds that must survive edits                   | **High**     |
 | B `storybook-browser.md` (INFERRED from reports)                      | Addon child fast path, Chromium `playwright({})` provider, runtime bridge, scoped error filtering                                                                                   | Storybook-addon depth not clearly present in A                         | **High**     |

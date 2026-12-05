@@ -2,6 +2,7 @@ import { Button, Form, InputGroup } from 'react-bootstrap';
 import { useRef, useState } from 'react';
 import type { SearchBoxProps } from './searchBoxProps';
 
+/** Renders the dashboard search field and its submit control. */
 const SearchBox = (props: Readonly<SearchBoxProps>) => {
   const {
     containerClassName = '', // default props

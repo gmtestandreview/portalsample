@@ -1,12 +1,12 @@
 import { Col, Container, Row } from 'react-bootstrap';
 import { Link } from 'react-router';
 import HashLink from '../../components/Utilities/hashLink';
-import CustomBreadcrumb from '../../components/Breadcrumb';
 import type { CustomBreadcrumbItem } from '../../components/Breadcrumb';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
 import useBodyClass from '../../components/Utilities/useBodyClass';
-import HeaderIntroText from '../../components/HeaderIntroText';
+import PageBanner from '../../components/PageBanner';
 
+/** Explains how to set up access to the portal. */
 const HelpHowToSetupAccess = () => {
   const breadcrumbs: CustomBreadcrumbItem[] = [
     { to: '/', text: 'Home' },
@@ -18,26 +18,17 @@ const HelpHowToSetupAccess = () => {
 
   return (
     <div aria-live='off'>
-      <Container fluid className='default-banner-background mb-5'>
-        <Container>
-          <Row>
-            <Col>
-              <CustomBreadcrumb breadcrumbs={breadcrumbs} />
-            </Col>
-          </Row>
-          <Row className='gs-wrapper'>
-            <Col md={12} lg={9}>
-              <h1 id='page-title' tabIndex={-1} className='banner-title mb-2'>
-                {'How to set up access to the '}
-                <span className='text-nowrap'>NMI Services portal</span>
-              </h1>
-              <HeaderIntroText>
-                <strong>Help guide</strong>
-              </HeaderIntroText>
-            </Col>
-          </Row>
-        </Container>
-      </Container>
+      <PageBanner
+        title={
+          <>
+            {'How to set up access to the '}
+            <span className='text-nowrap'>NMI Services portal</span>
+          </>
+        }
+        breadcrumbs={breadcrumbs}
+      >
+        <strong>Help guide</strong>
+      </PageBanner>
       <Container>
         <Row className='mb-4'>
           <Col md={4} lg={3}>

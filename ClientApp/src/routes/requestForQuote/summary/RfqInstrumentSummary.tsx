@@ -1,7 +1,7 @@
 import Row from 'react-bootstrap/Row';
 import BlockUISpinner from '../../../components/BlockUISpinner';
 import SummaryDisplay from '../../../components/SummaryDisplay';
-import type { SelectInputOption } from '../../../components/Inputs/SelectInput/types';
+import type { SelectInputOption } from '../../../components/Inputs/RhfSelectInput/types';
 import type { InstrumentAndRequestStep } from '../../../api/web-api-client';
 import {
   formatDateOnlyForDisplay,
@@ -142,7 +142,7 @@ const InstrumentDetails = ({ step, lookups }: InstrumentDetailsProps) => (
     />
     <SummaryDisplay
       label='Number of items'
-      // A count of 0 shows as empty, as the Formik summary does.
+      // A count of 0 shows as empty, as the earlier summary did.
       value={step?.numberOfItems ? String(step.numberOfItems) : undefined}
       as='span'
       id={`${ROOT}.numberOfItems`}

@@ -1,9 +1,5 @@
 {
   "mcpServers": {
-    "my-storybook-mcp-server": {
-      "type": "http",
-      "url": "http://localhost:6006/mcp"
-    },
     "playwright": {
       "type": "stdio",
       "command": "npx",

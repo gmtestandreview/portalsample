@@ -132,27 +132,47 @@ export const ConfirmationCancelThenConfirmSaves = meta.story({
       await canvas.findByRole('heading', { name: 'Home destination' }),
     ).toBeVisible();
     await expect(state.observed.savedBodies).toHaveLength(1);
-    await expect(state.observed.savedBodies[0]).toMatchObject({
-      formStep: { contact: { firstName: 'Jordan', lastName: 'Rivera' } },
+    await expect(state.observed.savedBodies[0]).toEqual({
+      formStep: contactForm,
     });
     await expect(state.observed.contactCompletedCount).toBe(1);
   },
 });
 
-export const SaveFailureStillCompletes = meta.story({
+const expectSaveFailureKeepsFormOpen = async (
+  canvasElement: HTMLElement,
+  userEvent: { click: (element: Element) => Promise<void> },
+) => {
+  const canvas = within(canvasElement);
+  await canvas.findByDisplayValue('Jordan');
+  await confirmSave(canvasElement, userEvent);
+
+  const errorSummary = await canvas.findByTestId('form-error-summary');
+  await expect(errorSummary).toHaveTextContent('Server error');
+  await expect(
+    canvas.getByRole('button', { name: SAVE_BUTTON_NAME }),
+  ).toBeVisible();
+  await expect(
+    canvas.queryByRole('heading', { name: 'Home destination' }),
+  ).not.toBeInTheDocument();
+  await expect(state.observed.savedBodies).toHaveLength(1);
+  await expect(state.observed.contactCompletedCount).toBe(0);
+};
+
+export const SaveFailureKeepsFormOpen = meta.story({
   parameters: { docs: { story: { inline: false } } },
   beforeEach({ msw }) {
     msw.use(...contactHandlers(500));
   },
-  play: async ({ canvasElement, userEvent }) => {
-    const canvas = within(canvasElement);
-    await canvas.findByDisplayValue('Jordan');
-    await confirmSave(canvasElement, userEvent);
+  play: ({ canvasElement, userEvent }) =>
+    expectSaveFailureKeepsFormOpen(canvasElement, userEvent),
+});
 
-    await expect(
-      await canvas.findByRole('heading', { name: 'Home destination' }),
-    ).toBeVisible();
-    await expect(state.observed.savedBodies).toHaveLength(1);
-    await expect(state.observed.contactCompletedCount).toBe(0);
+export const PreconditionFailureKeepsFormOpen = meta.story({
+  parameters: { docs: { story: { inline: false } } },
+  beforeEach({ msw }) {
+    msw.use(...contactHandlers(412));
   },
+  play: ({ canvasElement, userEvent }) =>
+    expectSaveFailureKeepsFormOpen(canvasElement, userEvent),
 });

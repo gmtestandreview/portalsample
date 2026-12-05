@@ -1,28 +1,37 @@
 ---
-applyTo: '**/*.{ts,tsx,js,jsx,scss,css,json}'
+description:
+  'Edit boundaries for the portal source-map capture snapshot. Use when editing
+  application source, styles or generated clients under ClientApp.'
+applyTo: 'ClientApp/**/*.{ts,tsx,js,jsx,scss,css}'
 ---
 
 # Source-map snapshot boundaries
 
-This workspace is a source-map capture of a live deployment, **not** a buildable
-repo.
+This workspace is a source-map capture of `portal.measurement.gov.au`. It has a
+root `package.json` with runnable validation scripts; run commands from the
+repository or worktree root with `npm`. [AGENTS.md](../../AGENTS.md) is the
+canonical policy; this file restates the edit boundaries for path-scoped
+loading.
 
 ## Hard rules
 
-- **Never edit** paths matching: `static/js/main.*.js`, `static/css/main.*.css`,
-  `static/source-map-http-downloads/**`, `static/js/external/**`,
-  `static/webpack/**`
-- **Never run** `npm`, `pnpm`, or `yarn` from the workspace root — there is no
-  root `package.json`.
-- **Never invent build or test scripts.** Validate changes by static type
-  consistency and file review only.
+- **Never edit** `ClientApp/src/api/web-api-client.ts` (NSwag-generated).
+  Regenerate it from its source instead; see
+  `docs/architecture/nswag-regeneration.md`. The only exception is an explicit
+  snapshot-repair task where the generator or upstream source is unavailable.
+- **Do not hand-edit generated or vendored output.** If such a file appears
+  (compiled bundles, captured `main.*` assets, downloaded source-map files, or
+  vendored third-party code), stop and fix the authoritative source, or confirm
+  with the user.
+- **Do not invent build or test scripts.** Use the existing `npm run` scripts
+  listed in `docs/agent-instructions/verification.md`.
 
 ## Safe edit targets
 
-```
-static/js/**/*.ts
-static/js/**/*.tsx
-static/css/styles/**/*.scss
+```text
+ClientApp/src/**/*.ts
+ClientApp/src/**/*.tsx
+ClientApp/src/styles/**/*.scss
 ```
 
 If a file you are asked to edit falls outside these paths, pause and confirm

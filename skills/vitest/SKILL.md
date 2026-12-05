@@ -23,7 +23,7 @@ metadata:
 ## Purpose
 
 Apply **this repository's Vitest contracts**, not merely generic Vitest syntax.
-Vitest 5.0.5 owns unit tests and Storybook play-function tests; separate
+Vitest 5.1.1 owns unit tests and Storybook play-function tests; separate
 Playwright Test configurations own app E2E, API-contract, and Storybook BDD. Do
 not interchange their runners, setup, commands, assertions, or coverage
 policies. Generic Vitest expertise cannot decide which project runner owns a
@@ -32,13 +32,13 @@ exceptions must survive a change.
 
 Raw Vitest 5 API syntax (the upstream reference cookbook) lives in the separate
 **`vitest-api-snapshot`** skill. This skill governs project policy; it does not
-restate the API. See [Reference routing](#reference-routing).
+restate the API. See the "Reference routing" section below.
 
 ## Objective and finished state
 
 For each activated request, deliver the smallest correct test, diagnosis,
 configuration change, or review that satisfies the requested behavior **and**
-remains Vitest 5.0.5-compatible and consistent with the relevant project test
+remains Vitest 5.1.1-compatible and consistent with the relevant project test
 lane. A completed change is **behaviorally correct, minimal, version-compatible,
 and project-consistent**, not merely a followed workflow. Following a workflow
 without a correct outcome is not success.
@@ -51,8 +51,11 @@ without a correct outcome is not success.
 - Requested behavior covered by meaningful assertions or a supported
   explanation; no unrelated changes and no **unapproved** weakening of coverage,
   exclusions, safety, timeouts, worker limits, or CI policy.
-- Proposed APIs/configuration supported by the installed version (5.0.5 in the
+- Proposed APIs/configuration supported by the installed version (5.1.1 in the
   supplied project); no deprecated/removed API examples.
+- Newly authored or edited tests are clean under the strict test lint profile
+  (see the "Lint-compliant test authoring" section below), not merely green at
+  runtime.
 - Run the narrowest feasible relevant check, then broader checks if warranted.
   Report exact commands and outcomes, or state **not run** and why. An
   unexecuted example or static inspection is not a passing test.
@@ -146,6 +149,81 @@ does not make the test a standalone Playwright E2E suite.
   them compiling under the repo's strict config; see the strict-TS
   test-authoring note in
   [project-nmi-portal.md](references/project-nmi-portal.md).
+
+## Lint-compliant test authoring
+
+Test files are linted with `vitest.configs.all` (every `@vitest/eslint-plugin`
+rule) plus the `nmi/*` overrides in `eslint.config.mjs`;
+`eslint-vitest-effective.json` is the resolved snapshot. The rules report as
+warnings, but `lint:diagnostics:check` uses `--fail-on-warnings`, so treat each
+as an error. If the snapshot and `eslint.config.mjs` disagree, the config wins.
+Write tests to these rules up front instead of fixing them afterwards.
+
+### Structure rules
+
+- Import `describe`, `it`/`test`, `expect`, and `vi` explicitly from `'vitest'`
+  (`prefer-importing-vitest-globals`); never from `node:test`.
+- Put every test inside a top-level `describe` (`require-top-level-describe`),
+  nested at most 5 deep. Use a function/class reference as the title when the
+  subject is one (`prefer-describe-function-title`), otherwise a string.
+- Use one of `it`/`test` consistently, name files `*.test.ts(x)`, and start
+  titles with a lowercase, non-empty, unique string (`prefer-lowercase-title`,
+  `valid-title`, `no-identical-title`).
+- No `.only`, `.skip`, `xit`/`xtest`, or commented-out tests; mark pending work
+  with `it.todo` (`prefer-todo`).
+- No lifecycle hooks (`no-hooks`): build state with factory/helper functions
+  called inside each test. Only the three files in the
+  `nmi/vitest-lifecycle-hook-exceptions` override and
+  `vitest.storybook.setup.ts` may use hooks; a new exception is a policy change,
+  so ask first.
+- Keep `vi.mock`/`vi.hoisted` at the top (`hoisted-apis-on-top`). The string
+  `vi.mock` overload is intentional (`prefer-import-in-mock` is off for partial
+  mock typing).
+
+### Assertion rules
+
+- Begin each test with `expect.assertions(n)` or `expect.hasAssertions()`
+  (`prefer-expect-assertions`), keep it to at most 5 `expect` calls
+  (`max-expects`), and never leave a test with none (`expect-expect`).
+- No `if`/ternary/loop logic or conditional `expect` in a test
+  (`no-conditional-in-test`, `no-conditional-expect`): parametrise with
+  `it.each`/`describe.each` (`prefer-each`, `consistent-each-for`).
+- No `expect` outside a test and no value returned from a test
+  (`no-standalone-expect`, `no-test-return-statement`).
+- Async: `await expect(promise).resolves…`/`.rejects…`
+  (`prefer-expect-resolves`), await `expect.poll`
+  (`require-awaited-expect-poll`), no needless `async` wrapper inside `expect`
+  (`no-unneeded-async-expect-function`), and always give `toThrow` a message or
+  error (`require-to-throw-message`).
+- Matchers: `toStrictEqual` over `toEqual`, `toBe` for primitives,
+  `toBe(true)`/`toBe(false)` over truthy/falsy (`prefer-strict-equal`,
+  `prefer-to-be`, `prefer-strict-boolean-matchers`), plus `toHaveLength`,
+  `toContain`, and comparison/equality matchers over hand-built booleans. Use
+  `toHaveBeenCalledTimes(n)`, `toHaveBeenCalledWith(...)`, or
+  `toHaveBeenCalledExactlyOnceWith(...)` instead of bare `toHaveBeenCalled()`.
+- Snapshots: no interpolation, keep them small, and give each a hint when a test
+  has several (`no-interpolation-in-snapshots`, `no-large-snapshots`,
+  `prefer-snapshot-hint`).
+
+### Mock and type rules
+
+- `vi.spyOn` instead of reassigning methods; `vi.mocked(fn)` instead of casts;
+  `mockResolvedValue`/`mockRejectedValue` instead of
+  `mockImplementation(() => Promise…)`; give `vi.fn<…>()` type parameters
+  (`prefer-spy-on`, `prefer-vi-mocked`, `prefer-mock-promise-shorthand`,
+  `require-mock-type-parameters`).
+- Do not import from `__mocks__` (`no-mocks-import`) or reference a method
+  detached from its object (`vitest/unbound-method`,
+  `@typescript-eslint/unbound-method`).
+- `@typescript-eslint/no-unsafe-*` and `no-non-null-assertion` are errors in
+  tests: type parsed data as `unknown` and narrow it, and do not use `!`. In
+  setup files use `globalThis`, not `window`.
+
+### Verify before reporting
+
+Run `npx eslint <changed test files>` (narrowest check) and report its exact
+output or state it was **not run**. Format and type-check are separate gates
+([Strict-TS](references/project-nmi-portal.md)).
 
 ## Coverage policy and the exclusion list as monitored debt
 

@@ -113,9 +113,12 @@ export const buildAcceptQuoteSummary = () => ({
   formStepStatus: FormStepStatus.NotStarted,
 });
 
-export const buildAccountForm = (branchName = 'Main Branch') => ({
+export const buildAccountForm = (
+  branchName = 'Main Branch',
+  abn = '00000000000',
+) => ({
   id: 1,
-  abn: '00000000000',
+  abn,
   name: 'Test Organisation',
   businessOrTradingName: 'Test Organisation Pty Ltd',
   branchOrLocationName: branchName,
@@ -133,14 +136,14 @@ export const buildAccountForm = (branchName = 'Main Branch') => ({
   status: FormStepStatus.NotStarted,
 });
 
-export const buildContactForm = () => ({
+export const buildContactForm = (email = 'test@example.com') => ({
   contact: {
     title: 'Mr',
     firstName: 'Test',
     lastName: 'User',
     phone: '0200000000',
     mobile: '0400000000',
-    email: 'test@example.com',
+    email,
   },
   formStepStatus: FormStepStatus.NotStarted,
 });

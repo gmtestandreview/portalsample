@@ -572,6 +572,66 @@ describe('route common helper functions', () => {
     expect(formatOrganisationTitle('NMI', undefined, undefined)).toBe('NMI');
   });
 
+  it.each([
+    [undefined, undefined, '', 'NMI'],
+    ['', '', '', 'NMI'],
+    ['Trading', undefined, 'Trading', 'Trading - NMI'],
+    ['Trading', '', 'Trading', 'Trading - NMI'],
+    [undefined, 'Branch', 'Branch', 'Branch - NMI'],
+    ['', 'Branch', 'Branch', 'Branch - NMI'],
+    ['Trading', 'Branch', 'Trading - Branch', 'Trading - Branch - NMI'],
+  ])(
+    'composes trading %j and branch %j consistently across the title formatters',
+    (trading, branch, tradingBranch, title) => {
+      expect.hasAssertions();
+
+      resetHelperFunctionsState();
+
+      const account = {
+        organisation: 'NMI',
+        trading,
+        branch,
+      } as AccountDetails;
+
+      expect({
+        banner: formatBannerTitle(account),
+        tradingBranch: formatTradingBranch(account),
+        organisation: formatOrganisationTitle('NMI', trading, branch),
+        strings: formatTradingBranchFromStrings(trading, branch),
+      }).toStrictEqual({
+        banner: title,
+        tradingBranch,
+        organisation: title,
+        strings: tradingBranch,
+      });
+    },
+  );
+
+  it('returns an empty title when a required name input is missing', () => {
+    expect.hasAssertions();
+
+    resetHelperFunctionsState();
+
+    const withoutOrganisation = {
+      trading: 'Trading',
+      branch: 'Branch',
+    } as AccountDetails;
+
+    expect({
+      banner: formatBannerTitle(withoutOrganisation),
+      tradingBranch: formatTradingBranch(withoutOrganisation),
+      nullTrading: formatOrganisationTitle('NMI', null, 'Branch'),
+      nullBranch: formatOrganisationTitle('NMI', 'Trading', null),
+      stringsNullBranch: formatTradingBranchFromStrings('Trading', null),
+    }).toStrictEqual({
+      banner: '',
+      tradingBranch: '',
+      nullTrading: '',
+      nullBranch: '',
+      stringsNullBranch: '',
+    });
+  });
+
   it('creates file URLs, delegates secure open helpers, and triggers downloads', () => {
     expect.hasAssertions();
 
@@ -624,7 +684,7 @@ describe('route common helper functions', () => {
 
     vi.useFakeTimers();
     const notification = document.createElement('button');
-    notification.id = '#notif-test';
+    notification.id = 'notif-test';
     const scrollIntoView = vi
       .spyOn(notification, 'scrollIntoView')
       .mockImplementation(() => undefined);

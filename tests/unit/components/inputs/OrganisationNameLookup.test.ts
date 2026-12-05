@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getFilteredSuggestions } from '@/components/Inputs/OrganisationNameLookup/suggestionUtils';
+import { getFilteredSuggestions } from '@/components/Inputs/RhfOrganisationNameLookup/suggestionUtils';
 
 describe('suggestion filtering', () => {
   it('sorts matching suggestions with a case-insensitive comparator and removes duplicates', () => {
@@ -82,5 +82,22 @@ describe('suggestion filtering', () => {
       'beta Pty Ltd',
       'Zoo Pty Ltd',
     ]);
+  });
+
+  it.each([
+    ['startsWith', 'pty', ['Pty Alpha']],
+    ['endsWith', 'ltd', ['Beta Pty Ltd']],
+    ['includes', 'pty', ['Beta Pty Ltd', 'Pty Alpha']],
+  ] as const)('matches with %s', (matchType, inputValue, expected) => {
+    expect.hasAssertions();
+
+    expect(
+      getFilteredSuggestions({
+        inputValue,
+        matchType,
+        optionsFieldName: 'name',
+        options: [{ name: 'Beta Pty Ltd' }, { name: 'Pty Alpha' }],
+      }),
+    ).toStrictEqual(expected);
   });
 });

@@ -1,5 +1,4 @@
 ---
-title: Choose the Right Worker Pool
 impact: HIGH
 impactDescription:
   Pool choice can change worker overhead, compatibility, and resource use.
@@ -10,6 +9,12 @@ tags: perf, pool, threads, forks, workers, configuration
 
 Use this reference when profiling indicates worker startup, IPC, or process
 overhead is material.
+
+> **nmi-portal policy:** the unit lane sets `pool: 'forks'` and `maxWorkers: 2`,
+> and the Storybook lane uses a single worker. Changing the pool or worker count
+> in committed config is a policy change that needs explicit approval (see
+> "Project guardrails" in `../SKILL.md`). Run this only as a throwaway
+> experiment and report the result as a proposal.
 
 Vitest 4 defaults to `forks`. Compare `threads` only as an experiment; some
 packages and native modules may not work correctly in worker threads.

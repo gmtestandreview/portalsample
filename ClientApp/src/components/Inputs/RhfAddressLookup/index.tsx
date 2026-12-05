@@ -11,9 +11,9 @@ import type {
   ProblemDetails,
 } from '../../../api/web-api-client';
 import RhfAutoSuggest from '../RhfAutoSuggest';
-import type { AutoSuggestOption } from '../AutoSuggest/types';
+import type { AutoSuggestOption } from '../RhfAutoSuggest/types';
 import RhfManualAddressInput from './RhfManualAddressInput';
-import type { AddressLookupProps } from '../AddressLookup/types';
+import type { AddressLookupProps } from './types';
 import { silentRequestFor } from '../../../authentication/silentRequest';
 import { HttpStatusCode } from '../../../types';
 import SummaryDisplay from '../../SummaryDisplay';

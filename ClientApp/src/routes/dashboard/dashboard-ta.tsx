@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router';
-import { Col, Row, Container } from 'react-bootstrap';
+import { useNavigate } from 'react-router';
+
 import { InteractionStatus } from '@azure/msal-browser';
 import { useMsal } from '@azure/msal-react';
-import Welcome from '../../components/Welcome';
 import {
   clearDashboardNotification,
-  setDashboardNotification,
   clearDashboardInfoNotification,
 } from '../../storage/notification';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
@@ -24,8 +22,7 @@ import {
 } from '../../api/web-api-client';
 import { silentRequestFor } from '../../authentication/silentRequest';
 import AppLogger from '../../instrumentation/AppLogger';
-import getUnexpectedErrorRoute from '../common/errorRoutes';
-import { DashBoardNotifications } from '../common/dashboardNotifications';
+import { applyErrorNotifications } from './dashboard.helpers';
 import { DashboardTab } from '../../components/SearchFilter/types';
 import { trackGAEvent } from '../../analytics/GoogleAnalytics';
 import { defaultFilter } from '../common/constants';
@@ -38,7 +35,6 @@ import {
   handlePaginationScroll,
   setInfoNotification,
   setNotification,
-  showDashboardMessage,
 } from './dashboardShared';
 import {
   classifyLoadError,
@@ -52,8 +48,10 @@ import {
   DashboardTaTitle,
   RequestTabContent,
 } from './dashboard-ta.sections';
+import { renderDashboardRoute } from './dashboardRoute';
 import useDashboardTaProfile from './useDashboardTaProfile';
 
+/** Renders the dashboard for pattern approval applications. */
 const DashboardTA = () => {
   const services = useUserServices();
   const navigate = useNavigate();
@@ -61,7 +59,7 @@ const DashboardTA = () => {
   const [requests, setRequests] = useState<
     PatternApprovalDashboardDetailsDto[]
   >([]);
-  const [isDataLoading, setIsDataLoading] = useState(false);
+  const [isFetching, setIsFetching] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [reload, setReload] = useState(false);
   const accountContext = useAccountContext();
@@ -88,8 +86,10 @@ const DashboardTA = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [activeTab, setActiveTab] = useState(DashboardTab.Drafts);
   const [totalCount, setTotalCount] = useState(0);
-  const lastBranchResetOrganisationIdRef = useRef<number>();
-  const initialFiltersLoadedRef = useRef(false);
+  const lastBranchResetOrganisationIdRef = useRef<number | undefined>(
+    undefined,
+  );
+  const [initialFiltersLoaded, setInitialFiltersLoaded] = useState(false);
 
   useHtmlTitle('Dashboard Pattern/type approval | NMI Services portal');
   useBodyClass(['dashboard', 'dashboard-ta']);
@@ -145,31 +145,42 @@ const DashboardTA = () => {
     [],
   );
 
-  // Set values from the userprofile
-  useEffect(() => {
-    if (initialFiltersLoadedRef.current) {
-      return;
-    }
-    if (accountDetails?.userProfile) {
-      if (accountDetails.userProfile.patternApprovalDashboard) {
-        const tabToSet: string | null | undefined =
-          SessionStorageCache().getItem('set-tabop-after-save');
-        const p = accountDetails.userProfile.patternApprovalDashboard;
-        const tabFromSession = tabToSet ?? p.filterActiveTab;
-        const updatedP = {
-          ...p,
-          filterActiveTab: tabFromSession,
-        };
-        setActiveTab(toDashboardTab(tabFromSession) ?? DashboardTab.Drafts);
-        setCurrentPage(updatedP.filterCurrentPage ?? 1);
-        SessionStorageCache().removeItem('set-tabop-after-save');
+  // Set values from the userprofile on first load only. Done during render,
+  // guarded by `initialFiltersLoaded`, instead of from an effect.
+  const patternApprovalProfile =
+    accountDetails?.userProfile?.patternApprovalDashboard;
+  if (!initialFiltersLoaded && patternApprovalProfile) {
+    const tabToSet: string | null | undefined = SessionStorageCache().getItem(
+      'set-tabop-after-save',
+    );
+    const tabFromSession = tabToSet ?? patternApprovalProfile.filterActiveTab;
+    const updatedP = {
+      ...patternApprovalProfile,
+      filterActiveTab: tabFromSession,
+    };
+    setActiveTab(toDashboardTab(tabFromSession) ?? DashboardTab.Drafts);
+    setCurrentPage(updatedP.filterCurrentPage ?? 1);
+    setInitialFilters(updatedP);
+    setInitialFiltersLoaded(true);
+  }
 
-        // Only need to do this on first load`
-        setInitialFilters(updatedP);
-        initialFiltersLoadedRef.current = true;
-      }
+  // The one-shot tab hint is consumed once the profile has been applied.
+  useEffect(() => {
+    if (initialFiltersLoaded) {
+      SessionStorageCache().removeItem('set-tabop-after-save');
     }
-  }, [accountDetails?.userProfile]);
+  }, [initialFiltersLoaded]);
+
+  // Loading is true while a request is in flight and also while the data cannot
+  // be requested yet (account, filters or MSAL not ready), derived rather than
+  // stored.
+  const canLoadData =
+    !!accountContext &&
+    !!accountDetails?.organisationCRMGuid &&
+    !!initialFilters &&
+    inProgress === InteractionStatus.None &&
+    accounts.length > 0;
+  const isDataLoading = isFetching || !canLoadData;
 
   const savedUserProfile = accountDetails?.userProfile;
   const branchSelectionModalMode = accountDetails?.branchSelectionModalMode;
@@ -223,7 +234,6 @@ const DashboardTA = () => {
       void navigate('/services-we-offer');
       return;
     }
-    setIsDataLoading(true); // Dashboard data
     const loadDataForDisplay = async () => {
       if (
         !accountContext ||
@@ -251,7 +261,7 @@ const DashboardTA = () => {
           accountDetails.showBranchSelector ||
             !accountDetails.userAcceptedTermsOfUse,
         );
-        setIsDataLoading(true);
+        setIsFetching(true);
         const { actualYear, actualStatus } = resolveFilterParams(
           initialFilters.filterYearType,
           initialFilters.filterStatusType,
@@ -284,11 +294,11 @@ const DashboardTA = () => {
         }));
         AppLogger.info('Dashboard load error values', problemDetails);
       } finally {
-        setIsDataLoading(false);
+        setIsFetching(false);
         setReload(false);
+        setDeleteSuccess(false);
       }
     };
-    setDeleteSuccess(false);
     void loadDataForDisplay();
   }, [
     accountContext,
@@ -304,6 +314,36 @@ const DashboardTA = () => {
     deleteSuccess,
     services,
     navigate,
+  ]);
+
+  // The information notification has been shown by the first render; clear it
+  // once after mounting so it does not reappear.
+  useEffect(() => {
+    clearDashboardInfoNotification();
+  }, []);
+
+  // Publish the notification for a failed load, and leave the third-party
+  // organisation, once the failure is committed. `noThirdPartyAccess` is
+  // consumed by resetting it, so it fires once per failure.
+  const accountAbn = accountDetails?.abn;
+  const accountOrganisation = accountDetails?.organisation;
+  useEffect(() => {
+    applyErrorNotifications(
+      errorStatus.forbidden,
+      errorStatus.noThirdPartyAccess,
+      orgName,
+      accountAbn,
+      accountOrganisation,
+      accountDispatch,
+      setErrorStatus,
+    );
+  }, [
+    errorStatus.forbidden,
+    errorStatus.noThirdPartyAccess,
+    orgName,
+    accountAbn,
+    accountOrganisation,
+    accountDispatch,
   ]);
 
   const requestTabContent = (
@@ -325,46 +365,16 @@ const DashboardTA = () => {
     />
   );
 
-  if (errorStatus.forbidden) {
-    const message = DashBoardNotifications.getForbiddenNotification();
-    setDashboardNotification(message);
-  }
-
-  if (errorStatus.noThirdPartyAccess) {
-    const message =
-      DashBoardNotifications.getThirdPartyAccessNotification(orgName);
-    setDashboardNotification(message);
-    accountDispatch?.setTargetOrganisation(
-      accountContext?.details?.abn ?? '',
-      accountContext?.details?.organisation ?? '',
-    );
-    setErrorStatus((prevState) => ({
-      ...prevState,
-      noThirdPartyAccess: false,
-    }));
-  }
-
-  if (errorStatus.hasError) {
-    return <Navigate to={getUnexpectedErrorRoute(errorStatus.status)} />;
-  }
-
-  clearDashboardInfoNotification();
-
-  return (
-    <>
-      <div aria-live={isModalOpen ? undefined : 'off'}>
-        <Welcome />
-      </div>
-      {showDashboardMessage(dashboardMessage)}
-      {showDashboardMessage(dashboardInfoMessage)}
-      <Container>
-        <Row className='mb-5'>
-          <Col aria-live={isModalOpen ? undefined : 'off'}>
-            {!!accountContext?.details && (
-              <DashboardTaOrgSummary details={accountContext.details} />
-            )}
-          </Col>
-        </Row>
+  return renderDashboardRoute({
+    errorStatus,
+    isModalOpen,
+    dashboardMessage,
+    dashboardInfoMessage,
+    organisationSummary: accountContext?.details && (
+      <DashboardTaOrgSummary details={accountContext.details} />
+    ),
+    renderContent: () => (
+      <>
         <DashboardTaTitle
           services={services}
           initialFilters={initialFilters}
@@ -382,9 +392,9 @@ const DashboardTA = () => {
         </DashboardTaTabs>
 
         <DashboardTaQuickLinks />
-      </Container>
-    </>
-  );
+      </>
+    ),
+  });
 };
 
 export default DashboardTA;

@@ -85,7 +85,7 @@ coverage but cannot justify increasing the validation-discipline point without
 demonstrated agent and runtime tests.
 
 **Blockers:** required behavioral RED/GREEN and positive/near-miss activation
-evidence; actual full project/Vitest 5.0.5 runtime; Storybook addon Test-panel
+evidence; actual full project/Vitest 5.1.1 runtime; Storybook addon Test-panel
 compatibility. The mandatory behavior-critical `NHR` states prevent deployment.
 
 **Recommendation: hold.**

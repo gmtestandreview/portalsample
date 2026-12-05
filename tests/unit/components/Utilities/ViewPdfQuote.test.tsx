@@ -1,13 +1,10 @@
+import {
+  acquireTokenSilentMock,
+  mockQuotationData,
+} from './viewPdfQuoteTestSetup';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { InteractionStatus, Logger } from '@azure/msal-browser';
-import type {
-  AccountInfo,
-  AuthenticationResult,
-  IPublicClientApplication,
-} from '@azure/msal-browser';
-import type { IMsalContext } from '@azure/msal-react';
 import type { RequestForQuoteDetails } from '@/api/web-api-client';
 import type {
   getFileSize,
@@ -16,7 +13,7 @@ import type {
   openInNewTab,
 } from '@/routes/common/helperFunctions';
 import type { trackGAEvent } from '@/analytics/GoogleAnalytics';
-import type AppLogger from '@/instrumentation/AppLogger';
+import { createMockAuthenticationResult } from '../../helpers/mockAuthenticationResult';
 import ViewPdfQuote from '@/components/Utilities/ViewPdfQuote';
 import type { ViewPdfQuoteProps } from '@/components/Utilities/ViewPdfQuote';
 
@@ -31,106 +28,7 @@ const helperMocks = vi.hoisted(() => ({
   openInNewTab: vi.fn<typeof openInNewTab>(),
 }));
 
-const mockMsalState = vi.hoisted(() => {
-  const acquireTokenSilentMock =
-    vi.fn<IPublicClientApplication['acquireTokenSilent']>();
-  let msalContext: IMsalContext | undefined;
-
-  return {
-    acquireTokenSilentMock,
-    setMsalContext(context: IMsalContext) {
-      msalContext = context;
-    },
-    getMsalContext() {
-      if (!msalContext) {
-        throw new Error(
-          'MSAL context was not initialized by the mock factory.',
-        );
-      }
-      return msalContext;
-    },
-  };
-});
-
-const { acquireTokenSilentMock } = mockMsalState;
-
-const mockAppLogger = vi.hoisted(() => {
-  const MockAppLogger = {
-    info: vi.fn<typeof AppLogger.info>(),
-    warning: vi.fn<typeof AppLogger.warning>(),
-    verbose: vi.fn<typeof AppLogger.verbose>(),
-    critical: vi.fn<typeof AppLogger.critical>(),
-    trace: vi.fn<typeof AppLogger.trace>(),
-    error: vi.fn<typeof AppLogger.error>(),
-    trackEvent: vi.fn<typeof AppLogger.trackEvent>(),
-    startTrackPage: vi.fn<typeof AppLogger.startTrackPage>(),
-    stopTrackPage: vi.fn<typeof AppLogger.stopTrackPage>(),
-    startTrackEvent: vi.fn<typeof AppLogger.startTrackEvent>(),
-    stopTrackEvent: vi.fn<typeof AppLogger.stopTrackEvent>(),
-  };
-
-  return MockAppLogger;
-});
-
 // ── Module mocks ──────────────────────────────────────────────────────────────
-
-vi.mock(import('@azure/msal-react'), () => {
-  const mockAccount = {
-    homeAccountId: 'test-account',
-    environment: 'login.microsoftonline.com',
-    tenantId: 'test-tenant',
-    username: 'test@example.com',
-    localAccountId: 'test-local-account',
-  } satisfies AccountInfo;
-  const msalInstance = {
-    initialize: vi.fn<IPublicClientApplication['initialize']>(),
-    acquireTokenPopup: vi.fn<IPublicClientApplication['acquireTokenPopup']>(),
-    acquireTokenRedirect:
-      vi.fn<IPublicClientApplication['acquireTokenRedirect']>(),
-    acquireTokenSilent: mockMsalState.acquireTokenSilentMock,
-    acquireTokenByCode: vi.fn<IPublicClientApplication['acquireTokenByCode']>(),
-    addEventCallback: vi.fn<IPublicClientApplication['addEventCallback']>(),
-    removeEventCallback:
-      vi.fn<IPublicClientApplication['removeEventCallback']>(),
-    addPerformanceCallback:
-      vi.fn<IPublicClientApplication['addPerformanceCallback']>(),
-    removePerformanceCallback:
-      vi.fn<IPublicClientApplication['removePerformanceCallback']>(),
-    getAccount: vi.fn<IPublicClientApplication['getAccount']>(),
-    getAllAccounts: vi.fn<IPublicClientApplication['getAllAccounts']>(),
-    handleRedirectPromise:
-      vi.fn<IPublicClientApplication['handleRedirectPromise']>(),
-    loginPopup: vi.fn<IPublicClientApplication['loginPopup']>(),
-    loginRedirect: vi.fn<IPublicClientApplication['loginRedirect']>(),
-    logoutRedirect: vi.fn<IPublicClientApplication['logoutRedirect']>(),
-    logoutPopup: vi.fn<IPublicClientApplication['logoutPopup']>(),
-    ssoSilent: vi.fn<IPublicClientApplication['ssoSilent']>(),
-    getLogger: vi.fn<IPublicClientApplication['getLogger']>(),
-    setLogger: vi.fn<IPublicClientApplication['setLogger']>(),
-    setActiveAccount: vi.fn<IPublicClientApplication['setActiveAccount']>(),
-    getActiveAccount: vi.fn<IPublicClientApplication['getActiveAccount']>(),
-    initializeWrapperLibrary:
-      vi.fn<IPublicClientApplication['initializeWrapperLibrary']>(),
-    setNavigationClient:
-      vi.fn<IPublicClientApplication['setNavigationClient']>(),
-    getConfiguration: vi.fn<IPublicClientApplication['getConfiguration']>(),
-    hydrateCache: vi.fn<IPublicClientApplication['hydrateCache']>(),
-    clearCache: vi.fn<IPublicClientApplication['clearCache']>(),
-  } satisfies IPublicClientApplication;
-
-  // Stable object reference: prevents useEffect from re-firing due to
-  // new object identity on every useMsal() call (see dashboard.test.tsx pattern)
-  mockMsalState.setMsalContext({
-    accounts: [mockAccount],
-    instance: msalInstance,
-    inProgress: InteractionStatus.None,
-    logger: new Logger({ loggerCallback: () => undefined }),
-  });
-
-  return {
-    useMsal: () => mockMsalState.getMsalContext(),
-  } satisfies Partial<__TestMockModule2>;
-});
 
 vi.mock(
   import('@/routes/common/helperFunctions'),
@@ -145,20 +43,7 @@ vi.mock(
     }) satisfies Partial<__TestMockModule22>,
 );
 
-vi.mock(
-  import('@/instrumentation/AppLogger'),
-  () =>
-    ({
-      default: mockAppLogger,
-    }) satisfies Partial<__TestMockModule5>,
-);
-
 // ── Fixtures ──────────────────────────────────────────────────────────────────
-
-const mockQuotationData = {
-  crmQuoteRequestId: 'Q-001',
-  quoteRequestStatus: 'Offered',
-} as unknown as RequestForQuoteDetails;
 
 const defaultProps = {
   text: 'Download Quote',
@@ -167,28 +52,16 @@ const defaultProps = {
   setIsLoading: vi.fn<ViewPdfQuoteProps['setIsLoading']>(),
 };
 
-const mockTokenResult = {
-  authority: 'https://login.microsoftonline.com/test-tenant',
-  uniqueId: 'test-unique-id',
-  tenantId: 'test-tenant',
-  scopes: ['openid'],
-  account: {
-    homeAccountId: 'test-account',
-    environment: 'login.microsoftonline.com',
-    tenantId: 'test-tenant',
-    username: 'test@example.com',
-    localAccountId: 'test-local-account',
-  },
-  idToken: 'test-id-token',
-  idTokenClaims: {},
-  accessToken: 'test-token',
-  fromCache: false,
-  expiresOn: new Date('2026-01-01T00:00:00.000Z'),
-  tokenType: 'Bearer',
-  correlationId: 'test-correlation-id',
-} satisfies AuthenticationResult & {
-  account: NonNullable<AuthenticationResult['account']>;
+const renderViewPdfQuoteWithReadyButton = async (
+  props: Partial<ViewPdfQuoteProps> = {},
+) => {
+  const user = userEvent.setup();
+  render(<ViewPdfQuote {...defaultProps} {...props} />);
+  await waitFor(() => screen.getByRole('button', { name: /Download Quote/i }));
+  return user;
 };
+
+const mockTokenResult = createMockAuthenticationResult('test-token');
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -196,8 +69,6 @@ const resetViewPdfQuoteMocks = () => {
   vi.clearAllMocks();
   // Restore after clearAllMocks resets implementations (Vitest 4 behaviour)
   acquireTokenSilentMock.mockResolvedValue(mockTokenResult);
-  mockMsalState.getMsalContext().instance.acquireTokenSilent =
-    acquireTokenSilentMock;
   helperMocks.getQuotationFileDetails.mockResolvedValue({
     fileSizeBytes: 1234567,
     fileData: 'base64data',
@@ -286,13 +157,8 @@ describe('view pdf quote', () => {
 
     resetViewPdfQuoteMocks();
 
-    const user = userEvent.setup();
     const setIsLoading = vi.fn<ViewPdfQuoteProps['setIsLoading']>();
-
-    render(<ViewPdfQuote {...defaultProps} setIsLoading={setIsLoading} />);
-    await waitFor(() =>
-      screen.getByRole('button', { name: /Download Quote/i }),
-    );
+    const user = await renderViewPdfQuoteWithReadyButton({ setIsLoading });
 
     await user.click(screen.getByRole('button', { name: /Download Quote/i }));
 
@@ -316,20 +182,12 @@ describe('view pdf quote', () => {
 
     resetViewPdfQuoteMocks();
 
-    const user = userEvent.setup();
     const setFileError = vi.fn<ViewPdfQuoteProps['setFileError']>();
     const setIsLoading = vi.fn<ViewPdfQuoteProps['setIsLoading']>();
-
-    render(
-      <ViewPdfQuote
-        {...defaultProps}
-        setFileError={setFileError}
-        setIsLoading={setIsLoading}
-      />,
-    );
-    await waitFor(() =>
-      screen.getByRole('button', { name: /Download Quote/i }),
-    );
+    const user = await renderViewPdfQuoteWithReadyButton({
+      setFileError,
+      setIsLoading,
+    });
 
     acquireTokenSilentMock.mockRejectedValueOnce(new Error('Network failure'));
     await user.click(screen.getByRole('button', { name: /Download Quote/i }));
@@ -346,22 +204,19 @@ describe('view pdf quote', () => {
 
     resetViewPdfQuoteMocks();
 
-    const user = userEvent.setup();
-
     helperMocks.getQuotationFileDetails
       .mockResolvedValueOnce({ fileSizeBytes: 1234567 }) // size fetch on mount
       .mockResolvedValueOnce({ fileSizeBytes: 1234567 }); // click fetch — no fileData
 
-    render(<ViewPdfQuote {...defaultProps} />);
-    await waitFor(() =>
-      screen.getByRole('button', { name: /Download Quote/i }),
-    );
+    const user = await renderViewPdfQuoteWithReadyButton();
 
     await user.click(screen.getByRole('button', { name: /Download Quote/i }));
 
     await waitFor(() => {
-      expect(helperMocks.openInNewTab).not.toHaveBeenCalled();
+      expect(defaultProps.setIsLoading).toHaveBeenCalledWith(false);
     });
+
+    expect(helperMocks.openInNewTab).not.toHaveBeenCalled();
   });
 
   it('skips the mount size fetch entirely when quotationData is undefined', async () => {

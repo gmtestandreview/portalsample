@@ -1,5 +1,10 @@
 import preview from '../../../../.storybook/preview';
 import { within, expect, waitFor, screen, userEvent } from 'storybook/test';
+import { useLocation } from 'react-router';
+import {
+  useModalDispatch,
+  useModalState,
+} from '../../components/modals/ModalContext';
 import { withPortalProviders } from '../../storybook/storybookHarness';
 import PreConditions from './PreConditions';
 
@@ -59,6 +64,47 @@ const termsGate = (status: number) => ({
   },
   fetch: createTermsFetch(status),
 });
+
+const CurrentPath = () => {
+  const location = useLocation();
+  return <output data-testid='current-path'>{location.pathname}</output>;
+};
+
+const ModalActionControls = () => {
+  const dispatch = useModalDispatch();
+  const state = useModalState();
+
+  return (
+    <>
+      <button
+        type='button'
+        onClick={() => dispatch?.setShowBranchSelector(true)}
+      >
+        Show branch selector
+      </button>
+      <button
+        type='button'
+        onClick={() => dispatch?.setShowRFQSelectModal(true, 'rfq-1', '/quote')}
+      >
+        Select organisation for quote
+      </button>
+      <button
+        type='button'
+        onClick={() => dispatch?.setShowRFQDeleteModal(true, 'rfq-2')}
+      >
+        Show RFQ delete
+      </button>
+      <output data-testid='modal-state'>{JSON.stringify(state)}</output>
+    </>
+  );
+};
+
+const ModalStateProbe = () => {
+  const state = useModalState();
+  return (
+    <output data-testid='automatic-modal-state'>{JSON.stringify(state)}</output>
+  );
+};
 
 const meta = preview.meta({
   title: 'Routes/PreConditions',
@@ -133,7 +179,7 @@ const settleRouteAnnouncement = (canvasElement: HTMLElement) =>
   );
 
 export const TermsOfUseAgree = meta.story({
-  args: { displayHeaderAndFooter: false },
+  args: { displayHeaderAndFooter: true },
   parameters: { portal: termsGate(200) },
   play: async ({ canvasElement }) => {
     const dialog = await findTermsDialog();
@@ -187,5 +233,155 @@ export const TermsOfUseSaveFails = meta.story({
     await expect(dialog).toBeVisible();
 
     await settleRouteAnnouncement(canvasElement);
+  },
+});
+
+export const RedirectsIncompleteOrganisationToCreateAccount = meta.story({
+  render: () => (
+    <>
+      <PreConditions displayHeaderAndFooter={false}>
+        <div>Account setup required</div>
+      </PreConditions>
+      <CurrentPath />
+    </>
+  ),
+  parameters: {
+    portal: {
+      authenticated: true,
+      initialEntries: ['/dashboard'],
+      accountDetails: {
+        ...onboardedAccount,
+        accountCreationCompleted: false,
+        accountContactCompleted: false,
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId('current-path'),
+    ).toHaveTextContent('/create-account');
+  },
+});
+
+export const RedirectsIncompleteContactToCreateContact = meta.story({
+  render: () => (
+    <>
+      <PreConditions displayHeaderAndFooter={false}>
+        <div>Contact setup required</div>
+      </PreConditions>
+      <CurrentPath />
+    </>
+  ),
+  parameters: {
+    portal: {
+      authenticated: true,
+      initialEntries: ['/dashboard'],
+      accountDetails: {
+        ...onboardedAccount,
+        defaultOrganisationId: undefined,
+        accountCreationCompleted: true,
+        accountContactCompleted: false,
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId('current-path'),
+    ).toHaveTextContent('/create-contact');
+  },
+});
+
+export const ReturnsCompletedAccountToDashboard = meta.story({
+  render: () => (
+    <>
+      <PreConditions displayHeaderAndFooter={false}>
+        <div>Account complete</div>
+      </PreConditions>
+      <CurrentPath />
+    </>
+  ),
+  parameters: {
+    portal: {
+      authenticated: true,
+      initialEntries: ['/create-contact'],
+      accountDetails: onboardedAccount,
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId('current-path'),
+    ).toHaveTextContent('/');
+  },
+});
+
+export const OpensBranchSelectorWithoutDefaultOrganisation = meta.story({
+  render: () => (
+    <PreConditions displayHeaderAndFooter>
+      <ModalStateProbe />
+    </PreConditions>
+  ),
+  args: { displayHeaderAndFooter: false },
+  parameters: {
+    portal: {
+      authenticated: true,
+      initialEntries: ['/dashboard'],
+      accountDetails: {
+        ...onboardedAccount,
+        defaultOrganisationId: null,
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId('automatic-modal-state'),
+    ).toHaveTextContent('"showBranchSelector":true');
+  },
+});
+
+export const DispatchesRequestModalState = meta.story({
+  args: {
+    displayHeaderAndFooter: false,
+    children: <ModalActionControls />,
+  },
+  play: async ({ canvasElement, userEvent: storyUserEvent }) => {
+    const canvas = within(canvasElement);
+    const state = canvas.getByTestId('modal-state');
+
+    await storyUserEvent.click(
+      canvas.getByRole('button', { name: 'Show branch selector' }),
+    );
+    await expect(state).toHaveTextContent(
+      '"branchSelectionModalMode":"SelectAndEditOrg"',
+    );
+
+    await storyUserEvent.click(
+      canvas.getByRole('button', { name: 'Select organisation for quote' }),
+    );
+    await expect(state).toHaveTextContent(
+      '"branchSelectionModalMode":"RFQSelectOrg"',
+    );
+    await expect(state).toHaveTextContent('"callingPath":"/quote"');
+
+    await storyUserEvent.click(
+      canvas.getByRole('button', { name: 'Show RFQ delete' }),
+    );
+    await expect(state).toHaveTextContent('"showRFQDeleteModal":true');
+  },
+});
+
+export const OpensRFQDeleteModalWithLayout = meta.story({
+  render: () => (
+    <PreConditions displayHeaderAndFooter>
+      <ModalActionControls />
+    </PreConditions>
+  ),
+  play: async ({ canvasElement, userEvent: storyUserEvent }) => {
+    const canvas = within(canvasElement);
+    await storyUserEvent.click(
+      canvas.getByRole('button', { name: 'Show RFQ delete' }),
+    );
+    await expect(canvas.getByTestId('modal-state')).toHaveTextContent(
+      '"showRFQDeleteModal":true',
+    );
   },
 });

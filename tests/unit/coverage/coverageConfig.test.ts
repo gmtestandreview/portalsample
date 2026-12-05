@@ -58,19 +58,16 @@ describe('unit coverage configuration', () => {
         const reviewedExclusions = [
             '**/*.d.ts',
             'ClientApp/src/api/web-api-client.ts',
-            'ClientApp/src/external/**',
-            'ClientApp/src/parent/**',
             'ClientApp/src/{storybook,testing}/**',
             'ClientApp/src/components/{App/**,AriaComponents/main.tsx,reactaria_components/**}',
-            'ClientApp/source-map-http-downloads/**',
             'ClientApp/src/**/*.{test,spec,stories}.{ts,tsx}',
             'ClientApp/src/**/*.docs.mdx',
             'ClientApp/src/{analytics,authentication}/types.ts',
             'ClientApp/src/routes/{requestForQuote,quotation,acceptQuote}/types.ts',
             'ClientApp/src/components/{Accordion,Alert,Pagination,RouteLeavingGuard,SteppedNavigation,SummaryDisplay}/types.ts',
-            'ClientApp/src/components/Inputs/{AddressLookup,AutoSuggest,Checkbox,DatePicker,RadioButton,RadioButtonGroup,SelectInput,TextAreaInput}/types.ts',
+            'ClientApp/src/components/Inputs/{RhfAddressLookup,RhfAutoSuggest,RhfDatePicker,RhfRadioButton,RhfSelectInput}/types.ts',
             'ClientApp/src/components/SearchFilter/{filterMenuProps,searchBoxProps}.ts',
-            'ClientApp/src/components/forms/{types.ts,Details/types.ts,ErrorSummary/types.ts,FormBanner/types.ts,FormikForm/types.ts,HidableField/types.ts}',
+            'ClientApp/src/components/forms/{types.ts,Details/types.ts,ErrorSummary/types.ts,FormBanner/types.ts,RhfHidableField/types.ts}',
             'ClientApp/src/components/tiles/StandardPathway/types.ts',
         ];
         for (const pattern of reviewedExclusions) {
@@ -85,7 +82,7 @@ describe('unit coverage configuration', () => {
             'ClientApp/src/**/setupTests.ts',
             'ClientApp/src/**/types.ts',
             'ClientApp/src/**/*Props.ts',
-            'ClientApp/src/components/Inputs/NumberInput/types.ts',
+            'ClientApp/src/components/Inputs/RhfNumberInput/types.ts',
             'ClientApp/src/routes/account/addBranch/addBranchProps.ts',
         ];
 

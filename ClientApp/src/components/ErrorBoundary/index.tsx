@@ -21,6 +21,7 @@ const ErrorFallback = ({ error }: Readonly<FallbackProps>) => {
   return <ErrorDisplay status={status} />;
 };
 
+/** Catches rendering errors in child components and displays a fallback. */
 const ErrorBoundary = ({
   appInsights,
   children,

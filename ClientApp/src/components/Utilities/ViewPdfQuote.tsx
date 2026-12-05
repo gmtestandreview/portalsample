@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useMsal } from '@azure/msal-react';
 import {
   getFileSize,
-  getFileUrlFromBase64,
   getQuotationFileDetails,
   openInNewTab,
 } from '../../routes/common/helperFunctions';
@@ -10,6 +9,7 @@ import type { RequestForQuoteDetails } from '../../api/web-api-client';
 import { silentRequestFor } from '../../authentication/silentRequest';
 import ViewPdfButton from './ViewPdfButton';
 import AppLogger from '../../instrumentation/AppLogger';
+import { getQuotationPdfUrl } from './getQuotationPdfUrl';
 
 export interface ViewPdfQuoteProps {
   text: string;
@@ -40,17 +40,11 @@ const ViewPdfQuote = (props: Readonly<ViewPdfQuoteProps>) => {
       const tokenResult = await instance.acquireTokenSilent(
         silentRequestFor(accounts[0]),
       );
-      const fileResponse = await getQuotationFileDetails(
+      const fileUrl = await getQuotationPdfUrl(
         tokenResult.accessToken,
         quotationData,
-        true,
       );
-      if (
-        fileResponse?.fileData &&
-        fileResponse.mimeType &&
-        fileResponse.filename
-      ) {
-        const fileUrl = getFileUrlFromBase64(fileResponse.fileData);
+      if (fileUrl) {
         openInNewTab(fileUrl);
       }
       setFileError(false);

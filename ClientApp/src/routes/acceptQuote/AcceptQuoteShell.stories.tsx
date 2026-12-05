@@ -3,6 +3,7 @@ import { expect, waitFor } from 'storybook/test';
 import preview from '../../../../.storybook/preview';
 import AcceptQuote from '.';
 import { withPortalProviders } from '../../storybook/storybookHarness';
+import { AccountStateContext } from '../../authentication/accountContexts';
 
 const APPLICATION_ID = 'QA-2024-000900';
 const CRM_QUOTE_REQUEST_ID = 'CRM-QR-77';
@@ -127,6 +128,74 @@ export const NoStepStatusesIsNotFound = meta.story({
     ).toBeVisible();
     await expect(state.observed.statusRequestIds).toEqual([APPLICATION_ID]);
     await expect(state.observed.detailRequestIds).toHaveLength(0);
+  },
+});
+
+export const MissingAccountDetailsRendersNothing = meta.story({
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: { msalContext: { accounts: [] } },
+  },
+  render: () => (
+    <AccountStateContext value={{ details: null }}>
+      <AcceptQuote />
+    </AccountStateContext>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByText('Loading...')).not.toBeInTheDocument();
+    await expect(
+      canvas.queryByRole('heading', { name: /report recipient/i }),
+    ).not.toBeInTheDocument();
+  },
+});
+
+export const RouteWithoutIdUsesEmptyRequestValues = meta.story({
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: {
+      routePath: '/accept-quote/*',
+      initialEntries: ['/accept-quote/report-recipient'],
+    },
+  },
+  beforeEach({ msw }) {
+    resetObservations();
+    msw.use(
+      http.get(/\/api\/accept-quote\/\/step-statuses$/, () => {
+        state.observed.statusRequestIds.push('');
+        return HttpResponse.json([
+          { status: 'NotStarted', crmQuoteRequestId: CRM_QUOTE_REQUEST_ID },
+        ]);
+      }),
+      quoteDetailsHandler(() => HttpResponse.json({})),
+      http.get(/\/api\/accept-quote\/\/report-recipient$/, () =>
+        HttpResponse.json({
+          reportAddressType: 'BusinessAddress',
+          organisationName: 'Storybook Organisation',
+          rfqOrganisation: {
+            streetAddress: {
+              line1: '100 Example Street',
+              suburb: 'Canberra',
+              state: 'ACT',
+              postcode: '2601',
+            },
+            postalAddressSameAsStreetAddress: true,
+            postalAddress: {},
+          },
+          acceptQuotePreInfo: { quotationIdNum: QUOTE_REFERENCE },
+        }),
+      ),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('heading', {
+        name: /report recipient organisation/i,
+      }),
+    ).toBeVisible();
+    await expect(state.observed.statusRequestIds).toEqual(['']);
+    await expect(state.observed.detailRequestIds).toEqual([
+      CRM_QUOTE_REQUEST_ID,
+    ]);
   },
 });
 

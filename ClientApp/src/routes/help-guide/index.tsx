@@ -1,14 +1,14 @@
 import { Col, Container, Row } from 'react-bootstrap';
 import { useIsAuthenticated } from '@azure/msal-react';
 import { Link } from 'react-router';
-import CustomBreadcrumb from '../../components/Breadcrumb';
 import type { CustomBreadcrumbItem } from '../../components/Breadcrumb';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
 import useBodyClass from '../../components/Utilities/useBodyClass';
 import StandardPathway from '../../components/tiles/StandardPathway';
-import HeaderIntroText from '../../components/HeaderIntroText';
+import PageBanner from '../../components/PageBanner';
 import BackToDashboardButton from '../../components/Buttons/BackToDashboardButton';
 
+/** Displays the portal help guide and its available topics. */
 const HelpGuide = () => {
   const isAuthenticated = useIsAuthenticated();
 
@@ -21,27 +21,10 @@ const HelpGuide = () => {
 
   return (
     <div aria-live='off'>
-      <Container fluid className='default-banner-background mb-5'>
-        <Container>
-          <Row>
-            <Col>
-              <CustomBreadcrumb breadcrumbs={breadcrumbs} />
-            </Col>
-          </Row>
-          <Row className='gs-wrapper'>
-            <Col md={12} lg={9}>
-              <h1 id='page-title' tabIndex={-1} className='banner-title mb-2'>
-                Help guide
-              </h1>
-              <HeaderIntroText>
-                These resources are designed to save you time with solutions to
-                common issues, helping you troubleshoot and resolve issues on
-                your own.
-              </HeaderIntroText>
-            </Col>
-          </Row>
-        </Container>
-      </Container>
+      <PageBanner title='Help guide' breadcrumbs={breadcrumbs}>
+        These resources are designed to save you time with solutions to common
+        issues, helping you troubleshoot and resolve issues on your own.
+      </PageBanner>
       <Container>
         <h2 className='visually-hidden'>
           Please choose from the following help guides:

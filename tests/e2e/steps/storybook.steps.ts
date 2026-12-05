@@ -15,19 +15,12 @@ import { expect, type ConsoleMessage, type Page } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 import {
   STORYBOOK_BASE,
-  STORYBOOK_MCP,
   STORY_RENDER_TIMEOUT_MS,
-  initializeMcpSession,
-  readMcpEvent,
   loadStoryIframe,
   loadDocsIframe,
   storybookPreviewFrame,
   visibleSource,
 } from '../support/storybookHelpers';
-import {
-  executeAndAssertMcpTestRun,
-  type NormalizedReceipt,
-} from '../support/storybookMcpExecution';
 import {
   ACCEPT_QUOTE_DOCS_ID,
   docsIsolationResults,
@@ -88,108 +81,6 @@ const cleanupStorybookPageIssueMonitor = (page: Page) => {
   page.off('console', monitor.consoleErrorHandler);
   storybookPageIssueMonitors.delete(page);
 };
-
-// ---------------------------------------------------------------------------
-// MCP protocol compatibility
-// ---------------------------------------------------------------------------
-
-Given('the Storybook MCP server is running', async ({ page, request }) => {
-  const response = await request.get(STORYBOOK_MCP, {
-    headers: { accept: 'text/html' },
-  });
-
-  expect(response.status()).toBe(200);
-  expect(await response.text()).toContain(
-    'Storybook MCP server successfully running',
-  );
-
-  await page.goto(STORYBOOK_BASE);
-
-  await expect(page.getByRole('heading', { name: 'Storybook' })).toBeVisible({
-    timeout: 15_000,
-  });
-});
-
-Then(
-  'the Storybook MCP endpoint should initialize and list configured tools',
-  async ({ request }) => {
-    const { initializeEnvelope, sessionHeaders } = await initializeMcpSession({
-      clientInfo: { name: 'dependency-security-test', version: '1.0.0' },
-      initializeId: 1,
-      request,
-    });
-
-    expect(initializeEnvelope.result?.serverInfo?.name).toBe(
-      '@storybook/addon-mcp',
-    );
-
-    const toolsList = await request.post(STORYBOOK_MCP, {
-      headers: sessionHeaders,
-      data: { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} },
-    });
-
-    expect(toolsList.status()).toBe(200);
-
-    const toolsEnvelope = await readMcpEvent(toolsList, 2);
-    const toolNames =
-      toolsEnvelope.result?.tools?.map(({ name }) => name) ?? [];
-
-    expect(toolNames).toEqual(
-      expect.arrayContaining([
-        'docs-list',
-        'stories-preview',
-        'review-create',
-        'test-run',
-      ]),
-    );
-  },
-);
-
-let latestMcpExecution: NormalizedReceipt | undefined;
-
-When(
-  'I execute the native MCP test-run for stories {string}',
-  async ({ request }, storyIdsText: string) => {
-    latestMcpExecution = await executeAndAssertMcpTestRun(
-      request,
-      storyIdsText,
-    );
-  },
-);
-
-Then(
-  'the native MCP report should list exact passing stories without accessibility violations',
-  () => {
-    expect(latestMcpExecution).toMatchObject({ ok: true });
-
-    if (latestMcpExecution?.report !== undefined) {
-      expect(latestMcpExecution.report.missingSections).not.toContain(
-        'Passing Stories',
-      );
-      expect(latestMcpExecution.report.failingStoryIds).toEqual([]);
-      expect(latestMcpExecution.report.accessibilityViolationStoryIds).toEqual(
-        [],
-      );
-      expect(latestMcpExecution.report.unhandledErrors).toEqual([]);
-
-      return;
-    }
-
-    expect(latestMcpExecution?.receipt?.requestedStoryIds).toEqual(
-      latestMcpExecution?.receipt?.executedStoryIds,
-    );
-    expect(latestMcpExecution?.receipt?.componentTestStatuses).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ status: 'status-value:success' }),
-      ]),
-    );
-    expect(latestMcpExecution?.receipt?.a11yStatuses).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ status: 'status-value:success' }),
-      ]),
-    );
-  },
-);
 
 // ---------------------------------------------------------------------------
 // Background steps
@@ -386,7 +277,9 @@ Then('the component documentation page is visible', async ({ page }) => {
     page.getByRole('heading', { name: 'Pill', exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText('Presents a compact, colour-coded label', { exact: false }),
+    page
+      .getByText('Presents a compact, colour-coded label', { exact: false })
+      .first(),
   ).toBeVisible();
 });
 
@@ -414,10 +307,7 @@ Then('the component stories are visible', async ({ page }) => {
 });
 
 Then('a Storybook source example is available', async ({ page }) => {
-  // Storybook renders the button label inside a portal-backed tooltip tree;
-  // selecting the semantic button by its visible label avoids an expensive
-  // accessible-name walk when the BDD suite runs fully parallel.
-  await page.locator('button').filter({ hasText: 'Show code' }).first().click();
+  await page.getByRole('switch', { name: 'Show code' }).first().click();
 
   await expect(visibleSource(page)).toContainText('StatusPill');
 });
@@ -502,9 +392,9 @@ Then(
   },
 );
 
-Then('the AutoSuggestContainer owner is visible', async ({ page }) => {
+Then('the RhfAutoSuggestContainer owner is visible', async ({ page }) => {
   await expect(
-    page.getByText('AutoSuggestContainer', { exact: true }).last(),
+    page.getByText('RhfAutoSuggestContainer', { exact: true }).last(),
   ).toBeVisible();
 });
 

@@ -12,6 +12,7 @@ import {
 } from '../../storage/notification';
 import NotificationMessage from '../Alert/NotificationMessage';
 
+/** Renders the public start page and its available service pathways. */
 const GetStarted = () => {
   const isAuthenticated = useIsAuthenticated();
   useHtmlTitle('NMI Services portal | NMI');

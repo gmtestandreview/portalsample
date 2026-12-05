@@ -30,8 +30,17 @@ import {
   PortalStoryRouter,
   type PortalStoryParameters,
 } from '../ClientApp/src/storybook/storybookHarness';
-import { spyOn } from 'storybook/test';
+import addonReactRouter from 'storybook-addon-remix-react-router';
+import { sb, spyOn } from 'storybook/test';
 import './preview-setup';
+import { installActSafeEventWrapper } from './act-safe-event-wrapper';
+import * as storybookAddonRemixReactRouter from 'storybook-addon-remix-react-router/preview';
+import * as githubUiStorybookAddonPerformancePanel from '@github-ui/storybook-addon-performance-panel/preview';
+import * as mswStorybookAddon from 'msw-storybook-addon/preview';
+
+sb.mock(import('../ClientApp/src/instrumentation/AppInsightsService.ts'), {
+  spy: true,
+});
 
 const getStorybookWorker = createStorybookMswWorkerLoader(
   () => setupWorker(...mswHandlers),
@@ -48,6 +57,10 @@ const preview = definePreview({
     addonTest(),
     addonMsw(getStorybookWorker),
     addonLinks(),
+    addonReactRouter(),
+    storybookAddonRemixReactRouter,
+    githubUiStorybookAddonPerformancePanel,
+    mswStorybookAddon,
   ],
   tags: ['autodocs'],
   decorators: [
@@ -71,6 +84,7 @@ const preview = definePreview({
   ],
 
   beforeEach() {
+    installActSafeEventWrapper();
     // Stories share one page, so ordinary session state written by an earlier
     // story (for example the branch-modal notification) would otherwise leak
     // into the next. Keep the per-story lifecycle sentinels: Docs can render
@@ -97,7 +111,6 @@ const preview = definePreview({
   },
 
   parameters: {
-    actions: { argTypesRegex: '^on.*' },
     viewport: {
       options: INITIAL_VIEWPORTS,
     },
@@ -151,7 +164,7 @@ const preview = definePreview({
       },
       source: {
         excludeDecorators: true,
-        type: 'code',
+        type: 'auto',
       },
       page: () => (
         <>

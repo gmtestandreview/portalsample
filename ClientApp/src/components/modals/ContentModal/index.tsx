@@ -10,6 +10,7 @@ export interface ContentModalProps {
   modalTitle: string;
 }
 
+/** Displays supplied content in a modal with a primary action. */
 const ContentModal = (props: Readonly<ContentModalProps>) => {
   const { showModal, onCancelModal, modalBody, modalTitle } = props;
 

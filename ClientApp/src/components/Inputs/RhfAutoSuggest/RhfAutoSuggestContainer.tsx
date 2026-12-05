@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { use, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import {
   ComboBox,
@@ -8,11 +8,8 @@ import {
   Popover,
 } from 'react-aria-components/ComboBox';
 import { Group } from 'react-aria-components/Group';
-import AutoSuggestOptions from '../AutoSuggest/AutoSuggestOptions';
-import type {
-  AutoSuggestOption,
-  AutoSuggestContainerProps,
-} from '../AutoSuggest/types';
+import AutoSuggestOptions from './AutoSuggestOptions';
+import type { AutoSuggestOption, AutoSuggestContainerProps } from './types';
 import { omitUndefined } from '../../../utils/omitUndefined';
 import { useRhfFieldA11y } from '../useRhfFieldA11y';
 
@@ -20,8 +17,12 @@ const keys = {
   ESC: 'Escape',
 };
 
+interface RhfAutoSuggestContainerProps<T> extends AutoSuggestContainerProps<T> {
+  touchOnChange?: boolean;
+}
+
 const AutoSuggestMenuState = ({ hasOptions }: { hasOptions: boolean }) => {
-  const state = useContext(ComboBoxStateContext);
+  const state = use(ComboBoxStateContext);
   const previousHasOptionsRef = useRef(false);
 
   useEffect(() => {
@@ -38,12 +39,12 @@ const AutoSuggestMenuState = ({ hasOptions }: { hasOptions: boolean }) => {
 
 /**
  * React Hook Form counterpart of `AutoSuggestContainer`. It reads the field
- * through `useController`, so it must render inside a `FormProvider`. The field
- * is marked touched as soon as the user types, and its validation message shows
- * once it is touched or the form has been submitted.
+ * through `useController`, so it must render inside a `FormProvider`. By
+ * default the field becomes touched as soon as the user types; consumers can
+ * instead mark it touched on blur when matching a native field's behavior.
  */
 const RhfAutoSuggestContainer = <T,>(
-  props: Readonly<AutoSuggestContainerProps<T>>,
+  props: Readonly<RhfAutoSuggestContainerProps<T>>,
 ) => {
   const {
     id,
@@ -62,6 +63,7 @@ const RhfAutoSuggestContainer = <T,>(
     onSelectedOption,
     onCancel,
     placeholder,
+    touchOnChange = true,
   } = props;
 
   const {
@@ -103,7 +105,9 @@ const RhfAutoSuggestContainer = <T,>(
           items={options}
           inputValue={searchTerm ?? ''}
           onInputChange={(value) => {
-            onFieldBlur();
+            if (touchOnChange) {
+              onFieldBlur();
+            }
             void onSearchTermChange(value);
           }}
           onChange={(key) => {
@@ -168,6 +172,7 @@ const RhfAutoSuggestContainer = <T,>(
               autoComplete='off'
               spellCheck={false}
               onKeyDown={onKeyDown}
+              onBlur={!touchOnChange ? onFieldBlur : undefined}
               className='search-box form-field'
               {...omitUndefined({ placeholder })}
               aria-describedby={describedBy}

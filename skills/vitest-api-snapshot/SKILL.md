@@ -2,7 +2,7 @@
 name: vitest-api-snapshot
 description: >-
   Raw Vitest API syntax reference (upstream snapshot, Git SHA 4a7321e, generated
-  2026-01-28), remediated for Vitest 5.0.5. Use only as a supplemental syntax
+  2026-01-28), remediated for Vitest 5.1.1. Use only as a supplemental syntax
   lookup for Vitest tests, mocks, matchers, snapshots, hooks, fixtures,
   coverage, CLI, config, environments, or type testing when the installed types
   or official docs are not reachable. Project testing policy, lane ownership,
@@ -26,7 +26,7 @@ metadata:
 
 This skill holds a remediated snapshot of upstream Vitest API documentation,
 provided for **syntax lookup only**. It is a frozen mirror pinned to the Git SHA
-in the metadata and verified against Vitest 5.0.5 — not a live source.
+in the metadata and verified against Vitest 5.1.1 — not a live source.
 
 - It does **not** decide test ownership, lanes, coverage policy, or project
   configuration. The **`vitest`** skill owns all project governance; consult it
@@ -41,7 +41,7 @@ This skill is intentionally separate so it can be **deleted as one directory**
 when the project transitions from offline source-map capture to the online
 application, at which point installed types and official docs are reachable and
 this mirror is pure liability. Until then, treat every example as subject to
-runtime validation against the installed 5.0.5 package.
+runtime validation against the installed 5.1.1 package.
 
 Within the audited removed-API pattern set (`*.sequential`, `poolOptions`/
 `minWorkers`/`maxThreads`/`maxForks`, `coverage.all`/`.extensions`,
@@ -72,7 +72,7 @@ not runtime proof.
   [core-cli](references/core-cli.md) then
   [core-config](references/core-config.md) before answering. If neither
   documents it, report the evidence gap — do not invent syntax.
-- **"Does X exist / is X valid in 5.0.5" (version-validity):** not answerable
+- **"Does X exist / is X valid in 5.1.1" (version-validity):** not answerable
   from this snapshot. Defer to the **`vitest`** skill's
   `vitest-5-compatibility.md` and the installed types; a page existing here is
   not proof the feature exists in the installed version.

@@ -51,15 +51,15 @@ portal.**
 
 ## Font and CSS Assets
 
-| File                                 | Purpose                            |
-| ------------------------------------ | ---------------------------------- |
-| `fonts/PublicSans-Regular.ttf`       | Primary regular text face          |
-| `fonts/PublicSans-Bold.ttf`          | Primary bold text face             |
-| `fonts/nmi-iconfonts.woff`           | Icon font payload                  |
-| `fonts/fonts.css`                    | Public Sans font-face declarations |
-| `fonts/nmi-iconfonts.css`            | Icon font class declarations       |
-| `static/css/styles/index.scss`       | SCSS entry point                   |
-| `static/css/styles/media-print.scss` | Print media styling                |
+| File                                  | Purpose                            |
+| ------------------------------------- | ---------------------------------- |
+| `fonts/PublicSans-Regular.ttf`        | Primary regular text face          |
+| `fonts/PublicSans-Bold.ttf`           | Primary bold text face             |
+| `fonts/nmi-iconfonts.woff`            | Icon font payload                  |
+| `fonts/fonts.css`                     | Public Sans font-face declarations |
+| `fonts/nmi-iconfonts.css`             | Icon font class declarations       |
+| `static/css/styles/index.scss`        | SCSS entry point                   |
+| `static/css/styles/_media-print.scss` | Print media styling                |
 
 <div style={{ fontFamily: 'Public Sans, sans-serif', fontSize: 20 }}>
   Public Sans sample for migration verification
@@ -76,7 +76,7 @@ portal.**
 
 - Asset fidelity is part of migration acceptance, especially fonts and icon
   classes.
-- `media-print.scss` must stay visible in planning even if the new stack handles
-  print differently.
+- `_media-print.scss` must stay visible in planning even if the new stack
+  handles print differently.
 - MSW assets matter because route and component stories depend on a stable
   offline API layer.

@@ -113,9 +113,9 @@ SEC-011 closed 2026-06-01 (CRD-029, CRD-031).
 ### RULE-001: Account Creation Gate
 
 **Category:** Lifecycle **Priority:** P0 **Source:**
-`ClientApp/src/routes/preConditions/PreConditions.tsx:91-95` **Plain English:**
-A newly authenticated user who has not completed account creation is always
-redirected to `/create-account`, overriding any other navigation target.
+`ClientApp/src/routes/preConditions/PreConditions.tsx:101-105` **Plain
+English:** A newly authenticated user who has not completed account creation is
+always redirected to `/create-account`, overriding any other navigation target.
 **Specification:**
 
 ```text
@@ -202,7 +202,7 @@ And    on acceptance, call AccountLoginClient.acceptTerms; setAgree() in Account
 ### RULE-005: Branch Selection Gate
 
 **Category:** Lifecycle **Priority:** P0 **Source:**
-`ClientApp/src/routes/preConditions/PreConditions.tsx:84-88`,
+`ClientApp/src/routes/preConditions/PreConditions.tsx:123-128`,
 `ClientApp/src/components/modals/BranchSelectorModal/branchSelectorHelpers.tsx:51-84`
 **Plain English:** After accepting T&C, if the user has no default organisation
 selected, a blocking branch-selector modal is shown. The user cannot dismiss it
@@ -330,10 +330,9 @@ analysis
 
 **Category:** Lifecycle **Priority:** P1 **Source:**
 `ClientApp/src/routes/common/quoteStatus.ts:14-22`,
-`ClientApp/src/routes/quotation/index.tsx:109-116` **Plain English:** The
-"Proceed with quote" and "Decline quote" buttons are hidden once any final
-outcome has been recorded; only a "Back to dashboard" button remains.
-**Specification:**
+`ClientApp/src/routes/quotation/index.tsx:75-82` **Plain English:** The "Proceed
+with quote" and "Decline quote" buttons are hidden once any final outcome has
+been recorded; only a "Back to dashboard" button remains. **Specification:**
 
 ```text
 Given  a user on the Quotation detail page
@@ -355,8 +354,8 @@ perspective **Confidence:** High
 ### RULE-010: Dashboard Action Menu by Status
 
 **Category:** Lifecycle **Priority:** P0 **Source:**
-`ClientApp/src/components/RequestList/requestItem.tsx:451-557`,
-`ClientApp/src/components/RequestList/instrumentItem.tsx:306-379` _(corrected
+`ClientApp/src/components/RequestList/requestItem.tsx:354-423`,
+`ClientApp/src/components/RequestList/instrumentItem.tsx:158-240` _(corrected
 2026-09-02, CRD-045 - previous citation was past end of file)_ **Plain
 English:** Each dashboard card exposes a specific subset of actions depending on
 the record's status. This is the master gating table for all customer-initiated
@@ -402,7 +401,7 @@ Implementation status identifiers include `QuoteDrafted`, `QuoteAvailable`,
 
 **Category:** Lifecycle **Priority:** P1 **Source:**
 `ClientApp/src/routes/dashboard/dashboard.helpers.ts:114-148`,
-`ClientApp/src/routes/quotation/index.tsx:192-199` **Plain English:**
+`ClientApp/src/routes/quotation/index.tsx:134-141` **Plain English:**
 Immediately after a customer accepts a quote and returns to the dashboard, the
 portal optimistically shows the record as accepted before CRM has propagated the
 status change. **Specification:**
@@ -495,8 +494,8 @@ Then   status transitions to QuoteAccepted (optimistically shown immediately)
 ### RULE-015: Recalibration Request Eligibility
 
 **Category:** Lifecycle **Priority:** P1 **Source:**
-`ClientApp/src/components/RequestList/requestItem.tsx:528-547`,
-`ClientApp/src/components/RequestList/instrumentItem.tsx:341-363` _(corrected
+`ClientApp/src/components/RequestList/requestItem.tsx:391-419`,
+`ClientApp/src/components/RequestList/instrumentItem.tsx:202-215` _(corrected
 2026-09-02, CRD-045 - previous citation was past end of file)_ **Plain
 English:** A customer can copy a completed or withdrawn RFQ as a recalibration
 request only when the original has reached specific end states.
@@ -524,7 +523,7 @@ is complete.
 ### RULE-016: Dashboard Item Suppression
 
 **Category:** Lifecycle **Priority:** P1 **Source:**
-`ClientApp/src/components/RequestList/requestItem.tsx:403` **Plain English:** An
+`ClientApp/src/components/RequestList/requestItem.tsx:432` **Plain English:** An
 RFQ record with `hideFromDashboard = true` is completely hidden from the
 customer's view, even if it exists in CRM. **Specification:**
 
@@ -621,9 +620,9 @@ Then   "View report" link is hidden
 
 **Category:** Lifecycle **Priority:** P2 **Source:**
 `ClientApp/src/routes/common/quoteStatus.ts:35-40`,
-`ClientApp/src/components/RequestList/requestItem.tsx:424-433` **Plain
-English:** Once NMI receives the physical instrument, the dashboard card heading
-switches from the customer's make/model entry to NMI's formal artefact name.
+`ClientApp/src/components/RequestList/requestItem.tsx:309` **Plain English:**
+Once NMI receives the physical instrument, the dashboard card heading switches
+from the customer's make/model entry to NMI's formal artefact name.
 **Specification:**
 
 ```text
@@ -646,9 +645,9 @@ Then   heading = requestForQuote.manufacturer + " " + requestForQuote.model
 
 **Category:** Lifecycle **Priority:** P1 **Source:**
 `ClientApp/src/routes/common/quoteStatus.ts:24-28`,
-`ClientApp/src/components/RequestList/requestItem.tsx:190-192` **Plain
-English:** After acceptance, quotation links use the CRM Quote ID rather than
-the original RFQ reference ID. **Specification:**
+`ClientApp/src/components/RequestList/requestItem.tsx:74` **Plain English:**
+After acceptance, quotation links use the CRM Quote ID rather than the original
+RFQ reference ID. **Specification:**
 
 ```text
 Given  a dashboard item with a "View quotation" action
@@ -703,7 +702,7 @@ Example: "51824753556"
 ### RULE-026: AUD Currency Formatting
 
 **Category:** Calculation **Priority:** P1 **Source:**
-`ClientApp/src/utils/index.ts:320` **Plain English:** All monetary amounts are
+`ClientApp/src/utils/index.ts:315` **Plain English:** All monetary amounts are
 displayed in Australian dollars with locale-correct symbol, thousands
 separators, and two decimal places. **Specification:**
 
@@ -1031,7 +1030,7 @@ Then   submit proceeds
 ### RULE-041: Preferred Availability Date Must Not Be in the Past
 
 **Category:** Validation **Priority:** P1 **Source:**
-`ClientApp/src/routes/requestForQuote/validation.ts:159-173` **Plain English:**
+`ClientApp/src/routes/requestForQuote/validation.ts:138-142` **Plain English:**
 If a customer specifies a preferred instrument availability date on an RFQ, it
 must be today or a future date. **Specification:**
 
@@ -1055,7 +1054,7 @@ Then   passes (no date is valid)
 ### RULE-042: Number of Items Range (1–100)
 
 **Category:** Validation **Priority:** P1 **Source:**
-`ClientApp/src/routes/requestForQuote/validation.ts:121-127`
+`ClientApp/src/routes/requestForQuote/validation.ts:98-106`
 (`instrumentAndRequestSubmitValidation`) **and `:226-232`**
 (`instrumentAndRequestSaveValidation`) _(corrected and completed 2026-09-02,
 CRD-044 - previously cited 88-93 and documented only one of the two sites)_
@@ -1261,7 +1260,7 @@ Then   postalAddress: addressSchema applies (all required fields enforced)
 ### RULE-050: NMI ABN Hardcoded in Contract Display
 
 **Category:** Policy **Priority:** P0 **Source:**
-`ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx:397` _(corrected
+`ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx:402` _(corrected
 2026-09-02, CRD-044 - previously cited 382, which is a different element)_
 **Plain English:** NMI's Australian Business Number is hardcoded in the Accept
 Quote summary page as part of the legal contract display. **Specification:**
@@ -1276,7 +1275,7 @@ Any change to NMI's registered ABN or address requires a code deployment.
 ```
 
 **Parameters:** Both values are string literals in
-`summaryAndAccept.tsx:397-403` _(corrected 2026-09-02, CRD-044)_ **Confidence:**
+`summaryAndAccept.tsx:423-429` _(corrected 2026-09-02, CRD-044)_ **Confidence:**
 High
 
 ---
@@ -1284,7 +1283,7 @@ High
 ### RULE-051: NMI Registered Address Hardcoded in Contract Display
 
 **Category:** Policy **Priority:** P1 **Source:**
-`ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx:399-403` **Plain
+`ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx:404-408` **Plain
 English:** The National Measurement Institute's registered postal address is
 hardcoded as literal JSX in the quote acceptance summary, immediately below the
 ABN (RULE-050), and is presented to the customer as part of the contract they
@@ -1299,11 +1298,11 @@ stated. See `RULES-REGISTER-001`._
 ```text
 Rendered verbatim in the accept-quote summary, one <span> per line:
 
-  National Measurement Institute        (line 372)
-  ABN 74 599 608 295                    (line 374 - RULE-050)
-  36 Bradfield Road                     (line 376)
-  West Lindfield NSW 2070               (line 378)
-  Australia                             (line 380)
+  National Measurement Institute        (line 420)
+  ABN 74 599 608 295                    (line 423 - RULE-050)
+  36 Bradfield Road                     (line 425)
+  West Lindfield NSW 2070               (line 427)
+  Australia                             (line 429)
 
 No conditional logic, no environment lookup, no API call. The value is identical for every user,
 every organisation and every environment, including production.

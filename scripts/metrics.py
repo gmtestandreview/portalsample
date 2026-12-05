@@ -32,7 +32,7 @@ def append_metric(event: str, base_dir: Path | None = None) -> None:
     metrics_dir = base_dir / 'metrics'
     metrics_dir.mkdir(parents=True, exist_ok=True)
     log_file = metrics_dir / f'{date.today()}.log'
-    line = f'{datetime.now().isoformat(timespec='seconds')} {event}\n'
+    line = f'{datetime.now().isoformat(timespec="seconds")} {event}\n'
     with _write_lock, open(log_file, 'a', encoding='utf-8') as f:
         if _fcntl is not None:
             _fcntl.flock(f, _fcntl.LOCK_EX)

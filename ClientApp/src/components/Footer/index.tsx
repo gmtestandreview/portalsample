@@ -7,6 +7,7 @@ import TermsOfUse from './termsOfUse';
 import Privacy from './privacy';
 import Accessibility from './accessibility';
 
+/** Renders site navigation for terms, privacy, and accessibility information. */
 const Footer = () => {
   const [termsDialogOpen, setTermsDialogOpen] = useState(false);
   const [privacyDialogOpen, setPrivacyDialogOpen] = useState(false);

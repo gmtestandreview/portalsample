@@ -9,18 +9,14 @@ import { DashboardItemStatus } from '@/routes/common/enums';
 import { trackGAEvent } from '@/analytics/GoogleAnalytics';
 import {
   baseRequest,
+  clickDeleteRequestActionAndAssertModal,
   instrumentRequest,
-  modalDispatch,
   renderInDashboardList,
   resetRequestListMocks,
 } from '../helpers/requestListFixtures';
 
-vi.mock(
-  import('@/analytics/GoogleAnalytics'),
-  () =>
-    ({
-      trackGAEvent: vi.fn<() => void>(),
-    }) satisfies __ExactMockModule<__TestMockModule22>,
+vi.mock(import('@/analytics/GoogleAnalytics'), async () =>
+  (await import('../helpers/commonModuleMocks')).googleAnalyticsModule(),
 );
 
 const expectAcceptedQuoteDetails = () => {
@@ -38,6 +34,21 @@ const expectQuoteAvailableDetails = () => {
   ).toBeInTheDocument();
   expect(screen.getByText('Q-2023-007777')).toBeInTheDocument();
 };
+
+const renderDraftRequestItem = (
+  requestForQuote = baseRequest.requestForQuote,
+) =>
+  renderInDashboardList(
+    <RequestItem
+      request={{
+        ...baseRequest,
+        status: DashboardItemStatus.QuoteDrafted,
+        quote: undefined,
+        report: undefined,
+        requestForQuote,
+      }}
+    />,
+  );
 
 describe('requestList RequestItem states', () => {
   it('maps generated statuses for valid branches and keeps unknown statuses explicit', () => {
@@ -219,16 +230,7 @@ describe('requestList RequestItem states', () => {
     resetRequestListMocks();
 
     const user = userEvent.setup();
-    renderInDashboardList(
-      <RequestItem
-        request={{
-          ...baseRequest,
-          status: DashboardItemStatus.QuoteDrafted,
-          quote: undefined,
-          report: undefined,
-        }}
-      />,
-    );
+    renderDraftRequestItem();
 
     await user.click(screen.getByRole('button', { name: 'Actions' }));
     const editRequest = await screen.findByRole('menuitem', {
@@ -244,15 +246,8 @@ describe('requestList RequestItem states', () => {
 
     expect(trackGAEvent).toHaveBeenCalledWith('Editrequest');
 
-    await user.click(screen.getByRole('button', { name: 'Actions' }));
-    await user.click(
-      await screen.findByRole('menuitem', { name: 'Delete request' }),
-    );
+    await clickDeleteRequestActionAndAssertModal(user);
 
-    expect(modalDispatch.setShowRFQDeleteModal).toHaveBeenCalledWith(
-      true,
-      'RFQ-2023-009012',
-    );
     expect(trackGAEvent).toHaveBeenCalledWith('Deleterequest');
   });
 
@@ -296,23 +291,13 @@ describe('requestList RequestItem states', () => {
     resetRequestListMocks();
 
     const user = userEvent.setup();
-    renderInDashboardList(
-      <RequestItem
-        request={{
-          ...baseRequest,
-          status: DashboardItemStatus.QuoteDrafted,
-          quote: undefined,
-          report: undefined,
-          requestForQuote: {
-            ...baseRequest.requestForQuote,
-            manufacturer: undefined,
-            model: undefined,
-            serialNumber: undefined,
-            description: undefined,
-          },
-        }}
-      />,
-    );
+    renderDraftRequestItem({
+      ...baseRequest.requestForQuote,
+      manufacturer: undefined,
+      model: undefined,
+      serialNumber: undefined,
+      description: undefined,
+    });
 
     expect(
       screen.getByRole('heading', { name: /draft request for quote/i }),

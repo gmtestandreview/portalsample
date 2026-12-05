@@ -3,6 +3,7 @@ import { expect, within } from 'storybook/test';
 import { Button, Alert } from 'react-bootstrap';
 import { useState } from 'react';
 import ErrorBoundary from './index';
+import ErrorDisplay from './ErrorDisplay';
 import { ai } from '../../instrumentation/AppInsightsService';
 
 const WorkingComponent = () => (
@@ -51,6 +52,7 @@ const ResetableErrorBoundaryWrapper = ({
 
 const meta = preview.meta({
   title: 'Components/ErrorBoundary',
+  component: ErrorBoundary,
   parameters: { layout: 'padded' },
 });
 
@@ -121,5 +123,14 @@ export const NestedBoundaries = meta.story({
         </ErrorBoundary>
       </ErrorBoundary>
     );
+  },
+});
+
+export const UnknownStatusUsesServerErrorFallback = meta.story({
+  render: () => <ErrorDisplay status={418} />,
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('heading', { name: /unexpected error has occurred/i }),
+    ).toBeVisible();
   },
 });

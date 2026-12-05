@@ -1,118 +1,76 @@
 ---
 name: oo-component-documentation
-description:
-  'Create or update standardized object-oriented component documentation using a
-  shared template plus mode-specific guidance for new and existing docs.'
+description: >-
+  Create or update technical documentation for an object-oriented component from
+  its source code. Use when a component needs new design documentation or its
+  existing component documentation needs refreshing; not for general project or
+  API reference documentation.
 ---
 
 # OO Component Documentation
 
-Create new documentation for an object-oriented component or update an existing
-component documentation file by analyzing the current implementation.
+Create or refresh component documentation grounded in the current
+implementation. Use the existing documentation as the update target when one is
+supplied.
 
-## Determine the mode first
+## Select the workflow
 
-Choose the workflow before writing anything:
+- **Update** when the user provides an existing component document or asks to
+  refresh one. Read it first and follow
+  [update mode](references/update-mode.md).
+- **Create** when the user provides a component source path or asks for new
+  documentation from code. Follow [create mode](references/create-mode.md).
+- If both source and documentation are provided, update the supplied document
+  using the source as the authority for current behavior.
+- Infer the mode from a clear path or request. Ask for the missing path only
+  when the intended source or output cannot be determined safely.
 
-1. Use **update mode** when the user provides an existing documentation Markdown
-   file, points to a docs path, or explicitly asks to refresh or revise existing
-   documentation. Follow [references/update-mode.md](references/update-mode.md).
-2. Use **create mode** when the user provides a source file or folder, points to
-   a component path, or asks to generate documentation from code. Follow
-   [references/create-mode.md](references/create-mode.md).
-3. If both code and an existing documentation file are provided, treat the
-   existing documentation file as the output target and use the current source
-   code as the source of truth.
-4. If the request is ambiguous, infer the mode from the path type whenever
-   possible: existing Markdown documentation file means update mode;
-   source/component path means create mode.
+## Analyze and write
 
-## Documentation standards
+1. Identify the component boundary, responsibilities, collaborators, and public
+   surface. Inspect the relevant source and nearby files needed to verify them.
+2. Describe classes, interfaces, inheritance, composition, dependencies, data
+   flow, initialization, and lifecycle only where present and relevant. For
+   public APIs, capture supported parameters, return values, async behavior, and
+   exceptions.
+3. Ground APIs, examples, quality attributes, and architectural claims in
+   source, configuration, tests, or clearly labelled assumptions. Do not infer
+   unsupported performance, security, reliability, or failure behavior.
+4. Use [the documentation template](assets/documentation-template.md) as an
+   adaptable checklist. Include sections, tables, examples, and Mermaid diagrams
+   when they clarify this component; omit inapplicable material instead of
+   filling it with placeholders.
+5. Use C4, Arc42, and IEEE 1016 as organizing references where useful. Do not
+   claim formal conformance unless it has been assessed.
+6. Match language-specific details to the implementation: .NET configuration,
+   dependency injection and disposal; Java framework and packaging conventions;
+   TypeScript/JavaScript modules, types and runtime boundaries; or Python
+   packages, environments and type hints.
+7. If evidence is incomplete, state what could not be verified and avoid
+   guessing.
 
-- DOC-001: Follow C4 Model documentation levels (Context, Containers,
-  Components, Code)
-- DOC-002: Align with Arc42 software architecture documentation template
-- DOC-003: Comply with IEEE 1016 Software Design Description standard
-- DOC-004: Use Agile Documentation principles (just enough documentation that
-  adds value)
-- DOC-005: Target developers and maintainers as the primary audience
+## Output and completion
 
-## Shared analysis guidance
+- In create mode, save as `docs/components/[component-name]-documentation.md`.
+  Set `component_path` to the supplied source path and `date_created` to the
+  current date. Add optional metadata only when reliably known.
+- In update mode, edit the supplied document, preserve `date_created`, and set
+  `last_updated` to the current date. Keep accurate ownership and version
+  metadata; revise it only when evidence supports the change.
+- Keep useful existing organization and terminology. Update stale interfaces,
+  dependencies, examples, diagrams, and migration notes when evidence shows a
+  change.
+- Finish when the document explains the component's purpose and relevant design,
+  interfaces, implementation, usage, and references; examples and diagrams match
+  the implementation; and unknowns are explicit. Do not force every topic when
+  it does not apply.
 
-- ANA-001: Determine the primary component boundary and whether the input
-  represents a folder, file, or existing documentation target
-- ANA-002: Examine source code files for class structures, inheritance,
-  composition, and interfaces
-- ANA-003: Identify design patterns, architectural decisions, and integration
-  points
-- ANA-004: Document or refresh public APIs, interfaces, dependencies, and usage
-  patterns
-- ANA-005: Capture method parameters, return values, asynchronous behavior,
-  exceptions, and lifecycle concerns
-- ANA-006: Assess performance, security, reliability, maintainability, and
-  extensibility characteristics
-- ANA-007: Infer data flow, collaboration patterns, and relationships with
-  surrounding components
-- ANA-008: Keep the documentation grounded in the implementation; avoid
-  inventing behavior that is not supported by the code
+## If blocked
 
-## Shared output requirements
-
-- Use [assets/documentation-template.md](assets/documentation-template.md) as
-  the canonical section checklist and baseline structure.
-- Keep the output in Markdown with a clear heading hierarchy, tables where
-  useful, code blocks for examples, and Mermaid diagrams when architecture
-  relationships need to be visualized.
-- Make examples and interface descriptions match the current implementation
-  instead of generic placeholders.
-- Include only information that can be supported by the code, project structure,
-  configuration, or clearly stated assumptions.
-- When source coverage is incomplete, document the limitation explicitly instead
-  of guessing.
-
-## Language-specific optimizations
-
-- LNG-001: **C#/.NET** - async/await, dependency injection, configuration,
-  disposal, options patterns
-- LNG-002: **Java** - Spring framework, annotations, exception handling,
-  packaging, dependency injection
-- LNG-003: **TypeScript/JavaScript** - modules, async patterns, types, npm
-  dependencies, runtime boundaries
-- LNG-004: **Python** - packages, virtual environments, type hints, testing,
-  dependency management
-
-## Error handling
-
-- ERR-001: If the path does not exist, explain what path was expected and
-  whether the skill needs a source path or an existing documentation file
-- ERR-002: If no relevant source files are found, document the gap and suggest
-  the likely locations to inspect next
-- ERR-003: If the documentation target cannot be inferred from the request,
-  state the ambiguity and ask for the missing path only when inference is not
-  possible
-- ERR-004: If the code uses non-standard architectural patterns, document the
-  custom approach rather than forcing it into a generic pattern
-- ERR-005: If source access is incomplete, continue with available evidence and
-  clearly call out any unsupported sections
-
-## Workflow
-
-1. Determine whether the task is create mode or update mode.
-2. Inspect the component implementation and any related files needed to
-   understand its public surface area and internal structure.
-3. Use [assets/documentation-template.md](assets/documentation-template.md) as
-   the shared documentation scaffold.
-4. Apply the mode-specific rules in
-   [references/create-mode.md](references/create-mode.md) or
-   [references/update-mode.md](references/update-mode.md).
-5. Produce or revise the documentation so that diagrams, examples, interfaces,
-   dependencies, and quality attributes reflect the current implementation.
-
-## Completion criteria
-
-- The documentation clearly identifies the component purpose, architecture,
-  interfaces, implementation details, usage patterns, quality attributes, and
-  references.
-- Front matter fields are accurate for the selected mode.
-- Examples and diagrams match the implementation.
-- Any unknowns, gaps, or assumptions are explicitly called out.
+- If a path is missing, say whether the missing input is source code or an
+  existing documentation target.
+- If no relevant source is found, describe the evidence gap and suggest likely
+  locations to inspect next.
+- If source access is incomplete, continue with available evidence and label
+  unsupported areas. Document non-standard architecture as implemented rather
+  than forcing a generic pattern.

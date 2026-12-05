@@ -224,7 +224,7 @@ import { TagGroup, Tag } from 'tailwind-starter/TagGroup';
 ```tsx
 'use client';
 import { XIcon } from 'lucide-react';
-import React, { createContext, useContext } from 'react';
+import React, { createContext, use } from 'react';
 import {
   Tag as AriaTag,
   TagGroup as AriaTagGroup,
@@ -336,7 +336,7 @@ const removeButtonStyles = tv({
 
 export function Tag({ children, color, ...props }: TagProps) {
   let textValue = typeof children === 'string' ? children : undefined;
-  let groupColor = useContext(ColorContext);
+  let groupColor = use(ColorContext);
   return (
     <AriaTag
       textValue={textValue}

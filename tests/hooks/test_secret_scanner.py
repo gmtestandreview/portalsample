@@ -312,7 +312,8 @@ def test_all_added_files_loses_first_line_leading_space_quirk(
     tmp_path: Path, monkeypatch: MonkeyPatch, scanner: ModuleType
 ) -> None:
     """Characterisation of a current quirk: stdout.strip() eats the first line's
-    leading status space, so the 3-char prefix strip cuts one char too many."""
+    leading status space, so the 3-char prefix strip cuts one char too many.
+    """
     monkeypatch.chdir(tmp_path)
     (tmp_path / 'a.txt').write_text('x', encoding='utf-8')
 

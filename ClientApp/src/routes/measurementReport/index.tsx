@@ -1,23 +1,20 @@
 import { useEffect, useState } from 'react';
-import type React from 'react';
 import { Col, Row, Container } from 'react-bootstrap';
 import { InteractionStatus } from '@azure/msal-browser';
 import { useMsal } from '@azure/msal-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import BlockUISpinner from '../../components/BlockUISpinner';
+import { clearDashboardInfoNotification } from '../../storage/notification';
 import {
-  getDashboardNotification,
-  clearDashboardNotification,
-  getDashboardInfoNotification,
-  clearDashboardInfoNotification,
-} from '../../storage/notification';
-import NotificationMessage from '../../components/Alert/NotificationMessage';
+  setNotification,
+  setInfoNotification,
+  showDashboardMessage,
+} from '../dashboard/dashboardShared';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
 import useBodyClass from '../../components/Utilities/useBodyClass';
 import { useAccountState } from '../../authentication/hooks';
-import CustomBreadcrumb from '../../components/Breadcrumb';
 import type { CustomBreadcrumbItem } from '../../components/Breadcrumb';
-import HeaderIntroText from '../../components/HeaderIntroText';
+import PageBanner from '../../components/PageBanner';
 import { ApplicationType, QuoteClient } from '../../api/web-api-client';
 import type { RequestForQuoteDetails } from '../../api/web-api-client';
 import ReportDetails from './reportDetails';
@@ -27,42 +24,7 @@ import { silentRequestFor } from '../../authentication/silentRequest';
 import { handleReportFileError } from '../common/helperFunctions';
 import AppLogger from '../../instrumentation/AppLogger';
 
-const showDashboardMessage = (message: React.JSX.Element | null) => (
-  <>
-    {message && (
-      <Container>
-        <Row>
-          <Col>{message}</Col>
-        </Row>
-      </Container>
-    )}
-  </>
-);
-
-const setNotification = () => {
-  const dashboardNotification = getDashboardNotification();
-  return dashboardNotification ? (
-    <NotificationMessage
-      id='notif-message-1'
-      canClose
-      onClose={clearDashboardNotification}
-      {...dashboardNotification}
-    />
-  ) : null;
-};
-
-const setInfoNotification = () => {
-  const dashboardInfoNotification = getDashboardInfoNotification();
-  return dashboardInfoNotification ? (
-    <NotificationMessage
-      id='notif-info-message-2'
-      canClose
-      onClose={clearDashboardInfoNotification}
-      {...dashboardInfoNotification}
-    />
-  ) : null;
-};
-
+/** Loads and displays a measurement report by its reference. */
 const MeasurementReport = () => {
   const { id } = useParams<{ id?: string }>();
   const { inProgress, accounts, instance } = useMsal();
@@ -170,25 +132,9 @@ const MeasurementReport = () => {
       {!fileError && showDashboardMessage(dashboardMessage)}
       {!fileError && showDashboardMessage(dashboardInfoMessage)}
       <div aria-busy={isLoading} aria-live='polite'>
-        <Container fluid className='default-banner-background mb-5'>
-          <Container>
-            <Row>
-              <Col>
-                <CustomBreadcrumb breadcrumbs={breadcrumbs} />
-              </Col>
-            </Row>
-            <Row className='gs-wrapper-sm'>
-              <Col md={12} lg={9}>
-                <h1 id='page-title' tabIndex={-1} className='banner-title mb-2'>
-                  Report
-                </h1>
-                <HeaderIntroText>
-                  <strong>Testing and calibration service</strong>
-                </HeaderIntroText>
-              </Col>
-            </Row>
-          </Container>
-        </Container>
+        <PageBanner title='Report' breadcrumbs={breadcrumbs} compact>
+          <strong>Testing and calibration service</strong>
+        </PageBanner>
         <Container>{renderMeasurementReport()}</Container>
         <Container>
           <Row className='mb-4'>

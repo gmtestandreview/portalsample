@@ -80,11 +80,13 @@ const attachmentControl = vi.hoisted(() => ({
   },
 }));
 
-vi.mock(import('@azure/msal-react') as unknown as string, async () => {
-  const { msalReactModuleMock } = await import('../../helpers/mockMsal');
-
-  return msalReactModuleMock() satisfies __ExactMockModule<__TestMockModule2>;
-});
+vi.mock(
+  import('@azure/msal-react') as unknown as string,
+  async () =>
+    (
+      await import('../../helpers/mockMsal')
+    ).msalReactModuleMock() satisfies __ExactMockModule<__TestMockModule2>,
+);
 
 vi.mock(
   import('../../../../ClientApp/src/api/web-api-client') as unknown as string,
@@ -209,7 +211,7 @@ const renderDocs = async ({
   values = defaultValues,
 }: RenderOptions = {}) => {
   const SupportingDocuments = (
-    await import('../../../../ClientApp/src/routes/ta/rhfSupportingDocuments')
+    await import('../../../../ClientApp/src/routes/ta/supportingDocuments')
   ).default;
 
   const componentProps = {
@@ -257,6 +259,25 @@ const alertItems = () =>
   Array.from(document.querySelectorAll('#form-error-summary-custom li')).map(
     (li) => li.textContent,
   );
+
+const uploadViaControl = async (files: File[]) => {
+  let uploadedFiles: AttachmentDto[] = [];
+  await act(async () => {
+    uploadedFiles = await attachmentControl.props.onUploadFiles(files);
+  });
+  return uploadedFiles;
+};
+
+const uploadAfterThirdPartyAccessRevoked = async () => {
+  const onUploadAttachment = vi
+    .fn<NonNullable<TASupportingDocumentsProps['onUploadAttachment']>>()
+    .mockRejectedValue({
+      status: 403,
+      title: 'No third-party access remains for this organisation',
+    });
+  await renderDocs({ props: { onUploadAttachment } });
+  await uploadViaControl([new File(['a'], 'a.pdf')]);
+};
 
 const resetRhfSupportingDocumentsMocks = async () => {
   await import('../../../../ClientApp/src/api/web-api-client');
@@ -343,9 +364,7 @@ describe('rHF supporting documents', () => {
       await renderDocs({ props: { onUploadAttachment } });
       setFieldError('Documents are invalid');
 
-      await act(async () => {
-        await attachmentControl.props.onUploadFiles([new File(['a'], 'a.pdf')]);
-      });
+      await uploadViaControl([new File(['a'], 'a.pdf')]);
 
       expect(document.querySelector('#form-error-summary-custom')).toBeNull();
     });
@@ -609,9 +628,7 @@ describe('rHF supporting documents', () => {
         });
       await renderDocs({ props: { onUploadAttachment } });
 
-      await act(async () => {
-        await attachmentControl.props.onUploadFiles([new File(['a'], 'a.pdf')]);
-      });
+      await uploadViaControl([new File(['a'], 'a.pdf')]);
 
       expect(alertItems()).toStrictEqual([
         'File type not allowed',
@@ -630,9 +647,7 @@ describe('rHF supporting documents', () => {
         .mockRejectedValue({ title: 'Upload rejected' });
       await renderDocs({ props: { onUploadAttachment } });
 
-      await act(async () => {
-        await attachmentControl.props.onUploadFiles([new File(['a'], 'a.pdf')]);
-      });
+      await uploadViaControl([new File(['a'], 'a.pdf')]);
 
       expect(alertItems()).toStrictEqual(['Upload rejected']);
     });
@@ -647,9 +662,7 @@ describe('rHF supporting documents', () => {
         .mockRejectedValue({});
       await renderDocs({ props: { onUploadAttachment } });
 
-      await act(async () => {
-        await attachmentControl.props.onUploadFiles([new File(['a'], 'a.pdf')]);
-      });
+      await uploadViaControl([new File(['a'], 'a.pdf')]);
 
       expect(document.querySelector('#form-error-summary-custom')).toBeNull();
     });
@@ -659,17 +672,7 @@ describe('rHF supporting documents', () => {
 
       await resetRhfSupportingDocumentsMocks();
 
-      const onUploadAttachment = vi
-        .fn<NonNullable<TASupportingDocumentsProps['onUploadAttachment']>>()
-        .mockRejectedValue({
-          status: 403,
-          title: 'No third-party access remains for this organisation',
-        });
-      await renderDocs({ props: { onUploadAttachment } });
-
-      await act(async () => {
-        await attachmentControl.props.onUploadFiles([new File(['a'], 'a.pdf')]);
-      });
+      await uploadAfterThirdPartyAccessRevoked();
 
       await waitFor(() => {
         expect(mocks.setDashboardNotification).toHaveBeenCalledWith(
@@ -700,17 +703,7 @@ describe('rHF supporting documents', () => {
       mocks.accountContext.mockReturnValue({
         details: null,
       });
-      const onUploadAttachment = vi
-        .fn<NonNullable<TASupportingDocumentsProps['onUploadAttachment']>>()
-        .mockRejectedValue({
-          status: 403,
-          title: 'No third-party access remains for this organisation',
-        });
-      await renderDocs({ props: { onUploadAttachment } });
-
-      await act(async () => {
-        await attachmentControl.props.onUploadFiles([new File(['a'], 'a.pdf')]);
-      });
+      await uploadAfterThirdPartyAccessRevoked();
 
       await waitFor(() => {
         expect(mocks.setTargetOrganisation).toHaveBeenCalledWith('', '');
@@ -730,9 +723,7 @@ describe('rHF supporting documents', () => {
         });
       await renderDocs({ props: { onUploadAttachment } });
 
-      await act(async () => {
-        await attachmentControl.props.onUploadFiles([new File(['a'], 'a.pdf')]);
-      });
+      await uploadViaControl([new File(['a'], 'a.pdf')]);
 
       expect(mocks.setTargetOrganisation).not.toHaveBeenCalled();
       expect(alertItems()).toStrictEqual(['Forbidden']);

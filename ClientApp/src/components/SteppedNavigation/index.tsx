@@ -2,6 +2,7 @@ import { Container } from 'react-bootstrap';
 import type { SteppedNavigationProps } from './types';
 import stepIcon from '../../assets/Stepper.svg';
 
+/** Displays the current position in a sequence of steps. */
 const SteppedNavigation = (props: Readonly<SteppedNavigationProps>) => {
   const { activeStep, steps, id, interactive } = props;
 

@@ -1,6 +1,8 @@
 import preview from '../../../../.storybook/preview';
 import { useEffect } from 'react';
 import type { ComponentType } from 'react';
+import { useLocation } from 'react-router';
+import { expect } from 'storybook/test';
 import GetStarted from './get-started';
 import {
   setGetStartedNotification,
@@ -24,6 +26,16 @@ const NotificationDecorator = (Story: ComponentType) => {
   return <Story />;
 };
 
+const AuthenticatedLandingPath = () => {
+  const { pathname } = useLocation();
+  return (
+    <>
+      <GetStarted />
+      <output>{pathname}</output>
+    </>
+  );
+};
+
 const meta = preview.meta({
   title: 'Routes/Home/GetStarted',
   component: GetStarted,
@@ -41,4 +53,12 @@ export const PublicLanding = meta.story();
 
 export const WithInformationBanner = meta.story({
   decorators: [NotificationDecorator],
+});
+
+export const RedirectsAuthenticatedUsers = meta.story({
+  parameters: { portal: { authenticated: true, initialEntries: ['/'] } },
+  render: () => <AuthenticatedLandingPath />,
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('/dashboard')).toBeVisible();
+  },
 });

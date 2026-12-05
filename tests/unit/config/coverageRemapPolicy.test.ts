@@ -102,14 +102,11 @@ const allowedExclusionCategories = [
   /types\.ts$/,
   /Props\.ts$/,
   /\/api\/web-api-client\.ts$/,
-  /\/external\/\*\*$/,
-  /\/parent\/\*\*$/,
   /\/storybook\/\*\*$/,
   /\/testing\/\*\*$/,
   /\/components\/App\/\*\*$/,
   /\/components\/AriaComponents\/main\.tsx$/,
   /\/components\/reactaria_components\/\*\*$/,
-  /source-map-http-downloads\/\*\*$/,
   /\*\.test\.\{ts,tsx\}$/,
   /\*\.spec\.\{ts,tsx\}$/,
   /\*\.stories\.\{ts,tsx\}$/,
@@ -126,9 +123,9 @@ const allowedReviewedPatterns = new Set([
   'ClientApp/src/{analytics,authentication}/types.ts',
   'ClientApp/src/routes/{requestForQuote,quotation,acceptQuote}/types.ts',
   'ClientApp/src/components/{Accordion,Alert,Pagination,RouteLeavingGuard,SteppedNavigation,SummaryDisplay}/types.ts',
-  'ClientApp/src/components/Inputs/{AddressLookup,AutoSuggest,Checkbox,DatePicker,RadioButton,RadioButtonGroup,SelectInput,TextAreaInput}/types.ts',
+  'ClientApp/src/components/Inputs/{RhfAddressLookup,RhfAutoSuggest,RhfDatePicker,RhfRadioButton,RhfSelectInput}/types.ts',
   'ClientApp/src/components/SearchFilter/{filterMenuProps,searchBoxProps}.ts',
-  'ClientApp/src/components/forms/{types.ts,Details/types.ts,ErrorSummary/types.ts,FormBanner/types.ts,FormikForm/types.ts,HidableField/types.ts}',
+  'ClientApp/src/components/forms/{types.ts,Details/types.ts,ErrorSummary/types.ts,FormBanner/types.ts,RhfHidableField/types.ts}',
 ]);
 
 describe('unit coverage denominator', () => {
@@ -214,7 +211,6 @@ describe('remap inputs', () => {
     expect(storybookCoverage.exclude).toStrictEqual(
       expect.arrayContaining([
         'ClientApp/src/api/web-api-client.ts',
-        'ClientApp/src/external/**',
         'ClientApp/src/storybook/**',
         'ClientApp/src/components/App/**',
         'ClientApp/src/components/AriaComponents/main.tsx',

@@ -103,7 +103,7 @@ Proper TypeScript patterns for all React hooks:
 - `useState` - Explicit types for unions and nullable values
 - `useRef` - DOM refs (null) vs mutable refs (direct access)
 - `useReducer` - Discriminated union actions
-- `useContext` - Null guard patterns
+- `use` - Null guard patterns
 - Custom hooks - Tuple returns with `as const`
 
 ### 5. Server Components (React 19)
@@ -373,7 +373,7 @@ before `use()`** - Defeats streaming/Suspense
 
 The skill includes detailed reference files:
 
-- **hooks.md** - `useState`, `useRef`, `useReducer`, `useContext`, custom hooks
+- **hooks.md** - `useState`, `useRef`, `useReducer`, `use`, custom hooks
 - **event-handlers.md** - All event types, generic handlers, edge cases
 - **react-19-patterns.md** - `useActionState`, `use()`, `useOptimistic`,
   migration

@@ -1,11 +1,17 @@
 # Testing
 
+> **Current snapshot verified 2026-12-05.** This guide has historical counts and
+> dated run results; check them against the active package and test
+> configuration before relying on them. Current tooling, commands, and gate
+> locations are summarized in [`codebase/TESTING.md`](codebase/TESTING.md).
+
 ## 1) Current State
 
-This source-map workspace has a broad unit, Storybook interaction,
-quality-regression, and Playwright-BDD stack. The route manifest provides
-executable traceability for all 41 registered paths, including reviewed
-exclusions.
+This source-map workspace has unit, Storybook interaction, quality-regression,
+API-contract, and Playwright-BDD suites. The route manifest and
+`tests/e2e/route-coverage.ts` provide route-to-scenario traceability. See
+[`codebase/TESTING.md`](codebase/TESTING.md) for current tools, commands, and
+configuration evidence; the counts below are dated snapshots.
 
 Current tooling:
 
@@ -20,7 +26,7 @@ Current tooling:
 | CI-style unit run      | Vitest + coverage + JUnit output     | Configured |
 | Storybook interaction  | Vitest browser/Storybook project     | Configured |
 | Quality regression     | Vitest (`BUG-001` to `BUG-008`)      | Configured |
-| End-to-end             | Playwright 1.61 + playwright-bdd 9.2 | Configured |
+| End-to-end             | Playwright 1.65 + playwright-bdd 9.2 | Configured |
 
 Relevant files:
 
@@ -44,9 +50,9 @@ reports/playwright/                 # generated
 reports/test-results/               # generated
 ```
 
-> The quality regression project is **not** part of `vitest.config.ts`; it is
-> only reachable via `npm run test:quality:regression` or
-> `npm run test:ci:quality`. `npm run test:all` therefore does not run it.
+> The quality regression project has its own configuration. In the current
+> package, `npm run test:all` includes `npm run test:quality:regression`;
+> confirm the active `package.json` scripts if this command changes.
 
 ---
 
@@ -61,7 +67,7 @@ Use the existing scripts in `package.json`:
 | `npm run test:unit:watch`         | Run unit tests in watch mode                                                                                                                                |
 | `npm run test:unit:coverage`      | Run unit tests with coverage reports                                                                                                                        |
 | `npm run test:storybook`          | Run Storybook interaction tests                                                                                                                             |
-| `npm run test:all`                | Run the unit and Storybook Vitest projects                                                                                                                  |
+| `npm run test:all`                | Composite checks, tests, build, regression, E2E, and API contract run; see `package.json`                                                                   |
 | `npm run test:ci`                 | Run `type-check`, then the unit, Storybook and quality partitions in sequence (`test:ci:unit`, `test:ci:storybook`, `test:ci:quality`), each emitting JUnit |
 | `npm run test:quality:regression` | Run quality regression suite (`BUG-001` to `BUG-008`)                                                                                                       |
 | `npm run test:e2e:browser`        | Run the app and Storybook Playwright BDD projects without coverage                                                                                          |
@@ -81,7 +87,8 @@ Playwright-BDD project commands:
 on port 6006. A passing suite is scenario coverage, not JavaScript statement or
 branch coverage.
 
-Current executable scenario inventory (counted 2026-09-01):
+Historical executable scenario inventory (counted 2026-09-01; not refreshed in
+this run):
 
 - `31` application workflow scenarios
 - `135` Storybook scenarios
@@ -93,7 +100,8 @@ Current executable scenario inventory (counted 2026-09-01):
 
 ### Playwright-BDD Coverage Definition
 
-Route coverage means every static route in `ClientApp/src/App.tsx` has either:
+Route coverage means every route in the active React Router route manifest
+(`ClientApp/src/routes.ts`) has either:
 
 1. an `app-bdd` scenario for a real user workflow,
 2. a `storybook-bdd` scenario for an isolated rendering-only route, or
@@ -160,9 +168,9 @@ Approval and component test expansion).
 
 > **`npm run type-check` is currently red on this branch** — two pre-existing
 > failures in `tests/unit/components/RequestList/paRequestItem.test.tsx` and
-> `tests/unit/components/inputs/AutoSuggest.index.test.tsx`. Neither blocks the
-> unit run (Vitest does not type-check), but `static-quality-node24` gates on
-> it, so CI will fail until they are fixed. It covers authentication,
+> `tests/unit/components/inputs/RhfAutoSuggest.index.test.tsx`. Neither blocks
+> the unit run (Vitest does not type-check), but `static-quality-node24` gates
+> on it, so CI will fail until they are fixed. It covers authentication,
 > generated-client boundaries, validation, storage, utilities, reusable
 > components, route workflows, configuration, coverage enforcement, and
 > route/Storybook drift checks.
@@ -265,7 +273,7 @@ Guidelines:
 
 | Concern               | Approach                                                                   |
 | --------------------- | -------------------------------------------------------------------------- |
-| Formik context        | Wrap components with a tiny helper Formik wrapper                          |
+| Form context          | Wrap components with `FieldHarness` (`rhfTestHarness.tsx`)                 |
 | React Router          | Use `MemoryRouter` or `createMemoryRouter` in tests                        |
 | App Insights          | Mock constructors and assert initialization config                         |
 | Date picker internals | Mock `react-datepicker` at the component boundary                          |
@@ -283,10 +291,12 @@ Practical rule:
 
 ## 7) React Router Test Guidance
 
-The application is on React Router v7. Prefer `createMemoryRouter` +
-`RouterProvider` when a test needs data-router behavior, route errors, or nested
-route matching. `MemoryRouter` remains suitable for simple link and navigation
-context.
+The active package declares React Router 8.5.3 and uses Framework Mode. Prefer
+the router test utilities and patterns configured in this repository when a test
+needs route matching, loaders, or route errors. See
+[`codebase/TESTING.md`](codebase/TESTING.md) and the active test setup before
+adding router-specific configuration. Use `MemoryRouter` for standalone
+components that need navigation context without Framework Mode route behavior.
 
 Use this pattern:
 
@@ -441,7 +451,7 @@ config and must be run with their own dedicated configs.
 Verify that each requirement scenario passes against the current source:
 
 ```sh
-npx vitest run --configLoader runner --config quality/vitest.functional.config.ts
+npx vitest run --configLoader bundle --config quality/vitest.functional.config.ts
 ```
 
 File: `quality/test_functional.ts`
@@ -463,7 +473,7 @@ Covers:
 Confirm that all eight previously confirmed bugs remain fixed:
 
 ```sh
-npx vitest run --configLoader runner --config quality/vitest.regression.config.ts
+npx vitest run --configLoader bundle --config quality/vitest.regression.config.ts
 ```
 
 File: `quality/test_regression.ts`

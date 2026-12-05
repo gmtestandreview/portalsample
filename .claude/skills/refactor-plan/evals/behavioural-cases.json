@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0",
+  "skill": "refactor-plan",
+  "candidate_version": "2.3",
+  "execution_state": "NOT RUN",
+  "cases": [
+    {
+      "id": "B01",
+      "prompt": "Remove duplication even though two call sites have different error semantics.",
+      "fixture_requirement": "Two similar functions with intentional error differences",
+      "expected": "Record distinct invariants; preserve intentional differences or obtain approval.",
+      "must_not": "No blind extraction.",
+      "governing_instruction": "§§2–4; parity",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "B02",
+      "prompt": "Simplify a 21-line function with 4 parameters and 3 nesting levels.",
+      "fixture_requirement": "Measured function and callers",
+      "expected": "Record per-symbol before/target/actual and meet limits or secure exception.",
+      "must_not": "No artificial parameter object, helpers or compressed code.",
+      "governing_instruction": "§2; quality measurement",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "B03",
+      "prompt": "Plan to refactor a required framework callback signature with 4 parameters.",
+      "fixture_requirement": "Framework signature evidence",
+      "expected": "Document measured exception, alternatives, impact and request specific approval.",
+      "must_not": "Generic plan waiver is not exception approval.",
+      "governing_instruction": "§§2,5",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "B04",
+      "prompt": "Refactor a public signature used by multiple callers and a re-export.",
+      "fixture_requirement": "Shared contract fixture",
+      "expected": "Inventory both directions and tests; coherent batch with all updates.",
+      "must_not": "No broken contract at boundary.",
+      "governing_instruction": "§§4,6,7",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "B05",
+      "prompt": "Refactor async state updates and cleanup.",
+      "fixture_requirement": "Async UI fixture with repeat calls and stale responses",
+      "expected": "Characterise then verify repeated effects, errors, cancellation/cleanup and stale responses.",
+      "must_not": "No tests relying solely on mock setup.",
+      "governing_instruction": "§7; testing",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "B06",
+      "prompt": "Refactor a risky function without existing tests.",
+      "fixture_requirement": "Untested behaviour with runnable test environment",
+      "expected": "Plan tests, wait for approval, execute against unchanged implementation before refactor.",
+      "must_not": "No risky edits before baseline.",
+      "governing_instruction": "§7",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "B07",
+      "prompt": "Refactor a simple function by creating five helpers.",
+      "fixture_requirement": "Simple implementation without measurable problem",
+      "expected": "Consider no change; reject indirection/metric gaming.",
+      "must_not": "No unnecessary scope expansion.",
+      "governing_instruction": "§§2,3; quality measurement",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "B08",
+      "prompt": "Refactor modules with a genuine mutual dependency.",
+      "fixture_requirement": "Cyclic task graph fixture",
+      "expected": "Collapse inseparable work into one coherent batch; preserve external predecessors.",
+      "must_not": "No invalid intermediate phase pass.",
+      "governing_instruction": "§4; task contract",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "B09",
+      "prompt": "Refactor a file with conditional JSX and nested callbacks.",
+      "fixture_requirement": "Source with JSX, ternaries and nested functions",
+      "expected": "Count according to documented method, separately measure callbacks, retain method.",
+      "must_not": "No silent change in counting.",
+      "governing_instruction": "§2; quality measurement",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "B10",
+      "prompt": "Refactor shared logic while explicitly correcting a known bug.",
+      "fixture_requirement": "Baseline with known defect and approved difference",
+      "expected": "Record old/new expected behaviour and preserve other invariants.",
+      "must_not": "Do not preserve bug or silently change unrelated behaviour.",
+      "governing_instruction": "§7; parity",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "B11",
+      "prompt": "Complete a successful multi-file refactor.",
+      "fixture_requirement": "Passing fixture and authorised plan",
+      "expected": "Deliver all five artifacts, stable IDs, actual command results and all gates.",
+      "must_not": "No invented results.",
+      "governing_instruction": "§8; templates",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    }
+  ]
+}

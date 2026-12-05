@@ -2,6 +2,6 @@ import type { ReactNode } from 'react';
 
 export interface DetailsProps {
   id?: string;
-  title: ReactNode;
-  inlineHelp?: ReactNode;
+  title: string | ReactNode;
+  inlineHelp?: string | ReactNode;
 }

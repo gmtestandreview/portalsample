@@ -30,10 +30,24 @@
   }
 }
 
+// The gradient lives on a pseudo-element so automated contrast checks (axe)
+// read the solid fallback colour instead of reporting "background gradient".
+// Text on the banner must keep 4.5:1 against every stop; the guard test in
+// tests/unit/styles/defaultBannerContrast.test.ts enforces it.
 .default-banner-background {
-  background: linear-gradient(70deg, $nmi-gray-100 80%, $nmi-gray-200 20%);
-  @include media-breakpoint-up(sm) {
-    background: linear-gradient(70deg, $nmi-gray-100 70%, $nmi-gray-200 30%);
+  position: relative;
+  isolation: isolate;
+  background-color: $nmi-gray-100;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(70deg, $nmi-gray-100 80%, $nmi-gray-200 20%);
+    @include media-breakpoint-up(sm) {
+      background: linear-gradient(70deg, $nmi-gray-100 70%, $nmi-gray-200 30%);
+    }
   }
 }
 .banner-title,

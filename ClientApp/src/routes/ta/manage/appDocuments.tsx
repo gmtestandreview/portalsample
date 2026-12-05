@@ -33,6 +33,7 @@ interface AppDocumentsFormValues {
   };
 }
 
+/** Displays and manages supporting documents for a pattern approval application. */
 const ApplicationDocuments = () => {
   const { accounts, instance } = useMsal();
   const { id } = useParams();
@@ -155,7 +156,7 @@ const ApplicationDocuments = () => {
     }
   };
 
-  // `values` re-syncs the form when the saved documents change, like Formik's
+  // `values` re-syncs the form when the saved documents change, like an
   // `enableReinitialize`.
   const methods = useForm<AppDocumentsFormValues>({
     values: {
@@ -196,7 +197,7 @@ const ApplicationDocuments = () => {
                 name='form.documents'
                 onUploadAttachment={onUploadAttachments}
                 attachment={{
-                  onUploadFiles: () => Promise.resolve([]), // Not used
+                  onUploadFiles: () => Promise.resolve([]), // Legacy callback is used above.
                 }}
                 progress={progress}
                 setProgress={setProgress}

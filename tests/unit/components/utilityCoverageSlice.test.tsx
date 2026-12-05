@@ -29,8 +29,8 @@ import type {
   DashboardClient,
   RequestForQuoteDetails,
 } from '../../../ClientApp/src/api/web-api-client';
-import type AppLogger from '../../../ClientApp/src/instrumentation/AppLogger';
 import type * as ApiModule from '../../../ClientApp/src/api/web-api-client';
+import type { ReactElement } from 'react';
 import type { IMsalContext } from '@azure/msal-react';
 import type * as MsalReactModule from '@azure/msal-react';
 import type * as NotificationModule from '../../../ClientApp/src/storage/notification';
@@ -103,27 +103,14 @@ vi.mock(
     }) satisfies __ExactMockModule<__TestMockModule46>,
 );
 
-const mockAppLogger = vi.hoisted(() => {
-  const MockAppLogger = {
-    info: vi.fn<typeof AppLogger.info>(),
-    warning: vi.fn<typeof AppLogger.warning>(),
-    verbose: vi.fn<typeof AppLogger.verbose>(),
-    critical: vi.fn<typeof AppLogger.critical>(),
-    trace: vi.fn<typeof AppLogger.trace>(),
-    error: vi.fn<typeof AppLogger.error>(),
-    trackEvent: vi.fn<typeof AppLogger.trackEvent>(),
-    startTrackPage: vi.fn<typeof AppLogger.startTrackPage>(),
-    stopTrackPage: vi.fn<typeof AppLogger.stopTrackPage>(),
-    startTrackEvent: vi.fn<typeof AppLogger.startTrackEvent>(),
-    stopTrackEvent: vi.fn<typeof AppLogger.stopTrackEvent>(),
-  };
-
-  return MockAppLogger;
-});
-
 vi.mock(
   import('../../../ClientApp/src/instrumentation/AppLogger'),
-  () => ({ default: mockAppLogger }) satisfies Partial<__TestMockModule5>,
+  async () => {
+    const { fullAppLoggerModule } =
+      await import('../helpers/commonModuleMocks');
+    const moduleMock = fullAppLoggerModule();
+    return moduleMock satisfies Partial<__TestMockModule5>;
+  },
 );
 
 vi.mock(
@@ -174,6 +161,29 @@ vi.mock(
 const quotationData: RequestForQuoteDetails = {
   crmQuoteRequestId: 'crm-quote-1',
   quoteRequestStatus: 'QuoteAccepted',
+};
+
+const renderPdfAction = async (element: ReactElement, name: RegExp) => {
+  const rendered = render(element);
+  const button = await screen.findByRole('button', { name });
+
+  return { ...rendered, button };
+};
+
+const startOfferedQuotePdfDownload = async (
+  setFileError: BooleanSetter,
+  setIsLoading: BooleanSetter,
+) => {
+  const { button } = await renderPdfAction(
+    <ViewPdfQuote
+      text='View quote'
+      quotationData={quotationData}
+      setFileError={setFileError}
+      setIsLoading={setIsLoading}
+    />,
+    /view quote/i,
+  );
+  fireEvent.click(button);
 };
 
 const RouteHarness = ({ showTitle }: { showTitle: boolean }) => (
@@ -517,17 +527,7 @@ describe('utility component coverage slice', () => {
     const setFileError = vi.fn<BooleanSetter>();
     const setIsLoading = vi.fn<BooleanSetter>();
 
-    render(
-      <ViewPdfQuote
-        text='View quote'
-        quotationData={quotationData}
-        setFileError={setFileError}
-        setIsLoading={setIsLoading}
-      />,
-    );
-
-    await screen.findByRole('button', { name: /view quote/i });
-    fireEvent.click(screen.getByRole('button', { name: /view quote/i }));
+    await startOfferedQuotePdfDownload(setFileError, setIsLoading);
 
     await waitFor(() => {
       expect(openInNewTab).toHaveBeenCalledWith('blob:quote-data');
@@ -549,16 +549,15 @@ describe('utility component coverage slice', () => {
     );
     const setFileError = vi.fn<BooleanSetter>();
 
-    render(
+    await renderPdfAction(
       <ViewPdfQuote
         text='View quote'
         quotationData={quotationData}
         setFileError={setFileError}
         setIsLoading={vi.fn<BooleanSetter>()}
       />,
+      /view quote/i,
     );
-
-    await screen.findByRole('button', { name: /view quote/i });
 
     expect(setFileError).toHaveBeenCalledWith(true);
   });
@@ -577,17 +576,7 @@ describe('utility component coverage slice', () => {
     const setFileError = vi.fn<BooleanSetter>();
     const setIsLoading = vi.fn<BooleanSetter>();
 
-    render(
-      <ViewPdfQuote
-        text='View quote'
-        quotationData={quotationData}
-        setFileError={setFileError}
-        setIsLoading={setIsLoading}
-      />,
-    );
-
-    await screen.findByRole('button', { name: /view quote/i });
-    fireEvent.click(screen.getByRole('button', { name: /view quote/i }));
+    await startOfferedQuotePdfDownload(setFileError, setIsLoading);
 
     await waitFor(() => {
       expect(setFileError).toHaveBeenLastCalledWith(true);
@@ -615,17 +604,16 @@ describe('utility component coverage slice', () => {
     const setFileError = vi.fn<BooleanSetter>();
     const setIsLoading = vi.fn<BooleanSetter>();
 
-    render(
+    const { button } = await renderPdfAction(
       <ViewMeasurementReport
         text='View report'
         quotationData={quotationData}
         setFileError={setFileError}
         setIsLoading={setIsLoading}
       />,
+      /view report/i,
     );
-
-    await screen.findByRole('button', { name: /view report/i });
-    fireEvent.click(screen.getByRole('button', { name: /view report/i }));
+    fireEvent.click(button);
 
     await waitFor(() => {
       expect(openInNewTab).toHaveBeenCalledWith('blob:report-data');
@@ -684,16 +672,15 @@ describe('utility component coverage slice', () => {
     mocks.getQuoteReportPDFByID.mockRejectedValueOnce(new Error('size failed'));
     const setFileError = vi.fn<BooleanSetter>();
 
-    render(
+    await renderPdfAction(
       <ViewMeasurementReport
         text='View report'
         quotationData={quotationData}
         setFileError={setFileError}
         setIsLoading={vi.fn<BooleanSetter>()}
       />,
+      /view report/i,
     );
-
-    await screen.findByRole('button', { name: /view report/i });
 
     expect(handleReportFileError).toHaveBeenCalledWith();
     expect(setFileError).toHaveBeenCalledWith(true);
@@ -708,17 +695,16 @@ describe('utility component coverage slice', () => {
     const setFileError = vi.fn<BooleanSetter>();
     const setIsLoading = vi.fn<BooleanSetter>();
 
-    const { rerender } = render(
+    const { button, rerender } = await renderPdfAction(
       <ViewMeasurementReport
         text='View report'
         quotationData={quotationData}
         setFileError={setFileError}
         setIsLoading={setIsLoading}
       />,
+      /view report/i,
     );
-
-    await screen.findByRole('button', { name: /view report/i });
-    fireEvent.click(screen.getByRole('button', { name: /view report/i }));
+    fireEvent.click(button);
     await waitFor(() => {
       expect(mocks.getQuoteReportPDFByID).toHaveBeenCalledWith(
         'crm-quote-1',
@@ -751,17 +737,16 @@ describe('utility component coverage slice', () => {
     const setFileError = vi.fn<BooleanSetter>();
     const setIsLoading = vi.fn<BooleanSetter>();
 
-    render(
+    const { button } = await renderPdfAction(
       <ViewMeasurementReport
         text='View report'
         quotationData={{ quoteRequestStatus: 'QuoteAccepted' }}
         setFileError={setFileError}
         setIsLoading={setIsLoading}
       />,
+      /view report/i,
     );
-
-    await screen.findByRole('button', { name: /view report/i });
-    fireEvent.click(screen.getByRole('button', { name: /view report/i }));
+    fireEvent.click(button);
 
     expect(mocks.acquireTokenSilent).not.toHaveBeenCalled();
     expect(mocks.getQuoteReportPDFByID).not.toHaveBeenCalled();
@@ -776,17 +761,16 @@ describe('utility component coverage slice', () => {
 
     vi.mocked(getQuotationFileDetails).mockResolvedValue({});
 
-    render(
+    const { button } = await renderPdfAction(
       <ViewPdfQuote
         text='View quote'
         quotationData={quotationData}
         setFileError={vi.fn<BooleanSetter>()}
         setIsLoading={vi.fn<BooleanSetter>()}
       />,
+      /view quote/i,
     );
-
-    await screen.findByRole('button', { name: /view quote/i });
-    fireEvent.click(screen.getByRole('button', { name: /view quote/i }));
+    fireEvent.click(button);
     await waitFor(() => {
       expect(getQuotationFileDetails).toHaveBeenCalledWith(
         'token-1',

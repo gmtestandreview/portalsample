@@ -1,9 +1,9 @@
 import Form from 'react-bootstrap/Form';
 import SummaryDisplay from '../../SummaryDisplay';
-import Details from '../../forms/Details';
 import { omitUndefined } from '../../../utils/omitUndefined';
 import { useRhfFieldA11y } from '../useRhfFieldA11y';
 import type { RhfTextInputProps } from './types';
+import { renderRhfFieldLayout } from '../renderRhfFieldLayout';
 
 /**
  * React Hook Form counterpart of `TextInput`. It reads the form through
@@ -44,9 +44,6 @@ const RhfTextInput = (props: Readonly<RhfTextInputProps>) => {
   } = useRhfFieldA11y({ name, id, inlineHelp, supressFieldLevelMessages });
 
   const fieldValue = typeof controlledValue === 'string' ? controlledValue : '';
-  const hasInlineHelp = Boolean(inlineHelp);
-  const hasInlineHelpTitle = Boolean(inlineHelpTitle);
-
   if (isSummary) {
     return (
       <SummaryDisplay label={label} value={fieldValue} as='p' id={controlId} />
@@ -64,24 +61,19 @@ const RhfTextInput = (props: Readonly<RhfTextInputProps>) => {
     onFieldBlur();
   };
 
-  return (
-    <Form.Group
-      className={`form-field-container ${containerClassName}`}
-      controlId={controlId}
-    >
-      <Form.Label>{label}</Form.Label>
-      {hasInlineHelp && !hasInlineHelpTitle ? (
-        <Form.Text as='p' id={helpId} className='contextual-help'>
-          {inlineHelp}
-        </Form.Text>
-      ) : null}
-      {hasInlineHelp && hasInlineHelpTitle ? (
-        <Details
-          {...omitUndefined({ id: helpId })}
-          title={inlineHelpTitle}
-          inlineHelp={inlineHelp}
-        />
-      ) : null}
+  return renderRhfFieldLayout({
+    controlId,
+    containerClassName,
+    showEmptyLabel: true,
+    ...omitUndefined({
+      label,
+      inlineHelp,
+      inlineHelpTitle,
+      helpId,
+      errorMessage,
+    }),
+    validationMessageId,
+    children: (
       <Form.Control
         className={`form-field form-text-input ${className}`}
         type='text'
@@ -103,17 +95,8 @@ const RhfTextInput = (props: Readonly<RhfTextInputProps>) => {
           onChange?.(event.target.value);
         }}
       />
-      {errorMessage ? (
-        <Form.Control.Feedback
-          type='invalid'
-          id={validationMessageId}
-          className='form-validation-message'
-        >
-          {errorMessage}
-        </Form.Control.Feedback>
-      ) : null}
-    </Form.Group>
-  );
+    ),
+  });
 };
 
 export default RhfTextInput;

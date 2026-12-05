@@ -45,6 +45,23 @@ export const SubmittedReference = meta.story({
   },
 });
 
+export const SubmittedWithoutReference = meta.story({
+  parameters: {
+    portal: {
+      routePath: '/ta/type-approval-success/*',
+      initialEntries: ['/ta/type-approval-success'],
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('heading', {
+        name: 'Your application has been submitted',
+      }),
+    ).toBeVisible();
+    await expect(canvas.getByText('Ref ID:')).toBeVisible();
+  },
+});
+
 export const DashboardButton = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByTestId('go-to-dashboard-button'));

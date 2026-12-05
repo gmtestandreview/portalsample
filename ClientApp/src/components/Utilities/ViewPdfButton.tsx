@@ -1,5 +1,5 @@
 import { Button } from 'react-bootstrap';
-import '../../styles/media-print.scss';
+import '../../styles/_media-print.scss';
 
 import BlockUISpinner from '../BlockUISpinner';
 import { trackGAEvent } from '../../analytics/GoogleAnalytics';

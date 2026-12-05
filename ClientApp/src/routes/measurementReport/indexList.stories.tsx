@@ -46,3 +46,17 @@ export const Shell = meta.story({
     await expect(canvas.getByText('RPT-1001')).toBeVisible();
   },
 });
+
+export const WaitsForAuthenticatedAccount = meta.story({
+  parameters: {
+    portal: {
+      msalContext: { accounts: [] },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('heading', { level: 1, name: 'INS-1' }),
+    ).toBeVisible();
+    await expect(canvas.queryByTestId('instReports-table')).toBeNull();
+  },
+});

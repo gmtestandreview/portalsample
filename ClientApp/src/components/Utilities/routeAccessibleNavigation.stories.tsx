@@ -1,5 +1,6 @@
 import preview from '../../../../.storybook/preview';
-import { within, expect, waitFor } from 'storybook/test';
+import { within, expect, waitFor, userEvent } from 'storybook/test';
+import { useNavigate } from 'react-router';
 import RouteAccessibleNavigation from './routeAccessibleNavigation';
 
 /**
@@ -18,6 +19,46 @@ const meta = preview.meta({
     portal: {
       initialEntries: ['/dashboard'],
     },
+  },
+});
+
+const NavigateToRoot = () => {
+  const navigate = useNavigate();
+
+  return (
+    <button
+      type='button'
+      onClick={() => {
+        void navigate('/');
+      }}
+    >
+      Open root route
+    </button>
+  );
+};
+
+export const RootRouteAnnouncement = meta.story({
+  render: () => (
+    <>
+      <RouteAccessibleNavigation />
+      <NavigateToRoot />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const previousTitle = document.title;
+    const canvas = within(canvasElement);
+    document.title = '';
+
+    try {
+      await userEvent.click(
+        canvas.getByRole('button', { name: 'Open root route' }),
+      );
+      await expect(canvas.getByRole('status')).toHaveTextContent(
+        'Navigated to page.',
+      );
+    } finally {
+      document.title = previousTitle;
+    }
   },
 });
 

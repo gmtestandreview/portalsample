@@ -1,7 +1,7 @@
 # Storybook Autodocs — documenting a component
 
 How to document a component in this repository so that Storybook generates a
-complete, accurate API page for it. Tested against Storybook **10.5.10**.
+complete, accurate API page for it. Tested against Storybook **11.0.1**.
 
 - Configuration reference: `docs/AUTODOCS.md`
 - Canonical authoring guide: `.storybook/component-docs-guide.mdx`
@@ -11,14 +11,15 @@ complete, accurate API page for it. Tested against Storybook **10.5.10**.
 ## What you get for free
 
 Autodocs is enabled project-wide by `tags: ['autodocs']` in
-`.storybook/preview.tsx`. Every component that has a story therefore already has
-a generated **Documentation** page containing:
+`.storybook/preview.tsx`. Each CSF story module with an eligible story gets one
+generated **Documentation** page containing:
 
 - the component title and description, taken from the component's own JSDoc;
 - a props table inferred from the component's TypeScript types;
 - the primary story rendered in a canvas, with interactive controls;
 - every other story in the file;
-- a Code Panel showing the source of the story currently in view.
+- a Code Panel showing the current story source, with dynamic args when
+  supported.
 
 You do not add a tag, register an addon, or write a template to get this. The
 work is making the _inputs_ good: types, JSDoc, and story args.
@@ -37,8 +38,12 @@ export interface BodyTextProps {
 }
 ```
 
-Union types document themselves — `mode?: 'dark' | 'light'` renders as a select
-control with both options listed, with no `argTypes` entry needed.
+Finite literal unions document themselves — `mode?: 'dark' | 'light'` can render
+as a select control with both options, without a manual `argTypes` entry. A
+catch-all such as `string` widens a union and removes its finite option list;
+for example, StatusPill's `status` type is rendered as `string` because unknown
+strings are supported. Keep the public type narrow or add `argTypes.options`
+only when the choices are genuinely finite.
 
 Components whose props are an unexported intersection over a DOM element type
 (for example
@@ -61,14 +66,18 @@ Prop-level JSDoc becomes the description column of the props table.
  */
 ```
 
-`@example` blocks render on the generated page. They are documentation, not
-tests — a runnable example belongs in a story. Mark genuinely internal
-components with `@internal` and point readers at the supported export.
+Use stories for runnable examples and API descriptions. Do not rely on an
+`@example` tag as a substitute for a story or a dedicated MDX section. Mark
+genuinely internal components with `@internal` and point readers at the
+supported export.
 
 ## Step 3 — write stories with `args`
 
-State belongs in `args`, not in hand-written JSX inside `render`. Args drive the
-controls, the generated source snippet, and the Code Panel.
+State that should be controlled belongs in `args`, not in hand-written JSX
+inside `render`. Args drive Controls and, when supported by the story and
+framework, the generated source snippet and Code Panel. This project uses
+`parameters.docs.source.type: 'auto'`, which falls back to static source when
+dynamic rendering is unsupported.
 
 ```ts
 const meta = {
@@ -140,7 +149,7 @@ tables work in MDX — `remark-gfm` is configured in `.storybook/main.ts`.
 
 | Check                           | Command                                                                                                                |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Configuration governance        | `npx vitest run --configLoader runner --config vitest.unit.config.ts tests/unit/storybook/storybookDocsConfig.test.ts` |
+| Configuration governance        | `npx vitest run --configLoader bundle --config vitest.unit.config.ts tests/unit/storybook/storybookDocsConfig.test.ts` |
 | Type check                      | `npm run type-check`                                                                                                   |
 | Lint (including MDX)            | `npm run lint` and `npm run lint:mdx`                                                                                  |
 | Story interactions              | `npm run test:storybook`                                                                                               |

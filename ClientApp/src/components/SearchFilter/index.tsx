@@ -5,6 +5,7 @@ import type { SearchFilterProps } from './types';
 import { useAccountDispatch } from '../../authentication/hooks';
 import { omitUndefined } from '../../utils/omitUndefined';
 
+/** Combines the dashboard search box and filter menu. */
 const SearchFilter = (props: Readonly<SearchFilterProps>) => {
   const {
     containerClassName = '', // default props

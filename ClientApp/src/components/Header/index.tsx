@@ -9,6 +9,7 @@ import AuthenticatedNavbarItems from './AuthenticatedNavbarItems';
 import NavbarEnvironment from './NavbarEnvironment';
 import NavbarMessage from './NavbarMessage';
 
+/** Renders the portal header with navigation adapted to the user's authentication state. */
 const Header = () => (
   <header id='header' data-testid='nmi-header'>
     <NavbarMessage />

@@ -18,6 +18,7 @@ export interface BackToDashboardButtonProps {
   className?: string;
 }
 
+/** Provides a button for returning to the dashboard. */
 const BackToDashboardButton = (props: Readonly<BackToDashboardButtonProps>) => {
   const {
     containerClassName = '', // default props
@@ -32,8 +33,7 @@ const BackToDashboardButton = (props: Readonly<BackToDashboardButtonProps>) => {
         replace
         className={`btn btn-tertiary ${className}`}
       >
-        <i className='icon-back me-1' aria-hidden='true' />
-        Back to dashboard
+        <i className='icon-back me-1' aria-hidden='true' /> Back to dashboard
       </Link>
     </div>
   );

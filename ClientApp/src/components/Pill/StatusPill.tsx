@@ -1,10 +1,15 @@
-import Badge from 'react-bootstrap/Badge';
-import { useEffect, useState } from 'react';
-import {
+import type {
   DashboardItemStatus,
   PaDashboardItemStatus,
+  QuoteStatus,
+  ReportStatus,
 } from '../../routes/common/enums';
-import type { QuoteStatus, ReportStatus } from '../../routes/common/enums';
+import {
+  DashboardItemStatus as DashboardItemStatusValue,
+  PaDashboardItemStatus as PaDashboardItemStatusValue,
+} from '../../routes/common/enums';
+
+type StatusTone = 'success' | 'warning' | 'neutral';
 
 export interface StatusPillProps {
   /** Workflow status whose label and semantic colour are displayed. Unknown strings use the informational treatment. */
@@ -18,134 +23,179 @@ export interface StatusPillProps {
   className?: string;
 }
 
+interface PillProps {
+  readonly background: string;
+  readonly text: string;
+  readonly label: string;
+  readonly tone: StatusTone;
+}
+
+const pillPropsByStatus = new Map<string, PillProps>([
+  [
+    'Withdrawn',
+    {
+      background: 'bg-secondary',
+      text: 'text-light',
+      label: DashboardItemStatusValue.ReportWithdrawn,
+      tone: 'neutral',
+    },
+  ],
+  ...['Quote offer is accepted', 'Quote - Accepted'].map(
+    (status) =>
+      [
+        status,
+        {
+          background: 'bg-success-dark',
+          text: 'text-light',
+          label: DashboardItemStatusValue.QuoteAccepted,
+          tone: 'success',
+        },
+      ] as [string, PillProps],
+  ),
+  ...['Report is available', 'Report - Issued', 'Issued'].map(
+    (status) =>
+      [
+        status,
+        {
+          background: 'bg-success-dark',
+          text: 'text-light',
+          label: DashboardItemStatusValue.ReportIssued,
+          tone: 'success',
+        },
+      ] as [string, PillProps],
+  ),
+  ...['Report is in-progress', 'Report - In progress'].map(
+    (status) =>
+      [
+        status,
+        {
+          background: 'bg-success-dark',
+          text: 'text-light',
+          label: DashboardItemStatusValue.ReportInProgress,
+          tone: 'success',
+        },
+      ] as [string, PillProps],
+  ),
+  ...['Instrument/Artefact received', 'Artefact - Received'].map(
+    (status) =>
+      [
+        status,
+        {
+          background: 'bg-success-dark',
+          text: 'text-light',
+          label: DashboardItemStatusValue.ArtifactReceived,
+          tone: 'success',
+        },
+      ] as [string, PillProps],
+  ),
+  [
+    'Quote request drafted',
+    {
+      background: 'bg-light',
+      text: 'text-dark',
+      label: DashboardItemStatusValue.QuoteDrafted,
+      tone: 'neutral',
+    },
+  ],
+  ...['Quote offer is available', 'Quote - Available'].map(
+    (status) =>
+      [
+        status,
+        {
+          background: 'bg-info',
+          text: 'text-light',
+          label: DashboardItemStatusValue.QuoteAvailable,
+          tone: 'neutral',
+        },
+      ] as [string, PillProps],
+  ),
+  ...['Quote offer declined', 'Quote - Declined'].map(
+    (status) =>
+      [
+        status,
+        {
+          background: 'bg-danger',
+          text: 'text-light',
+          label: DashboardItemStatusValue.QuoteDeclined,
+          tone: 'warning',
+        },
+      ] as [string, PillProps],
+  ),
+  ...['Quote offer expired', 'Quote - Expired'].map(
+    (status) =>
+      [
+        status,
+        {
+          background: 'bg-danger-light',
+          text: 'text-dark',
+          label: DashboardItemStatusValue.QuoteExpired,
+          tone: 'warning',
+        },
+      ] as [string, PillProps],
+  ),
+  ...['Quote request submitted', 'Submitted'].map(
+    (status) =>
+      [
+        status,
+        {
+          background: 'bg-info',
+          text: 'text-light',
+          label: DashboardItemStatusValue.QuoteSubmitted,
+          tone: 'neutral',
+        },
+      ] as [string, PillProps],
+  ),
+  ...['Report is withdrawn', 'Report - Withdrawn'].map(
+    (status) =>
+      [
+        status,
+        {
+          background: 'bg-success-dark',
+          text: 'text-light',
+          label: DashboardItemStatusValue.ReportWithdrawn,
+          tone: 'success',
+        },
+      ] as [string, PillProps],
+  ),
+  [
+    'Draft',
+    {
+      background: 'bg-light',
+      text: 'text-dark',
+      label: PaDashboardItemStatusValue.PaDraft,
+      tone: 'neutral',
+    },
+  ],
+]);
+
+const getPillProps = (status: string): PillProps =>
+  pillPropsByStatus.get(status) ?? {
+    background: 'bg-info',
+    text: 'text-light',
+    label: status,
+    tone: 'neutral',
+  };
+
 /**
  * Presents a compact, colour-coded label for request, quote, report, and
  * pattern-approval workflow states.
  */
 const StatusPill = ({ status, className }: Readonly<StatusPillProps>) => {
-  const [pillProps, setPillProps] = useState({
-    bgColour: 'info',
-    textColour: 'light',
-    text: '',
-  });
-  const getPillProps = (itemStatus: string) => {
-    switch (itemStatus) {
-      case 'Withdrawn':
-        setPillProps({
-          bgColour: 'secondary',
-          textColour: 'light',
-          text: DashboardItemStatus.ReportWithdrawn,
-        });
-        break;
-      case 'Quote offer is accepted':
-      case 'Quote - Accepted':
-        setPillProps({
-          bgColour: 'success-dark',
-          textColour: 'light',
-          text: DashboardItemStatus.QuoteAccepted,
-        });
-        break;
-      case 'Report is available':
-      case 'Report - Issued':
-      case 'Issued':
-        setPillProps({
-          bgColour: 'success-dark',
-          textColour: 'light',
-          text: DashboardItemStatus.ReportIssued,
-        });
-        break;
-      case 'Report is in-progress':
-      case 'Report - In progress':
-        setPillProps({
-          bgColour: 'success-dark',
-          textColour: 'light',
-          text: DashboardItemStatus.ReportInProgress,
-        });
-        break;
-      case 'Instrument/Artefact received':
-      case 'Artefact - Received':
-        setPillProps({
-          bgColour: 'success-dark',
-          textColour: 'light',
-          text: DashboardItemStatus.ArtifactReceived,
-        });
-        break;
-      case 'Quote request drafted':
-        setPillProps({
-          bgColour: 'light',
-          textColour: 'dark',
-          text: DashboardItemStatus.QuoteDrafted,
-        });
-        break;
-      case 'Quote offer is available':
-      case 'Quote - Available':
-        setPillProps({
-          bgColour: 'info',
-          textColour: 'light',
-          text: DashboardItemStatus.QuoteAvailable,
-        });
-        break;
-      case 'Quote offer declined':
-      case 'Quote - Declined':
-        setPillProps({
-          bgColour: 'danger',
-          textColour: 'light',
-          text: DashboardItemStatus.QuoteDeclined,
-        });
-        break;
-      case 'Quote offer expired':
-      case 'Quote - Expired':
-        setPillProps({
-          bgColour: 'danger-light',
-          textColour: 'dark',
-          text: DashboardItemStatus.QuoteExpired,
-        });
-        break;
-      case 'Quote request submitted':
-      case 'Submitted':
-        setPillProps({
-          bgColour: 'info',
-          textColour: 'light',
-          text: DashboardItemStatus.QuoteSubmitted,
-        });
-        break;
-      case 'Report is withdrawn':
-      case 'Report - Withdrawn':
-        setPillProps({
-          bgColour: 'success-dark',
-          textColour: 'light',
-          text: DashboardItemStatus.ReportWithdrawn,
-        });
-        break;
-      case 'Draft':
-        setPillProps({
-          bgColour: 'light',
-          textColour: 'dark',
-          text: PaDashboardItemStatus.PaDraft,
-        });
-        break;
-      default:
-        setPillProps({
-          bgColour: 'info',
-          textColour: 'light',
-          text: itemStatus,
-        });
-    }
-  };
-
-  useEffect(() => {
-    getPillProps(status);
-  }, [status]);
+  const pillProps = getPillProps(status);
+  const classes = [
+    'badge',
+    'rounded-pill',
+    pillProps.background,
+    pillProps.text,
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
-    <Badge
-      pill
-      bg={pillProps.bgColour}
-      text={pillProps.textColour}
-      className={className}
-    >
-      {pillProps.text}
-    </Badge>
+    <span className={classes} data-tone={pillProps.tone}>
+      {pillProps.label}
+    </span>
   );
 };
 

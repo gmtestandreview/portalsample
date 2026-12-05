@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import '../../styles/media-print.scss';
+import '../../styles/_media-print.scss';
 import { Button, Card, Col, Row } from 'react-bootstrap';
 
 export interface MailingLabelProps {

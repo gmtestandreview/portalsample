@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 
+/** Scrolls to the top and moves focus to the page title after a route change. */
 const RouteChangeScrollTop = () => {
   const { pathname } = useLocation();
 

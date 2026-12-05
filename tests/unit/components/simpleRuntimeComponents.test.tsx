@@ -41,6 +41,11 @@ vi.mock(
 const renderWithRouter = (ui: React.ReactNode) =>
   render(<MemoryRouter>{ui}</MemoryRouter>);
 
+const LocationDisplay = () => {
+  const location = useLocation();
+  return <p>{location.pathname}</p>;
+};
+
 const resetSimpleRuntimeMocks = () => {
   vi.mocked(useAccountState).mockReturnValue(null);
 };
@@ -95,6 +100,30 @@ describe('simple reusable runtime components', () => {
         .getByText('Calibration request details')
         .closest('.accordion-body'),
     ).toHaveClass('quote-body');
+  });
+
+  it('renders right-side header content with its custom class', () => {
+    expect.hasAssertions();
+
+    resetSimpleRuntimeMocks();
+
+    render(
+      <CustomAccordion>
+        <CustomAccordionBody
+          eventKey='0'
+          name='Application status'
+          nameRHS={<span>Under review</span>}
+          nameRHSClassName='status-pill'
+        >
+          Application status details
+        </CustomAccordionBody>
+      </CustomAccordion>,
+    );
+
+    expect(screen.getByText('Under review')).toBeVisible();
+    expect(screen.getByText('Under review').parentElement).toHaveClass(
+      'status-pill',
+    );
   });
 
   it('renders accordion content without optional header parts or wrapper classes', () => {
@@ -355,11 +384,6 @@ describe('simple reusable runtime components', () => {
     resetSimpleRuntimeMocks();
 
     const user = userEvent.setup();
-    const LocationDisplay = () => {
-      const location = useLocation();
-      return <p>{location.pathname}</p>;
-    };
-
     renderWithRouter(
       <>
         <EditButton link='/profile/edit' />
@@ -377,11 +401,6 @@ describe('simple reusable runtime components', () => {
     resetSimpleRuntimeMocks();
 
     const user = userEvent.setup();
-    const LocationDisplay = () => {
-      const location = useLocation();
-      return <p>{location.pathname}</p>;
-    };
-
     renderWithRouter(
       <>
         <EditButton />

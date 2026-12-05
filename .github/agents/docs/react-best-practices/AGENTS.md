@@ -1,3 +1,5 @@
+# React Best Practices Agent Instructions
+
 [Unnecessary imports should be removed (typescript:S1128)]
 
 **Remove all unnecessary imports from files.**
@@ -9,8 +11,6 @@
 **Rationale:** Unnecessary imports clutter the codebase and can cause confusion
 or even runtime errors. See
 [typescript:S1128](https://rules.sonarsource.com/typescript/RSPEC-1128/).
-
-# React Best Practices Agent Instructions
 
 [Imports from the same module should be merged (typescript:S3863)]
 
@@ -53,15 +53,12 @@ role/button/tabindex.**
 accessibility and is flagged by typescript:S6848. See
 [typescript:S6848](https://rules.sonarsource.com/typescript/RSPEC-6848/).
 
-**Version 1.0.0**  
-Vercel Engineering  
-January 2026
+**Version 1.0.0** Vercel Engineering January 2026
 
-> **Note:**  
-> This document is mainly for agents and LLMs to follow when maintaining,  
-> generating, or refactoring React and Next.js codebases. Humans  
-> may also find it useful, but guidance here is optimized for automation  
-> and consistency by AI-assisted workflows.
+> **Note:** This document is mainly for agents and LLMs to follow when
+> maintaining, generating, or refactoring React and Next.js codebases. Humans
+> may also find it useful, but guidance here is optimized for automation and
+> consistency by AI-assisted workflows.
 
 ---
 
@@ -2199,7 +2196,7 @@ makes effects re-run on unrelated changes and can duplicate the action.
 ```tsx
 function Form() {
   const [submitted, setSubmitted] = useState(false);
-  const theme = useContext(ThemeContext);
+  const theme = use(ThemeContext);
 
   useEffect(() => {
     if (submitted) {
@@ -2216,7 +2213,7 @@ function Form() {
 
 ```tsx
 function Form() {
-  const theme = useContext(ThemeContext);
+  const theme = use(ThemeContext);
 
   function handleSubmit() {
     post('/api/register');

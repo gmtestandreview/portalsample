@@ -8,9 +8,10 @@ import {
   type ReactNode,
 } from 'react';
 import {
-  useAccountState,
   useAccountDispatch,
+  useAccountState,
 } from '../../authentication/hooks';
+import { mergeCompleteAccountContext } from '../../authentication/accountContextHelpers';
 import Layout from '../../components/Layout';
 import TermsAndConditionModal from '../../components/modals/TermsAndCondition';
 import {
@@ -34,33 +35,35 @@ export interface PreConditionsProps {
   displayHeaderAndFooter?: boolean;
 }
 
+/** Checks the user's access and required conditions before portal navigation. */
 const PreConditions = (props: Readonly<PreConditionsProps>) => {
   const { children, displayHeaderAndFooter } = props;
   const isAuthenticated = useIsAuthenticated();
-  const accountState = useAccountState();
   const accountDispatch = useAccountDispatch();
-  const account =
-    accountState && accountDispatch
-      ? { ...accountState, ...accountDispatch }
-      : null;
+  const account = mergeCompleteAccountContext(
+    useAccountState(),
+    accountDispatch,
+  );
   const location = useLocation();
   const path = location.pathname;
   const { announcement } = useRouteAccessibility();
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
   const [modalState, setModalState] = useState<ModalState>(() => ({
     showBranchSelector: !!getBranchModalNotification(),
     showRFQDeleteModal: false,
     branchSelectionModalMode: BranchSelectionModalMode.SelectAndEditOrg,
   }));
 
-  const setShowBranchSelector = useCallback((show: boolean) => {
-    setModalState((prev) => ({
-      ...prev,
-      showBranchSelector: show,
-      branchSelectionModalMode: BranchSelectionModalMode.SelectAndEditOrg,
-    }));
-  }, []);
+  const setShowBranchSelector = useCallback(
+    (show: boolean) => {
+      accountDispatch?.setShowBranchSelector(show);
+      setModalState((prev) => ({
+        ...prev,
+        showBranchSelector: show,
+        branchSelectionModalMode: BranchSelectionModalMode.SelectAndEditOrg,
+      }));
+    },
+    [accountDispatch],
+  );
 
   const setShowRFQDeleteModal = useCallback((show: boolean, rfqId: string) => {
     setModalState((prev) => ({ ...prev, showRFQDeleteModal: show, rfqId }));
@@ -68,6 +71,7 @@ const PreConditions = (props: Readonly<PreConditionsProps>) => {
 
   const setShowRFQSelectModal = useCallback(
     (show: boolean, rfqId: string, callingPath: string) => {
+      accountDispatch?.setShowRFQSelectModal(show, rfqId, callingPath);
       setModalState((prev) => ({
         ...prev,
         showBranchSelector: show,
@@ -76,7 +80,7 @@ const PreConditions = (props: Readonly<PreConditionsProps>) => {
         callingPath,
       }));
     },
-    [],
+    [accountDispatch],
   );
 
   const modalDispatch = useMemo(
@@ -127,15 +131,19 @@ const PreConditions = (props: Readonly<PreConditionsProps>) => {
     autoShowBranchSelector || modalState.showBranchSelector;
   const showRFQDelete = modalState.showRFQDeleteModal;
 
-  useEffect(() => {
-    if (autoShowBranchSelector && !modalState.showBranchSelector) {
-      setModalState((prev) => ({
-        ...prev,
-        showBranchSelector: true,
-        branchSelectionModalMode: BranchSelectionModalMode.SelectAndEditOrg,
-      }));
-    }
-  }, [autoShowBranchSelector, modalState.showBranchSelector]);
+  // When the branch selector is forced open, expose that through the modal
+  // context directly rather than copying it into state from an effect.
+  const contextModalState = useMemo<ModalState>(
+    () =>
+      autoShowBranchSelector && !modalState.showBranchSelector
+        ? {
+            ...modalState,
+            showBranchSelector: true,
+            branchSelectionModalMode: BranchSelectionModalMode.SelectAndEditOrg,
+          }
+        : modalState,
+    [autoShowBranchSelector, modalState],
+  );
 
   useEffect(() => {
     if (path && path !== '/' && !path.includes('dashboard')) {
@@ -143,11 +151,8 @@ const PreConditions = (props: Readonly<PreConditionsProps>) => {
     }
   }, [path]);
 
-  useEffect(() => {
-    setIsModalOpen(
-      showBranchSelector || showRFQDelete || showTermsAndConditions,
-    );
-  }, [showBranchSelector, showRFQDelete, showTermsAndConditions, isModalOpen]);
+  const isModalOpen =
+    showBranchSelector || showRFQDelete || showTermsAndConditions;
 
   const renderWithLayout = () => (
     <Layout>
@@ -184,10 +189,9 @@ const PreConditions = (props: Readonly<PreConditionsProps>) => {
   }
 
   return (
-    <ModalStateCtx.Provider value={modalState}>
+    <ModalStateCtx.Provider value={contextModalState}>
       <ModalDispatchCtx.Provider value={modalDispatch}>
-        {/* For WCAG - DIV wrapper work around for HTML "inert" tag not yet included in ReactJS v18 */}
-        <div {...{ inert: isModalOpen ? '' : undefined }}>
+        <div inert={isModalOpen}>
           {displayHeaderAndFooter ? renderWithLayout() : renderWithoutLayout()}
         </div>
       </ModalDispatchCtx.Provider>

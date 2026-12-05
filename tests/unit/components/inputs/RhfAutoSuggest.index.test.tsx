@@ -7,7 +7,7 @@ type SelectedOption = AutoSuggestProps<string>['onSelectedOption'];
 import type {
   AutoSuggestOption,
   AutoSuggestProps,
-} from '@/components/Inputs/AutoSuggest/types';
+} from '@/components/Inputs/RhfAutoSuggest/types';
 
 interface MockContainerProps {
   onCancel: () => void;

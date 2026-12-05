@@ -8,10 +8,11 @@ import RouteChangeScrollTop from '../Utilities/routeChangeScrollTop';
 import GoogleAnalytics from '../../analytics/GoogleAnalyticsTracker';
 import { useRouteAccessibility } from '../../hooks/useRouteAccessibility';
 
-interface LayoutProps {
+export interface LayoutProps {
   children: ReactNode;
 }
 
+/** Renders the shared page shell with navigation links, header, and footer. */
 const Layout = ({ children }: Readonly<LayoutProps>) => {
   const { announcement } = useRouteAccessibility();
   return (
@@ -19,7 +20,7 @@ const Layout = ({ children }: Readonly<LayoutProps>) => {
       <SkipLinks />
       <Header />
       <Container fluid id='main' role='main' className='px-0' tabIndex={-1}>
-        <GoogleAnalytics anonymiseIp={false} testMode={false} sendPageView>
+        <GoogleAnalytics anonymizeIp={false} testMode={false} sendPageView>
           {children}
         </GoogleAnalytics>
       </Container>

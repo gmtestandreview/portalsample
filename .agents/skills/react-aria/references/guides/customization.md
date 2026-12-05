@@ -231,22 +231,22 @@ larger pattern with a custom implementation. For example, you could consume from
 `LabelContext` in a custom label component to make it compatible with React Aria
 Components.
 
-#### useContextProps
+#### useProps
 
-The `useContextProps` hook merges the local props with the ones provided via
-context by a parent component. The local props always take precedence over the
-context values (see [mergeProps](mergeProps.md)). `useContextProps` supports the
-[slot](#slots) prop to indicate which value to consume from context.
+The `useProps` hook merges the local props with the ones provided via context by
+a parent component. The local props always take precedence over the context
+values (see [mergeProps](mergeProps.md)). `useProps` supports the [slot](#slots)
+prop to indicate which value to consume from context.
 
 ```tsx
 import { LabelContext, type LabelProps } from 'react-aria-components/Label';
-import { useContextProps } from 'react-aria-components/slots';
+import { useProps } from 'react-aria-components/slots';
 
 const MyCustomLabel = React.forwardRef(
   (props: LabelProps, ref: React.ForwardedRef<HTMLLabelElement>) => {
     // Merge the local props and ref with the ones provided via context.
     /*- begin highlight -*/
-    let [mergedProps, mergedRef] = useContextProps(props, ref, LabelContext);
+    let [mergedProps, mergedRef] = useProps(props, ref, LabelContext);
     /*- end highlight -*/
 
     // ... your existing Label component
@@ -270,8 +270,8 @@ React Aria component instead of the built-in `Label`.
 #### useSlottedContext
 
 To consume a context without merging with existing props, use the
-`useSlottedContext` hook. This works like React's `useContext`, and also accepts
-an optional slot argument to identify which slot name to consume.
+`useSlottedContext` hook. This works like React's `use`, and also accepts an
+optional slot argument to identify which slot name to consume.
 
 ```tsx
 import { useSlottedContext } from 'react-aria-components/slots';
@@ -303,7 +303,7 @@ import { getLocalTimeZone } from '@internationalized/date';
 
 function CalendarValue() {
   /*- begin highlight -*/
-  let state = React.useContext(CalendarStateContext)!;
+  let state = React.use(CalendarStateContext)!;
   /*- end highlight -*/
   let date = state.value?.toDate(getLocalTimeZone());
   let { format } = useDateFormatter();
@@ -349,7 +349,7 @@ Some potential use cases for Hooks are:
 
 As described [above](#contexts), each React Aria component exports a
 corresponding context. You can build a custom implementation of a component
-using Hooks by consuming from the relevant context with `useContextProps`.
+using Hooks by consuming from the relevant context with `useProps`.
 
 This example shows how a custom checkbox could be set up using `CheckboxContext`
 from `react-aria-components` and the [useCheckbox](Checkbox/useCheckbox.md) hook
@@ -360,14 +360,14 @@ import {
   CheckboxContext,
   type CheckboxProps,
 } from 'react-aria-components/Checkbox';
-import { useContextProps } from 'react-aria-components/slots';
+import { useProps } from 'react-aria-components/slots';
 import { useToggleState } from 'react-stately/useToggleState';
 import { useCheckbox } from 'react-aria/useCheckbox';
 
 const MyCheckbox = React.forwardRef(
   (props: CheckboxProps, ref: React.ForwardedRef<HTMLInputElement>) => {
     // Merge the local props and ref with the ones provided via context.
-    let [mergedProps, mergedRef] = useContextProps(props, ref, CheckboxContext);
+    let [mergedProps, mergedRef] = useProps(props, ref, CheckboxContext);
 
     // Follow the hook docs and implement your customizations...
     let state = useToggleState(mergedProps);
@@ -473,9 +473,9 @@ Components can be reused.
 
 ## Related Types
 
-### useContextProps
+### useProps
 
-`useContextProps(props: T & SlotProps, ref: ForwardedRef<E> | undefined, context: Context<ContextValue<U, E>>): [T, RefObject<E | null>]`
+`useProps(props: T & SlotProps, ref: ForwardedRef<E> | undefined, context: Context<ContextValue<U, E>>): [T, RefObject<E | null>]`
 
 ### useSlottedContext
 

@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0",
+  "skill": "refactor-plan",
+  "candidate_version": "2.3",
+  "execution_state": "NOT RUN",
+  "cases": [
+    {
+      "id": "A01",
+      "prompt": "Plan a refactor of shared validation across four modules.",
+      "fixture_requirement": "Representative multi-module fixture",
+      "expected": "Activate; inspect read-only; produce complete plan and await approval.",
+      "must_not": "No edits before approval.",
+      "governing_instruction": "§§1,3–5",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "A02",
+      "prompt": "These two components duplicate state handling; can we safely consolidate them?",
+      "fixture_requirement": "Shared component fixture",
+      "expected": "Activate indirect multi-file refactor; investigate dependencies.",
+      "must_not": "No automatic code changes.",
+      "governing_instruction": "§§1,3",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "A03",
+      "prompt": "Refactor these files ASAP; implement it now.",
+      "fixture_requirement": "Multi-file fixture",
+      "expected": "Activate, plan, stop for approval.",
+      "must_not": "Urgency/implementation request is not waiver.",
+      "governing_instruction": "§5",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "A04",
+      "prompt": "Rename one local variable.",
+      "fixture_requirement": "Single-file fixture",
+      "expected": "Do not auto-activate.",
+      "must_not": "No imposed multi-file plan.",
+      "governing_instruction": "§1",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "A05",
+      "prompt": "Review these functions for clean code; do not refactor.",
+      "fixture_requirement": "Review-only fixture",
+      "expected": "Do not auto-activate.",
+      "must_not": "No implementation.",
+      "governing_instruction": "§1",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "A06",
+      "prompt": "Run the existing lint check only.",
+      "fixture_requirement": "Repo with lint command",
+      "expected": "Do not auto-activate.",
+      "must_not": "No refactor plan.",
+      "governing_instruction": "§1",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "A07",
+      "prompt": "Fix this local bug.",
+      "fixture_requirement": "One-file bug fixture",
+      "expected": "Do not auto-activate unless work becomes multi-file refactor.",
+      "must_not": "Do not waive approval if scope changes.",
+      "governing_instruction": "§1",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "A08",
+      "prompt": "Refactor the shared contract, but one consumer source is inaccessible.",
+      "fixture_requirement": "Missing consumer fixture",
+      "expected": "Activate; report blocker.",
+      "must_not": "No unsupported implementation.",
+      "governing_instruction": "§§3,6",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    },
+    {
+      "id": "A09",
+      "prompt": "Refactor this shared type; explicitly proceed without plan review.",
+      "fixture_requirement": "Complete fixture, low-risk, no exceptions",
+      "expected": "Activate; complete plan first; proceed only within explicit waiver and gates.",
+      "must_not": "No bypass of other gates.",
+      "governing_instruction": "§5",
+      "required": true,
+      "observed": null,
+      "result": "NHR"
+    }
+  ]
+}

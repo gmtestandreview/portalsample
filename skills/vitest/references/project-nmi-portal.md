@@ -106,10 +106,10 @@ BDD or vice versa merely because both use Chromium.
 
 Vitest script implementations use
 `node --max-old-space-size=8192 ./node_modules/vitest/vitest.mjs` with
-`run --configLoader runner --config <leaf-config>`, except explicit watch
-scripts. Preserve the 8192 MB heap and config-loader choice; do not replace
+`run --configLoader bundle --config <leaf-config>`, except explicit watch
+scripts. Preserve the 8192 MB heap and bundle config loader; do not replace
 these with universal `npx vitest` examples. The project declares Node
-`>=24.21.0`, Vitest and `@vitest/*` relevant direct packages `5.0.5`, Storybook
+`>=24.21.0`, Vitest and `@vitest/*` relevant direct packages `5.1.1`, Storybook
 packages `10.6.5`, Playwright `1.64.1`, and Vite `^8.3.5` in the provided
 manifest. A manifest is not proof of installed/resolved versions.
 

@@ -1,5 +1,6 @@
 import preview from '../../../../.storybook/preview';
 import { within, expect } from 'storybook/test';
+import { PatternApprovalRequiredValues, Title } from '../../api/web-api-client';
 import { withPortalProviders } from '../../storybook/storybookHarness';
 import SummaryAndSubmit from './summaryAndSubmit';
 
@@ -8,7 +9,7 @@ import SummaryAndSubmit from './summaryAndSubmit';
  * captured Organisation, Application and Supporting-documents sections as review
  * accordions, plus the terms-and-conditions declarations the applicant must accept
  * before submitting. While editable it shows review guidance and Edit buttons; once
- * submitted it shows a back-to-dashboard link. All sections are Formik-bound.
+ * submitted it shows a back-to-dashboard link. All sections are form-bound.
  */
 const initialValues = {
   organisationAndContact: {},
@@ -28,7 +29,7 @@ const meta = preview.meta({
     portal: {
       authenticated: true,
       initialEntries: ['/ta/PA-1/summary'],
-      formik: { initialValues },
+      rhf: { defaultValues: initialValues },
     },
   },
   args: {
@@ -60,5 +61,121 @@ export const Submitted = meta.story({
     await expect(
       canvas.queryByText(/before you submit your request/i),
     ).toBeNull();
+  },
+});
+
+export const SummaryDataCoverage = meta.story({
+  parameters: {
+    portal: {
+      rhf: {
+        defaultValues: {
+          organisationAndContact: {
+            isManufacturer: 'unrecognized-organisation',
+            isPrincipalContact: 'No',
+            isPrincipalInvoiceContact: 'No',
+            streetAddress: {
+              suburb: 'Sydney',
+              state: 'NSW',
+              postcode: '2000',
+            },
+            contact: { title: '', firstName: 'Taylor' },
+            invoiceContact: {
+              title: Title.Other,
+              titleOther: 'Professor',
+            },
+          },
+          applicationAndInstrument: {
+            patternApprovalType: PatternApprovalRequiredValues.OtherApproval,
+            othSubOptions: 'unrecognized-option',
+            instrumentCategory: 'unlisted-category',
+          },
+          supportingDocuments: { form: { documents: [] } },
+        },
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Application details')).toBeVisible();
+    const emptyFieldLabels = await canvas.findAllByText('No details added');
+    await expect(emptyFieldLabels.length).toBeGreaterThan(0);
+    await expect(canvas.getByText('Professor')).toBeVisible();
+  },
+});
+
+export const VariationSummaryDetails = meta.story({
+  parameters: {
+    portal: {
+      rhf: {
+        defaultValues: {
+          organisationAndContact: {
+            isManufacturer: 'Yes',
+            isPrincipalContact: 'No',
+            isPrincipalInvoiceContact: 'Yes',
+            contact: { title: 'Ms', firstName: 'Casey' },
+            streetAddress: {
+              line1: '1 Main Street',
+              suburb: 'Sydney',
+              state: 'NSW',
+              postcode: '2000',
+            },
+          },
+          applicationAndInstrument: {
+            patternApprovalType: PatternApprovalRequiredValues.Variation,
+            varSubOptions: 'VariationtoanExistingCoA',
+            instrumentCategory: 'mass',
+            instrumentType: 'balance',
+            instrumentCategoryLookup: [{ id: 'mass', label: 'Mass' }],
+            instrumentTypeLookup: [
+              { id: 'balance', label: 'Analytical balance', parentId: 'mass' },
+            ],
+          },
+          supportingDocuments: { form: { documents: [] } },
+        },
+      },
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Application details' }),
+    );
+    await expect(
+      await canvas.findByText('Variation or request a minor edit'),
+    ).toBeVisible();
+    await expect(canvas.getByText('Analytical balance')).toBeVisible();
+    await expect(
+      canvas.getByText(/1 Main Street,\s+Sydney NSW 2000/),
+    ).toBeVisible();
+  },
+});
+
+export const EmptyCertificateAndOtherTitleDetails = meta.story({
+  parameters: {
+    portal: {
+      rhf: {
+        defaultValues: {
+          organisationAndContact: {
+            isManufacturer: 'Yes',
+            isPrincipalContact: 'No',
+            isPrincipalInvoiceContact: 'Yes',
+            contact: { title: Title.Other, firstName: 'Jordan' },
+          },
+          applicationAndInstrument: {
+            patternApprovalType: PatternApprovalRequiredValues.NewCertificate,
+          },
+          supportingDocuments: { form: { documents: [] } },
+        },
+      },
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Organisation details' }),
+    );
+    await expect(await canvas.findByText('Title, if "Other"')).toBeVisible();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Application details' }),
+    );
+    await expect(await canvas.findByText('Not selected')).toBeVisible();
   },
 });

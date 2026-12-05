@@ -16,7 +16,7 @@ import { DisplayRules } from '../displayRules';
 
 type AppDetailsHidingValues = Partial<RequestForPatternApprovalAppDetails>;
 
-const loadAppDetails =
+export const loadAppDetails =
   (
     id: string | undefined,
     accounts: AccountInfo[],
@@ -62,6 +62,42 @@ const loadAppDetails =
     }
   };
 
+export const appDetailsHidingFields = {
+  organisationAndContact: {
+    branchOrLocationName: (x: AppDetailsHidingValues) =>
+      !x.organisationAndContact?.branchOrLocationName,
+    isManufacturerHide: (x: AppDetailsHidingValues) =>
+      x.organisationAndContact?.isManufacturer === YesNo.Yes ||
+      x.organisationAndContact?.isManufacturer === undefined,
+    principalInvoiceContactHide: (x: AppDetailsHidingValues) =>
+      x.organisationAndContact?.isPrincipalInvoiceContact === YesNo.Yes ||
+      x.organisationAndContact?.isPrincipalInvoiceContact === undefined,
+    isCurrentOrganisationHide: (x: AppDetailsHidingValues) =>
+      x.organisationAndContact?.isManufacturer === YesNo.No,
+    contact: {
+      titleOther: (x: AppDetailsHidingValues) =>
+        x.organisationAndContact?.contact?.title !== Title.Other,
+    },
+    invoiceContact: {
+      titleOther: (x: AppDetailsHidingValues) =>
+        x.organisationAndContact?.invoiceContact?.title !== Title.Other,
+    },
+  },
+  applicationAndInstrument: {
+    isApplNewHide: (x: AppDetailsHidingValues) =>
+      x.applicationAndInstrument?.patternApprovalType !==
+      PatternApprovalRequiredValues.NewCertificate,
+    isApplVariationHide: (x: AppDetailsHidingValues) =>
+      x.applicationAndInstrument?.patternApprovalType !==
+      PatternApprovalRequiredValues.Variation,
+    isApplOtherHide: (x: AppDetailsHidingValues) =>
+      x.applicationAndInstrument?.patternApprovalType !==
+      PatternApprovalRequiredValues.OtherApproval,
+    isApplOIMLHide: (x: AppDetailsHidingValues) =>
+      DisplayRules.isOIMLHidden(x.applicationAndInstrument ?? {}),
+  },
+};
+
 const appDetailsProps = (
   id: string | undefined,
   accounts: AccountInfo[],
@@ -71,41 +107,7 @@ const appDetailsProps = (
   loadStepValues: loadAppDetails(id, accounts, instance),
   location: '/summary',
   title: 'Summary and submit',
-  hidingFields: {
-    organisationAndContact: {
-      branchOrLocationName: (x: AppDetailsHidingValues) =>
-        !x.organisationAndContact?.branchOrLocationName,
-      isManufacturerHide: (x: AppDetailsHidingValues) =>
-        x.organisationAndContact?.isManufacturer === YesNo.Yes ||
-        x.organisationAndContact?.isManufacturer === undefined,
-      principalInvoiceContactHide: (x: AppDetailsHidingValues) =>
-        x.organisationAndContact?.isPrincipalInvoiceContact === YesNo.Yes ||
-        x.organisationAndContact?.isPrincipalInvoiceContact === undefined,
-      isCurrentOrganisationHide: (x: AppDetailsHidingValues) =>
-        x.organisationAndContact?.isManufacturer === YesNo.No,
-      contact: {
-        titleOther: (x: AppDetailsHidingValues) =>
-          x.organisationAndContact?.contact?.title !== Title.Other,
-      },
-      invoiceContact: {
-        titleOther: (x: AppDetailsHidingValues) =>
-          x.organisationAndContact?.invoiceContact?.title !== Title.Other,
-      },
-    },
-    applicationAndInstrument: {
-      isApplNewHide: (x: AppDetailsHidingValues) =>
-        x.applicationAndInstrument?.patternApprovalType !==
-        PatternApprovalRequiredValues.NewCertificate,
-      isApplVariationHide: (x: AppDetailsHidingValues) =>
-        x.applicationAndInstrument?.patternApprovalType !==
-        PatternApprovalRequiredValues.Variation,
-      isApplOtherHide: (x: AppDetailsHidingValues) =>
-        x.applicationAndInstrument?.patternApprovalType !==
-        PatternApprovalRequiredValues.OtherApproval,
-      isApplOIMLHide: (x: AppDetailsHidingValues) =>
-        DisplayRules.isOIMLHidden(x.applicationAndInstrument ?? {}),
-    },
-  },
+  hidingFields: appDetailsHidingFields,
   // bannerRefTitle: `Ref ID: ${id}`,
   // getRedirectionLocationOnError: getRedirectionLocationOnError(id),
   isSummaryPage: true,

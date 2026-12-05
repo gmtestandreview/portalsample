@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { FileProgress } from '../../api/web-api-client';
 import { FileStatus } from '../../routes/ta/types';
 
-interface FileListProps {
+export interface FileListProps {
   files: FileProgress[];
   onCancelFile?: (fileName: string) => void;
 }
@@ -44,6 +44,7 @@ const getStableFileEntries = (files: FileProgress[]) => {
   });
 };
 
+/** Lists files with their upload progress and cancellation controls. */
 const ProgressFileList: React.FC<FileListProps> = ({ files, onCancelFile }) => {
   const [cancelling, setCancelling] = useState<Map<string, boolean>>(
     () => new Map(),

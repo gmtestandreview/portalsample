@@ -2,16 +2,11 @@
 node_modules/
 .npm-cache/
 .worktrees/
+.react-router/
 
 # Build output
 dist/
 storybook-static/
-
-# Compiled artifacts (webpack outputs to dist/, not ClientApp/)
-ClientApp/css/main.*.css
-ClientApp/css/main.*.css.map
-ClientApp/src/main.*.js
-ClientApp/src/main.*.js.map
 /example-codeql-db/
 /report/
 /esprint.json

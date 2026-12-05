@@ -1,10 +1,8 @@
-import '../../styles/media-print.scss';
+import '../../styles/_media-print.scss';
 import { useMsal } from '@azure/msal-react';
 import ExternalLinkIcon from '../Icons/ExternalLinkIcon';
 import InTextLink from '../InTextLink';
 import {
-  getFileUrlFromBase64,
-  getQuotationFileDetails,
   getQuoteOfferPageNumber,
   openPdfPageInNewTab,
 } from '../../routes/common/helperFunctions';
@@ -12,6 +10,7 @@ import type { RequestForQuoteDetails } from '../../api/web-api-client';
 import { silentRequestFor } from '../../authentication/silentRequest';
 import AppLogger from '../../instrumentation/AppLogger';
 import { trackGAEvent } from '../../analytics/GoogleAnalytics';
+import { getQuotationPdfUrl } from './getQuotationPdfUrl';
 
 export interface ViewPdfQuoteTermsProps {
   prefixText: string;
@@ -42,17 +41,11 @@ const ViewPdfQuoteTerms = (props: Readonly<ViewPdfQuoteTermsProps>) => {
       const tokenResult = await instance.acquireTokenSilent(
         silentRequestFor(accounts[0]),
       );
-      const fileResponse = await getQuotationFileDetails(
+      const fileUrl = await getQuotationPdfUrl(
         tokenResult.accessToken,
         quotationData,
-        true,
       );
-      if (
-        fileResponse?.fileData &&
-        fileResponse.mimeType &&
-        fileResponse.filename
-      ) {
-        const fileUrl = getFileUrlFromBase64(fileResponse.fileData);
+      if (fileUrl) {
         // If the quote is declined then the terms pdf will have 3 pages instead of 2
         const pageNumber = getQuoteOfferPageNumber(
           quotationData.quoteRequestStatus,

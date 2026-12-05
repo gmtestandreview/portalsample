@@ -7,13 +7,14 @@ import { silentRequestFor } from '../../authentication/silentRequest';
 import { isEmptyGuid, isValidGUID } from '../common/helperFunctions';
 import BlockUISpinner from '../../components/BlockUISpinner';
 
-interface InstrumentInfoPanelProps {
+export interface InstrumentInfoPanelProps {
   name: string;
   selectedInstrumentCategoryId?: string | undefined;
   selectedInstrumentTypeId?: string | undefined;
   isNewCustomer?: boolean | undefined;
 }
 
+/** Loads and displays information for the selected instrument type. */
 const InstrumentInfoPanel: React.FC<InstrumentInfoPanelProps> = ({
   name,
   selectedInstrumentCategoryId,

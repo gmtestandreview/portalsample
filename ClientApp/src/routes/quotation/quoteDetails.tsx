@@ -1,13 +1,8 @@
-import { Col, Row, Alert, Container } from 'react-bootstrap';
+import { Col, Row, Alert } from 'react-bootstrap';
 import { useMemo } from 'react';
 import InTextLink from '../../components/InTextLink';
 import type { RequestForQuoteDetails } from '../../api/web-api-client';
 import { formatDateToString, formatCurrencyAmount } from '../../utils';
-import {
-  getDashboardNotification,
-  clearDashboardNotification,
-} from '../../storage/notification';
-import NotificationMessage from '../../components/Alert/NotificationMessage';
 import ExternalLinkIcon from '../../components/Icons/ExternalLinkIcon';
 import { QuoteStatus } from '../common/enums';
 import { getMakeModelDetails, toQuoteStatus } from '../common/helperFunctions';
@@ -16,8 +11,15 @@ import QuoteStatusPill from '../../components/Pill/QuoteStatusPill';
 import MailingLabel from '../../components/Utilities/mailingLabel';
 import type { MailingLabelProps } from '../../components/Utilities/mailingLabel';
 import DeliveryInstructions from '../../components/Utilities/deliveryInstructions';
+import NoDeliveryInfoPanel from '../common/NoDeliveryInfoPanel';
+import RequestDetailRow from '../common/RequestDetailRow';
 import { openInternalRouteInNewTab } from '../common/openWindow';
+import {
+  setNotification,
+  showDashboardMessage,
+} from '../dashboard/dashboardShared';
 
+/** Displays the quotation details and related delivery information. */
 const QuoteDetails = (
   props: Readonly<{
     quotationData: RequestForQuoteDetails | undefined;
@@ -27,17 +29,6 @@ const QuoteDetails = (
 ) => {
   const { quotationData, isSummary, fileError } = props;
 
-  const setNotification = () => {
-    const dashboardNotification = getDashboardNotification();
-    return dashboardNotification ? (
-      <NotificationMessage
-        id='notif-message-1'
-        canClose
-        onClose={clearDashboardNotification}
-        {...dashboardNotification}
-      />
-    ) : null;
-  };
   const showQuoteRequest = () => {
     if (quotationData?.quoteRequestIdNum) {
       openInternalRouteInNewTab(
@@ -53,18 +44,6 @@ const QuoteDetails = (
   );
 
   const dashboardMessage = setNotification();
-  const showDashboardMessage = (message: React.JSX.Element | null) => (
-    <>
-      {message && (
-        <Container>
-          <Row>
-            <Col>{message}</Col>
-          </Row>
-        </Container>
-      )}
-    </>
-  );
-
   const mailingLabelProps: MailingLabelProps = {
     quotationIdNum: quotationData?.quotationIdNum,
     nmiTestOfficerName: quotationData?.nmiTestOfficerName,
@@ -72,36 +51,6 @@ const QuoteDetails = (
     nmiFacilityAddress: quotationData?.nmiFacilityAddress,
     showPrintOrCopy: false,
   };
-
-  const renderNoDeliveryInfoMsg = () => (
-    <p className='mb-0'>
-      This quotation does not require the delivery or return of the
-      instrument/artefact to the NMI.
-      <br />
-      Contact your NMI test officer for further details.
-    </p>
-  );
-
-  const renderNoDeliveryInfoPanel = () => (
-    <Alert
-      variant={isSummary ? 'basic' : 'info'}
-      role='status'
-      aria-live='off'
-      className='d-flex mb-4'
-    >
-      <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
-        <div className='-bgCircle mb-3 me-3'>
-          <i className='icon-warning text-primary' aria-hidden='true' />
-        </div>
-      </div>
-      <div>
-        <p className='mb-0 visually-hidden'>
-          <strong>Important information</strong>
-        </p>
-        {renderNoDeliveryInfoMsg()}
-      </div>
-    </Alert>
-  );
 
   return (
     <>
@@ -295,50 +244,34 @@ const QuoteDetails = (
             these details are accurate, if any discrepancies are found, the NMI
             test officer listed below can be contacted for assistance.
           </p>
-          <Row>
-            <Col xs={12} md={5} lg={4} xl={3}>
-              <div className='mb-0'>Instrument/artefact to be calibrated:</div>
-            </Col>
-            <Col xs={12} md={7} lg={8} xl={9}>
-              <p className='mb-0 text-break'>
-                {quotationData !== undefined &&
-                  getMakeModelDetails(quotationData)}
-              </p>
-            </Col>
-          </Row>
-          <Row>
-            <Col xs={12} md={5} lg={4} xl={3}>
-              <div className='text-nowrap mb-0'>Services offered:</div>
-            </Col>
-            <Col xs={12} md={7} lg={8} xl={9}>
-              <p className='mb-0 text-break'>
-                {!!quotationData?.servicesOffered &&
-                  quotationData.servicesOffered}
-              </p>
-            </Col>
-          </Row>
-          <Row>
-            <Col xs={12} md={5} lg={4} xl={3}>
-              <div className='mb-0'>Measurement report offered:</div>
-            </Col>
-            <Col xs={12} md={7} lg={8} xl={9}>
-              <p className='mb-0 text-break'>
-                {!!quotationData?.measurementReportCertificateRequired &&
-                  quotationData.measurementReportCertificateRequired}
-              </p>
-            </Col>
-          </Row>
-          <Row>
-            <Col xs={12} md={5} lg={4} xl={3}>
-              <div className='text-nowrap mb-0'>Special conditions:</div>
-            </Col>
-            <Col xs={12} md={7} lg={8} xl={9}>
-              <p className='mb-0 text-break'>
-                {!!quotationData?.specialConditions &&
-                  quotationData.specialConditions}
-              </p>
-            </Col>
-          </Row>
+          <RequestDetailRow
+            label='Instrument/artefact to be calibrated:'
+            value={
+              quotationData !== undefined && getMakeModelDetails(quotationData)
+            }
+          />
+          <RequestDetailRow
+            label='Services offered:'
+            labelClassName='text-nowrap mb-0'
+            value={
+              !!quotationData?.servicesOffered && quotationData.servicesOffered
+            }
+          />
+          <RequestDetailRow
+            label='Measurement report offered:'
+            value={
+              quotationData?.measurementReportCertificateRequired &&
+              quotationData.measurementReportCertificateRequired
+            }
+          />
+          <RequestDetailRow
+            label='Special conditions:'
+            labelClassName='text-nowrap mb-0'
+            value={
+              !!quotationData?.specialConditions &&
+              quotationData.specialConditions
+            }
+          />
         </Col>
       </Row>
       {quotationData && (
@@ -349,7 +282,7 @@ const QuoteDetails = (
                 <h3 className='h5 mb-0 py-2'>
                   Instrument/artefact delivery or return
                 </h3>
-                {renderNoDeliveryInfoPanel()}
+                <NoDeliveryInfoPanel variant={isSummary ? 'basic' : 'info'} />
               </Col>
             </Row>
           ) : (

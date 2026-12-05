@@ -15,25 +15,26 @@ interface UseRhfFieldA11yOptions {
   id?: string | undefined;
   inlineHelp?: ReactNode;
   supressFieldLevelMessages?: boolean | undefined;
+  disabled?: boolean | undefined;
   rules?: RhfRules;
 }
 
 /**
- * Shared wiring for the React Hook Form inputs: the controller, the element
- * ids, the validation message (shown only once the field is touched or the form
- * has been submitted, and never when field level messages are suppressed), and
- * the `aria-describedby` value joining the help and validation message ids.
+ * Shared wiring for React Hook Form inputs: controller state, element ids,
+ * disabled state, the validation message (shown once touched or submitted and
+ * never when field messages are suppressed), and `aria-describedby` for help and errors.
  */
 export const useRhfFieldA11y = ({
   name,
   id,
   inlineHelp,
   supressFieldLevelMessages,
+  disabled,
   rules,
 }: UseRhfFieldA11yOptions) => {
   const { field, fieldState, formState } = useController({
     name,
-    ...omitUndefined({ rules }),
+    ...omitUndefined({ disabled, rules }),
   });
   const controlId = getControlId(id, name);
   const helpId = inlineHelp ? `help-${controlId}` : undefined;
@@ -61,3 +62,5 @@ export const useRhfFieldA11y = ({
     describedBy,
   };
 };
+
+export type RhfFieldA11yResult = ReturnType<typeof useRhfFieldA11y>;

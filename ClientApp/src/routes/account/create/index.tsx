@@ -1,20 +1,20 @@
 import { useMsal } from '@azure/msal-react';
-import WizardForm from '../../../components/forms/WizardForm';
-import type { WizardFormProps } from '../../../components/forms/WizardForm/types';
-import WizardStep from '../../../components/forms/WizardForm/WizardStep';
+import RhfSingleStepWizard from '../../../components/forms/WizardForm/RhfSingleStepWizard';
+import type { RhfWizardRoutedStepProps } from '../../../components/forms/WizardForm/RhfWizardRoutedStep';
+import type { FormValues } from '../../../components/forms/types';
 import AccountDetails from '../accountDetails';
 import createAccountProps from './createAccountProps';
 import useHtmlTitle from '../../../components/Utilities/useHtmlTitle';
 import useBodyClass from '../../../components/Utilities/useBodyClass';
 import { FormStepStatus } from '../../../api/web-api-client';
 import type { FormStepStatusDto } from '../../../api/web-api-client';
+import { mergeCompleteAccountContext } from '../../../authentication/accountContextHelpers';
 import {
-  useAccountState,
   useAccountDispatch,
+  useAccountState,
 } from '../../../authentication/hooks';
-import type { AccountContextState } from '../../../authentication/accountContext';
 
-const createAccountWizardProps: WizardFormProps = {
+const createAccountWizardProps = {
   locationOnCompletion: '/success-creating-account',
   lastStepNextButtonTitle: 'Create account',
   // nextButtonTitle: 'Save and next',
@@ -25,28 +25,32 @@ const createAccountWizardProps: WizardFormProps = {
     yesButtonTitle: 'Yes, submit',
     noButtonTitle: 'No, cancel',
   },
-};
+} satisfies Pick<
+  RhfWizardRoutedStepProps<FormValues>,
+  | 'locationOnCompletion'
+  | 'lastStepNextButtonTitle'
+  | 'canSaveDraft'
+  | 'confirmationOnSubmission'
+>;
 
 const statuses: FormStepStatusDto[] = [{ status: FormStepStatus.NotStarted }];
 
+/** Provides the workflow for creating an organisation account. */
 const CreateAccount = () => {
   const { accounts, instance } = useMsal();
-  const accountState = useAccountState();
-  const accountDispatch = useAccountDispatch();
-  const account: AccountContextState | null =
-    accountState && accountDispatch
-      ? { ...accountState, ...accountDispatch }
-      : null;
+  const account = mergeCompleteAccountContext(
+    useAccountState(),
+    useAccountDispatch(),
+  );
   useHtmlTitle('Create portal account | NMI Services portal');
   useBodyClass('wizard');
   return (
-    <WizardForm {...createAccountWizardProps}>
-      <WizardStep
-        {...createAccountProps(accounts, instance, statuses, account)}
-      >
-        <AccountDetails />
-      </WizardStep>
-    </WizardForm>
+    <RhfSingleStepWizard
+      wizard={createAccountWizardProps}
+      step={createAccountProps(accounts, instance, statuses, account)}
+    >
+      <AccountDetails />
+    </RhfSingleStepWizard>
   );
 };
 

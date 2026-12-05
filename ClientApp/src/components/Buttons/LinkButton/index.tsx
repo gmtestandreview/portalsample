@@ -5,37 +5,30 @@ import { Link as AriaLink } from 'react-aria-components/Link';
 import { getButtonClassName } from '../buttonClassName';
 import { omitUndefined } from '../../../utils/omitUndefined';
 
-/**
- * LinkButton Component
- *
- * A versatile button component that can render as either an anchor tag or a React Router Link.
- * It provides a consistent structure for link buttons and allows for additional CSS classes to be applied via the `className` prop.
- *
- * @param {LinkButtonProps} props - Component props
- * @param {string} [props.href] - The URL for the anchor tag (if `as` is 'a')
- * @param {string} [props.to] - The path for the React Router Link (if `as` is 'Link')
- * @param {'a' | 'Link'} props.as - Determines whether to render as an anchor tag or a React Router Link
- * @param {string} [props.className] - Additional CSS classes for the link element
- * @param {string} [props.variant] - Variant of the button for styling purposes
- * @param {React.ReactNode} props.children - The content of the button
- * @param {React.HTMLAttributeAnchorTarget} [props.target] - Specifies where to open the linked document
- * @param {function} [props.onClick] - Click event handler for the button
- * @returns {JSX.Element} Rendered link button
- */
-
 type LinkButtonProps = Omit<
   AnchorHTMLAttributes<HTMLAnchorElement>,
   'className' | 'children'
 > & {
+  /** Visible link content. */
   children: React.ReactNode;
+  /** Destination used when `as` is `Link`. */
   to?: string;
+  /** Selects an anchor element or a React Router link. */
   as: 'a' | 'Link';
+  /** Additional CSS classes applied to the link. */
   className?: string;
+  /** URL used when `as` is `a`. */
   href?: string;
+  /** Button-style CSS variant applied to the link. */
   variant?: string;
+  /** Browsing context used for the linked document. */
   target?: React.HTMLAttributeAnchorTarget;
 };
 
+/**
+ * Renders a link with button styling as either an anchor or React Router link.
+ * Use `href` with `as='a'` or `to` with `as='Link'`.
+ */
 const LinkButton = (props: Readonly<LinkButtonProps>) => {
   const { target, variant, className, href, to, as, onClick, ...rest } = props;
 
