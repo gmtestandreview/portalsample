@@ -33,70 +33,71 @@ REQUIRED_DOCS: Sequence[str] = (
 )
 
 ALLOWED_HIDDEN_ARTIFACTS = {'.codebase-scan.txt'}
+EVIDENCE_HEADING = '## 6) Evidence'
 
 REQUIRED_HEADINGS: dict[str, Sequence[str]] = {
     'STACK.md': (
         '# Technology Stack',
-        '### 1) Runtime Summary',
-        '### 2) Production Frameworks and Dependencies',
-        '### 3) Development Toolchain',
-        '### 4) Key Commands',
-        '### 5) Environment and Config',
-        '### 6) Evidence',
+        '## 1) Runtime Summary',
+        '## 2) Production Frameworks and Dependencies',
+        '## 3) Development Toolchain',
+        '## 4) Key Commands',
+        '## 5) Environment and Config',
+        EVIDENCE_HEADING,
     ),
     'STRUCTURE.md': (
         '# Codebase Structure',
-        '### 1) Top-Level Map',
-        '### 2) Entry Points',
-        '### 3) Module Boundaries',
-        '### 4) Naming and Organization Rules',
-        '### 5) Evidence',
+        '## 1) Top-Level Map',
+        '## 2) Entry Points',
+        '## 3) Module Boundaries',
+        '## 4) Naming and Organization Rules',
+        '## 5) Evidence',
     ),
     'ARCHITECTURE.md': (
         '# Architecture',
-        '### 1) Architectural Style',
-        '### 2) System Flow',
-        '### 3) Layer/Module Responsibilities',
-        '### 4) Reused Patterns',
-        '### 5) Known Architectural Risks',
-        '### 6) Evidence',
+        '## 1) Architectural Style',
+        '## 2) System Flow',
+        '## 3) Layer/Module Responsibilities',
+        '## 4) Reused Patterns',
+        '## 5) Known Architectural Risks',
+        EVIDENCE_HEADING,
     ),
     'CONVENTIONS.md': (
         '# Coding Conventions',
-        '### 1) Naming Rules',
-        '### 2) Formatting and Linting',
-        '### 3) Import and Module Conventions',
-        '### 4) Error and Logging Conventions',
-        '### 5) Testing Conventions',
-        '### 6) Evidence',
+        '## 1) Naming Rules',
+        '## 2) Formatting and Linting',
+        '## 3) Import and Module Conventions',
+        '## 4) Error and Logging Conventions',
+        '## 5) Testing Conventions',
+        EVIDENCE_HEADING,
     ),
     'INTEGRATIONS.md': (
         '# External Integrations',
-        '### 1) Integration Inventory',
-        '### 2) Data Stores',
-        '### 3) Secrets and Credentials Handling',
-        '### 4) Reliability and Failure Behavior',
-        '### 5) Observability for Integrations',
-        '### 6) Evidence',
+        '## 1) Integration Inventory',
+        '## 2) Data Stores',
+        '## 3) Secrets and Credentials Handling',
+        '## 4) Reliability and Failure Behavior',
+        '## 5) Observability for Integrations',
+        EVIDENCE_HEADING,
     ),
     'TESTING.md': (
         '# Testing Patterns',
-        '### 1) Test Stack and Commands',
-        '### 2) Test Layout',
-        '### 3) Test Scope Matrix',
-        '### 4) Mocking and Isolation Strategy',
-        '### 5) Coverage and Quality Signals',
-        '### 6) Evidence',
+        '## 1) Test Stack and Commands',
+        '## 2) Test Layout',
+        '## 3) Test Scope Matrix',
+        '## 4) Mocking and Isolation Strategy',
+        '## 5) Coverage and Quality Signals',
+        EVIDENCE_HEADING,
     ),
     'CONCERNS.md': (
         '# Codebase Concerns',
-        '### 1) Top Risks',
-        '### 2) Technical Debt',
-        '### 3) Security Concerns',
-        '### 4) Performance and Scaling Concerns',
-        '### 5) Fragile/High-Churn Areas',
-        '### 6) `[ASK USER]` Questions',
-        '### 7) Evidence',
+        '## 1) Top Risks',
+        '## 2) Technical Debt',
+        '## 3) Security Concerns',
+        '## 4) Performance and Scaling Concerns',
+        '## 5) Fragile/High-Churn Areas',
+        '## 6) `[ASK USER]` Questions',
+        '## 7) Evidence',
     ),
 }
 
@@ -124,7 +125,7 @@ SECRET_PATTERNS: Sequence[tuple[str, re.Pattern]] = (
     ),
     (
         'GitHub token',
-        re.compile(r'\bgh[pousr]_[A-Za-z0-9_]{30,}\b'),
+        re.compile(r'\bgh[pousr]_(?a:\w){30,}\b'),
     ),
     (
         'Slack token',
@@ -136,7 +137,7 @@ SECRET_PATTERNS: Sequence[tuple[str, re.Pattern]] = (
     ),
     (
         'bearer token',
-        re.compile(r'(?i)\bbearer\s+(?!\[REDACTED\])[A-Za-z0-9._~+/=-]{20,}\b'),
+        re.compile(r'(?i)\bbearer\s+(?!\[REDACTED\])[-A-Za-z0-9._~+/=]{20,}\b'),
     ),
     (
         'credential-bearing URL',
@@ -208,19 +209,23 @@ def line_no(text: str, index: int) -> int:
 def has_evidence_content(text: str) -> bool:
     """Return true if an Evidence heading has at least one non-placeholder item below it."""
     lines = text.splitlines()
-    for i, line in enumerate(lines):
-        if re.match(r'^#{2,6}\s+.*Evidence\b', line.strip(), re.IGNORECASE):
-            for later in lines[i + 1 :]:
-                stripped = later.strip()
-                if re.match(r'^#{1,6}\s+', stripped):
-                    break
-                if not stripped:
-                    continue
-                if stripped.startswith('-') and 'path/to/' not in stripped and '[' not in stripped:
-                    return True
-                if stripped.startswith('-') and '[TODO]' in stripped:
-                    return True
+    for index, line in enumerate(lines):
+        if is_evidence_heading(line):
+            return section_has_evidence(lines[index + 1 :])
+    return False
+
+
+def is_evidence_heading(line: str) -> bool:
+    return bool(re.match(r'^#{2,6}\s+.*Evidence\b', line.strip(), re.IGNORECASE))
+
+
+def section_has_evidence(lines: Iterable[str]) -> bool:
+    for line in lines:
+        stripped = line.strip()
+        if re.match(r'^#{1,6}\s+', stripped):
             return False
+        if stripped.startswith('-') and ('path/to/' not in stripped and '[' not in stripped or '[TODO]' in stripped):
+            return True
     return False
 
 
@@ -252,12 +257,12 @@ def validate_docs_dir(project_root: Path, docs_dir: Path) -> list[Finding]:
         path = docs_dir / doc_name
         if not path.exists():
             continue
-        validate_file(project_root, docs_dir, path, findings)
+        validate_file(path, findings)
 
     return findings
 
 
-def validate_file(project_root: Path, docs_dir: Path, path: Path, findings: list[Finding]) -> None:
+def validate_file(path: Path, findings: list[Finding]) -> None:
     doc_name = path.name
     try:
         text = path.read_text(encoding='utf-8')
@@ -291,28 +296,22 @@ def validate_file(project_root: Path, docs_dir: Path, path: Path, findings: list
             f'{line_no(text, match.start())}: {match.group(0)}',
         )
 
-    # [ASK USER] must include a question or actionable prompt on the same line.
-    for idx, line in enumerate(text.splitlines(), start=1):
-        marker = '[ASK USER]'
-        if marker in line:
-            after = line.split(marker, 1)[1].strip()
-            if len(after) < 8:
-                add(
-                    findings,
-                    'error',
-                    doc_name,
-                    f'[ASK USER] item at line {idx} has no actionable question',
-                )
+    validate_questions(text.splitlines(), doc_name, findings)
+    validate_secrets(text, doc_name, findings)
 
-    # Secret-like raw values must not be present in generated docs.
+
+def validate_questions(lines: Iterable[str], doc_name: str, findings: list[Finding]) -> None:
+    for idx, line in enumerate(lines, start=1):
+        after = line.partition('[ASK USER]')[2].strip()
+        if '[ASK USER]' in line and len(after) < 8:
+            add(findings, 'error', doc_name, f'[ASK USER] item at line {idx} has no actionable question')
+
+
+def validate_secrets(text: str, doc_name: str, findings: list[Finding]) -> None:
     for label, pattern in SECRET_PATTERNS:
         for match in pattern.finditer(text):
-            add(
-                findings,
-                'error',
-                doc_name,
-                f'possible unredacted {label} near line {line_no(text, match.start())}',
-            )
+            line = line_no(text, match.start())
+            add(findings, 'error', doc_name, f'possible unredacted {label} near line {line}')
 
 
 def main() -> int:

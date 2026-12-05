@@ -94,12 +94,7 @@ export const AllInputsShowcase = meta.story({
         options={yesNoOptions}
         displayHorizontally
       />
-      <RhfDatePicker
-        name='dateOfBirth'
-        label='Date of birth'
-        placeholder='dd/mm/yyyy'
-        calendarButtonTitle='Open calendar'
-      />
+      <RhfDatePicker name='dateOfBirth' label='Date of birth' />
       <RhfTextAreaInput name='notes' label='Additional notes' />
       <RhfCheckbox name='agree' label='I agree to the terms and conditions' />
     </RhfStoryForm>
@@ -227,12 +222,7 @@ export const RadioButtonGroupHorizontal = meta.story({
 export const DatePickerDefault = meta.story({
   render: () => (
     <RhfStoryForm initialValues={{ dateRequired: '' }}>
-      <RhfDatePicker
-        name='dateRequired'
-        label='Date required'
-        placeholder='dd/mm/yyyy'
-        calendarButtonTitle='Open calendar'
-      />
+      <RhfDatePicker name='dateRequired' label='Date required' />
     </RhfStoryForm>
   ),
 });

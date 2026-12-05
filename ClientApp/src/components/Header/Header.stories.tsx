@@ -1,6 +1,6 @@
 import { orIfEmpty } from '../../utils/orIfEmpty';
 import preview from '../../../../.storybook/preview';
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import Header from './index';
 import { withPortalProviders } from '../../storybook/storybookHarness';
 
@@ -12,6 +12,8 @@ const meta = preview.meta({
     layout: 'fullscreen',
   },
 });
+
+const setShowBranchSelector = fn();
 
 // SB-023: authenticated header — banner landmark, navigation, and sign-out link accessible
 export const Authenticated = meta.story({
@@ -44,5 +46,58 @@ export const Public = meta.story({
     portal: {
       authenticated: false,
     },
+  },
+});
+
+export const UserMenuActions = meta.story({
+  parameters: {
+    portal: {
+      accountDetails: { defaultOrganisationId: undefined },
+      modalDispatch: { setShowBranchSelector },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const user = userEvent.setup();
+    const menuButton = canvas.getByRole('button', {
+      name: /current user settings menu/i,
+    });
+
+    await user.click(menuButton);
+    await expect(
+      canvas.getAllByText('Taylor Nguyen', { selector: '.user-name' }),
+    ).toHaveLength(2);
+    await expect(
+      canvas.getByRole('link', { name: 'Manage organisation' }),
+    ).toHaveAttribute('href', '/update-organisation/');
+    await user.click(canvas.getByRole('link', { name: 'Manage organisation' }));
+
+    await user.click(menuButton);
+    const branchLink = canvas.getByRole('link', {
+      name: 'Add or manage branch/location',
+    });
+    await expect(branchLink).toHaveAttribute('href', '/dashboard#0');
+    await user.click(branchLink);
+    await expect(setShowBranchSelector).toHaveBeenCalledWith(true);
+
+    await user.click(menuButton);
+    await user.click(canvas.getByRole('link', { name: 'My contact details' }));
+    await user.click(menuButton);
+    await user.click(canvas.getByRole('link', { name: 'Log out' }));
+  },
+});
+
+export const UserMenuIsHiddenWithoutEmail = meta.story({
+  parameters: {
+    portal: {
+      accountDetails: { email: '' },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).queryByRole('button', {
+        name: /current user settings menu/i,
+      }),
+    ).not.toBeInTheDocument();
   },
 });

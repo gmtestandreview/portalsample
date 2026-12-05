@@ -128,7 +128,8 @@ describe('storybook migration inventory', () => {
     ).filter(
       (entry) =>
         entry.isFile() &&
-        (entry.name.endsWith('.ts') || entry.name.endsWith('.tsx')),
+        (entry.name.endsWith('.ts') || entry.name.endsWith('.tsx')) &&
+        !entry.name.endsWith('.stories.tsx'),
     );
 
     authFiles.forEach((entry) => {
@@ -169,7 +170,7 @@ describe('storybook migration inventory', () => {
       'fonts/fonts.css',
       'fonts/nmi-iconfonts.css',
       'static/css/styles/index.scss',
-      'static/css/styles/media-print.scss',
+      'static/css/styles/_media-print.scss',
       'public/mockServiceWorker.js',
     ].forEach((entry) => {
       expect(assetDoc).toContain(`\`${entry}\``);

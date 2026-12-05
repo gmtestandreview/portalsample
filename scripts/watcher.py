@@ -73,7 +73,7 @@ class OptionalTaskFields(Task, total=False):
 
 
 def log(msg: str) -> None:
-    line = f'[{datetime.now().isoformat(timespec='seconds')}] {msg}\n'
+    line = f'[{datetime.now().isoformat(timespec="seconds")}] {msg}\n'
     with LOG.open('a', encoding='utf-8') as f:
         f.write(line)
     print(line, end='')
@@ -112,7 +112,7 @@ def build_prompt(task: OptionalTaskFields) -> str:
     return (
         f'You are the {agent} agent. '
         f'Task: {description}. '
-        f'{'Context: ' + context + '.' if context else ''} '
+        f'{"Context: " + context + "." if context else ""} '
         f'REQUIRED: end your response with a ```json block containing exactly: '
         f'commit (string|null), files_changed (list), '
         f'tests ({{passed:N, failed:N}}), decisions_made (list), blockers (list).'
@@ -120,7 +120,7 @@ def build_prompt(task: OptionalTaskFields) -> str:
 
 
 def invoke_cli(task: OptionalTaskFields) -> subprocess.CompletedProcess[str]:
-    cmd = [SECONDARY_CLI] + CLI_FLAGS + [build_prompt(task)]
+    cmd = [SECONDARY_CLI, *CLI_FLAGS, build_prompt(task)]
     return subprocess.run(cmd, capture_output=True, text=True)
 
 
@@ -148,7 +148,7 @@ def run_task(task_file: Path) -> None:
     proc_file = PROC / task_file.name
     task_file.rename(proc_file)
     task = cast(OptionalTaskFields, json.loads(proc_file.read_text(encoding='utf-8')))
-    log(f'START   {task['id']} → {task.get('agent', '?')} (branch: {task.get('branch', 'main')})')
+    log(f'START   {task["id"]} → {task.get("agent", "?")} (branch: {task.get("branch", "main")})')
 
     result = invoke_cli(task)
     success = result.returncode == 0
@@ -174,11 +174,11 @@ def run_task(task_file: Path) -> None:
     else:
         receipt['blockers'] = [result.stderr[-2000:]]
 
-    (RESULTS / f'{task['id']}-result.json').write_text(
+    (RESULTS / f'{task["id"]}-result.json').write_text(
         json.dumps(receipt, indent=2), encoding='utf-8'
     )
     proc_file.unlink()
-    log(f'DONE    {task['id']} — {receipt['status']}')
+    log(f'DONE    {task["id"]} — {receipt["status"]}')
     notify_orchestrator(task['id'])
 
 

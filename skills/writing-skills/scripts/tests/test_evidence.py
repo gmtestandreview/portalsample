@@ -17,12 +17,14 @@ def record(tmp_path: Path) -> dict[str, Any]:
     for role in ('candidate', 'oracle', 'rubric', 'raw', 'checkpoint'):
         path = tmp_path / f'{role}.md'
         path.write_text(f'Frozen {role}\n', encoding='utf-8')
-        artifacts.append({
-            'id': role,
-            'role': role,
-            'path': path.name,
-            'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
-        })
+        artifacts.append(
+            {
+                'id': role,
+                'role': role,
+                'path': path.name,
+                'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+            }
+        )
     return {
         'run_id': 'test-1',
         'controller': 'writing-skills',

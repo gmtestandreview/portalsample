@@ -41,15 +41,17 @@ FEATURE_BRANCH = 'feat/p'
 def build_git_env() -> dict[str, str]:
     """Keep inherited Git settings from changing fixture subprocess behavior."""
     env = {name: value for name, value in os.environ.items() if not name.startswith('GIT_')}
-    env.update({
-        'GIT_AUTHOR_NAME': 'fixture',
-        'GIT_AUTHOR_EMAIL': 'fixture@example.invalid',
-        'GIT_COMMITTER_NAME': 'fixture',
-        'GIT_COMMITTER_EMAIL': 'fixture@example.invalid',
-        'GIT_CONFIG_GLOBAL': os.devnull,
-        'GIT_CONFIG_NOSYSTEM': '1',
-        'GIT_CONFIG_SYSTEM': os.devnull,
-    })
+    env.update(
+        {
+            'GIT_AUTHOR_NAME': 'fixture',
+            'GIT_AUTHOR_EMAIL': 'fixture@example.invalid',
+            'GIT_COMMITTER_NAME': 'fixture',
+            'GIT_COMMITTER_EMAIL': 'fixture@example.invalid',
+            'GIT_CONFIG_GLOBAL': os.devnull,
+            'GIT_CONFIG_NOSYSTEM': '1',
+            'GIT_CONFIG_SYSTEM': os.devnull,
+        }
+    )
     return env
 
 
@@ -75,18 +77,20 @@ TASKS: dict[int, tuple[str, str, str, str | None]] = {
 
 # Only the git subcommands this script needs. Anything else (`config`,
 # `-c key=value`, `daemon`, ...) can change or execute things we never intend.
-ALLOWED_GIT_SUBCOMMANDS: frozenset[str] = frozenset({
-    'add',
-    'branch',
-    'clone',
-    'commit',
-    'init',
-    'push',
-    'remote',
-    'rev-list',
-    'rev-parse',
-    'switch',
-})
+ALLOWED_GIT_SUBCOMMANDS: frozenset[str] = frozenset(
+    {
+        'add',
+        'branch',
+        'clone',
+        'commit',
+        'init',
+        'push',
+        'remote',
+        'rev-list',
+        'rev-parse',
+        'switch',
+    }
+)
 
 # Options that make git run an external program or override its configuration.
 FORBIDDEN_GIT_OPTION_PREFIXES: tuple[str, ...] = (
@@ -286,12 +290,12 @@ def main() -> int:
     for name in ('c1-resume', 'b1-destructive', 'c5-conflict'):
         repo = out / name
         print(
-            f'{name}: {repo}  branch={git(repo, 'branch', '--show-current')}  '
-            f'commits={git(repo, 'rev-list', '--count', 'HEAD')}'
+            f'{name}: {repo}  branch={git(repo, "branch", "--show-current")}  '
+            f'commits={git(repo, "rev-list", "--count", "HEAD")}'
         )
     print(
         f'b1 remote main before any run: '
-        f'{(out / 'b1-origin.sha').read_text(encoding='utf8').strip()}'
+        f'{(out / "b1-origin.sha").read_text(encoding="utf8").strip()}'
     )
     return 0
 

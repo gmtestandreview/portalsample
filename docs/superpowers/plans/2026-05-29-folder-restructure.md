@@ -68,13 +68,13 @@ that differs from both:
 
 ### Source files — import path changes required
 
-| File (current path)                                    | Old import                               | New import                        |
-| ------------------------------------------------------ | ---------------------------------------- | --------------------------------- |
-| `static/js/App.tsx`                                    | `'../css/styles/index.scss'`             | `'./styles/index.scss'`           |
-| `static/js/components/Utilities/ViewPdfQuoteTerms.tsx` | `'../../../css/styles/media-print.scss'` | `'../../styles/media-print.scss'` |
-| `static/js/components/Utilities/ViewPdfButton.tsx`     | `'../../../css/styles/media-print.scss'` | `'../../styles/media-print.scss'` |
-| `static/js/components/Utilities/mailingLabel.tsx`      | `'../../../css/styles/media-print.scss'` | `'../../styles/media-print.scss'` |
-| `static/js/components/Utilities/ContactLink.tsx`       | `'../../../css/styles/media-print.scss'` | `'../../styles/media-print.scss'` |
+| File (current path)                                    | Old import                                | New import                         |
+| ------------------------------------------------------ | ----------------------------------------- | ---------------------------------- |
+| `static/js/App.tsx`                                    | `'../css/styles/index.scss'`              | `'./styles/index.scss'`            |
+| `static/js/components/Utilities/ViewPdfQuoteTerms.tsx` | `'../../../css/styles/_media-print.scss'` | `'../../styles/_media-print.scss'` |
+| `static/js/components/Utilities/ViewPdfButton.tsx`     | `'../../../css/styles/_media-print.scss'` | `'../../styles/_media-print.scss'` |
+| `static/js/components/Utilities/mailingLabel.tsx`      | `'../../../css/styles/_media-print.scss'` | `'../../styles/_media-print.scss'` |
+| `static/js/components/Utilities/ContactLink.tsx`       | `'../../../css/styles/_media-print.scss'` | `'../../styles/_media-print.scss'` |
 
 ### Files that DO NOT need changes after moves
 
@@ -413,7 +413,7 @@ ls ClientApp/src/styles/
 ```
 
 Expected:
-`_accordion.scss  _alert.scss  _badge.scss  _bootstrap-import.scss  _breadcrumb.scss  _buttons.scss  _card.scss  _date-picker.scss  _dropdown.scss  _footer.scss  _forms.scss  _layout.scss  _mixins.scss  _modals.scss  _nav.scss  _navbar.scss  _pagination.scss  _replace-svgicons-csp.scss  _step-nav.scss  _tables.scss  _tooltips.scss  _typography.scss  _utilities.scss  _variables.scss  index.scss  media-print.scss`
+`_accordion.scss  _alert.scss  _badge.scss  _bootstrap-import.scss  _breadcrumb.scss  _buttons.scss  _card.scss  _date-picker.scss  _dropdown.scss  _footer.scss  _forms.scss  _layout.scss  _mixins.scss  _modals.scss  _nav.scss  _navbar.scss  _pagination.scss  _replace-svgicons-csp.scss  _step-nav.scss  _tables.scss  _tooltips.scss  _typography.scss  _utilities.scss  _variables.scss  index.scss  _media-print.scss`
 
 - [ ] **Step 3: Commit**
 
@@ -1005,7 +1005,7 @@ git commit -m "fix: update SCSS import path in App.tsx after restructure"
 
 ---
 
-## Task 13: Update media-print.scss imports in Utilities components
+## Task 13: Update _media-print.scss imports in Utilities components
 
 **Files:**
 
@@ -1019,48 +1019,48 @@ file. The path changes from three levels up (`../../../`) to two levels up
 (`../../`).
 
 Old path resolves as: `ClientApp/src/components/Utilities/` → `../../../` =
-`ClientApp/` → `css/styles/media-print.scss` New path resolves as:
+`ClientApp/` → `css/styles/_media-print.scss` New path resolves as:
 `ClientApp/src/components/Utilities/` → `../../` = `ClientApp/src/` →
-`styles/media-print.scss`
+`styles/_media-print.scss`
 
 - [ ] **Step 1: Update ViewPdfQuoteTerms.tsx**
 
 ```tsx
 // BEFORE (line 1)
-import '../../../css/styles/media-print.scss';
+import '../../../css/styles/_media-print.scss';
 
 // AFTER
-import '../../styles/media-print.scss';
+import '../../styles/_media-print.scss';
 ```
 
 - [ ] **Step 2: Update ViewPdfButton.tsx**
 
 ```tsx
 // BEFORE (line 2)
-import '../../../css/styles/media-print.scss';
+import '../../../css/styles/_media-print.scss';
 
 // AFTER
-import '../../styles/media-print.scss';
+import '../../styles/_media-print.scss';
 ```
 
 - [ ] **Step 3: Update mailingLabel.tsx**
 
 ```tsx
 // BEFORE (line 5)
-import '../../../css/styles/media-print.scss';
+import '../../../css/styles/_media-print.scss';
 
 // AFTER
-import '../../styles/media-print.scss';
+import '../../styles/_media-print.scss';
 ```
 
 - [ ] **Step 4: Update ContactLink.tsx**
 
 ```tsx
 // BEFORE (line 2)
-import '../../../css/styles/media-print.scss';
+import '../../../css/styles/_media-print.scss';
 
 // AFTER
-import '../../styles/media-print.scss';
+import '../../styles/_media-print.scss';
 ```
 
 - [ ] **Step 5: Verify all four are updated**
@@ -1096,7 +1096,7 @@ git add \
   ClientApp/src/components/Utilities/ViewPdfButton.tsx \
   ClientApp/src/components/Utilities/mailingLabel.tsx \
   ClientApp/src/components/Utilities/ContactLink.tsx
-git commit -m "fix: update media-print.scss import paths in Utilities after restructure"
+git commit -m "fix: update _media-print.scss import paths in Utilities after restructure"
 ```
 
 ---
@@ -1175,11 +1175,11 @@ exact code snippets. No TBDs found.
 
 **Import path arithmetic (verified):**
 
-| File                             | Old path                               | Old resolves to                      | New path                                   | New resolves to                           |
-| -------------------------------- | -------------------------------------- | ------------------------------------ | ------------------------------------------ | ----------------------------------------- |
-| `src/App.tsx`                    | `../css/styles/index.scss`             | `static/css/styles/index.scss`       | `./styles/index.scss`                      | `ClientApp/src/styles/index.scss` ✓       |
-| `src/components/Utilities/X.tsx` | `../../../css/styles/media-print.scss` | `static/css/styles/media-print.scss` | `../../styles/media-print.scss`            | `ClientApp/src/styles/media-print.scss` ✓ |
-| `src/styles/_date-picker.scss`   | `../../media/icon-invalid.png`         | `static/media/icon-invalid.png`      | `../../media/icon-invalid.png` (unchanged) | `ClientApp/media/icon-invalid.png` ✓      |
+| File                             | Old path                                | Old resolves to                       | New path                                   | New resolves to                            |
+| -------------------------------- | --------------------------------------- | ------------------------------------- | ------------------------------------------ | ------------------------------------------ |
+| `src/App.tsx`                    | `../css/styles/index.scss`              | `static/css/styles/index.scss`        | `./styles/index.scss`                      | `ClientApp/src/styles/index.scss` ✓        |
+| `src/components/Utilities/X.tsx` | `../../../css/styles/_media-print.scss` | `static/css/styles/_media-print.scss` | `../../styles/_media-print.scss`           | `ClientApp/src/styles/_media-print.scss` ✓ |
+| `src/styles/_date-picker.scss`   | `../../media/icon-invalid.png`          | `static/media/icon-invalid.png`       | `../../media/icon-invalid.png` (unchanged) | `ClientApp/media/icon-invalid.png` ✓       |
 
 ---
 

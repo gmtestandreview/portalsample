@@ -1,282 +1,213 @@
 ---
 name: acquire-codebase-knowledge
 description:
-  'Use this skill when the user explicitly asks to map, document, or onboard
-  into an existing codebase. Trigger for prompts like "map this codebase",
-  "document this architecture", "onboard me to this repo", or "create codebase
-  docs". Do not trigger for routine feature implementation, bug fixes, or narrow
-  code edits unless the user asks for repository-level discovery.'
+  'Create the seven-document evidence-backed codebase knowledge pack covering
+  stack, structure, architecture, conventions, integrations, testing, and
+  concerns, and reconcile existing architecture, conventions, structure, and
+  testing guides with current source evidence. Use when asked to map a
+  repository or prepare an onboarding guide; not for a standalone architecture
+  blueprint, general document authoring, routine implementation, or narrow file
+  review.'
 license: MIT
-compatibility:
-  'Cross-platform. Requires Python 3.8+ and git. Run scripts/scan.py and
-  scripts/validate_codebase_docs.py from the target project root.'
 metadata:
-  version: '1.3'
-  enhancements:
-    - Multi-language manifest detection (25+ languages supported)
-    - CI/CD pipeline detection (10+ platforms)
-    - Container & orchestration detection
-    - Code metrics by language
-    - Security & compliance config detection
-    - Performance testing markers
-argument-hint:
-  'Optional: specific area to focus on, e.g. "architecture only", "testing and
-  concerns"'
+  version: '1.6'
 ---
 
 # Acquire Codebase Knowledge
 
-Produces seven populated documents in `docs/codebase/` covering everything
-needed to work effectively on the project. Only document what is verifiable from
-files or terminal output — never infer or assume.
+Create an evidence-backed onboarding guide for an existing repository. Report
+only what files, configuration, history, or command output establish. Use
+`[TODO]` for unknowns and `[ASK USER]` when the answer depends on team intent.
+Use Python 3.14 and git for the bundled scripts, matching the repository
+runtime.
 
-## Output Contract (Required)
+## When to use
 
-Before finishing, all of the following must be true:
+Use when asked to map a repository, document its architecture, or onboard
+someone to an unfamiliar codebase. Do not use for a local code explanation or
+routine feature, bug-fix, or file-review task. Use this for a repository-wide
+knowledge pack of all seven docs, even if the user names a focus area. For a
+standalone, comprehensive architecture blueprint with diagrams, use
+`architecture-blueprint-generator`; for general Diátaxis documentation
+(tutorials, how-to guides, references, or explanations), use
+`documentation-writer`.
 
-1. Exactly these seven public documentation files exist in `docs/codebase/`:
-   `STACK.md`, `STRUCTURE.md`, `ARCHITECTURE.md`, `CONVENTIONS.md`,
-   `INTEGRATIONS.md`, `TESTING.md`, `CONCERNS.md`. Internal hidden working files
-   are allowed only when explicitly created by this workflow; currently this
-   includes `docs/codebase/.codebase-scan.txt`.
-2. Every claim is traceable to source files, config, or terminal output.
-3. Unknowns are marked as `[TODO]`; intent-dependent decisions are marked
-   `[ASK USER]`.
-4. Every document includes a short "evidence" list with concrete file paths.
-5. Secret-like values from env/config files are never copied into generated docs
-   or final responses; document variable names, config sources, and redacted
-   placeholders only.
-6. Final response includes numbered `[ASK USER]` questions and intent-vs-reality
-   divergences.
+## Output contract
+
+Produce these seven public files in `docs/codebase/`: `STACK.md`,
+`STRUCTURE.md`, `ARCHITECTURE.md`, `CONVENTIONS.md`, `INTEGRATIONS.md`,
+`TESTING.md`, and `CONCERNS.md`. Each must have concrete evidence references.
+Also review and update these existing project guides from the same evidence:
+`docs/ARCHITECTURE.md`, `docs/CONVENTIONS.md`, `docs/STRUCTURE.md`, and
+`docs/TESTING.md`. Preserve their useful authored details and layout; make
+focused corrections rather than replacing them with generated templates. If a
+listed guide is absent, report it instead of silently creating a duplicate. The
+seven onboarding docs are the accepted concise set. The five existing
+`docs/CODEMAPS/` pages are retired as active documentation and retained only as
+historical evidence with superseded notices and links. Do not regenerate them or
+use their claims as current facts. Transfer useful details only after verifying
+them in current source; preserve unresolved historical claims as history, not as
+current guidance. `.codebase-scan.txt` is the only permitted hidden working
+artifact; do not present it as documentation.
+
+Never expose secret-like values from source, configuration, or scan output.
+Redact credentials, tokens, keys, certificates, cookies, session IDs, connection
+strings, signed URLs, and credential-bearing hostnames as `[REDACTED]`. Record
+variable names, purpose when evident, source paths, and whether values are
+required, optional, or unknown. If a real secret is found, report only its file
+path and variable name; leave rotation or revocation to the owner unless policy
+already specifies it.
+
+Before writing, inspect `docs/codebase/` and its working-tree status. Preserve
+existing files and their useful content: create missing docs from templates, and
+update existing docs in place. Do not delete unexpected public files to force
+the seven-file contract; if they prevent validation, preserve them and report
+the conflict for owner resolution.
 
 ## Workflow
 
-Copy and track this checklist:
+Track progress:
 
+```text
+- [ ] Scan the intended project root and read its stated intent
+- [ ] Read the four existing project guides as a baseline
+- [ ] Investigate all seven documentation areas
+- [ ] Create or update seven codebase docs and reconcile four project guides
+- [ ] Validate both doc sets, evidence, redaction, and intent-vs-reality gaps
 ```
-- [ ] Phase 1: Run scan, read intent documents
-- [ ] Phase 2: Investigate each documentation area
-- [ ] Phase 3: Populate all seven docs in docs/codebase/
-- [ ] Phase 4: Validate docs, present findings, resolve all [ASK USER] items
-```
 
-## Focus Area Mode
+### 1. Scan and establish intent
 
-If the user supplies a focus area (for example: "architecture only" or "testing
-and concerns"):
-
-1. Always run Phase 1 in full.
-2. Fully complete focus-area documents first.
-3. For non-focus documents not yet analyzed, keep required sections present and
-   mark unknowns as `[TODO]`.
-4. Still run the Phase 4 validation loop on all seven documents before final
-   output.
-
-### Phase 1: Scan and Read Intent
-
-1. Run the scan script from the target project root:
+1. Confirm the target project root, especially in a monorepo or nested app. From
+   that root, run the bundled scanner with Python 3.14 and git:
 
    ```bash
-   python3 "$SKILL_ROOT/scripts/scan.py" --output docs/codebase/.codebase-scan.txt
+   python /absolute/path/to/skills/acquire-codebase-knowledge/scripts/scan.py --output docs/codebase/.codebase-scan.txt
    ```
 
-   Where `$SKILL_ROOT` is the absolute path to the skill folder. Works on
-   Windows, macOS, and Linux.
+   Use the platform's Python launcher when `python` is unavailable. If the scan
+   fails, record the command and error; continue only with evidence you can
+   inspect directly and mark scan-dependent claims `[TODO]`.
 
-   **Quick start:** If you have the path inline:
+2. Find and read relevant PRD, TRD, README, roadmap, specification, or design
+   documents. Summarize stated intent before reading source. Do not read every
+   document in a large repository; select the files relevant to the seven
+   outputs.
+3. Read existing `docs/ARCHITECTURE.md`, `docs/CONVENTIONS.md`,
+   `docs/STRUCTURE.md`, and `docs/TESTING.md` before drafting. Treat them as a
+   comparison baseline, not proof. Note dated claims and verify versions, paths,
+   commands, and architecture against current source/configuration.
+4. Inspect scan output for secret-like values before using or quoting it. Treat
+   scan results as leads, not proof of behavior.
 
-   ```bash
-   python3 /absolute/path/to/skills/acquire-codebase-knowledge/scripts/scan.py --output docs/codebase/.codebase-scan.txt
-   ```
+### 2. Investigate
 
-2. Search for `PRD`, `TRD`, `README`, `ROADMAP`, `SPEC`, `DESIGN` files and read
-   them.
-3. Summarise the stated project intent before reading any source code.
-
-### Phase 2: Investigate
-
-Use the scan output to answer questions for each of the seven templates. Load
-[`references/inquiry-checkpoints.md`](references/inquiry-checkpoints.md) for the
-full per-template question list.
-
-If the stack is ambiguous (multiple manifest files, unfamiliar file types, no
-`package.json`), load
+Use scan output first, then inspect the smallest relevant set of source and
+configuration files to verify claims. For per-document questions, load
+[`references/inquiry-checkpoints.md`](references/inquiry-checkpoints.md). If
+manifests, runtimes, or workspace boundaries are ambiguous, load
 [`references/stack-detection.md`](references/stack-detection.md).
 
-### Phase 3: Populate Templates
+For monorepos, identify package boundaries and document root tooling separately
+from package-specific production stacks. Distinguish intended architecture in
+docs from observed structure and behavior; report material differences as
+intent-vs-reality divergences. Do not turn TODOs in tests into production debt,
+or state a security/performance defect without evidence.
 
-Copy each template from `assets/templates/` into `docs/codebase/`. Fill in this
-order:
+### 3. Populate documents
 
-1. [STACK.md](assets/templates/STACK.md) — language, runtime, frameworks,
-   high-impact production dependencies
-2. [STRUCTURE.md](assets/templates/STRUCTURE.md) — directory layout, entry
-   points, key files
-3. [ARCHITECTURE.md](assets/templates/ARCHITECTURE.md) — layers, patterns, data
-   flow
-4. [CONVENTIONS.md](assets/templates/CONVENTIONS.md) — naming, formatting, error
-   handling, imports
-5. [INTEGRATIONS.md](assets/templates/INTEGRATIONS.md) — external APIs,
-   databases, auth, monitoring
-6. [TESTING.md](assets/templates/TESTING.md) — frameworks, file organization,
-   mocking strategy
-7. [CONCERNS.md](assets/templates/CONCERNS.md) — tech debt, bugs, security
-   risks, perf bottlenecks
+Create missing files from [`assets/templates/`](assets/templates/). Complete the
+required core sections in this order:
 
-Use `[TODO]` for anything that cannot be determined from code. Use `[ASK USER]`
-where the right answer requires team intent.
+1. `STACK.md` — language/runtime, package manager, production dependencies,
+   frameworks, key commands, and environment/config sources.
+2. `STRUCTURE.md` — top-level layout, entry points, module boundaries, and
+   naming/organization.
+3. `ARCHITECTURE.md` — evidenced architecture, one representative flow, module
+   responsibilities, repeated patterns, and known risks.
+4. `CONVENTIONS.md` — naming, lint/format settings, imports, error/logging, and
+   test conventions.
+5. `INTEGRATIONS.md` — external services, data stores, credential handling,
+   reliability, and observability.
+6. `TESTING.md` — test tools and commands, layout, scope, isolation/mocking, and
+   coverage gates.
+7. `CONCERNS.md` — prioritized evidenced risks, debt, security/performance
+   concerns, fragile/high-churn areas, and numbered `[ASK USER]` questions.
 
-Security and redaction rules for env/config findings:
+For a requested focus area, still complete Phase 1 and all seven documents.
+Fully investigate focus-area documents first; use `[TODO]` in unanalyzed
+sections elsewhere, then validate all seven. Add optional template sections only
+when repository evidence and complexity justify them.
 
-- Read config files such as `.env.example`, `.env.template`, `.env.sample`,
-  deployment manifests, CI variables, and config modules to identify required
-  variable names, auth models, and config sources.
-- Never copy secret-like values into generated docs or final responses. Redact
-  passwords, tokens, API keys, private keys, certificates, cookies, session IDs,
-  connection strings, signed URLs, and credential-bearing hostnames as
-  `[REDACTED]`.
-- Document the variable name, purpose if evident, source file, and whether the
-  value is required, optional, or unknown. If purpose is not evident, mark it
-  `[TODO]`.
-- If a real secret appears committed, record it as a security concern using the
-  file path and variable name only; do not expose the secret value. Mark any
-  rotation or revocation decision as `[ASK USER]` unless policy is explicit.
-- Before quoting scan output, inspect it for credential-like values and replace
-  those values with `[REDACTED]` while preserving enough surrounding context to
-  support the claim.
+Only list production dependencies under production stack; report development
+tools separately. For configuration, document variable names, purpose and
+source, never values. In `CONCERNS.md`, use the scanner's recent churn signal as
+evidence of change frequency, not proof that a file is defective.
 
-### Phase 4: Validate, Repair, Verify
+After drafting `docs/codebase/`, reconcile each existing project guide:
 
-Run this mandatory validation loop before finalizing:
+- `docs/ARCHITECTURE.md`: framework/routing model, runtime entry points,
+  authentication/provider flow, representative data flow, and known risks.
+- `docs/CONVENTIONS.md`: active lint/format configuration, imports, naming,
+  forms, and framework conventions.
+- `docs/STRUCTURE.md`: current paths, entry points, module boundaries, and key
+  file descriptions.
+- `docs/TESTING.md`: package scripts, test tools/configuration, coverage gates,
+  CI jobs, and generated report paths.
 
-1. Run the lightweight output validator:
+Keep useful existing detail and make the smallest coherent evidence-backed
+updates. Add source references for new or materially corrected claims and link
+to the corresponding `docs/codebase/` guide for the concise current map; do not
+duplicate that guide wholesale. Preserve unrelated content and existing user
+changes. Mark unresolved factual gaps `[TODO]` and team-intent questions
+`[ASK USER]`. Do not edit policy files to resolve source-policy conflicts;
+record the conflict in `docs/codebase/CONCERNS.md` and report it.
 
-   ```bash
-   python3 "$SKILL_ROOT/scripts/validate_codebase_docs.py" --project-root . --docs-dir docs/codebase
-   ```
+### 4. Validate and report
 
-   Treat this as a fast structural and safety check, not a substitute for
-   evidence review.
+Run the bundled validator from the target root:
 
-2. Validate each doc against `references/inquiry-checkpoints.md`.
-3. For each non-trivial claim, confirm at least one evidence reference exists.
-4. If any required section is missing, unsupported, structurally invalid, or
-   flagged by the validator:
+```bash
+python /absolute/path/to/skills/acquire-codebase-knowledge/scripts/validate_codebase_docs.py --project-root . --docs-dir docs/codebase
+```
 
-- Fix the document.
-- Re-run the validator.
-- Re-run manual evidence checks for changed sections.
+If it reports an issue, fix the document and rerun it; manually recheck changed
+claims against their evidence. Do not claim validation passed unless the command
+ran successfully. Confirm that:
 
-1. Repeat until all seven docs pass.
+- all seven required docs exist, required sections are populated, and no
+  unexpected public files were created;
+- all four existing project guides were checked against source evidence and
+  updated for verified drift without removing useful material; unresolved gaps
+  are marked and reported;
+- each material claim has a concrete source path or scan-output reference;
+- unknowns and team-intent decisions use `[TODO]` and `[ASK USER]` respectively;
+- all secret-like values are redacted; and
+- validation result and any unresolved gaps are stated accurately.
 
-Then present a summary of all seven documents, list every `[ASK USER]` item as a
-numbered question, and highlight any Intent vs. Reality divergences from
-Phase 1.
-
-Validation pass criteria:
-
-- No unsupported claims.
-- No empty required sections.
-- Unknowns use `[TODO]` rather than assumptions.
-- Team-intent gaps are explicitly marked `[ASK USER]`.
-- `docs/codebase/` contains the seven required public documentation files;
-  hidden workflow artefacts such as `.codebase-scan.txt` are allowed but must
-  not be presented as final documentation.
-- Generated docs and final responses contain no raw secret-like values from
-  env/config files; credential-like values are replaced with `[REDACTED]` while
-  variable names and evidence paths remain visible.
-
----
+Finish with a concise summary of the seven generated docs and four reconciled
+project guides, numbered `[ASK USER]` questions (or state that none remain), and
+any intent-vs-reality divergences. Do not present the hidden scan artifact as a
+deliverable.
 
 ## Gotchas
 
-**Monorepos:** Root `package.json` may have no source — check for `workspaces`,
-`packages/`, or `apps/` directories. Each workspace may have independent
-dependencies and conventions. Map each sub-package separately.
+- A README may be stale: compare its claims with manifests, source, and current
+  configuration before describing reality.
+- TypeScript aliases in `tsconfig.json` must be resolved to filesystem paths
+  before documenting module locations.
+- Exclude generated/build output (`dist/`, `build/`, `generated/`, `.next/`,
+  `out/`, `__pycache__/`) when describing source structure.
+- Environment templates reveal required variable names and configuration
+  sources, not values safe to share.
+- High file size or churn is a signal to investigate, not itself a defect.
 
-**Outdated README:** README often describes intended architecture, not the
-current one. Cross-reference with actual file structure before treating any
-README claim as fact.
+## Bundled resources
 
-**TypeScript path aliases:** `tsconfig.json` `paths` config means imports like
-`@/foo` don't map directly to the filesystem. Map aliases to real paths before
-documenting structure.
-
-**Generated/compiled output:** Never document patterns from `dist/`, `build/`,
-`generated/`, `.next/`, `out/`, or `__pycache__/`. These are artefacts —
-document source conventions only.
-
-**Env/config files reveal required config, not shareable values:** Read
-`.env.example`, `.env.template`, `.env.sample`, deployment manifests, and config
-modules to discover required environment variables and config sources. Never
-copy credential-like values; use `[REDACTED]` and document only variable names,
-purposes, and evidence paths.
-
-**`devDependencies` ≠ production stack:** Only `dependencies` (or equivalent,
-e.g. `[tool.poetry.dependencies]`) runs in production. Document linters,
-formatters, and test frameworks separately as dev tooling.
-
-**Test TODOs ≠ production debt:** TODOs inside `test/`, `tests/`, `__tests__/`,
-or `spec/` are coverage gaps, not production technical debt. Separate them in
-`CONCERNS.md`.
-
-**High-churn files = fragile areas:** Files appearing most in recent git history
-have the highest modification rate and likely hidden complexity. Always note
-them in `CONCERNS.md`.
-
----
-
-## Anti-Patterns
-
-| ❌ Don't                                                                              | ✅ Do instead                                                                                                      |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| "Uses Clean Architecture with Domain/Data layers." (when no such directories exist)   | State only what directory structure actually shows.                                                                |
-| "This is a Next.js project." (without checking `package.json`)                        | Check `dependencies` first. State what's actually there.                                                           |
-| Guess the database from a variable name like `dbUrl`                                  | Check manifest for `pg`, `mysql2`, `mongoose`, `prisma`, etc.                                                      |
-| Copy a token, password, private key, cookie, or full credential-bearing URL into docs | Replace the value with `[REDACTED]`; document the variable name, config source, and security concern if committed. |
-| Document `dist/` or `build/` naming patterns as conventions                           | Source files only.                                                                                                 |
-
----
-
-## Enhanced Scan Output Sections
-
-The `scan.py` script now produces the following sections in addition to the
-original output:
-
-- **CODE METRICS** — Total files, lines of code by language, largest files
-  (complexity signals)
-- **CI/CD PIPELINES** — Detected GitHub Actions, GitLab CI, Jenkins, CircleCI,
-  etc.
-- **CONTAINERS & ORCHESTRATION** — Docker, Docker Compose, Kubernetes, Vagrant
-  configs
-- **SECURITY & COMPLIANCE** — Snyk, Dependabot, SECURITY.md, SBOM, security
-  policies
-- **PERFORMANCE & TESTING** — Benchmark configs, profiling markers, load testing
-  tools
-
-Use these sections during Phase 2 to inform investigation questions and identify
-tool-specific patterns.
-
----
-
-## Bundled Assets
-
-| Asset                                                                    | When to load                                                                                                                                                               |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`scripts/scan.py`](scripts/scan.py)                                     | Phase 1 — run first, before reading any code (Python 3.8+ required)                                                                                                        |
-| [`scripts/validate_codebase_docs.py`](scripts/validate_codebase_docs.py) | Phase 4 — run before finalizing to check required docs, headings, placeholders, allowed hidden artefacts, evidence sections, `[ASK USER]` formatting, and redaction safety |
-| [`references/inquiry-checkpoints.md`](references/inquiry-checkpoints.md) | Phase 2 — load for per-template investigation questions                                                                                                                    |
-| [`references/stack-detection.md`](references/stack-detection.md)         | Phase 2 — only if stack is ambiguous                                                                                                                                       |
-| [`assets/templates/STACK.md`](assets/templates/STACK.md)                 | Phase 3 step 1                                                                                                                                                             |
-| [`assets/templates/STRUCTURE.md`](assets/templates/STRUCTURE.md)         | Phase 3 step 2                                                                                                                                                             |
-| [`assets/templates/ARCHITECTURE.md`](assets/templates/ARCHITECTURE.md)   | Phase 3 step 3                                                                                                                                                             |
-| [`assets/templates/CONVENTIONS.md`](assets/templates/CONVENTIONS.md)     | Phase 3 step 4                                                                                                                                                             |
-| [`assets/templates/INTEGRATIONS.md`](assets/templates/INTEGRATIONS.md)   | Phase 3 step 5                                                                                                                                                             |
-| [`assets/templates/TESTING.md`](assets/templates/TESTING.md)             | Phase 3 step 6                                                                                                                                                             |
-| [`assets/templates/CONCERNS.md`](assets/templates/CONCERNS.md)           | Phase 3 step 7                                                                                                                                                             |
-
-Template usage mode:
-
-- Default mode: complete only the "Core Sections (Required)" in each template.
-- Extended mode: add optional sections only when the repo complexity justifies
-  them.
+| Resource                            | Load or use when                                          |
+| ----------------------------------- | --------------------------------------------------------- |
+| `scripts/scan.py`                   | Phase 1; run from the target project root.                |
+| `scripts/validate_codebase_docs.py` | Phase 4; structural and redaction checks.                 |
+| `references/inquiry-checkpoints.md` | Phase 2; questions for each output doc.                   |
+| `references/stack-detection.md`     | Phase 2 only when stack/workspace detection is ambiguous. |
+| `assets/templates/*.md`             | Phase 3; initialize missing output documents.             |

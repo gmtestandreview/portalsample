@@ -1,7 +1,19 @@
 import { http, HttpResponse } from 'msw/http';
+import { useState } from 'react';
+import { useMsal } from '@azure/msal-react';
 import { expect, waitFor, within } from 'storybook/test';
 import preview from '../../../../.storybook/preview';
+import type { AccountDetails } from '../../authentication/accountContext';
+import {
+  PatternApprovalRequiredValueOptions,
+  PatternApprovalRequiredValues,
+  Title,
+  YesNo,
+} from '../../api/web-api-client';
+import { ErrorType } from '../../components/forms/WizardForm/types';
 import ApplicationForTypeApproval from '.';
+import summaryAndSubmitProps from './summaryAndSubmitProps';
+import applicationAndInstrumentProps from './applicationAndInstrumentProps';
 import { withPortalProviders } from '../../storybook/storybookHarness';
 
 /**
@@ -23,11 +35,11 @@ const orgValues = {
   businessOrTradingName: 'Gauge Makers',
   branchOrLocationName: 'Melbourne',
   organisationCount: 1,
-  isManufacturer: 'Yes',
-  isPrincipalContact: 'Yes',
-  isPrincipalInvoiceContact: 'Yes',
+  isManufacturer: YesNo.Yes,
+  isPrincipalContact: YesNo.Yes,
+  isPrincipalInvoiceContact: YesNo.Yes,
   currentContact: {
-    title: 'Ms',
+    title: Title.Ms,
     firstName: 'Taylor',
     lastName: 'Nguyen',
     email: 'taylor.nguyen@example.com',
@@ -55,8 +67,8 @@ const certificateOptions = [
 ];
 
 const applicationValues = {
-  patternApprovalType: 'NewCertificate',
-  newSubOptions: ['CertificateofApproval'],
+  patternApprovalType: PatternApprovalRequiredValues.NewCertificate,
+  newSubOptions: [PatternApprovalRequiredValueOptions.CertificateofApproval],
   instrumentCategory: 'cat-weigh',
   instrumentType: 'type-scale',
   make: 'Acme',
@@ -82,6 +94,163 @@ const summaryValues = {
   organisationAndContact: orgValues,
   applicationAndInstrument: applicationValues,
   supportingDocuments: documentsValues,
+};
+
+const summaryProbeAccount: AccountDetails = {
+  organisation: 'Storybook Organisation',
+  trading: 'Storybook Trading Name',
+  branch: 'Sydney',
+  homeAccountId: 'storybook-account',
+  abn: '12345678901',
+  userAcceptedTermsOfUse: true,
+  accountCreationCompleted: true,
+  accountContactCompleted: true,
+  currentTermsVersion: '1',
+  organisationIsCompleted: true,
+  isDefaultOrganisation: true,
+  showBranchSelector: false,
+};
+
+const SummaryPropsProbe = () => {
+  const { instance } = useMsal();
+  const [message, setMessage] = useState('Ready');
+  const props = summaryAndSubmitProps(
+    APPLICATION_ID,
+    [],
+    instance,
+    summaryProbeAccount,
+    [],
+    'Pattern/type approval',
+  );
+  const displayValues = {
+    organisationAndContact: {
+      contact: { title: Title.Other },
+      invoiceContact: { title: Title.Other },
+    },
+    applicationAndInstrument: {
+      newSubOptions: [PatternApprovalRequiredValueOptions.OIMLCertificate],
+    },
+  };
+  const hiddenFields =
+    props.hidingFields && typeof props.hidingFields === 'object'
+      ? props.hidingFields
+      : undefined;
+  const organisationRules =
+    hiddenFields?.organisationAndContact &&
+    typeof hiddenFields.organisationAndContact === 'object'
+      ? hiddenFields.organisationAndContact
+      : undefined;
+  const contactRules =
+    organisationRules?.contact && typeof organisationRules.contact === 'object'
+      ? organisationRules.contact
+      : undefined;
+  const invoiceContactRules =
+    organisationRules?.invoiceContact &&
+    typeof organisationRules.invoiceContact === 'object'
+      ? organisationRules.invoiceContact
+      : undefined;
+  const applicationRules =
+    hiddenFields?.applicationAndInstrument &&
+    typeof hiddenFields.applicationAndInstrument === 'object'
+      ? hiddenFields.applicationAndInstrument
+      : undefined;
+  const contactTitleRule = contactRules?.titleOther;
+  const invoiceTitleRule = invoiceContactRules?.titleOther;
+  const oimlRule = applicationRules?.isApplOIMLHide;
+  const visibilityResults = [
+    typeof contactTitleRule === 'function'
+      ? contactTitleRule(displayValues)
+      : undefined,
+    typeof invoiceTitleRule === 'function'
+      ? invoiceTitleRule(displayValues)
+      : undefined,
+    typeof oimlRule === 'function' ? oimlRule(displayValues) : undefined,
+  ].join(',');
+
+  return (
+    <section>
+      <output aria-label='Summary props result'>{message}</output>
+      <output aria-label='Error redirect'>
+        {props.getRedirectionLocationOnError?.(500, ErrorType.Load)}
+      </output>
+      <output aria-label='Summary display rules'>{visibilityResults}</output>
+      <button
+        type='button'
+        onClick={() => {
+          void Promise.resolve(props.loadStepValues()).catch(
+            (error: unknown) => {
+              setMessage(
+                error instanceof Error ? error.message : 'Load failed',
+              );
+            },
+          );
+        }}
+      >
+        Load summary without accounts
+      </button>
+      <button
+        type='button'
+        onClick={() => {
+          void Promise.resolve(
+            props.onSaveAndNext?.(summaryValues, true),
+          ).catch((error: unknown) => {
+            setMessage(
+              error instanceof Error ? error.message : 'Submit failed',
+            );
+          });
+        }}
+      >
+        Submit summary without accounts
+      </button>
+    </section>
+  );
+};
+
+const ApplicationPropsProbe = () => {
+  const { instance } = useMsal();
+  const [message, setMessage] = useState('Ready');
+  const props = applicationAndInstrumentProps(
+    APPLICATION_ID,
+    [],
+    instance,
+    summaryProbeAccount,
+    [],
+    'Pattern/type approval',
+  );
+
+  const showError = (error: unknown, action: string) => {
+    setMessage(error instanceof Error ? error.message : `${action} failed`);
+  };
+
+  return (
+    <section>
+      <output aria-label='Application props result'>{message}</output>
+      <button
+        type='button'
+        onClick={() => {
+          void Promise.resolve(props.loadStepValues()).catch(
+            (error: unknown) => {
+              showError(error, 'Load');
+            },
+          );
+        }}
+      >
+        Load application props
+      </button>
+      <button
+        type='button'
+        onClick={() => {
+          void Promise.resolve(
+            props.onSaveAndNext?.(applicationValues, true),
+          ).catch((error: unknown) => {
+            showError(error, 'Save');
+          });
+        }}
+      >
+        Save application props
+      </button>
+    </section>
+  );
 };
 
 interface WizardObservations {
@@ -194,6 +363,7 @@ const meta = preview.meta({
           element: <h1>Submitted destination</h1>,
         },
         { path: '/not-found', element: <h1>Not found destination</h1> },
+        { path: '/server-error', element: <h1>Server error destination</h1> },
       ],
     },
   },
@@ -392,18 +562,22 @@ export const DifferentContactShowsInlineErrors = meta.story({
     );
     await canvas.findByRole('link', { name: /First name/ });
 
-    for (const [label, message] of [
-      ['First name', /First name/i],
-      ['Last name', /Last name/i],
-      ['Email', /Email/i],
-    ] as const) {
-      const field = canvas.getAllByLabelText(label, { exact: false })[0];
+    await waitFor(async () => {
+      await Promise.all(
+        (
+          [
+            ['First name', /First name/i],
+            ['Last name', /Last name/i],
+            ['Email', /Email/i],
+          ] as const
+        ).map(async ([label, message]) => {
+          const field = canvas.getAllByLabelText(label, { exact: false })[0];
 
-      await waitFor(() =>
-        expect(field).toHaveAttribute('aria-invalid', 'true'),
+          await expect(field).toHaveAttribute('aria-invalid', 'true');
+          await expect(field).toHaveAccessibleDescription(message);
+        }),
       );
-      await expect(field).toHaveAccessibleDescription(message);
-    }
+    });
   },
 });
 
@@ -778,6 +952,94 @@ export const SupportingDocumentsStepSavesLoadedDocuments = meta.story({
   },
 });
 
+export const UploadFailureShowsExternalError = meta.story({
+  parameters: {
+    portal: { initialEntries: [`${BASE}/supporting-documents`] },
+  },
+  beforeEach({ msw }) {
+    msw.use(statuses(...docSteps));
+    msw.use(...wizardHandlers());
+    msw.use(
+      http.get('/api/progress', () => HttpResponse.json('')),
+      http.post('/api/request-for-pattern-approval/add-documents', () =>
+        HttpResponse.json({ title: 'Upload failed.' }, { status: 500 }),
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByRole('heading', { name: 'Supporting documents' });
+    const file = new File(['document'], 'supporting-document.pdf', {
+      type: 'application/pdf',
+    });
+
+    await userEvent.upload(
+      canvas.getByTestId('drag-upload-form.documents'),
+      file,
+    );
+
+    await expect(
+      await canvas.findByText('A server error occurred. Please try again.'),
+    ).toBeVisible();
+  },
+});
+
+export const SummaryPropsMissingAccountsAndDisplayRules = meta.story({
+  render: () => <SummaryPropsProbe />,
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByLabelText('Error redirect')).toHaveTextContent(
+      '/not-found',
+    );
+    await expect(
+      canvas.getByLabelText('Summary display rules'),
+    ).toHaveTextContent('false,false,true');
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Load summary without accounts' }),
+    );
+    await expect(
+      canvas.getByLabelText('Summary props result'),
+    ).toHaveTextContent(
+      `There are no accounts available to load PA summary. Id: ${APPLICATION_ID}`,
+    );
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Submit summary without accounts' }),
+    );
+    await expect(
+      canvas.getByLabelText('Summary props result'),
+    ).toHaveTextContent(
+      `There are no accounts available to submit PA summary. Id: ${APPLICATION_ID}`,
+    );
+  },
+});
+
+export const ApplicationPropsMissingAccounts = meta.story({
+  render: () => <ApplicationPropsProbe />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole('button', {
+        name: 'Load application props',
+      }),
+    );
+    await expect(
+      canvas.getByLabelText('Application props result'),
+    ).toHaveTextContent(
+      `There are no accounts available to load PA application and instrument details. Id: ${APPLICATION_ID}`,
+    );
+
+    await userEvent.click(
+      canvas.getByRole('button', {
+        name: 'Save application props',
+      }),
+    );
+    await expect(
+      canvas.getByLabelText('Application props result'),
+    ).toHaveTextContent(
+      `There are no accounts available to save PA application and instrument details. Id: ${APPLICATION_ID}`,
+    );
+  },
+});
+
 /**
  * Pinned legacy behaviour: the wizard step does not block "Save and next" when no
  * document has been uploaded (the required-document message is only raised by the
@@ -918,5 +1180,47 @@ export const BackLinkReturnsToPreviousStep = meta.story({
     await expect(
       canvas.queryByRole('heading', { name: 'Instrument details' }),
     ).toBeNull();
+  },
+});
+
+export const SummaryLoadFailureShowsServerError = meta.story({
+  parameters: { portal: { initialEntries: [`${BASE}/summary`] } },
+  beforeEach({ msw }) {
+    msw.use(statuses(...summarySteps));
+    msw.use(...wizardHandlers());
+    msw.use(
+      http.get('/api/request-for-pattern-approval/:id/summary', () =>
+        HttpResponse.json({}, { status: 500 }),
+      ),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('heading', { name: 'Server error destination' }),
+    ).toBeVisible();
+  },
+});
+
+export const SummarySubmitFailureKeepsTheSummaryOpen = meta.story({
+  parameters: { portal: { initialEntries: [`${BASE}/summary`] } },
+  beforeEach({ msw }) {
+    msw.use(statuses(...summarySteps));
+    msw.use(...wizardHandlers());
+    msw.use(
+      http.put('/api/request-for-pattern-approval/:id/submit', () =>
+        HttpResponse.json({}, { status: 500 }),
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByText('Acme');
+    await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+    await userEvent.click(
+      await within(document.body).findByRole('button', { name: 'Yes, submit' }),
+    );
+    await expect(
+      await canvas.findByRole('heading', { name: 'Summary and submit' }),
+    ).toBeVisible();
+    await expect(state.observed.submitBodies).toHaveLength(0);
   },
 });

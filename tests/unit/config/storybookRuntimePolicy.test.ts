@@ -12,6 +12,10 @@ const previewSetup = readRepositoryFile('.storybook/preview-setup.ts');
 const browserSetup = readRepositoryFile('vitest.storybook.setup.ts');
 const preview = readRepositoryFile('.storybook/preview.tsx');
 const storybookMain = readRepositoryFile('.storybook/main.ts');
+const fontsCss = readRepositoryFile('ClientApp/src/fonts/fonts.css');
+const iconFontsCss = readRepositoryFile(
+  'ClientApp/src/fonts/nmi-iconfonts.css',
+);
 const pullRequestWorkflow = readRepositoryFile('.github/workflows/pr.yml');
 
 interface StorybookMswPolicy {
@@ -86,9 +90,48 @@ describe('storybook MSW diagnostic policy', () => {
   it('serves the generated MSW worker from Storybook static assets', () => {
     expect.hasAssertions();
 
-    expect(storybookMain).toContain("staticDirs: ['../ClientApp/public']");
+    expect(storybookMain).toContain("'../ClientApp/public'");
     expect(
       pathExists('ClientApp/public/mockServiceWorker.js', repositoryRoot),
     ).toBe(true);
+  });
+
+  it('mounts source fonts at the preview font URLs', () => {
+    expect.hasAssertions();
+
+    expect(storybookMain).toMatch(
+      /staticDirs:\s*\[\s*['"]\.\.\/ClientApp\/public['"],\s*\{\s*from:\s*['"]\.\.\/ClientApp\/src\/fonts['"],\s*to:\s*['"]\/fonts['"]\s*\},\s*\]/u,
+    );
+  });
+
+  it('serves each self-hosted font from the preview font URLs', () => {
+    expect.hasAssertions();
+
+    expect(fontsCss).toContain("url('./PublicSans-Regular.ttf')");
+    expect(fontsCss).toContain("url('./PublicSans-Bold.ttf')");
+    expect(iconFontsCss).toContain("url('./nmi-iconfonts.woff')");
+  });
+
+  it('keeps self-hosted font files beside their stylesheets', () => {
+    expect.hasAssertions();
+
+    expect(
+      [
+        'ClientApp/src/fonts/PublicSans-Regular.ttf',
+        'ClientApp/src/fonts/PublicSans-Bold.ttf',
+        'ClientApp/src/fonts/nmi-iconfonts.woff',
+      ].map((file) => pathExists(file, repositoryRoot)),
+    ).toStrictEqual([true, true, true]);
+  });
+
+  it('registers Chromatic once behind the production guard', () => {
+    expect.hasAssertions();
+
+    expect(
+      storybookMain.match(/['"]@chromatic-com\/storybook['"]/gu),
+    ).toHaveLength(1);
+    expect(storybookMain).toContain(
+      "...(!isStorybookDevelopment ? ['@chromatic-com/storybook'] : [])",
+    );
   });
 });

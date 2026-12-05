@@ -29,4 +29,6 @@ export interface WizardStepControllerOptions<T extends FormValues> {
   allSteps: readonly WizardStepElement[];
   locationAfterExit?: string;
   locationOnCompletion: string;
+  browserLocation?: Pick<Location, 'replace'>;
+  externalRedirectUrl?: string;
 }

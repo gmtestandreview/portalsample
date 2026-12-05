@@ -32,11 +32,9 @@
 - Within the authorised task, editable application paths are
   `ClientApp/src/**/*.ts`, `ClientApp/src/**/*.tsx` and
   `ClientApp/src/styles/**/*.scss`.
-- Do not directly edit `ClientApp/src/api/web-api-client.ts` (NSwag),
-  `ClientApp/src/main.*.js`, `ClientApp/css/main.*.css`,
-  `ClientApp/source-map-http-downloads/**` or `ClientApp/src/external/**` unless
-  the task explicitly requires snapshot repair and the generator/upstream source
-  is unavailable. Confirm before editing other unsafe targets; fix generated
+- Do not directly edit `ClientApp/src/api/web-api-client.ts` (NSwag) unless the
+  task explicitly requires snapshot repair and the generator/upstream source is
+  unavailable. Confirm before editing other unsafe targets; fix generated
   artefacts through their authoritative sources where possible.
 - Do not change policy, quality profiles, exclusions, coverage gates, CI or
   governed artefacts merely to pass checks. Do not introduce lint suppressions,
@@ -54,7 +52,10 @@ automatic host loading requires separately configured enforcement.
    requirements, existing changes, relevant source symbols, current tests and
    baseline diagnostics. Discover nested `AGENTS.md`, host-specific rules and
    matching `.github/instructions/` guidance; do not assume a link loads policy
-   automatically.
+   automatically. For repository onboarding, use `docs/codebase/` as the
+   concise, source-grounded knowledge set and consult the maintained detailed
+   guides as needed. `docs/CODEMAPS/` is retained as a historical baseline, not
+   current guidance.
 2. Read [skill routing](docs/agent-instructions/skill-routing.md) and
    `skills/using-a-team/SKILL.md` at task intake; invoke mandatory skills when
    their triggers apply. Use native host mechanisms where available, otherwise
@@ -132,6 +133,12 @@ to change behaviour. Report findings using these stable rule IDs.
   assess overlapping clone families together. Use `dry-refactoring` for existing
   duplication. Do not couple independent rules or introduce metric-only
   abstractions.
+- **ENG-009a — No duplicate code.** Before writing a function, component, hook
+  type, schema, fixture, or test helper, search for an existing one and reuse or
+  extend it. Extract stable, semantically equivalent logic instead of
+  copy-pasting it; do not abstract differences that are deliberate. Use the
+  `dry-refactoring` skill (jscpd-based detection) when removing existing
+  duplication.
 - **ENG-010 — Validation contracts:** preserve field paths, required/optional
   values, defaults, transformations, conditional rules, error messages,
   evaluation semantics and API compatibility. Characterise behaviour before
@@ -164,6 +171,28 @@ to change behaviour. Report findings using these stable rule IDs.
   introduced errors/warnings. Record commands, exit codes, actual results,
   pre-existing failures and NOT RUN checks. No COMPLETE/READY with mandatory
   failures or missing required evidence.
+
+- **ENG-016 — SCSS Module System** All new authored SCSS files must use `@use` /
+  `@forward`, not `@import`. The `@import` rule is deprecated in Dart Sass and
+  will be removed in Sass 3; generated or vendored Sass follows its upstream
+  source and is not edited here.
+
+- **ENG-016a — Bootstrap shim**: `ClientApp/src/styles/_bootstrap-import.scss`
+  isolates the Bootstrap `@import` to a single file. `index.scss` imports the
+  shim (`@import './bootstrap-import'`) rather than Bootstrap directly. Do not
+  add `@import 'bootstrap/scss/bootstrap'` anywhere else.
+
+- **ENG-016b —Division**: In authored SCSS, all Sass division must use
+  `math.div()`. Any authored file using `math.div()` must declare
+  `@use 'sass:math';` as its first `@use` statement.
+
+## Edit Boundaries
+
+Edit freely:
+
+- `ClientApp/src/**/*.ts`
+- `ClientApp/src/**/*.tsx`
+- `ClientApp/src/styles/**/*.scss`
 
 ## Code Standards
 

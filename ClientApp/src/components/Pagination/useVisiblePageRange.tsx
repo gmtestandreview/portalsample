@@ -17,7 +17,7 @@ const subscribeToResize = (onStoreChange: () => void) => {
 };
 
 const getViewportWidth = () => globalThis.innerWidth;
-const getServerViewportWidth = () => 0;
+export const getServerViewportWidth = () => 0;
 
 const getVisiblePageRange = (viewportWidth: number, defaultRange: number) => {
   if (viewportWidth >= 992) {

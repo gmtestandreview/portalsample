@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-scan.py — Collect project discovery information for the acquire-codebase-knowledge skill.
+"""scan.py — Collect project discovery information for the acquire-codebase-knowledge skill.
 Run from the project root directory.
 
 Usage: python3 scan.py [OPTIONS]

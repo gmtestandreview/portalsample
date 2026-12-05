@@ -142,6 +142,31 @@ const resetAccountContactPropsMocks = () => {
   });
 };
 
+type LoadErrorRedirectSource = Pick<
+  ReturnType<typeof createAccountProps>,
+  'getRedirectionLocationOnError'
+>;
+
+const loadErrorRedirects = (props: LoadErrorRedirectSource) => [
+  props.getRedirectionLocationOnError?.(
+    HttpStatusCode.PreconditionFailed,
+    ErrorType.Load,
+  ),
+  props.getRedirectionLocationOnError?.(
+    HttpStatusCode.InternalServerError,
+    ErrorType.Load,
+  ),
+];
+
+const hiddenFlags = (
+  hidingFields: AccountHidingFields,
+  values: GetAccountValuesDto,
+) => [
+  hidingFields.isDefaultOrganisation(values),
+  hidingFields.postalAddress(values),
+  hidingFields.contact.titleOther(values),
+];
+
 describe('account and contact wizard prop factories', () => {
   it('loads and completes create-account details with account context updates', async () => {
     expect.hasAssertions();
@@ -169,21 +194,8 @@ describe('account and contact wizard prop factories', () => {
 
     expect({
       loaded,
-      hidden: [
-        hidingFields.isDefaultOrganisation(values as GetAccountValuesDto),
-        hidingFields.postalAddress(values as GetAccountValuesDto),
-        hidingFields.contact.titleOther(values as GetAccountValuesDto),
-      ],
-      redirects: [
-        props.getRedirectionLocationOnError?.(
-          HttpStatusCode.PreconditionFailed,
-          ErrorType.Load,
-        ),
-        props.getRedirectionLocationOnError?.(
-          HttpStatusCode.InternalServerError,
-          ErrorType.Load,
-        ),
-      ],
+      hidden: hiddenFlags(hidingFields, values as GetAccountValuesDto),
+      redirects: loadErrorRedirects(props),
     }).toStrictEqual({
       loaded: { stepValues: { name: 'New org' } },
       hidden: [true, true, true],
@@ -268,16 +280,7 @@ describe('account and contact wizard prop factories', () => {
         }),
         hidingFields.contact.titleOther(values),
       ],
-      redirects: [
-        props.getRedirectionLocationOnError?.(
-          HttpStatusCode.PreconditionFailed,
-          ErrorType.Load,
-        ),
-        props.getRedirectionLocationOnError?.(
-          HttpStatusCode.InternalServerError,
-          ErrorType.Load,
-        ),
-      ],
+      redirects: loadErrorRedirects(props),
     }).toStrictEqual({
       loaded: { stepValues: { name: 'Existing org' } },
       getCalls: [[42, abortSignal]],
@@ -360,21 +363,8 @@ describe('account and contact wizard prop factories', () => {
 
     expect({
       loaded,
-      hidden: [
-        hidingFields.isDefaultOrganisation(values as GetAccountValuesDto),
-        hidingFields.postalAddress(values as GetAccountValuesDto),
-        hidingFields.contact.titleOther(values as GetAccountValuesDto),
-      ],
-      redirects: [
-        props.getRedirectionLocationOnError?.(
-          HttpStatusCode.PreconditionFailed,
-          ErrorType.Load,
-        ),
-        props.getRedirectionLocationOnError?.(
-          HttpStatusCode.InternalServerError,
-          ErrorType.Load,
-        ),
-      ],
+      hidden: hiddenFlags(hidingFields, values as GetAccountValuesDto),
+      redirects: loadErrorRedirects(props),
     }).toStrictEqual({
       loaded: { stepValues: { name: 'Branch org' } },
       hidden: [false, false, false],
@@ -533,25 +523,34 @@ describe('account and contact wizard prop factories', () => {
       ],
     });
 
-    mocks.saveContactDetails.mockRejectedValueOnce({
-      status: HttpStatusCode.PreconditionFailed,
-    });
-    await createProps.onSaveAndNext?.(values, true, abortSignal);
+    // A failed contact save notifies the user and rethrows so the wizard
+    // does not advance to the next step.
+    const failSave = async (stepProps: typeof createProps, status: number) => {
+      mocks.saveContactDetails.mockRejectedValueOnce({ status });
 
-    mocks.saveContactDetails.mockRejectedValueOnce({
-      status: HttpStatusCode.InternalServerError,
-    });
-    await updateProps.onSaveAndNext?.(values, true, abortSignal);
+      try {
+        await stepProps.onSaveAndNext?.(values, true, abortSignal);
+      } catch (error) {
+        return error;
+      }
 
-    mocks.saveContactDetails.mockRejectedValueOnce({
-      status: HttpStatusCode.InternalServerError,
-    });
-    await createProps.onSaveAndNext?.(values, true, abortSignal);
+      return undefined;
+    };
+    const rethrown = [
+      await failSave(createProps, HttpStatusCode.PreconditionFailed),
+      await failSave(updateProps, HttpStatusCode.InternalServerError),
+      await failSave(createProps, HttpStatusCode.InternalServerError),
+      await failSave(updateProps, HttpStatusCode.PreconditionFailed),
+    ];
 
-    mocks.saveContactDetails.mockRejectedValueOnce({
-      status: HttpStatusCode.PreconditionFailed,
-    });
-    await updateProps.onSaveAndNext?.(values, true, abortSignal);
+    expect(
+      rethrown.map((error) => (error as { status: number }).status),
+    ).toStrictEqual([
+      HttpStatusCode.PreconditionFailed,
+      HttpStatusCode.InternalServerError,
+      HttpStatusCode.InternalServerError,
+      HttpStatusCode.PreconditionFailed,
+    ]);
 
     expect(mocks.setDashboardNotification.mock.calls).toMatchObject([
       [
@@ -831,12 +830,12 @@ describe('account and contact wizard prop factories', () => {
 
     await expect(
       createContact.onSaveAndNext?.({ contact: {} }, true),
-    ).resolves.toBeUndefined();
+    ).rejects.toBeNull();
 
     mocks.saveContactDetails.mockRejectedValueOnce(null);
 
     await expect(
       updateContact.onSaveAndNext?.({ contact: {} }, true),
-    ).resolves.toBeUndefined();
+    ).rejects.toBeNull();
   });
 });

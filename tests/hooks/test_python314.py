@@ -133,10 +133,12 @@ def test_failed_probe_falls_back_with_bounded_timeout(failure: str) -> None:
             '-e',
             PROBE,
             str(LAUNCHER),
-            json.dumps({
-                'versions': {'python': '3.14'},
-                'failures': {'python3.14': failure, 'py -3.14': failure},
-            }),
+            json.dumps(
+                {
+                    'versions': {'python': '3.14'},
+                    'failures': {'python3.14': failure, 'py -3.14': failure},
+                }
+            ),
         ],
         capture_output=True,
         text=True,

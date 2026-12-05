@@ -32,6 +32,35 @@ const getSubmitBaseUrl = (result: unknown): string | undefined => {
   return typeof baseUrl === 'string' ? baseUrl : undefined;
 };
 
+export const redirectExternalDiscard = (
+  discardLocation: string | undefined,
+  externalRedirectUrl: string,
+  location: Pick<Location, 'replace'> = globalThis.location,
+): boolean => {
+  if (!discardLocation?.startsWith('https://')) return false;
+  location.replace(externalRedirectUrl);
+  return true;
+};
+
+export const handleGoneError = (
+  errorKind: WizardStepError['kind'],
+  location: Pick<Location, 'replace'> = globalThis.location,
+): void => {
+  if (errorKind !== 'gone') return;
+  setGetStartedNotification({
+    message: 'You currently do not have access. Please sign in again.',
+    severity: NotificationSeverity.Error,
+  });
+  location.replace('/sign-out');
+};
+
+export const getTargetOrganisationValues = (
+  accountState: ReturnType<typeof useAccountState>,
+): [string, string] => {
+  const details = accountState?.details;
+  return [details?.abn ?? '', details?.organisation ?? ''];
+};
+
 /** What the step component should do with the current controller state. */
 export type WizardStepView =
   | { kind: 'form' }
@@ -66,6 +95,8 @@ export const useWizardStepController = <T extends FormValues>(
     onSaveAndNext,
     getRedirectionLocationOnError,
     discard,
+    browserLocation = globalThis.location,
+    externalRedirectUrl = env.VITE_EXTERNAL_REDIRECT_URL,
   } = props;
 
   const navigate = useNavigate();
@@ -161,12 +192,12 @@ export const useWizardStepController = <T extends FormValues>(
       });
       if (accountDispatch) {
         accountDispatch.setTargetOrganisation(
-          accountState?.details?.abn ?? '',
-          accountState?.details?.organisation ?? '',
+          ...getTargetOrganisationValues(accountState),
         );
       }
     }
   }, [
+    accountState,
     accountDispatch,
     accountState?.details?.abn,
     accountState?.details?.organisation,
@@ -175,13 +206,7 @@ export const useWizardStepController = <T extends FormValues>(
   ]);
 
   useEffect(() => {
-    if (errorState.kind === 'gone') {
-      setGetStartedNotification({
-        message: 'You currently do not have access. Please sign in again.',
-        severity: NotificationSeverity.Error,
-      });
-      globalThis.location.replace('/sign-out');
-    }
+    handleGoneError(errorState.kind);
   }, [errorState.kind]);
 
   const nextStep =
@@ -271,10 +296,14 @@ export const useWizardStepController = <T extends FormValues>(
       discard.onCancel();
     }
     const discardLocation = discard?.locationOnDiscard;
-    if (discardLocation?.startsWith('https://')) {
-      globalThis.location.replace(env.VITE_EXTERNAL_REDIRECT_URL);
+    if (
+      redirectExternalDiscard(
+        discardLocation,
+        externalRedirectUrl,
+        browserLocation,
+      )
+    )
       return;
-    }
     void navigate(
       orIfEmpty(discard?.locationOnCancel, orIfEmpty(discardLocation, '/')),
     );
@@ -298,7 +327,7 @@ export const useWizardStepController = <T extends FormValues>(
   };
 };
 
-interface ViewInput {
+export interface ViewInput {
   errorState: WizardStepError;
   isLoading: boolean;
   currentStepIndex: number;
@@ -308,7 +337,7 @@ interface ViewInput {
 }
 
 /** Same precedence the component used: error outcomes first, then the guard. */
-const resolveView = ({
+export const resolveView = ({
   errorState,
   isLoading,
   currentStepIndex,

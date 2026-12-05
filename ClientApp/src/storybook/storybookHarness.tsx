@@ -17,6 +17,7 @@ import {
   RouterProvider,
   useLocation,
   useMatches,
+  type LoaderFunction,
 } from 'react-router';
 import type {
   AccountDetails,
@@ -159,6 +160,7 @@ export interface PortalRhfConfig {
 export interface PortalDestinationRoute {
   path: string;
   element: ReactNode;
+  loader?: LoaderFunction;
 }
 
 export interface PortalLocationObservation {
@@ -254,6 +256,7 @@ export const PortalStoryRouter = ({
       [
         {
           element: <LocationObserver />,
+          errorElement: <StoryRoute />,
           children: [
             { path: routePath, element: <StoryRoute /> },
             ...destinationRoutes,

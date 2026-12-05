@@ -1,5 +1,5 @@
 import preview from '../../../../.storybook/preview';
-import { within, expect, waitFor } from 'storybook/test';
+import { within, expect } from 'storybook/test';
 import OrganisationAndContact from './organisationAndContact';
 import InstrumentAndRequest from './instrumentAndRequest';
 import { withPortalProviders } from '../../storybook/storybookHarness';
@@ -103,13 +103,18 @@ export const InstrumentAndRequestStep = meta.story({
       canvas.getByRole('option', { name: 'Digital thermometer' }),
     ).toBeInTheDocument();
 
-    await waitFor(() =>
-      expect(
-        canvas.getByLabelText(
-          'Preferred Instrument/artefact availability date (optional)',
-        ),
-      ).toHaveValue('01/06/2026'),
-    );
+    const availabilityDate = canvas.getByRole('group', {
+      name: 'Preferred Instrument/artefact availability date (optional)',
+    });
+    await expect(
+      within(availabilityDate).getByRole('spinbutton', { name: /day/ }),
+    ).toHaveAttribute('aria-valuetext', '01');
+    await expect(
+      within(availabilityDate).getByRole('spinbutton', { name: /month/ }),
+    ).toHaveAttribute('aria-valuetext', '06 – June');
+    await expect(
+      within(availabilityDate).getByRole('spinbutton', { name: /year/ }),
+    ).toHaveAttribute('aria-valuetext', '2026');
   },
 });
 

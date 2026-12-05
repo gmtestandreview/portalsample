@@ -840,7 +840,7 @@ design-platform dependency and may proceed in parallel as Phase 5 Batches A–D.
   | 7   | Modal/dialog components                              | Whether react-bootstrap Modal usages are replaced                                 | OPEN   | Design Lead  |        |
   | 8   | Icon system                                          | Whether NMI icon font and _replace-svgicons-csp.scss can be retired               | OPEN   | Design Lead  |        |
   | 9   | Accessibility requirements                           | Whether skipLinks, routeAccessibleNavigation, useHtmlTitle, useBodyClass are kept | OPEN   | Design Lead  |        |
-  | 10  | Print requirements                                   | media-print.scss migration approach                                               | OPEN   | Design Lead  |        |
+  | 10  | Print requirements                                   | _media-print.scss migration approach                                              | OPEN   | Design Lead  |        |
   | 11  | Backend OpenAPI spec availability                    | Required to regenerate web-api-client.ts in target repo                           | OPEN   | Backend Team |        |
   | 12  | Target CI configuration                              | Whether Playwright + Vitest + bddgen pipeline can be reproduced                   | OPEN   | DevOps       |        |
   | 13  | Storybook in target: keep Vite or switch to webpack? | Whether Storybook harness and BDD tests migrate as-is                             | OPEN   | Architect    |        |

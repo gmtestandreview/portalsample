@@ -29,11 +29,18 @@ export default defineConfig({
     storybookTest({ configDir: path.join(dirname, '.storybook') }),
     storybookVitestRuntimePlugin,
   ],
-  // Prebundle the preview addon before Browser Mode starts. Discovering this
-  // dependency during a run makes Vite reload the test module, which can cause
-  // Vitest to evaluate a story outside an active suite.
+  // Prebundle these dependencies before Browser Mode starts. Discovering them
+  // during a run makes Vite reload the test module, which can cause Vitest to
+  // evaluate a story outside an active suite.
   optimizeDeps: {
-    include: ['msw-storybook-addon/preview'],
+    include: [
+      'msw-storybook-addon/preview',
+      '@internationalized/date',
+      'react-aria-components/I18nProvider',
+      '@azure/msal-browser/redirect-bridge',
+      '@react-router/dev/routes',
+      'react-router/dom',
+    ],
   },
   // Browser Mode serves optimized dependencies from Storybook's cache. Keep
   // React and React DOM on one module instance or hooks lose their dispatcher.

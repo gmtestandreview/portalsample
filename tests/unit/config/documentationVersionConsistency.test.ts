@@ -54,7 +54,11 @@ describe('current documentation version contracts', () => {
     expect.assertions(2);
 
     for (const filePath of storybookDocumentation) {
-      const contents = readTextFileSync(filePath, repositoryRoot);
+      // Prose wrapping may split "Storybook" from its version across lines.
+      const contents = readTextFileSync(filePath, repositoryRoot).replaceAll(
+        /\s+/g,
+        ' ',
+      );
 
       expect(contents).toContain(`Storybook ${storybookVersion}`);
       expect(contents).not.toContain('Storybook 10.6.1');

@@ -77,11 +77,6 @@
   ],
   "exclude": [
     "ClientApp/src/api/web-api-client.ts",
-    "ClientApp/src/parent/node_modules",
-    "ClientApp/src/parent/packages",
-    "ClientApp/src/external",
-    "ClientApp/source-map-http-downloads",
-    "ClientApp/webpack",
     "node_modules",
     "dist",
     "dist/client",

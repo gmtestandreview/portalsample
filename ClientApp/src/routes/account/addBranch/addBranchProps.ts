@@ -60,7 +60,7 @@ const handleOrganisationUpdate = (
   }
 };
 
-const handleBranchSaveError = (
+export const handleBranchSaveError = (
   error: unknown,
   onShowBranchSelector: () => void,
 ) => {
@@ -80,7 +80,7 @@ const handleBranchSaveError = (
   onShowBranchSelector();
 };
 
-const completeAccountDetails =
+export const completeAccountDetails =
   (
     accounts: AccountInfo[],
     instance: IPublicClientApplication,

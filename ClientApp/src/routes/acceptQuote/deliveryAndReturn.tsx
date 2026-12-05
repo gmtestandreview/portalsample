@@ -17,6 +17,7 @@ import DeliveryAndReturnFormFields from './deliveryAndReturnFormFields';
 import DeliveryAndReturnSummary from './summary/DeliveryAndReturnSummary';
 import AcceptQuoteStepInfo from './AcceptQuoteStepInfo';
 import NoDeliveryInfoPanel from '../common/NoDeliveryInfoPanel';
+import { runIfRequestActive } from './deliveryAndReturnHelpers';
 
 interface LoadedDeliveryAndReturn {
   step: DeliveryAndReturnStep;
@@ -92,9 +93,9 @@ const DeliveryAndReturn = (props: Readonly<DeliveryAndReturnProps>) => {
           instance,
         );
         const step = await client.getDeliveryAndReturn(id, signal);
-        if (signal.aborted) return;
-
-        setLoaded(toLoaded(step));
+        runIfRequestActive(signal, () => {
+          setLoaded(toLoaded(step));
+        });
       } catch (error) {
         // A superseded request (id changed or unmounted) is not a failure.
         if (signal.aborted) return;

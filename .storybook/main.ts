@@ -75,8 +75,11 @@ export default defineMain({
     docsMode: false,
   },
 
-  // ClientApp/public owns the MSW worker and captured portal assets.
-  staticDirs: ['../ClientApp/public'],
+  // Public assets supply the MSW worker; source fonts mount at the preview URLs.
+  staticDirs: [
+    '../ClientApp/public',
+    { from: '../ClientApp/src/fonts', to: '/fonts' },
+  ],
 
   async viteFinal(viteConfig) {
     const { mergeConfig } = await import('vite');

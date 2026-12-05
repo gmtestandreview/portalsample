@@ -35,7 +35,7 @@ def test_public_api_integration_for_valid_skill(tmp_path: Path):
 def test_public_api_rejects_missing_skill(tmp_path: Path):
     absent = tmp_path / 'missing-skill'
     assert validate(absent) == [f'Path does not exist: {absent}']
-    with pytest.raises(ParseError, match='SKILL.md not found'):
+    with pytest.raises(ParseError, match=r'SKILL\.md not found'):
         read_properties(absent)
-    with pytest.raises(ParseError, match='SKILL.md not found'):
+    with pytest.raises(ParseError, match=r'SKILL\.md not found'):
         to_prompt([absent])

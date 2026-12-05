@@ -61,7 +61,6 @@ describe('storybook coverage report audit', () => {
       entry('C:/outside-repository/src/unrelated.ts'),
       entry('C:/another-repository/ClientApp/src/unrelated.ts'),
       entry('C:/repo/ClientApp/src/api/web-api-client.ts'),
-      entry('C:/repo/ClientApp/src/external/vendor.ts'),
       entry('C:/repo/ClientApp/src/components/Footer/index.test.tsx'),
       entry('C:/repo/ClientApp/src/components/Footer/index.stories.tsx'),
       entry('C:/repo/ClientApp/src/storybook/storybookFixtures.ts'),

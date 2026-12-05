@@ -23,6 +23,23 @@ import {
 import type { Validation } from '../../components/forms/types';
 import { ValidationMessages } from './types';
 
+const isApprovalType =
+  (approvalType: PatternApprovalRequiredValues) =>
+  (value: PatternApprovalRequiredValues | undefined): boolean =>
+    value === approvalType;
+
+const isNewCertificate = isApprovalType(
+  PatternApprovalRequiredValues.NewCertificate,
+);
+const isVariation = isApprovalType(PatternApprovalRequiredValues.Variation);
+const isOtherApproval = isApprovalType(
+  PatternApprovalRequiredValues.OtherApproval,
+);
+
+const supportingDocumentSchema = yup.object().shape({
+  attachmentCategory: yup.string().nullable(),
+});
+
 export const organisationAndContactSubmitValidation = yup.object<
   Validation<OrganisationAndContact>
 >({
@@ -62,11 +79,7 @@ export const organisationAndContactSaveValidation = yup.object<
 
 export const supportingDocsSaveValidation = yup.object().shape({
   form: yup.object().shape({
-    documents: yup.array().of(
-      yup.object().shape({
-        attachmentCategory: yup.string().nullable(),
-      }),
-    ),
+    documents: yup.array().of(supportingDocumentSchema),
   }),
 });
 
@@ -74,11 +87,7 @@ export const supportingDocsSubmitValidation = yup.object().shape({
   form: yup.object().shape({
     documents: yup
       .array()
-      .of(
-        yup.object().shape({
-          attachmentCategory: yup.string().nullable(),
-        }),
-      )
+      .of(supportingDocumentSchema)
       .min(1, ValidationMessages.RequiredDoc)
       .test(
         'all-have-category',
@@ -112,6 +121,14 @@ export const patternApprovalOrgAndContactSaveValidation = yup.object<
   authorisedAgent: whenAnswerIsNo('isManufacturer', authorisedAgentSchemaSoft),
 });
 
+export const isOtherApprovalOptionSelectionValid = (value: unknown) => {
+  if (!Array.isArray(value)) return true;
+  const hasReview = value.includes('ReviewofApproval');
+  const hasProvisional = value.includes('ProvisionalCertificate');
+  const hasCertCancel = value.includes('CertificateCancellation');
+  return !(hasCertCancel && (hasReview || hasProvisional));
+};
+
 export const applicationAndInstrumentSubmitValidation = yup.object<
   Validation<ApplicationAndInstrumentStep>
 >({
@@ -123,8 +140,7 @@ export const applicationAndInstrumentSubmitValidation = yup.object<
     .array()
     .of(yup.string())
     .when('patternApprovalType', {
-      is: (x: PatternApprovalRequiredValues | undefined) =>
-        x === PatternApprovalRequiredValues.NewCertificate,
+      is: isNewCertificate,
       then: () =>
         yup
           .array()
@@ -137,8 +153,7 @@ export const applicationAndInstrumentSubmitValidation = yup.object<
     .array()
     .of(yup.string())
     .when('patternApprovalType', {
-      is: (x: PatternApprovalRequiredValues | undefined) =>
-        x === PatternApprovalRequiredValues.Variation,
+      is: isVariation,
       then: () =>
         yup
           .array()
@@ -156,8 +171,7 @@ export const applicationAndInstrumentSubmitValidation = yup.object<
     .array()
     .of(yup.string())
     .when('patternApprovalType', {
-      is: (x: PatternApprovalRequiredValues | undefined) =>
-        x === PatternApprovalRequiredValues.OtherApproval,
+      is: isOtherApproval,
       then: () =>
         yup
           .array()
@@ -168,49 +182,31 @@ export const applicationAndInstrumentSubmitValidation = yup.object<
           .test(
             'mutually-exclusive-options',
             'You cannot select "Certificate cancellation" together with "Review of an approval" or "Provisional".',
-            (value) => {
-              if (!Array.isArray(value)) return true;
-              const REVIEW = 'ReviewofApproval';
-              const PROVISIONAL = 'ProvisionalCertificate';
-              // const WITHDRAW = 'WithdrawCertificate';
-              const CERTCANCEL = 'CertificateCancellation';
-              const hasReview = value.includes(REVIEW);
-              const hasProvisional = value.includes(PROVISIONAL);
-              const hasCertCancel = value.includes(CERTCANCEL);
-              // If CertCancel is selected, neither Review nor Provisional can be selected.
-              // The reverse phrasing is the same condition, so it needs no second check.
-              if (hasCertCancel && (hasReview || hasProvisional)) return false;
-              return true;
-            },
+            isOtherApprovalOptionSelectionValid,
           ),
     }),
   instrumentCategory: yup.string().when('patternApprovalType', {
-    is: (x: PatternApprovalRequiredValues | undefined) =>
-      x === PatternApprovalRequiredValues.NewCertificate,
+    is: isNewCertificate,
     then: () => yup.string().label('Instrument category').required(),
     otherwise: () => yup.string().label('Instrument category').nullable(),
   }),
   instrumentType: yup.string().when('patternApprovalType', {
-    is: (x: PatternApprovalRequiredValues | undefined) =>
-      x === PatternApprovalRequiredValues.NewCertificate,
+    is: isNewCertificate,
     then: () => yup.string().label('Instrument type').required(),
     otherwise: () => yup.string().label('Instrument type').nullable(),
   }),
   make: yup.string().when('patternApprovalType', {
-    is: (x: PatternApprovalRequiredValues | undefined) =>
-      x === PatternApprovalRequiredValues.NewCertificate,
+    is: isNewCertificate,
     then: () =>
       yup.string().label('Make').nullable().minEntered(2).maxLength(100),
   }),
   model: yup.string().when('patternApprovalType', {
-    is: (x: PatternApprovalRequiredValues | undefined) =>
-      x === PatternApprovalRequiredValues.NewCertificate,
+    is: isNewCertificate,
     then: () =>
       yup.string().label('Model').nullable().minEntered(2).maxLength(100),
   }),
   certificateNumber: yup.string().when('patternApprovalType', {
-    is: (x: PatternApprovalRequiredValues | undefined) =>
-      x === PatternApprovalRequiredValues.Variation,
+    is: isVariation,
     then: () =>
       yup
         .string()
@@ -273,23 +269,19 @@ export const applicationAndInstrumentSaveValidation = yup.object<
   Validation<ApplicationAndInstrumentStep>
 >({
   instrumentCategory: yup.string().when('patternApprovalType', {
-    is: (x: PatternApprovalRequiredValues | undefined) =>
-      x === PatternApprovalRequiredValues.NewCertificate,
+    is: isNewCertificate,
     then: () => yup.string().label('Instrument category').nullable(),
   }),
   instrumentType: yup.string().when('patternApprovalType', {
-    is: (x: PatternApprovalRequiredValues | undefined) =>
-      x === PatternApprovalRequiredValues.NewCertificate,
+    is: isNewCertificate,
     then: () => yup.string().label('Instrument Type').nullable(),
   }),
   make: yup.string().when('patternApprovalType', {
-    is: (x: PatternApprovalRequiredValues | undefined) =>
-      x === PatternApprovalRequiredValues.NewCertificate,
+    is: isNewCertificate,
     then: () => yup.string().label('Make').nullable().maxLength(100),
   }),
   model: yup.string().when('patternApprovalType', {
-    is: (x: PatternApprovalRequiredValues | undefined) =>
-      x === PatternApprovalRequiredValues.NewCertificate,
+    is: isNewCertificate,
     then: () => yup.string().label('Model').nullable().maxLength(100),
   }),
   certificateNumber: yup

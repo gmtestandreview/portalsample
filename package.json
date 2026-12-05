@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "react-router dev",
     "build": "react-router build && vite build --config vite.redirect.config.mts",
+    "build:dev": "node -e \"process.env.VITE_ENVIRONMENT ??= 'Dev'; require('node:child_process').execSync('npm run build', { stdio: 'inherit' })\"",
     "verify:vite-build": "npm run build && node scripts/verify-vite-build.mjs",
     "verify:vite-runtime": "node scripts/verify-vite-runtime.mjs",
     "verify:vite": "node scripts/run-vite-verification.mjs",
@@ -73,6 +74,7 @@
   "dependencies": {
     "@azure/msal-browser": "^5.31.0",
     "@azure/msal-react": "^5.9.0",
+    "@internationalized/date": "^3.12.4",
     "@microsoft/applicationinsights-common": "^3.4.6",
     "@microsoft/applicationinsights-react-js": "^19.4.2",
     "@microsoft/applicationinsights-web": "^3.4.6",
@@ -86,7 +88,6 @@
     "react": "^19.3.1",
     "react-aria-components": "^1.22.1",
     "react-bootstrap": "^2.10.10",
-    "react-datepicker": "^9.1.0",
     "react-dom": "^19.3.1",
     "react-error-boundary": "^6.1.6",
     "react-ga4": "^3.0.1",

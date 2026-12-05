@@ -1169,48 +1169,6 @@
     },
     {
       "source": "ClientApp/src/components/Inputs/RhfDatePicker/types.ts",
-      "export": "CustomDatePickerProps",
-      "classification": "nonvisual",
-      "owner": "CustomDatePickerProps",
-      "reason": "The source inventory classifies this exported declaration as nonvisual (nonvisual); it is a type-level contract with no independently renderable Storybook surface or UI state claim.",
-      "docsOwnerId": null,
-      "states": [],
-      "review": {
-        "reviewer": "codex-storybook-coverage-review",
-        "rationale": "The coverage discovery result identifies the declaration as nonvisual rather than a renderable function, class, or variable. It is therefore reviewed as nonvisual and excluded from direct Storybook state coverage.",
-        "reviewedSourceDigest": "sha256:92ad9086ccc1de94f38e88aa46f186f328b70f493777220cd68e6cbe4b9ddea4"
-      }
-    },
-    {
-      "source": "ClientApp/src/components/Inputs/RhfDatePicker/types.ts",
-      "export": "CustomInputControlRef",
-      "classification": "nonvisual",
-      "owner": "CustomInputControlRef",
-      "reason": "The source inventory classifies this exported declaration as nonvisual (nonvisual); it is a type-level contract with no independently renderable Storybook surface or UI state claim.",
-      "docsOwnerId": null,
-      "states": [],
-      "review": {
-        "reviewer": "codex-storybook-coverage-review",
-        "rationale": "The coverage discovery result identifies the declaration as nonvisual rather than a renderable function, class, or variable. It is therefore reviewed as nonvisual and excluded from direct Storybook state coverage.",
-        "reviewedSourceDigest": "sha256:92ad9086ccc1de94f38e88aa46f186f328b70f493777220cd68e6cbe4b9ddea4"
-      }
-    },
-    {
-      "source": "ClientApp/src/components/Inputs/RhfDatePicker/types.ts",
-      "export": "CustomInputForwardRefProps",
-      "classification": "nonvisual",
-      "owner": "CustomInputForwardRefProps",
-      "reason": "The source inventory classifies this exported declaration as nonvisual (nonvisual); it is a type-level contract with no independently renderable Storybook surface or UI state claim.",
-      "docsOwnerId": null,
-      "states": [],
-      "review": {
-        "reviewer": "codex-storybook-coverage-review",
-        "rationale": "The coverage discovery result identifies the declaration as nonvisual rather than a renderable function, class, or variable. It is therefore reviewed as nonvisual and excluded from direct Storybook state coverage.",
-        "reviewedSourceDigest": "sha256:92ad9086ccc1de94f38e88aa46f186f328b70f493777220cd68e6cbe4b9ddea4"
-      }
-    },
-    {
-      "source": "ClientApp/src/components/Inputs/RhfDatePicker/types.ts",
       "export": "DatePickerProps",
       "classification": "nonvisual",
       "owner": "DatePickerProps",
@@ -2750,60 +2708,6 @@
         "reviewer": "codex-storybook-coverage-review",
         "rationale": "Live Storybook reverse-dependency discovery returned components-inputs-autosuggest-autosuggestoption--default at distance 1 for this source, and the generated index resolves components-inputs-autosuggest-autosuggestoption--documentation as the matching docs owner.",
         "reviewedSourceDigest": "sha256:ca2ca6d9a8a3ad44355310a3b4e198c6c82127f0680c9554bcc3da0a95f946ba"
-      }
-    },
-    {
-      "source": "ClientApp/src/components/Inputs/RhfDatePicker/CustomDateInput.tsx",
-      "export": "default",
-      "classification": "direct",
-      "owner": "CustomDateInput",
-      "reason": "The Default story directly imports this export and its play function asserts the exact \"Date of test\" marker.",
-      "docsOwnerId": "components-inputs-datepicker-customdateinput--documentation",
-      "states": [
-        {
-          "name": "default-reviewed-baseline",
-          "applicability": "required",
-          "outcome": "The Default story exposes the observable \"Date of test\" state or behavior for CustomDateInput.",
-          "storyFile": "ClientApp/src/components/Inputs/RhfDatePicker/CustomDateInput.stories.tsx",
-          "storyExport": "Default",
-          "storyId": "components-inputs-datepicker-customdateinput--default",
-          "assertionFile": "ClientApp/src/components/Inputs/RhfDatePicker/CustomDateInput.stories.tsx",
-          "assertionExport": "Default.play",
-          "assertionMarker": "Date of test",
-          "rationale": "The marker is an exact string literal in the named story play function and is used as the reviewed observable baseline."
-        }
-      ],
-      "review": {
-        "reviewer": "codex-storybook-coverage-review",
-        "rationale": "Live Storybook reverse-dependency discovery returned components-inputs-datepicker-customdateinput--default at distance 1 for this source, and the generated index resolves components-inputs-datepicker-customdateinput--documentation as the matching docs owner.",
-        "reviewedSourceDigest": "sha256:3460aabb081e5383f9b9acf715d54d27646be6bfebab2e4a586cbd76bc96eb10"
-      }
-    },
-    {
-      "source": "ClientApp/src/components/Inputs/RhfDatePicker/CustomDatePicker.tsx",
-      "export": "default",
-      "classification": "direct",
-      "owner": "CustomDatePicker",
-      "reason": "The Collapsed story directly imports this export and its play function asserts the exact \"Date of test\" marker.",
-      "docsOwnerId": "components-inputs-datepicker-customdatepicker--documentation",
-      "states": [
-        {
-          "name": "default-reviewed-baseline",
-          "applicability": "required",
-          "outcome": "The Collapsed story exposes the observable \"Date of test\" state or behavior for CustomDatePicker.",
-          "storyFile": "ClientApp/src/components/Inputs/RhfDatePicker/CustomDatePicker.stories.tsx",
-          "storyExport": "Collapsed",
-          "storyId": "components-inputs-datepicker-customdatepicker--collapsed",
-          "assertionFile": "ClientApp/src/components/Inputs/RhfDatePicker/CustomDatePicker.stories.tsx",
-          "assertionExport": "Collapsed.play",
-          "assertionMarker": "Date of test",
-          "rationale": "The marker is an exact string literal in the named story play function and is used as the reviewed observable baseline."
-        }
-      ],
-      "review": {
-        "reviewer": "codex-storybook-coverage-review",
-        "rationale": "Live Storybook reverse-dependency discovery returned components-inputs-datepicker-customdatepicker--collapsed at distance 1 for this source, and the generated index resolves components-inputs-datepicker-customdatepicker--documentation as the matching docs owner.",
-        "reviewedSourceDigest": "sha256:e037fbf31fa30d719d8c525ca7663d88401b94a342fdcc22c748a07aef5bf843"
       }
     },
     {
@@ -5988,33 +5892,6 @@
         "reviewer": "codex-storybook-coverage-review",
         "rationale": "The source-to-story import graph, generated story index entry, and live Storybook story evidence identify the reviewed render contract.",
         "reviewedSourceDigest": "sha256:8e5564bcac57838d0e6a1ef65741fbfedbb2896a10c188a36ece767250bf4a58"
-      }
-    },
-    {
-      "source": "ClientApp/src/components/Buttons/SecondaryButton/index.tsx",
-      "export": "default",
-      "classification": "consumer",
-      "owner": "default",
-      "reason": "The export is rendered by the documented story and its play function asserts a visible or semantic outcome for the rendered surface.",
-      "docsOwnerId": "components-inputs-datepicker-customdatepicker--documentation",
-      "states": [
-        {
-          "name": "documented-render",
-          "applicability": "required",
-          "outcome": "The rendered surface exposes the story assertion outcome.",
-          "storyFile": "ClientApp/src/components/Inputs/RhfDatePicker/CustomDatePicker.stories.tsx",
-          "storyExport": "Collapsed",
-          "storyId": "components-inputs-datepicker-customdatepicker--collapsed",
-          "assertionFile": "ClientApp/src/components/Inputs/RhfDatePicker/CustomDatePicker.stories.tsx",
-          "assertionExport": "Collapsed.play",
-          "assertionMarker": "Date of test",
-          "rationale": "The story is an object-literal Storybook story with a play assertion containing the recorded marker."
-        }
-      ],
-      "review": {
-        "reviewer": "codex-storybook-coverage-review",
-        "rationale": "The source-to-story import graph, generated story index entry, and live Storybook story evidence identify the reviewed render contract.",
-        "reviewedSourceDigest": "sha256:da2c826870e339873397b523942cca5916d26867514ffdea7cd3bae8f2ae0c0e"
       }
     },
     {

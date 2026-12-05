@@ -233,6 +233,49 @@ export const ThreeStepSummaryPage = meta.story({
   ),
 });
 
+export const FragmentChildrenRenderWizardSteps = meta.story({
+  parameters: { portal: { initialEntries: ['/step-1'] } },
+  render: () => (
+    <RhfWizardForm
+      locationOnCompletion='/dashboard'
+      nextButtonTitle='Save and next'
+      lastStepNextButtonTitle='Submit'
+      previousButtonTitle='Back'
+    >
+      <>
+        <WizardStep<{ firstName: string }>
+          title='Fragmented contact details'
+          location='/step-1'
+          initialValues={{ firstName: 'Ada' }}
+          stepStatuses={twoStepStatuses}
+          loadStepValues={() => ({ stepValues: { firstName: 'Ada' } })}
+          bannerTitle='Create account'
+        >
+          <RhfTextInput name='firstName' label='First name' />
+        </WizardStep>
+        <WizardStep<{ comments: string }>
+          title='Fragmented review'
+          location='/step-2'
+          initialValues={{ comments: '' }}
+          stepStatuses={twoStepStatuses}
+          loadStepValues={() => ({ stepValues: { comments: '' } })}
+          bannerTitle='Create account'
+        >
+          <p>Review the fragmented wizard.</p>
+        </WizardStep>
+      </>
+    </RhfWizardForm>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).findByRole('heading', {
+        level: 1,
+        name: 'Fragmented contact details',
+      }),
+    ).resolves.toBeVisible();
+  },
+});
+
 const onSaveAndExit = fn();
 
 const pendingSave = { finish: (): void => undefined };

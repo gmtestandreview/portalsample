@@ -1,5 +1,15 @@
 # Architecture
 
+> **Current snapshot verified 2026-12-05.** This client uses React Router
+> Framework Mode (the active package declares `react-router` 8.5.3), not the
+> older `createBrowserRouter`/`App.tsx` setup described in some historical
+> details below. Current runtime entry points are
+> `ClientApp/src/entry.client.tsx`, `ClientApp/src/root.tsx`,
+> `ClientApp/src/routes.ts`, and `react-router.config.ts`; SSR is disabled. See
+> [`codebase/ARCHITECTURE.md`](codebase/ARCHITECTURE.md) for the concise
+> source-verified current map. The repository policy's React Router v7 statement
+> conflicts with package/configuration evidence and remains an owner decision.
+
 > **Verified against code 2026-09-01.** Provider order in §2 and §5 was
 > corrected — the previous revision showed `MsalProvider` outermost with
 > `StrictMode` inside `AccountProvider`, and omitted the provider-level
@@ -11,65 +21,43 @@
 
 ## 1) Architectural Style
 
-- **Primary style**: Feature-based layered SPA (Single Page Application)
-- **Why**: All rendering is client-side; routing is handled by React Router v7
-  in the browser; the server's only role is to deliver the bundle and inject
-  runtime config via `window.*` globals.
-- **Primary constraints**:
-  1. All authenticated routes are gate-kept by `<AuthenticatedElement>` — no
-     route renders without MSAL confirming auth.
-  2. Config is runtime-injected via `window.*`, not baked into the bundle — the
-     same build artifact runs across environments.
-  3. Multi-step workflows (account, RFQ, accept-quote, and pattern/type
-     approval) use a single `WizardForm` engine rather than ad-hoc per-flow
-     implementations.
-  4. `ClientApp/src/App.tsx` is the canonical inventory for all 41 registered
-     paths. Every one of the 41 now carries executable coverage in
-     `tests/e2e/route-coverage.ts` — 25 `app-bdd` and 16 `storybook-bdd`, with
-     **no reviewed exclusions remaining**. The six pattern/type approval paths
-     that were previously excluded are now covered by `app-bdd` scenarios in
-     `tests/e2e/features/@type-approval/type-approval.feature`.
+- **Primary style**: Feature-based React SPA using React Router Framework Mode
+  with SSR disabled (`react-router.config.ts`).
+- **Route registration**: `ClientApp/src/routes.ts` composes public,
+  authenticated, and authenticated headerless layouts from route modules.
+- **Authentication**: MSAL initialization and the account provider wrap the
+  hydrated router; protected layouts use `AuthenticatedElement`.
+- **Runtime configuration**: `/env.js` is loaded by the root document and
+  application code reads configuration through `ClientApp/src/env.ts`.
+- **API boundary**: The client uses the generated NSwag REST client. The backend
+  implementation and deployment routing are outside this source snapshot.
+- **Multi-step workflows**: Shared `WizardForm` and React Hook Form components
+  support workflows that use the same form lifecycle.
+
+The route-to-scenario register is `tests/e2e/route-coverage.ts`; consult it for
+current coverage instead of relying on historical route totals in older notes.
 
 ## 2) System Flow
 
 ```text
-Browser load
-  ↓
-window.* env injection  (server-side template sets VITE_B2C_CLIENTID etc.)
-  ↓
-ClientApp/src/index.tsx
-  ├─ await createStandardPublicClientApplication(configuration)   ← line 16, top-level await
-  ├─ TrustedTypes.createTrustedTypePolicy()   ← DOMPurify CSP guard, before render
-  └─ createRoot(rootElement).render(
-       <StrictMode>                           ← OUTERMOST: dev checks cover MSAL + account providers
-         <ErrorBoundary appInsights={...}>    ← provider-level; reports from commit phase
-           <MsalProvider instance={pca}>      ← Azure AD B2C session
-             <AccountProvider>                ← User profile + org state (AccountContext — state only)
-               <RouterProvider router={App} />  ← React Router v7
-             </AccountProvider>
-           </MsalProvider>
-         </ErrorBoundary>
-       </StrictMode>
-     )
-  ↓
-Route match → App.tsx (createBrowserRouter; 41 registered paths)
-  ↓
-AuthenticatedElement (per protected route) — nested, not sibling:
-  PreConditions                       → redirect gate + modal orchestration
-    └─ MsalAuthenticationTemplate     → triggers B2C redirect if not authenticated
-         └─ ErrorBoundary (appInsights) → catches + reports unhandled errors
-              ↓
-              Route component (e.g. Dashboard, RequestForQuote, DashboardTA)
-         ├─ useAccountState() / useAccountDispatch()  → read/mutate AccountContext state
-         ├─ useModalState() / useModalDispatch()    → read/mutate modal visibility state
-         ├─ acquireTokenSilent()   → get fresh access token
-         ├─ client.setAuthToken()  → inject bearer token
-         └─ DashboardClient / *Client  → NSwag-generated typed API calls
-              ↓
-         WizardForm (for multi-step flows)
-           └─ WizardStep × N → each step is a <Route> inside WizardForm
-                └─ RhfForm → form state, Yup validation, save/next/exit
+index.html
+  → ClientApp/src/entry.client.tsx
+      → initialize MSAL
+      → create Trusted Types policy
+      → hydrateRoot(StrictMode > ErrorBoundary > MsalProvider
+          > AccountProvider > HydratedRouter)
+  → ClientApp/src/root.tsx document shell and route outlet
+  → ClientApp/src/routes.ts route/layout selection
+  → public or authenticated framework layout
+  → route workflow and shared components/forms
+  → ClientApp/src/api/web-api-client.ts generated REST client
+  → external API service (implementation outside this workspace)
 ```
+
+The root shell loads `/env.js` before router scripts. The API client adds an
+authorization header when a token is set. See
+[`codebase/ARCHITECTURE.md`](codebase/ARCHITECTURE.md) for source paths and
+module responsibilities.
 
 ## 3) Layer / Module Responsibilities
 
@@ -93,7 +81,7 @@ AuthenticatedElement (per protected route) — nested, not sibling:
 | **Context + hook**         | `AccountStateCtx` / `AccountDispatchCtx` + `useAccountState()` / `useAccountDispatch()` in `authentication/hooks.tsx` | Prevents direct context imports; splits read from write so components that only consume state do not re-render on dispatch mutations and vice versa. `ModalStateCtx` / `ModalDispatchCtx` + `useModalState()` / `useModalDispatch()` in `components/modals/ModalContext.tsx` isolate modal visibility state from user profile state. |
 | **Module augmentation**    | `yupExtensions/stringExtensions.ts` — `declare module 'yup'`                                                          | Adds 19 custom validators to `Yup.StringSchema` without forking the library. **Side-effect import required** in any file that calls them.                                                                                                                                                                                            |
 | **Singleton**              | `AppInsightsService.ts` — `createTelemetryService()` called once at module evaluation time                            | Single App Insights + ReactPlugin instance shared across the app.                                                                                                                                                                                                                                                                    |
-| **HOC / Render guard**     | `AuthenticatedElement` wrapping every protected route in `App.tsx`                                                    | Centralises MSAL redirect, PreConditions gate, and ErrorBoundary into one composable boundary.                                                                                                                                                                                                                                       |
+| **Render guard**           | Authenticated framework layouts using `AuthenticatedElement` in `frameworkRoutes/`                                    | Keeps protected-route authentication at the layout boundary.                                                                                                                                                                                                                                                                         |
 | **Error boundary**         | `ErrorBoundary` (functional component using `react-error-boundary`) wrapping every `AuthenticatedElement`             | Route-level isolation: an unhandled exception in one route does not crash sibling routes. Uses `<ReactErrorBoundary FallbackComponent={ErrorFallback} onError={...}>` — no longer a class component.                                                                                                                                 |
 | **Session storage facade** | `SessionStorageCache()` in `storage/sessionStorageCache.ts`                                                           | Typed, JSON-serializing wrapper over `window.sessionStorage` — prevents raw `localStorage`/`sessionStorage` calls scattered through the codebase.                                                                                                                                                                                    |
 | **Runtime env injection**  | `env.ts` reading `window.*` globals                                                                                   | Allows the same Vite bundle to run across dev/staging/prod without rebuilding; environment config is injected server-side into the HTML template.                                                                                                                                                                                    |
@@ -113,7 +101,12 @@ This includes:
 - PreConditions redirect state machine flow
 - Unified Vite build and runtime verification checkpoints
 
-## 5) Key Component Relationships
+## 5) Historical Component Relationship Example
+
+The following detailed route example was recorded for the retired `App.tsx`
+router architecture. Use the current SPA flow in section 2 and
+[`codebase/ARCHITECTURE.md`](codebase/ARCHITECTURE.md) for present-day entry
+points and route registration.
 
 Provider chain (`index.tsx:25-33`) — `StrictMode` is outermost:
 
@@ -179,6 +172,11 @@ Route tree hanging off `RouterProvider`:
 ```
 
 ## 6) Known Architectural Risks
+
+- **Framework policy mismatch**: `AGENTS.md` describes React Router v7, while
+  the active package and framework configuration show React Router 8.5.3.
+  Resolve this with the policy owner; this documentation follows current source
+  evidence and does not change repository policy.
 
 1. ~~**`ErrorBoundary` is a class component**~~ — **RESOLVED (Phase 4.1)**:
    `ErrorBoundary` is now a functional component using `react-error-boundary`.
@@ -251,8 +249,12 @@ Route tree hanging off `RouterProvider`:
 
 ## 7) Evidence
 
-- `ClientApp/src/index.tsx` — bootstrap + provider hierarchy
-- `ClientApp/src/App.tsx` — complete route tree with auth guard usage
+- `react-router.config.ts` — framework mode and SSR setting
+- `ClientApp/src/entry.client.tsx` — client bootstrap and hydration
+- `ClientApp/src/root.tsx` — root document and providers
+- `ClientApp/src/routes.ts` — route registry and layouts
+- `ClientApp/src/frameworkRoutes/` — public/authenticated layouts
+- `ClientApp/src/api/web-api-client.ts` — generated API client boundary
 - `ClientApp/src/authentication/AuthenticatedElement.tsx` — auth guard
   composition
 - `ClientApp/src/authentication/accountContext.tsx` — AccountStateContext /

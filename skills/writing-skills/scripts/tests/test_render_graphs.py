@@ -338,7 +338,7 @@ def test_unclosed_quoted_name_fails_only_its_own_diagram(tmp_path: Path):
 
 
 def test_long_whitespace_after_digraph_keyword_is_linear(tmp_path: Path):
-    skill = _skill(tmp_path, f'```dot\ndigraph{' ' * 200000}\n```')
+    skill = _skill(tmp_path, f'```dot\ndigraph{" " * 200000}\n```')
     result = _run(skill)
     assert result.returncode == 1
     assert not list((skill / 'diagrams').glob('*.svg'))

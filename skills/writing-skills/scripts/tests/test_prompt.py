@@ -114,7 +114,7 @@ Body
 def test_missing_skill_file_raises_parse_error(tmp_path: Path):
     skill_dir = tmp_path / 'missing-skill'
     skill_dir.mkdir()
-    with pytest.raises(ParseError, match='SKILL.md not found'):
+    with pytest.raises(ParseError, match=r'SKILL\.md not found'):
         to_prompt([skill_dir])
 
 

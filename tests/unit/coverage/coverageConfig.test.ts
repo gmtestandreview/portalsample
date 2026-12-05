@@ -58,11 +58,8 @@ describe('unit coverage configuration', () => {
         const reviewedExclusions = [
             '**/*.d.ts',
             'ClientApp/src/api/web-api-client.ts',
-            'ClientApp/src/external/**',
-            'ClientApp/src/parent/**',
             'ClientApp/src/{storybook,testing}/**',
             'ClientApp/src/components/{App/**,AriaComponents/main.tsx,reactaria_components/**}',
-            'ClientApp/source-map-http-downloads/**',
             'ClientApp/src/**/*.{test,spec,stories}.{ts,tsx}',
             'ClientApp/src/**/*.docs.mdx',
             'ClientApp/src/{analytics,authentication}/types.ts',

@@ -377,41 +377,14 @@ type NamedAccountDetails = Pick<AccountDetails, 'organisation'> & {
  */
 export const formatBannerTitle = (
   accountDetails: NamedAccountDetails | null | undefined,
-): string => {
-  if (accountDetails?.organisation !== undefined) {
-    let result = '';
-
-    if (accountDetails.trading !== undefined && accountDetails.trading !== '') {
-      result = accountDetails.trading;
-    }
-
-    if (
-      accountDetails.branch !== undefined &&
-      accountDetails.branch !== '' &&
-      accountDetails.trading !== undefined &&
-      accountDetails.trading !== ''
-    ) {
-      result = `${result} - ${accountDetails.branch}`;
-    } else if (
-      accountDetails.branch !== undefined &&
-      accountDetails.branch !== ''
-    ) {
-      result = accountDetails.branch;
-    }
-
-    if (
-      (accountDetails.branch !== undefined && accountDetails.branch !== '') ||
-      (accountDetails.trading !== undefined && accountDetails.trading !== '')
-    ) {
-      result = `${result} - ${accountDetails.organisation}`;
-    } else {
-      result = accountDetails.organisation;
-    }
-
-    return result;
-  }
-  return '';
-};
+): string =>
+  accountDetails?.organisation === undefined
+    ? ''
+    : formatOrganisationTitle(
+        accountDetails.organisation,
+        accountDetails.trading,
+        accountDetails.branch,
+      );
 
 export const formatOrganisationTitle = (
   organisationName: string | null | undefined,
@@ -425,58 +398,28 @@ export const formatOrganisationTitle = (
   ) {
     return '';
   }
-  // A missing (undefined) trading or branch name is the same as an empty one.
-  const tradingName = tradingNameInput ?? '';
-  const branchName = branchNameInput ?? '';
-  let result = '';
-
-  if (tradingName !== '') {
-    result = tradingName;
+  const tradingBranch = formatTradingBranchFromStrings(
+    tradingNameInput,
+    branchNameInput,
+  );
+  if (tradingBranch === '') {
+    return organisationName ?? '';
   }
-
-  if (branchName !== '' && tradingName !== '') {
-    result = `${result} - ${branchName}`;
-  } else if (branchName !== '') {
-    result = branchName;
-  }
-
-  if (branchName !== '' || tradingName !== '') {
-    // No organisation name to append when it is missing.
-    return organisationName === undefined
-      ? result
-      : `${result} - ${organisationName}`;
-  }
-  return organisationName ?? '';
+  // No organisation name to append when it is missing.
+  return organisationName === undefined
+    ? tradingBranch
+    : `${tradingBranch} - ${organisationName}`;
 };
 
 export const formatTradingBranch = (
   accountDetails: NamedAccountDetails | null | undefined,
-): string => {
-  if (accountDetails?.organisation !== undefined) {
-    let result = '';
-
-    if (accountDetails.trading !== undefined && accountDetails.trading !== '') {
-      result = accountDetails.trading;
-    }
-
-    if (
-      accountDetails.branch !== undefined &&
-      accountDetails.branch !== '' &&
-      accountDetails.trading !== undefined &&
-      accountDetails.trading !== ''
-    ) {
-      result = `${result} - ${accountDetails.branch}`;
-    } else if (
-      accountDetails.branch !== undefined &&
-      accountDetails.branch !== ''
-    ) {
-      result = accountDetails.branch;
-    }
-
-    return result;
-  }
-  return '';
-};
+): string =>
+  accountDetails?.organisation === undefined
+    ? ''
+    : formatTradingBranchFromStrings(
+        accountDetails.trading,
+        accountDetails.branch,
+      );
 
 export const formatTradingBranchFromStrings = (
   tradingNameInput: string | null | undefined,
@@ -503,25 +446,28 @@ export const formatTradingBranchFromStrings = (
   return '';
 };
 
-export const getEnvironment = () => {
+export const getEnvironmentForHostname = (hostname: string) => {
   let environment = '';
-  if (globalThis.location.hostname.includes('localhost')) {
+  if (hostname.includes('localhost')) {
     environment = Environment.Local;
   }
-  if (globalThis.location.hostname.includes('.dev.')) {
+  if (hostname.includes('.dev.')) {
     environment = Environment.Dev;
   }
-  if (globalThis.location.hostname.includes('.test.')) {
+  if (hostname.includes('.test.')) {
     environment = Environment.Test;
   }
-  if (globalThis.location.hostname.includes('.preprod.')) {
+  if (hostname.includes('.preprod.')) {
     environment = Environment.PreProd;
   }
-  if (globalThis.location.hostname.includes('.uat.')) {
+  if (hostname.includes('.uat.')) {
     environment = Environment.UAT;
   }
   return environment;
 };
+
+export const getEnvironment = () =>
+  getEnvironmentForHostname(globalThis.location.hostname);
 
 export const contentLoaded = (sendPageView: boolean) => {
   const piiFields = document.querySelectorAll<HTMLElement>('[data-pii]');

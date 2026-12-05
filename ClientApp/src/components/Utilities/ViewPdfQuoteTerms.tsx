@@ -1,4 +1,4 @@
-import '../../styles/media-print.scss';
+import '../../styles/_media-print.scss';
 import { useMsal } from '@azure/msal-react';
 import ExternalLinkIcon from '../Icons/ExternalLinkIcon';
 import InTextLink from '../InTextLink';

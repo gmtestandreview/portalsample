@@ -114,65 +114,66 @@ const summaryAndAcceptProps = (
   accountDetails: AccountDetails,
   statuses: FormStepStatusDto[],
   bannerTitle: string,
-): WizardStepProps<SummaryAndAcceptStep> => ({
-  initialValues: {},
-  stepStatuses: statuses,
-  loadStepValues: loadSummary(id, accounts, instance),
-  location: '/summary-and-accept',
-  title: 'Summary and accept',
-  hidingFields: {
-    ...summaryAndAcceptOwnHidingFields,
-    reportRecipient: {
-      rfqHide: (x: SummaryAndAcceptStep) =>
-        x.reportRecipient?.organisationDifferent !== YesNo.No,
-      organisationNameHide: (x: SummaryAndAcceptStep) =>
-        x.reportRecipient?.organisationDifferent === YesNo.No,
-      contact: {
-        titleOther: (x: SummaryAndAcceptStep) =>
-          x.reportRecipient?.contact?.title !== Title.Other,
+) =>
+  ({
+    initialValues: {},
+    stepStatuses: statuses,
+    loadStepValues: loadSummary(id, accounts, instance),
+    location: '/summary-and-accept',
+    title: 'Summary and accept',
+    hidingFields: {
+      ...summaryAndAcceptOwnHidingFields,
+      reportRecipient: {
+        rfqHide: (x: SummaryAndAcceptStep) =>
+          x.reportRecipient?.organisationDifferent !== YesNo.No,
+        organisationNameHide: (x: SummaryAndAcceptStep) =>
+          x.reportRecipient?.organisationDifferent === YesNo.No,
+        contact: {
+          titleOther: (x: SummaryAndAcceptStep) =>
+            x.reportRecipient?.contact?.title !== Title.Other,
+        },
+        recipientMailingAddress: (x: SummaryAndAcceptStep) =>
+          x.reportRecipient?.isRecipientMailingAddressSame === true,
       },
-      recipientMailingAddress: (x: SummaryAndAcceptStep) =>
-        x.reportRecipient?.isRecipientMailingAddressSame === true,
-    },
-    deliveryAndReturn: {
-      rfqHide: (x: SummaryAndAcceptStep) =>
-        x.deliveryAndReturn?.returnContactType !==
-        ReturnContactTypeValues.SamePerson,
-      contactHide: (x: SummaryAndAcceptStep) =>
-        x.deliveryAndReturn?.returnContactType ===
-        ReturnContactTypeValues.SamePerson,
-      contact: {
-        titleOther: (x: SummaryAndAcceptStep) =>
-          x.deliveryAndReturn?.contact?.title !== Title.Other,
+      deliveryAndReturn: {
+        rfqHide: (x: SummaryAndAcceptStep) =>
+          x.deliveryAndReturn?.returnContactType !==
+          ReturnContactTypeValues.SamePerson,
+        contactHide: (x: SummaryAndAcceptStep) =>
+          x.deliveryAndReturn?.returnContactType ===
+          ReturnContactTypeValues.SamePerson,
+        contact: {
+          titleOther: (x: SummaryAndAcceptStep) =>
+            x.deliveryAndReturn?.contact?.title !== Title.Other,
+        },
+      },
+      paymentDetails: {
+        rfqHide: (x: SummaryAndAcceptStep) =>
+          x.paymentDetails?.invoiceSentTo !== InvoiceSentToValues.SamePerson,
+        contactHide: (x: SummaryAndAcceptStep) =>
+          x.paymentDetails?.invoiceSentTo === InvoiceSentToValues.SamePerson,
+        contact: {
+          titleOther: (x: SummaryAndAcceptStep) =>
+            x.paymentDetails?.contact?.title !== Title.Other,
+        },
+      },
+      requestForQuote: {
+        contact: {
+          titleOther: (x: SummaryAndAcceptStep) =>
+            x.requestForQuote?.contact?.title !== Title.Other,
+        },
       },
     },
-    paymentDetails: {
-      rfqHide: (x: SummaryAndAcceptStep) =>
-        x.paymentDetails?.invoiceSentTo !== InvoiceSentToValues.SamePerson,
-      contactHide: (x: SummaryAndAcceptStep) =>
-        x.paymentDetails?.invoiceSentTo === InvoiceSentToValues.SamePerson,
-      contact: {
-        titleOther: (x: SummaryAndAcceptStep) =>
-          x.paymentDetails?.contact?.title !== Title.Other,
-      },
-    },
-    requestForQuote: {
-      contact: {
-        titleOther: (x: SummaryAndAcceptStep) =>
-          x.requestForQuote?.contact?.title !== Title.Other,
-      },
-    },
-  },
-  validateHard: summaryAndAcceptSubmitValidation,
-  validateSoft: summaryAndAcceptSaveValidation,
-  onSaveAndExit: saveStep(id, accounts, instance, false),
-  onSaveAndNext: saveStep(id, accounts, instance, true),
-  bannerTitle,
-  bannerRefTitle: `Quotation ID: ${id}`,
-  bannerSubTitle: formatBannerTitle(accountDetails),
-  getRedirectionLocationOnError: getRedirectionLocationOnError(id),
-  isSummaryPage: false,
-  discard: discardChanges,
-});
+    validateHard: summaryAndAcceptSubmitValidation,
+    validateSoft: summaryAndAcceptSaveValidation,
+    onSaveAndExit: saveStep(id, accounts, instance, false),
+    onSaveAndNext: saveStep(id, accounts, instance, true),
+    bannerTitle,
+    bannerRefTitle: `Quotation ID: ${id}`,
+    bannerSubTitle: formatBannerTitle(accountDetails),
+    getRedirectionLocationOnError: getRedirectionLocationOnError(id),
+    isSummaryPage: false,
+    discard: discardChanges,
+  }) satisfies WizardStepProps<SummaryAndAcceptStep>;
 
 export default summaryAndAcceptProps;

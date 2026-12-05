@@ -143,11 +143,7 @@ function runtimeEnvironmentPlugin(command: 'build' | 'serve'): Plugin {
   };
 }
 
-const BLOCKED_RESOLUTION_PREFIXES = [
-  'ClientApp/src/main',
-  'ClientApp/src/parent/node_modules',
-  'ClientApp/src/external',
-];
+const BLOCKED_RESOLUTION_PREFIXES = ['ClientApp/src/main'];
 
 function blockedGeneratedPathsPlugin(): Plugin {
   return {

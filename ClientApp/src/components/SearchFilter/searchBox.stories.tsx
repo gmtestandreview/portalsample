@@ -1,5 +1,5 @@
 import preview from '../../../../.storybook/preview';
-import { within, expect, userEvent, fn } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 import SearchBox from './searchBox';
 
 /**
@@ -9,7 +9,6 @@ import SearchBox from './searchBox';
  * the `onSearchSubmit` callback.
  */
 const meta = preview.meta({
-  title: 'Components/SearchFilter/SearchBox',
   component: SearchBox,
   parameters: {
     layout: 'padded',
@@ -21,9 +20,7 @@ const meta = preview.meta({
 });
 
 export const Empty = meta.story({
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
+  play: async ({ canvas }) => {
     await expect(canvas.getByRole('textbox')).toBeVisible();
     // No clear button until there is a value.
     await expect(canvas.queryByTestId('clear-search-button')).toBeNull();
@@ -31,16 +28,14 @@ export const Empty = meta.story({
 });
 
 export const TypeAndSubmit = meta.story({
-  play: async ({ canvasElement, args }) => {
-    const canvas = within(canvasElement);
-    const user = userEvent.setup();
+  play: async ({ canvas, args, userEvent }) => {
     const input = canvas.getByRole('textbox');
-    await user.type(input, 'Keysight');
+    await userEvent.type(input, 'Keysight');
 
     // Clear button appears once a value is present.
     await expect(canvas.getByTestId('clear-search-button')).toBeVisible();
 
-    await user.keyboard('{Enter}');
+    await userEvent.keyboard('{Enter}');
 
     await expect(args.onSearchSubmit).toHaveBeenCalledWith('Keysight');
   },
@@ -50,10 +45,38 @@ export const Prefilled = meta.story({
   args: {
     initialSearchValue: 'Fluke',
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
+  play: async ({ canvas }) => {
     await expect(canvas.getByRole('textbox')).toHaveValue('Fluke');
     await expect(canvas.getByTestId('clear-search-button')).toBeVisible();
+  },
+});
+
+export const ClearKeywordButton = meta.story({
+  args: { initialSearchValue: 'Fluke', onSearchSubmit: fn() },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByRole('textbox');
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Clear keyword' }),
+    );
+
+    await expect(input).toHaveValue('');
+    await expect(input).toHaveFocus();
+    await expect(args.onSearchSubmit).toHaveBeenCalledTimes(1);
+    await expect(args.onSearchSubmit).toHaveBeenCalledWith(undefined);
+  },
+});
+
+export const DeleteKeyword = meta.story({
+  args: { initialSearchValue: 'Fluke', onSearchSubmit: fn() },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByRole('textbox');
+    await userEvent.clear(input);
+
+    await expect(input).toHaveValue('');
+    await expect(
+      canvas.queryByRole('button', { name: 'Clear keyword' }),
+    ).toBeNull();
+    await expect(args.onSearchSubmit).toHaveBeenCalledTimes(1);
+    await expect(args.onSearchSubmit).toHaveBeenCalledWith(undefined);
   },
 });

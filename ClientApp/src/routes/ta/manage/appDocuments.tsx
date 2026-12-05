@@ -197,7 +197,7 @@ const ApplicationDocuments = () => {
                 name='form.documents'
                 onUploadAttachment={onUploadAttachments}
                 attachment={{
-                  onUploadFiles: () => Promise.resolve([]), // Not used
+                  onUploadFiles: () => Promise.resolve([]), // Legacy callback is used above.
                 }}
                 progress={progress}
                 setProgress={setProgress}

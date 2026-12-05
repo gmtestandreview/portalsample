@@ -102,14 +102,11 @@ const allowedExclusionCategories = [
   /types\.ts$/,
   /Props\.ts$/,
   /\/api\/web-api-client\.ts$/,
-  /\/external\/\*\*$/,
-  /\/parent\/\*\*$/,
   /\/storybook\/\*\*$/,
   /\/testing\/\*\*$/,
   /\/components\/App\/\*\*$/,
   /\/components\/AriaComponents\/main\.tsx$/,
   /\/components\/reactaria_components\/\*\*$/,
-  /source-map-http-downloads\/\*\*$/,
   /\*\.test\.\{ts,tsx\}$/,
   /\*\.spec\.\{ts,tsx\}$/,
   /\*\.stories\.\{ts,tsx\}$/,
@@ -214,7 +211,6 @@ describe('remap inputs', () => {
     expect(storybookCoverage.exclude).toStrictEqual(
       expect.arrayContaining([
         'ClientApp/src/api/web-api-client.ts',
-        'ClientApp/src/external/**',
         'ClientApp/src/storybook/**',
         'ClientApp/src/components/App/**',
         'ClientApp/src/components/AriaComponents/main.tsx',

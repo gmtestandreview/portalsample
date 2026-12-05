@@ -37,11 +37,6 @@ type __TestMockModule25 = typeof import('@/components/SteppedNavigation');
 type __TestMockModule26 = typeof import('@/authentication/hooks');
 type __TestMockModule27 = typeof import('@/components/modals/ModalContext');
 type __TestMockModule28 = typeof import('@/components/modals/ContentModal');
-type __TestMockModule33 =
-  typeof import('@/components/Inputs/RhfDatePicker/CustomDateInput');
-type __TestMockModule34 = typeof import('react-datepicker');
-type __TestMockModule35 =
-  typeof import('@/components/Inputs/RhfDatePicker/CustomDatePicker');
 type __TestMockModule36 =
   typeof import('@/components/Inputs/RhfAutoSuggest/RhfAutoSuggestContainer');
 type __TestMockModule37 = typeof import('react-aria-components/ComboBox');

@@ -63,29 +63,6 @@ interface ReportRecipientHidingFields {
   businessStreetAddress: HideRule<ReportRecipientStep>;
 }
 
-interface SummaryAndAcceptHidingFields {
-  associatedDispute: HideRule<SummaryAndAcceptStep>;
-  reportRecipient: {
-    rfqHide: HideRule<SummaryAndAcceptStep>;
-    organisationNameHide: HideRule<SummaryAndAcceptStep>;
-    contact: { titleOther: HideRule<SummaryAndAcceptStep> };
-    recipientMailingAddress: HideRule<SummaryAndAcceptStep>;
-  };
-  deliveryAndReturn: {
-    rfqHide: HideRule<SummaryAndAcceptStep>;
-    contactHide: HideRule<SummaryAndAcceptStep>;
-    contact: { titleOther: HideRule<SummaryAndAcceptStep> };
-  };
-  paymentDetails: {
-    rfqHide: HideRule<SummaryAndAcceptStep>;
-    contactHide: HideRule<SummaryAndAcceptStep>;
-    contact: { titleOther: HideRule<SummaryAndAcceptStep> };
-  };
-  requestForQuote: {
-    contact: { titleOther: HideRule<SummaryAndAcceptStep> };
-  };
-}
-
 const expectStringContaining = (value: string): unknown =>
   expect.stringContaining(value);
 
@@ -477,8 +454,7 @@ describe('accept quote wizard prop factories', () => {
       statuses,
       'Accept quote',
     );
-    const hidingFields =
-      props.hidingFields as unknown as SummaryAndAcceptHidingFields;
+    const hidingFields = props.hidingFields;
     const abortSignal = new AbortController().signal;
     const summary = {
       associatedDisputes: YesNo.No,
@@ -537,25 +513,25 @@ describe('accept quote wizard prop factories', () => {
       ],
     });
 
-    await props.onSaveAndExit?.(summary, false, abortSignal);
+    await props.onSaveAndExit(summary, false, abortSignal);
 
     expect(mocks.sessionSetItem.mock.calls).toStrictEqual([]);
 
-    await props.onSaveAndNext?.(summary, true, abortSignal);
+    await props.onSaveAndNext(summary, true, abortSignal);
 
     expect({
       saveCall: mocks.saveSummaryAndAccept.mock.calls.at(-1),
       sessionCalls: mocks.sessionSetItem.mock.calls,
       redirects: [
-        props.getRedirectionLocationOnError?.(
+        props.getRedirectionLocationOnError(
           HttpStatusCode.PreconditionFailed,
           ErrorType.Load,
         ),
-        props.getRedirectionLocationOnError?.(
+        props.getRedirectionLocationOnError(
           HttpStatusCode.NotFound,
           ErrorType.Update,
         ),
-        props.getRedirectionLocationOnError?.(
+        props.getRedirectionLocationOnError(
           HttpStatusCode.InternalServerError,
           ErrorType.Update,
         ),
@@ -631,7 +607,7 @@ describe('accept quote wizard prop factories', () => {
         captureError(() => recipientProps.loadStepValues()),
         captureError(() => recipientProps.onSaveAndExit?.({}, false)),
         captureError(() => summaryProps.loadStepValues()),
-        captureError(() => summaryProps.onSaveAndExit?.({}, false)),
+        captureError(() => summaryProps.onSaveAndExit({}, false)),
       ]),
     ).resolves.toStrictEqual([
       'There was an error retrieving your details.',
@@ -704,7 +680,7 @@ describe('accept quote wizard prop factories', () => {
       ['summary and accept load', () => summary.loadStepValues(abortSignal)],
       [
         'summary and accept save',
-        () => Promise.resolve(summary.onSaveAndNext?.({}, true, abortSignal)),
+        () => Promise.resolve(summary.onSaveAndNext({}, true, abortSignal)),
       ],
     ];
 

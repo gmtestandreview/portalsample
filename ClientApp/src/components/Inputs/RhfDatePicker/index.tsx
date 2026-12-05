@@ -1,59 +1,47 @@
-import type React from 'react';
-import { useMemo } from 'react';
 import SummaryDisplay from '../../SummaryDisplay';
-import CustomDatePicker from './CustomDatePicker';
+import DatePickerField from './DatePickerField';
 import type { DatePickerProps } from './types';
-import {
-  hasBlurChange,
-  toPickerDate,
-  toStoredDateValue,
-  toSummaryText,
-} from './dateFieldValue';
+import { toCalendarLimit, toSummaryText } from './dateFieldValue';
 import type { DateFieldValue } from './dateFieldValue';
-import { omitKeys } from '../../../utils/omitKeys';
+import { useDraftCalendarDate } from './useDraftCalendarDate';
 import { omitUndefined } from '../../../utils/omitUndefined';
 import { useRhfFieldA11y } from '../useRhfFieldA11y';
 
 /**
  * React Hook Form counterpart of `DatePicker`. It reads the form through
- * `useController`, so it must render inside a `FormProvider`. It stores the same
- * value as the earlier picker: a `yyyy-MM-ddT00:00:00+00:00` string, `null` when
- * cleared, or the typed text when it is not a date. Calendar picks store at once;
- * text typed in the box is stored when focus leaves it, and the field is touched
- * then.
+ * `useController`, so it must render inside a `FormProvider`. It stores a
+ * `yyyy-MM-ddT00:00:00+00:00` string, or `null` while the date is cleared. Every
+ * pick or completed entry is stored at once. A half-filled date is stored as its
+ * visible text when focus leaves the field, so validation rejects it instead of
+ * leaving a stale valid date. The field is touched when focus leaves the control.
  */
 const RhfDatePicker = (datePickerProps: Readonly<DatePickerProps>) => {
   const {
-    calendarButtonTitle,
     containerClassName,
+    disabled,
     id,
     inlineHelp,
     isSummary,
     label,
+    maxDate,
+    minDate,
     name,
-    placeholder,
-    ...remainingProps
+    readOnly,
   } = datePickerProps;
 
-  // `startDate` is accepted for API compatibility; the value comes from the field.
-  const theRest = omitKeys(remainingProps, 'startDate');
-
-  const { fieldValue, onFieldChange, onFieldBlur, controlId, errorMessage } =
-    useRhfFieldA11y({ name, id, inlineHelp });
+  const {
+    fieldValue,
+    fieldRef,
+    onFieldChange,
+    onFieldBlur,
+    controlId,
+    errorMessage,
+  } = useRhfFieldA11y({ name, id, inlineHelp });
   const value = fieldValue as DateFieldValue;
-  const currentDate = useMemo(() => toPickerDate(value), [value]);
-
-  const dateOnChange = (dateUpdateValue: Date | string | null) => {
-    onFieldChange(toStoredDateValue(dateUpdateValue));
-  };
-
-  const dateOnBlur = (event: React.FocusEvent) => {
-    const { value: text } = event.target as HTMLInputElement;
-    if (hasBlurChange(value, text)) {
-      dateOnChange(text || null);
-    }
-    onFieldBlur();
-  };
+  const { draft, changeDraft, storeIncomplete } = useDraftCalendarDate(
+    value,
+    onFieldChange,
+  );
 
   if (isSummary) {
     return (
@@ -67,22 +55,24 @@ const RhfDatePicker = (datePickerProps: Readonly<DatePickerProps>) => {
   }
 
   return (
-    <CustomDatePicker
-      {...theRest}
+    <DatePickerField
       {...omitUndefined({
-        calendarButtonTitle,
+        containerClassName,
         errorMessage,
-        id,
         inlineHelp,
-        label,
+        isDisabled: disabled,
+        isReadOnly: readOnly,
+        maxValue: toCalendarLimit(maxDate),
+        minValue: toCalendarLimit(minDate),
       })}
-      containerClassName={`custom-date-picker-div ${containerClassName ?? ''}`}
-      currentDate={currentDate}
-      dateOnBlur={dateOnBlur}
-      dateOnChange={dateOnChange}
-      hasError={!!errorMessage}
+      id={controlId}
+      label={label}
       name={name}
-      placeholder={placeholder ?? 'dd/mm/yyyy'}
+      onBlur={onFieldBlur}
+      onChange={changeDraft}
+      onIncomplete={storeIncomplete}
+      ref={fieldRef}
+      value={draft}
     />
   );
 };

@@ -32,9 +32,14 @@ import {
   type PortalStoryParameters,
 } from '../ClientApp/src/storybook/storybookHarness';
 import addonReactRouter from 'storybook-addon-remix-react-router';
-import { spyOn } from 'storybook/test';
+import { sb, spyOn } from 'storybook/test';
 import './preview-setup';
 import { installActSafeEventWrapper } from './act-safe-event-wrapper';
+import * as storybookAddonRemixReactRouter from 'storybook-addon-remix-react-router/preview';
+
+sb.mock(import('../ClientApp/src/instrumentation/AppInsightsService.ts'), {
+  spy: true,
+});
 
 const getStorybookWorker = createStorybookMswWorkerLoader(
   () => setupWorker(...mswHandlers),
@@ -52,6 +57,7 @@ const preview = definePreview({
     addonMsw(getStorybookWorker),
     addonLinks(),
     addonReactRouter(),
+    storybookAddonRemixReactRouter,
   ],
   tags: ['autodocs'],
   decorators: [
@@ -102,7 +108,6 @@ const preview = definePreview({
   },
 
   parameters: {
-    actions: { argTypesRegex: '^on.*' },
     viewport: {
       options: INITIAL_VIEWPORTS,
     },

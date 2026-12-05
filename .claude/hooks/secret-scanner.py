@@ -242,13 +242,15 @@ def scan_file(file_path: str) -> list[Finding]:
                     ):
                         continue
 
-                    findings.append({
-                        'file': file_path,
-                        'line': line_num,
-                        'description': description,
-                        'severity': severity,
-                        'match': '[REDACTED]',
-                    })
+                    findings.append(
+                        {
+                            'file': file_path,
+                            'line': line_num,
+                            'description': description,
+                            'severity': severity,
+                            'match': '[REDACTED]',
+                        }
+                    )
     except OSError:
         # Skip files that can't be read
         pass
@@ -290,7 +292,7 @@ def print_findings(findings: list[Finding]) -> None:
         icon = severity_icons.get(finding['severity'], '⚪')
         label: str = finding['description']
         print(f'{icon} {label}', file=sys.stderr)
-        print(f'   File: {finding['file']}:{finding['line']}', file=sys.stderr)
+        print(f'   File: {finding["file"]}:{finding["line"]}', file=sys.stderr)
         print('', file=sys.stderr)
 
     print('❌ COMMIT BLOCKED: Remove secrets before committing', file=sys.stderr)

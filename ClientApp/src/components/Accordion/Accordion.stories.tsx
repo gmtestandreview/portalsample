@@ -66,3 +66,25 @@ export const WithRightSideContent = meta.story({
     await expect(canvas.getByText('Under review')).toBeVisible();
   },
 });
+
+export const WithTertiaryHeading = meta.story({
+  render: (args) => (
+    <CustomAccordion {...args}>
+      <CustomAccordionBody
+        id='organisation-step'
+        eventKey='0'
+        name='Organisation details'
+        namePartThree='ABN: 12345678901'
+        namePartThreeClassName='text-secondary'
+      >
+        Organisation content.
+      </CustomAccordionBody>
+    </CustomAccordion>
+  ),
+  args: {
+    id: 'wizard-accordion-tertiary-heading',
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('ABN: 12345678901')).toBeVisible();
+  },
+});

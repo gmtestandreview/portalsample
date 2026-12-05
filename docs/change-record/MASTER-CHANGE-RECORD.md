@@ -2088,7 +2088,7 @@ work tracks in Batch E and prerequisites) **Files changed:**
 | 7 — Modals            | Replace react-bootstrap Modal with target Modal (native `<dialog>`, WCAG SC 4.1.2). API map: show→isOpen, onHide→onClose.                                                   |
 | 8 — Icon system       | Retire NMI icon font and `_replace-svgicons-csp.scss`. Replace with SVG React components from `packages/icons`. Pre-req: icon audit.                                        |
 | 9 — Accessibility     | AppShell covers skipLinks + ARIA landmarks. Gap: add `useRouteAccessibility` hook (WCAG 2.4.2/2.4.3) before Batch E.                                                        |
-| 10 — Print styles     | Port `media-print.scss` verbatim as `print.css`. Pure `@media print {}` — no SCSS processing. Replace Bootstrap print selectors.                                            |
+| 10 — Print styles     | Port `_media-print.scss` verbatim as `print.css`. Pure `@media print {}` — no SCSS processing. Replace Bootstrap print selectors.                                           |
 | 11 — OpenAPI spec     | Generate + commit `docs/api/openapi.json` via `dotnet run --openapi-output`. Backend to confirm changed endpoints.                                                          |
 | 12 — CI configuration | GitHub Actions: pnpm typecheck → lint → test → test:storybook → test:e2e (bddgen pre-step) → dotnet test.                                                                   |
 | 13 — Storybook        | Vite (`@storybook/react-vite`). Migrate `.storybook/` as-is. No webpack config change needed.                                                                               |

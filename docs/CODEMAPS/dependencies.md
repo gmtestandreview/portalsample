@@ -2,6 +2,11 @@
 
 # External Dependencies & Integrations
 
+> **Retired as active documentation on 2026-12-05.** This page is retained as a
+> historical baseline only. Use the current [stack map](../codebase/STACK.md)
+> and [integration map](../codebase/INTEGRATIONS.md). Dependency versions below
+> are historical and superseded by the active manifests.
+
 ## Runtime Services
 
 | Service            | Integration point                                     | Purpose                          |

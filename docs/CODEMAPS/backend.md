@@ -2,6 +2,13 @@
 
 # Backend / API Layer
 
+> **Retired as active documentation on 2026-12-05.** This page is retained as a
+> historical baseline only. Use the current
+> [integration map](../codebase/INTEGRATIONS.md) and
+> [architecture map](../codebase/ARCHITECTURE.md). The backend runtime and
+> deployment routing remain unverified in this workspace; claims below are not
+> current facts.
+
 > This repo is a **frontend-only SPA**. There is no server-side code here.
 > "Backend" in this context means the API client layer that talks to the
 > separate NMI .NET backend.

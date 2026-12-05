@@ -58,7 +58,7 @@ const instrumentFixture: DashboardItemDto = {
     tmasTcReportDate: new Date('2023-11-25'),
     tmasMeasurementReportCertificateRequired: 'Measurement report only',
     tmasMeasurementCategoryName: 'Mass',
-    tmasStatus: 'Report issued',
+    tmasStatus: 'Issued',
   },
 };
 
@@ -93,6 +93,14 @@ export const ReportsTab = meta.story({
     const reportName = within(reportsTable).getAllByText('RPT-2023-12345')[0];
 
     await expect(reportName).toBeVisible();
+    await expect(
+      canvas.getByRole('link', {
+        name: 'View all reports for this instrument/artefact',
+      }),
+    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'View latest report' }),
+    );
   },
 });
 
@@ -115,5 +123,179 @@ export const DetailsTab = meta.story({
     const manufacturers = await canvas.findAllByText(/mettler toledo/i);
 
     await expect(manufacturers[0]).toBeVisible();
+  },
+});
+
+export const DraftActions = meta.story({
+  args: {
+    request: { ...instrumentFixture, status: 'Quote request drafted' },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
+    await userEvent.click(
+      canvas.getByRole('menuitem', { name: 'Delete request' }),
+    );
+    await expect(canvas.getByRole('button', { name: 'Actions' })).toBeVisible();
+  },
+});
+
+export const QuoteAvailableAction = meta.story({
+  args: {
+    request: { ...instrumentFixture, status: 'Quote offer is available' },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
+    await expect(
+      canvas.getByRole('menuitem', { name: 'View/accept quotation' }),
+    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole('menuitem', { name: 'View/accept quotation' }),
+    );
+  },
+});
+
+export const InProgressRecalibrationAction = meta.story({
+  args: {
+    request: { ...instrumentFixture, status: 'Report is in-progress' },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
+    await expect(
+      canvas.getByRole('menuitem', { name: 'Request recalibration' }),
+    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole('menuitem', { name: 'Request recalibration' }),
+    );
+  },
+});
+
+export const MissingReportMetadata = meta.story({
+  args: {
+    request: {
+      ...instrumentFixture,
+      status: 'Report is withdrawn',
+      quote: undefined,
+      artefact: {
+        ...instrumentFixture.artefact,
+        tmasArtefactName: undefined,
+        tmasTcReportName: undefined,
+        tmasTcReportDate: undefined,
+        tmasStatus: 'Withdrawn',
+      },
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(await canvas.findByTestId('instReports-table')).toBeVisible();
+    await expect(canvas.getByText('N/A')).toBeVisible();
+    await expect(
+      canvas.queryByRole('link', {
+        name: 'View all reports for this instrument/artefact',
+      }),
+    ).toBeNull();
+    await expect(
+      canvas.queryByRole('button', { name: 'View latest report' }),
+    ).toBeNull();
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
+    await expect(
+      canvas.getByRole('menuitem', { name: 'Request recalibration' }),
+    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole('menuitem', { name: 'Request recalibration' }),
+    );
+  },
+});
+
+export const DraftEditAction = meta.story({
+  args: {
+    request: { ...instrumentFixture, status: 'Quote request drafted' },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
+    await userEvent.click(
+      canvas.getByRole('menuitem', { name: 'Edit request' }),
+    );
+  },
+});
+
+export const ReportIssuedLatestAction = meta.story({
+  args: { request: instrumentFixture },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
+    await userEvent.click(
+      canvas.getByRole('menuitem', { name: 'View latest report' }),
+    );
+  },
+});
+
+export const ReportIssuedWithoutQuoteIdOffersRecalibration = meta.story({
+  args: {
+    request: {
+      ...instrumentFixture,
+      quote: { ...instrumentFixture.quote, quotationId: undefined },
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
+    await expect(
+      canvas.queryByRole('menuitem', { name: 'View latest report' }),
+    ).toBeNull();
+    await expect(
+      canvas.getByRole('menuitem', { name: 'Request recalibration' }),
+    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole('menuitem', { name: 'Request recalibration' }),
+    );
+  },
+});
+
+export const UnknownStatusHasNoActions = meta.story({
+  args: { request: { ...instrumentFixture, status: 'Unknown status' } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
+    await expect(canvas.queryByRole('menuitem')).toBeNull();
+  },
+});
+
+export const MissingReferenceIdRendersNoInstrumentCard = meta.story({
+  args: { request: { ...instrumentFixture, referenceId: undefined } },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('article')).toBeNull();
+  },
+});
+
+export const UnknownReportStatusHidesLatestReport = meta.story({
+  args: {
+    request: {
+      ...instrumentFixture,
+      artefact: { ...instrumentFixture.artefact, tmasStatus: 'Unknown status' },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByTestId('instReports-table')).toBeVisible();
+    await expect(
+      canvas.queryByRole('button', { name: 'View latest report' }),
+    ).toBeNull();
+    await expect(
+      canvas.queryByRole('link', { name: 'View latest report' }),
+    ).toBeNull();
+  },
+});
+
+export const IssuedReportWithoutReportNameOmitsButtonTestId = meta.story({
+  args: {
+    request: {
+      ...instrumentFixture,
+      artefact: { ...instrumentFixture.artefact, tmasTcReportName: undefined },
+    },
+  },
+  play: async ({ canvas }) => {
+    const latestReportButton = await canvas.findByRole('button', {
+      name: 'View latest report',
+    });
+
+    await expect(latestReportButton).toBeVisible();
+    await expect(
+      canvas.queryByTestId('RefId-undefined-view-latest-ReportDto-button'),
+    ).toBeNull();
   },
 });

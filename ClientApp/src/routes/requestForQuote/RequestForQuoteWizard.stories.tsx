@@ -3,6 +3,7 @@ import { expect, waitFor, within } from 'storybook/test';
 import preview from '../../../../.storybook/preview';
 import RequestForQuote from '.';
 import { withPortalProviders } from '../../storybook/storybookHarness';
+import { instrumentAndRequestSaveValidation } from './validation';
 
 const APPLICATION_ID = 'RFQ-2024-000777';
 const BASE = `/request-for-quote/${APPLICATION_ID}`;
@@ -139,6 +140,7 @@ const meta = preview.meta({
           element: <h1>Submitted destination</h1>,
         },
         { path: '/not-found', element: <h1>Not found destination</h1> },
+        { path: '/server-error', element: <h1>Server error destination</h1> },
       ],
     },
   },
@@ -301,11 +303,18 @@ export const InstrumentStepSavesPayloadWithApiDate = meta.story({
     await waitFor(() =>
       expect(canvas.getByLabelText('Manufacturer')).toHaveValue('Fluke'),
     );
+    const availabilityDate = canvas.getByRole('group', {
+      name: 'Preferred Instrument/artefact availability date (optional)',
+    });
     await expect(
-      canvas.getByLabelText(
-        'Preferred Instrument/artefact availability date (optional)',
-      ),
-    ).toHaveValue('01/06/2099');
+      within(availabilityDate).getByRole('spinbutton', { name: /day/ }),
+    ).toHaveAttribute('aria-valuetext', '01');
+    await expect(
+      within(availabilityDate).getByRole('spinbutton', { name: /month/ }),
+    ).toHaveAttribute('aria-valuetext', '06 – June');
+    await expect(
+      within(availabilityDate).getByRole('spinbutton', { name: /year/ }),
+    ).toHaveAttribute('aria-valuetext', '2099');
     await userEvent.click(
       canvas.getByRole('button', { name: 'Save and next' }),
     );
@@ -324,6 +333,52 @@ export const InstrumentStepSavesPayloadWithApiDate = meta.story({
         },
       },
     ]);
+  },
+});
+
+export const InstrumentDraftKeepsBlankOptionalFields = meta.story({
+  parameters: {
+    portal: { initialEntries: [`${BASE}/instrument-and-request`] },
+  },
+  beforeEach({ msw }) {
+    msw.use(statuses('Completed', 'NotStarted', 'NotStarted'));
+    msw.use(
+      ...wizardHandlers(organisationValues, {
+        ...instrumentValues,
+        description: '',
+        numberOfItems: null,
+        testingAndCalibrationRequirements: '',
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByRole('heading', {
+      name: 'Instrument/artefact details',
+    });
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Save and exit', hidden: true }),
+    );
+
+    await expect(
+      await canvas.findByRole('heading', { name: 'Exit destination' }),
+    ).toBeVisible();
+    await expect(state.observed.instrumentBodies[0]).toHaveProperty(
+      'isCompletingStep',
+      false,
+    );
+    await expect(state.observed.instrumentBodies[0]).not.toHaveProperty(
+      'formStep.description',
+    );
+    await expect(state.observed.instrumentBodies[0]).not.toHaveProperty(
+      'formStep.numberOfItems',
+    );
+    await expect(state.observed.instrumentBodies[0]).not.toHaveProperty(
+      'formStep.testingAndCalibrationRequirements',
+    );
+    const nullableDraft = await instrumentAndRequestSaveValidation.validate({
+      numberOfItems: null,
+    });
+    await expect(Reflect.get(nullableDraft, 'numberOfItems')).toBeNull();
   },
 });
 
@@ -516,13 +571,16 @@ export const InstrumentStepBlocksInvalidSubmit = meta.story({
       /Enter a manufacturer\./,
     );
 
-    const availability = canvas.getByLabelText(
-      'Preferred Instrument/artefact availability date (optional)',
-    );
+    const availability = canvas.getByRole('group', {
+      name: 'Preferred Instrument/artefact availability date (optional)',
+    });
+    const dateSegments = within(availability);
 
     // The date input flags the error with Bootstrap's invalid class, not
     // aria-invalid (unchanged from the earlier date picker).
-    await expect(availability).toHaveClass('is-invalid');
+    await expect(dateSegments.getByRole('presentation')).toHaveClass(
+      'is-invalid',
+    );
     await expect(availability).toHaveAccessibleDescription(
       /Cannot select a date earlier than today/,
     );
@@ -563,6 +621,50 @@ export const SummaryShowsAnswersAndSubmitsAfterConfirmation = meta.story({
       isCompletingStep: true,
       formStep: summaryValues,
     });
+  },
+});
+
+export const SummaryLoadFailureRedirectsToNotFound = meta.story({
+  parameters: { portal: { initialEntries: [`${BASE}/summary`] } },
+  beforeEach({ msw }) {
+    msw.use(statuses('Completed', 'Completed', 'NotStarted'));
+    msw.use(...wizardHandlers());
+    msw.use(
+      http.get('/api/request-for-quote/:id/summary', () =>
+        HttpResponse.json({}, { status: 500 }),
+      ),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('heading', { name: 'Server error destination' }),
+    ).toBeVisible();
+  },
+});
+
+export const SummarySubmitFailureStillCompletesTheWorkflow = meta.story({
+  parameters: { portal: { initialEntries: [`${BASE}/summary`] } },
+  beforeEach({ msw }) {
+    msw.use(statuses('Completed', 'Completed', 'NotStarted'));
+    msw.use(
+      http.put('/api/request-for-quote/:id/submit', () => HttpResponse.error()),
+      ...wizardHandlers(),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(await canvas.findByText('Sam')).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+    await userEvent.click(
+      within(await within(document.body).findByRole('dialog')).getByRole(
+        'button',
+        { name: 'Yes, submit' },
+      ),
+    );
+
+    await expect(
+      await canvas.findByRole('heading', { name: 'Submitted destination' }),
+    ).toBeVisible();
+    await expect(state.observed.submitBodies).toHaveLength(0);
   },
 });
 

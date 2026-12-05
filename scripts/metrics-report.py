@@ -195,18 +195,18 @@ def main() -> None:
     stats = parse_events(args.days)
 
     sep = '━' * 35
-    rate = f' ({stats['success_rate']}%)' if stats['dispatched'] else ''
+    rate = f' ({stats["success_rate"]}%)' if stats['dispatched'] else ''
 
     print(f'\nA Team — últimos {args.days} dias')
     print(sep)
-    print(f'Sessões:              {stats['sessions']}')
+    print(f'Sessões:              {stats["sessions"]}')
     print(
-        f'Tarefas:              {stats['dispatched']} despachadas · '
-        f'{stats['complete']} concluídas · {stats['failed']} falhadas{rate}'
+        f'Tarefas:              {stats["dispatched"]} despachadas · '
+        f'{stats["complete"]} concluídas · {stats["failed"]} falhadas{rate}'
     )
-    print(f'Intervenções humanas: {stats['interventions']}')
+    print(f'Intervenções humanas: {stats["interventions"]}')
     if stats['avg_time']:
-        print(f'Tempo médio por tarefa: {stats['avg_time']}')
+        print(f'Tempo médio por tarefa: {stats["avg_time"]}')
     print()
 
 

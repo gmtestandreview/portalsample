@@ -478,20 +478,24 @@ Body
 
 
 def test_metadata_non_string_value_rejected():
-    errors = validate_metadata({
-        'name': 'my-skill',
-        'description': 'A test skill',
-        'metadata': {'retries': 3},
-    })
+    errors = validate_metadata(
+        {
+            'name': 'my-skill',
+            'description': 'A test skill',
+            'metadata': {'retries': 3},
+        }
+    )
     assert any('metadata[retries]' in e and 'must be a string' in e for e in errors)
 
 
 def test_metadata_non_string_key_rejected():
-    errors = validate_metadata({
-        'name': 'my-skill',
-        'description': 'A test skill',
-        'metadata': {7: 'seven'},
-    })
+    errors = validate_metadata(
+        {
+            'name': 'my-skill',
+            'description': 'A test skill',
+            'metadata': {7: 'seven'},
+        }
+    )
     assert any('metadata' in e and 'keys must be strings' in e for e in errors)
 
 

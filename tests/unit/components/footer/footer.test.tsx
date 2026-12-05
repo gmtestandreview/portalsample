@@ -20,7 +20,7 @@ const FOOTER_DIALOG_CASES = [
     dialogTitle: 'Accessibility',
     bodyText: 'Portable Document Format',
   },
-];
+] as const;
 
 const renderFooter = () =>
   render(
@@ -35,8 +35,11 @@ describe('footer', () => {
 
     renderFooter();
 
+    expect(screen.getByRole('contentinfo').textContent).toContain(
+      'Commonwealth of Australia',
+    );
+
     expect({
-      footerText: screen.getByRole('contentinfo').textContent,
       crestAlt: screen.getByRole('img').getAttribute('alt'),
       helpGuideHref: screen
         .getByRole('link', { name: 'Help guide' })
@@ -44,7 +47,6 @@ describe('footer', () => {
       buttonCount: screen.getAllByRole('button').length,
       dialogCount: screen.queryAllByRole('dialog').length,
     }).toStrictEqual({
-      footerText: expect.stringContaining('Commonwealth of Australia'),
       crestAlt: 'Australian Government Coat of Arms',
       helpGuideHref: '/help-guide',
       buttonCount: 3,
@@ -66,9 +68,9 @@ describe('footer', () => {
 
       await user.click(trigger);
 
-      expect(
-        await screen.findByRole('dialog', { name: dialogTitle }),
-      ).toHaveTextContent(bodyText);
+      await expect(
+        screen.findByRole('dialog', { name: dialogTitle }),
+      ).resolves.toHaveTextContent(bodyText);
 
       await user.click(screen.getByTestId('close-button'));
 

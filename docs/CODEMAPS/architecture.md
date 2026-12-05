@@ -2,6 +2,12 @@
 
 # Architecture
 
+> **Retired as active documentation on 2026-12-05.** This page is retained as a
+> historical baseline only. Use the current
+> [architecture map](../codebase/ARCHITECTURE.md) and the maintained
+> [detailed architecture guide](../ARCHITECTURE.md). The source-verified
+> onboarding set supersedes claims below.
+
 ## System Type
 
 Single-page React application (SPA) hosted on Azure. Server-side is a .NET

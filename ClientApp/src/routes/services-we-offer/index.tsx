@@ -105,7 +105,7 @@ const ServicesWeOffer = () => {
               if (dbService) {
                 setCheckedServices((prev) => ({
                   ...prev,
-                  [service.serviceType ?? '']: dbService.isActive ?? false,
+                  [service.serviceType ?? '']: dbService.isActive === true,
                 }));
                 if (dbService.isDefault) {
                   setDefaultService(service.serviceType);

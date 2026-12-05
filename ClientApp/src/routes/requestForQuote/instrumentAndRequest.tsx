@@ -234,7 +234,6 @@ const RequestDetailsSection = () => {
       />
       <RhfDatePicker
         name='preferredInstrumentOrArtefactAvailabilityDate'
-        calendarButtonTitle='Prefered date for testing/calibration'
         label='Preferred Instrument/artefact availability date (optional)'
         containerClassName='col-md-12'
         id='q-preferredInstrumentOrArtefactAvailabilityDate'

@@ -1,8 +1,10 @@
+import {
+  acquireTokenSilentMock,
+  mockQuotationData,
+} from './viewPdfQuoteTestSetup';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { IPublicClientApplication } from '@azure/msal-browser';
-import type { RequestForQuoteDetails } from '@/api/web-api-client';
 import type {
   getFileUrlFromBase64,
   getQuotationFileDetails,
@@ -14,6 +16,7 @@ import { defined } from '../../helpers/defined';
 import { createMockAuthenticationResult } from '../../helpers/mockAuthenticationResult';
 import ViewPdfQuoteTerms from '@/components/Utilities/ViewPdfQuoteTerms';
 import type { ViewPdfQuoteTermsProps } from '@/components/Utilities/ViewPdfQuoteTerms';
+import ViewPDFLink from '@/components/Utilities/ViewPDFLink';
 
 const helperMocks = vi.hoisted(() => ({
   getQuotationFileDetails: vi.fn<typeof getQuotationFileDetails>(),
@@ -25,18 +28,6 @@ const helperMocks = vi.hoisted(() => ({
 }));
 
 const trackGAEventMock = vi.hoisted(() => vi.fn<typeof trackGAEvent>());
-const acquireTokenSilentMock = vi.hoisted(() =>
-  vi.fn<IPublicClientApplication['acquireTokenSilent']>(),
-);
-
-vi.mock(import('@azure/msal-react'), async () => {
-  const { createMockMsalReactModule } =
-    await import('../../helpers/mockMsalReactModule');
-  return createMockMsalReactModule(
-    acquireTokenSilentMock,
-  ) satisfies Partial<__TestMockModule2>;
-});
-
 vi.mock(
   import('@/routes/common/helperFunctions'),
   () => helperMocks satisfies Partial<__TestMockModule9>,
@@ -47,18 +38,6 @@ vi.mock(
   () =>
     ({ trackGAEvent: trackGAEventMock }) satisfies Partial<__TestMockModule22>,
 );
-
-vi.mock(import('@/instrumentation/AppLogger'), async () => {
-  const { fullAppLoggerModule } =
-    await import('../../helpers/commonModuleMocks');
-  const moduleMock = fullAppLoggerModule();
-  return moduleMock satisfies Partial<__TestMockModule5>;
-});
-
-const mockQuotationData = {
-  crmQuoteRequestId: 'Q-001',
-  quoteRequestStatus: 'Offered',
-} as unknown as RequestForQuoteDetails;
 
 const defaultProps = {
   prefixText: 'Please review the ',
@@ -85,6 +64,27 @@ const resetViewPdfQuoteTermsMocks = () => {
   });
 };
 
+const renderTermsWithLoadingSetter = (
+  options: { quotationData?: ViewPdfQuoteTermsProps['quotationData'] } = {},
+) => {
+  resetViewPdfQuoteTermsMocks();
+  const user = userEvent.setup();
+  const setIsLoading = vi.fn<ViewPdfQuoteTermsProps['setIsLoading']>();
+  const quotationData =
+    'quotationData' in options
+      ? options.quotationData
+      : defaultProps.quotationData;
+  const { container } = render(
+    <ViewPdfQuoteTerms
+      {...defaultProps}
+      quotationData={quotationData}
+      setIsLoading={setIsLoading}
+    />,
+  );
+
+  return { container, setIsLoading, user };
+};
+
 describe('view pdf quote terms', () => {
   it('renders the Note label, prefix text, Terms link, and suffix text', () => {
     expect.hasAssertions();
@@ -102,13 +102,7 @@ describe('view pdf quote terms', () => {
   it('opens the PDF at the correct page and tracks a GA event on click', async () => {
     expect.hasAssertions();
 
-    resetViewPdfQuoteTermsMocks();
-
-    const user = userEvent.setup();
-    const setIsLoading = vi.fn<ViewPdfQuoteTermsProps['setIsLoading']>();
-    const { container } = render(
-      <ViewPdfQuoteTerms {...defaultProps} setIsLoading={setIsLoading} />,
-    );
+    const { container, setIsLoading, user } = renderTermsWithLoadingSetter();
 
     await user.click(getTermsAnchor(container));
 
@@ -143,6 +137,27 @@ describe('view pdf quote terms', () => {
     });
   });
 
+  it('passes only the PDF data to the file URL helper', async () => {
+    expect.hasAssertions();
+
+    resetViewPdfQuoteTermsMocks();
+
+    const user = userEvent.setup();
+    const { container } = render(<ViewPDFLink {...defaultProps} />);
+
+    await user.click(getTermsAnchor(container));
+
+    await waitFor(() => {
+      expect(helperMocks.getFileUrlFromBase64).toHaveBeenCalledWith(
+        'base64data',
+      );
+      expect(helperMocks.openPdfPageInNewTab).toHaveBeenCalledWith(
+        'blob:test-url',
+        '2',
+      );
+    });
+  });
+
   it('sets a file error and clears loading when the token request fails', async () => {
     expect.hasAssertions();
 
@@ -165,8 +180,9 @@ describe('view pdf quote terms', () => {
     await waitFor(() => {
       expect(setFileError).toHaveBeenCalledWith(true);
       expect(setIsLoading).toHaveBeenCalledWith(false);
-      expect(helperMocks.openPdfPageInNewTab).not.toHaveBeenCalled();
     });
+
+    expect(helperMocks.openPdfPageInNewTab).not.toHaveBeenCalled();
   });
 
   it('skips opening the PDF when the file response is incomplete', async () => {
@@ -181,24 +197,18 @@ describe('view pdf quote terms', () => {
     await user.click(getTermsAnchor(container));
 
     await waitFor(() => {
-      expect(helperMocks.openPdfPageInNewTab).not.toHaveBeenCalled();
+      expect(defaultProps.setIsLoading).toHaveBeenCalledWith(false);
     });
+
+    expect(helperMocks.openPdfPageInNewTab).not.toHaveBeenCalled();
   });
 
   it('returns from the handler before any work when quotationData is undefined', async () => {
     expect.hasAssertions();
 
-    resetViewPdfQuoteTermsMocks();
-
-    const user = userEvent.setup();
-    const setIsLoading = vi.fn<ViewPdfQuoteTermsProps['setIsLoading']>();
-    const { container } = render(
-      <ViewPdfQuoteTerms
-        {...defaultProps}
-        quotationData={undefined}
-        setIsLoading={setIsLoading}
-      />,
-    );
+    const { container, setIsLoading, user } = renderTermsWithLoadingSetter({
+      quotationData: undefined,
+    });
 
     // The Terms link always renders, so the click reaches the handler, which
     // hits `if (!quotationData) return;` before any loading/token/fetch work.

@@ -36,7 +36,9 @@ generate new documentation from code.
 
 ## Create-specific output guidance
 
-- Use the full section structure from `../assets/documentation-template.md`.
+- Use `../assets/documentation-template.md` as an adaptable checklist. Include
+  sections that explain this component; omit inapplicable sections instead of
+  adding placeholders or unsupported claims.
 - Write the introduction as a fresh overview of what the component does and why
   it exists.
 - Prefer complete sections over placeholders; if information is unavailable,

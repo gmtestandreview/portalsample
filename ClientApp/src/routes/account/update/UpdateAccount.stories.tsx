@@ -1,8 +1,12 @@
 import { http, HttpResponse } from 'msw/http';
-import { expect, waitFor, within } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 import preview from '../../../../../.storybook/preview';
 import UpdateAccount from '.';
 import { withPortalProviders } from '../../../storybook/storybookHarness';
+import {
+  clearDashboardNotification,
+  getDashboardNotification,
+} from '../../../storage/notification';
 
 const ORGANISATION_ID = 42;
 const SAVE_BUTTON_NAME = 'Save and close';
@@ -41,7 +45,7 @@ const resetObservations = () => {
   state.observed = { loadedOrganisationIds: [], savedBodies: [] };
 };
 
-const accountHandlers = () => [
+const accountHandlers = ({ saveStatus = 204 } = {}) => [
   http.get('/api/forms/accounts/:organisationId', ({ params }) => {
     state.observed.loadedOrganisationIds.push(params['organisationId']);
     return HttpResponse.json({
@@ -53,7 +57,9 @@ const accountHandlers = () => [
     '/api/forms/accounts/create-account/complete',
     async ({ request }) => {
       state.observed.savedBodies.push(await request.json());
-      return new HttpResponse(null, { status: 204 });
+      return saveStatus === 204
+        ? new HttpResponse(null, { status: saveStatus })
+        : HttpResponse.json({ status: saveStatus }, { status: saveStatus });
     },
   ),
 ];
@@ -199,5 +205,99 @@ export const NonPositiveIdIsNotFound = meta.story({
       await canvas.findByRole('heading', { name: 'Not found destination' }),
     ).toBeVisible();
     await expect(state.observed.loadedOrganisationIds).toHaveLength(0);
+  },
+});
+
+export const PreconditionFailureShowsBranchConflict = meta.story({
+  parameters: { docs: { story: { inline: false } } },
+  beforeEach({ msw }) {
+    clearDashboardNotification();
+    msw.use(...accountHandlers({ saveStatus: 412 }));
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByDisplayValue('Calibration Services');
+    await userEvent.click(
+      canvas.getByRole('button', { name: SAVE_BUTTON_NAME }),
+    );
+    await userEvent.click(
+      within(
+        await within(document.body).findByRole('dialog', {
+          name: CONFIRMATION_TITLE,
+        }),
+      ).getByRole('button', { name: 'Yes, submit' }),
+    );
+
+    await canvas.findByRole('heading', { name: 'Home destination' });
+    await expect(getDashboardNotification()).toMatchObject({
+      message:
+        'This branch/location name already exists. Please enter a unique branch/location name.',
+    });
+  },
+});
+
+export const SaveFailureShowsGenericError = meta.story({
+  parameters: { docs: { story: { inline: false } } },
+  beforeEach({ msw }) {
+    clearDashboardNotification();
+    msw.use(...accountHandlers({ saveStatus: 500 }));
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByDisplayValue('Calibration Services');
+    await userEvent.click(
+      canvas.getByRole('button', { name: SAVE_BUTTON_NAME }),
+    );
+    await userEvent.click(
+      within(
+        await within(document.body).findByRole('dialog', {
+          name: CONFIRMATION_TITLE,
+        }),
+      ).getByRole('button', { name: 'Yes, submit' }),
+    );
+
+    await canvas.findByRole('heading', { name: 'Home destination' });
+    await expect(getDashboardNotification()).toMatchObject({
+      message: 'There was an error saving your organisation.',
+    });
+  },
+});
+
+const setCompleted = fn();
+const setOrganisationAndBranch = fn();
+
+export const DefaultOrganisationUpdatesAccountContext = meta.story({
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: {
+      accountDetails: { defaultOrganisationId: ORGANISATION_ID },
+      accountDispatch: { setCompleted, setOrganisationAndBranch },
+    },
+  },
+  beforeEach({ msw }) {
+    setCompleted.mockClear();
+    setOrganisationAndBranch.mockClear();
+    msw.use(...accountHandlers());
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByDisplayValue('Calibration Services');
+    await userEvent.click(
+      canvas.getByRole('button', { name: SAVE_BUTTON_NAME }),
+    );
+    await userEvent.click(
+      within(
+        await within(document.body).findByRole('dialog', {
+          name: CONFIRMATION_TITLE,
+        }),
+      ).getByRole('button', { name: 'Yes, submit' }),
+    );
+
+    await expect(
+      await canvas.findByRole('heading', { name: 'Home destination' }),
+    ).toBeVisible();
+    await expect(setCompleted).toHaveBeenCalledOnce();
+    await expect(setOrganisationAndBranch).toHaveBeenCalledWith(
+      accountStepValues.name,
+      accountStepValues.businessOrTradingName,
+      accountStepValues.branchOrLocationName,
+    );
   },
 });

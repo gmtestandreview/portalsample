@@ -1,7 +1,10 @@
+import {
+  acquireTokenSilentMock,
+  mockQuotationData,
+} from './viewPdfQuoteTestSetup';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { IPublicClientApplication } from '@azure/msal-browser';
 import type { RequestForQuoteDetails } from '@/api/web-api-client';
 import type {
   getFileSize,
@@ -25,19 +28,7 @@ const helperMocks = vi.hoisted(() => ({
   openInNewTab: vi.fn<typeof openInNewTab>(),
 }));
 
-const acquireTokenSilentMock = vi.hoisted(() =>
-  vi.fn<IPublicClientApplication['acquireTokenSilent']>(),
-);
-
 // ── Module mocks ──────────────────────────────────────────────────────────────
-
-vi.mock(import('@azure/msal-react'), async () => {
-  const { createMockMsalReactModule } =
-    await import('../../helpers/mockMsalReactModule');
-  return createMockMsalReactModule(
-    acquireTokenSilentMock,
-  ) satisfies Partial<__TestMockModule2>;
-});
 
 vi.mock(
   import('@/routes/common/helperFunctions'),
@@ -52,25 +43,22 @@ vi.mock(
     }) satisfies Partial<__TestMockModule22>,
 );
 
-vi.mock(import('@/instrumentation/AppLogger'), async () => {
-  const { fullAppLoggerModule } =
-    await import('../../helpers/commonModuleMocks');
-  const moduleMock = fullAppLoggerModule();
-  return moduleMock satisfies Partial<__TestMockModule5>;
-});
-
 // ── Fixtures ──────────────────────────────────────────────────────────────────
-
-const mockQuotationData = {
-  crmQuoteRequestId: 'Q-001',
-  quoteRequestStatus: 'Offered',
-} as unknown as RequestForQuoteDetails;
 
 const defaultProps = {
   text: 'Download Quote',
   quotationData: mockQuotationData,
   setFileError: vi.fn<ViewPdfQuoteProps['setFileError']>(),
   setIsLoading: vi.fn<ViewPdfQuoteProps['setIsLoading']>(),
+};
+
+const renderViewPdfQuoteWithReadyButton = async (
+  props: Partial<ViewPdfQuoteProps> = {},
+) => {
+  const user = userEvent.setup();
+  render(<ViewPdfQuote {...defaultProps} {...props} />);
+  await waitFor(() => screen.getByRole('button', { name: /Download Quote/i }));
+  return user;
 };
 
 const mockTokenResult = createMockAuthenticationResult('test-token');
@@ -169,13 +157,8 @@ describe('view pdf quote', () => {
 
     resetViewPdfQuoteMocks();
 
-    const user = userEvent.setup();
     const setIsLoading = vi.fn<ViewPdfQuoteProps['setIsLoading']>();
-
-    render(<ViewPdfQuote {...defaultProps} setIsLoading={setIsLoading} />);
-    await waitFor(() =>
-      screen.getByRole('button', { name: /Download Quote/i }),
-    );
+    const user = await renderViewPdfQuoteWithReadyButton({ setIsLoading });
 
     await user.click(screen.getByRole('button', { name: /Download Quote/i }));
 
@@ -199,20 +182,12 @@ describe('view pdf quote', () => {
 
     resetViewPdfQuoteMocks();
 
-    const user = userEvent.setup();
     const setFileError = vi.fn<ViewPdfQuoteProps['setFileError']>();
     const setIsLoading = vi.fn<ViewPdfQuoteProps['setIsLoading']>();
-
-    render(
-      <ViewPdfQuote
-        {...defaultProps}
-        setFileError={setFileError}
-        setIsLoading={setIsLoading}
-      />,
-    );
-    await waitFor(() =>
-      screen.getByRole('button', { name: /Download Quote/i }),
-    );
+    const user = await renderViewPdfQuoteWithReadyButton({
+      setFileError,
+      setIsLoading,
+    });
 
     acquireTokenSilentMock.mockRejectedValueOnce(new Error('Network failure'));
     await user.click(screen.getByRole('button', { name: /Download Quote/i }));
@@ -229,22 +204,19 @@ describe('view pdf quote', () => {
 
     resetViewPdfQuoteMocks();
 
-    const user = userEvent.setup();
-
     helperMocks.getQuotationFileDetails
       .mockResolvedValueOnce({ fileSizeBytes: 1234567 }) // size fetch on mount
       .mockResolvedValueOnce({ fileSizeBytes: 1234567 }); // click fetch — no fileData
 
-    render(<ViewPdfQuote {...defaultProps} />);
-    await waitFor(() =>
-      screen.getByRole('button', { name: /Download Quote/i }),
-    );
+    const user = await renderViewPdfQuoteWithReadyButton();
 
     await user.click(screen.getByRole('button', { name: /Download Quote/i }));
 
     await waitFor(() => {
-      expect(helperMocks.openInNewTab).not.toHaveBeenCalled();
+      expect(defaultProps.setIsLoading).toHaveBeenCalledWith(false);
     });
+
+    expect(helperMocks.openInNewTab).not.toHaveBeenCalled();
   });
 
   it('skips the mount size fetch entirely when quotationData is undefined', async () => {

@@ -245,14 +245,6 @@ describe('vite config', () => {
     expect(() => blockedPathsPlugin?.resolveId?.('ClientApp/src/main')).toThrow(
       /blocked/i,
     );
-    expect(() =>
-      blockedPathsPlugin?.resolveId?.(
-        'ClientApp/src/parent/node_modules/module',
-      ),
-    ).toThrow(/blocked/i);
-    expect(() =>
-      blockedPathsPlugin?.resolveId?.('ClientApp/src/external/vendor'),
-    ).toThrow(/blocked/i);
     expect(blockedPathsPlugin?.resolveId?.('@/components/Button')).toBeNull();
   });
 
@@ -263,11 +255,6 @@ describe('vite config', () => {
 
     expect(tsconfig.exclude).toStrictEqual([
       'ClientApp/src/api/web-api-client.ts',
-      'ClientApp/src/parent/node_modules',
-      'ClientApp/src/parent/packages',
-      'ClientApp/src/external',
-      'ClientApp/source-map-http-downloads',
-      'ClientApp/webpack',
       'node_modules',
       'dist',
       'dist/client',
@@ -467,7 +454,9 @@ describe('vite config', () => {
     ]);
 
     for (const viteName of viteEnvironmentNames) {
-      expect(envSource).toContain(`import.meta.env.${viteName ?? ''}`);
+      expect(envSource.replaceAll(/\s+/gu, '')).toContain(
+        `import.meta.env.${viteName ?? ''}`,
+      );
     }
   });
 

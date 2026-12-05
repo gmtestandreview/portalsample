@@ -94,3 +94,30 @@ export const Empty = meta.story({
     ).toBeNull();
   },
 });
+
+export const MissingFileMetadata = meta.story({
+  args: {
+    files: [
+      {
+        status: FileStatus.Uploading,
+        bytesUploaded: 0,
+        totalBytes: 2048,
+      },
+      {
+        fileName: 'metadata-pending.bin',
+        status: FileStatus.Completed,
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      canvas.getByRole('progressbar', { name: 'Uploading file' }),
+    ).toBeVisible();
+    await expect(canvas.getByText('metadata-pending.bin')).toBeVisible();
+    await expect(
+      canvas.queryByRole('button', { name: /cancel uploading/i }),
+    ).toBeNull();
+  },
+});

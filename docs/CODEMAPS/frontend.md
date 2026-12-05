@@ -2,6 +2,13 @@
 
 # Frontend Architecture
 
+> **Retired as active documentation on 2026-12-05.** This page is retained as a
+> historical baseline only. Use the current
+> [structure map](../codebase/STRUCTURE.md),
+> [architecture map](../codebase/ARCHITECTURE.md), and maintained
+> [structure guide](../STRUCTURE.md). Router and route details below are
+> superseded by current source.
+
 ## Entry Points
 
 ```text

@@ -2,6 +2,13 @@
 
 # Data Layer
 
+> **Retired as active documentation on 2026-12-05.** This page is retained as a
+> historical baseline only. Use the current
+> [architecture map](../codebase/ARCHITECTURE.md),
+> [integration map](../codebase/INTEGRATIONS.md), and maintained
+> [architecture guide](../ARCHITECTURE.md). Storage and backend claims below are
+> not current source evidence.
+
 > This is a frontend SPA — there is no database. Data lives in:
 >
 > 1. The NMI backend (via REST API)

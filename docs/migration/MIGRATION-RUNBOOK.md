@@ -440,7 +440,7 @@ Critical items reflect the new approach.
    React components from `packages/icons`. Delete `_replace-svgicons-csp.scss`
    and icon font files only after all usages are confirmed migrated. Carry out
    BATCH-E-PREREQ-002 icon audit before starting.
-6. **`print.css`** — Port `media-print.scss` verbatim to
+6. **`print.css`** — Port `_media-print.scss` verbatim to
    `apps/portal-spa/src/styles/print.css`. Import in `main.tsx` after the design
    token CSS. Replace Bootstrap print selectors (`.d-print-none`,
    `.d-print-block`) with direct element selectors.

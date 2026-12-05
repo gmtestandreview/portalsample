@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { removeSupplementaryPlaneCharacters } from '@/utils/removeSupplementaryPlaneCharacters';
 
 // function suite titles are required by vitest/prefer-describe-function-title.
@@ -11,13 +11,17 @@ describe(removeSupplementaryPlaneCharacters, () => {
     );
   });
 
-  it('preserves a character when codePointAt unexpectedly returns undefined', () => {
+  it('preserves lone surrogates because they are not supplementary-plane code points', () => {
     expect.hasAssertions();
 
-    vi.spyOn(String.prototype, 'codePointAt').mockReturnValue(undefined);
+    expect(removeSupplementaryPlaneCharacters('A\uD83DB\uDE00')).toBe(
+      'A\uD83DB\uDE00',
+    );
+  });
 
-    expect(removeSupplementaryPlaneCharacters('A')).toBe('A');
+  it('returns an empty string unchanged', () => {
+    expect.hasAssertions();
 
-    vi.restoreAllMocks();
+    expect(removeSupplementaryPlaneCharacters('')).toBe('');
   });
 });

@@ -649,11 +649,11 @@ Design Lead, 2026-06-04)_
 
 ### Item 10 — Print Styles
 
-**Input question:** What is the migration approach for `media-print.scss`? The
+**Input question:** What is the migration approach for `_media-print.scss`? The
 file is not currently imported by `index.scss` and may be orphaned. Should it be
 retired, verified and adopted, or replaced?
 
-**Current implementation detail:** `ClientApp/src/styles/media-print.scss` (25
+**Current implementation detail:** `ClientApp/src/styles/_media-print.scss` (25
 lines) contains a `@media print` block that:
 
 - Sets
@@ -676,16 +676,16 @@ current snapshot.
 **Decision options:**
 
 - **Option A — Investigate then adopt:** Before migration, confirm whether
-  `media-print.scss` is loaded by any mechanism other than `index.scss` (e.g., a
-  separate `<link>` in `public/index.html`, or a dynamic import in
+  `_media-print.scss` is loaded by any mechanism other than `index.scss` (e.g.,
+  a separate `<link>` in `public/index.html`, or a dynamic import in
   `reportDetails.tsx`). If it is actively used, import it into `index.scss` and
   include it in Batch E. If it is confirmed orphaned, proceed to Option B.
 - **Option B — Retire the file:** If confirmed orphaned and no print requirement
-  exists in scope, delete `media-print.scss`. Document the decision in the
+  exists in scope, delete `_media-print.scss`. Document the decision in the
   Master Change Record.
 - **Option C — Replace with a target-platform print strategy:** If a print
   requirement exists for measurement reports or labels, implement it using the
-  target platform's print stylesheet approach. The NMI `media-print.scss`
+  target platform's print stylesheet approach. The NMI `_media-print.scss`
   content may serve as a reference for the visual intent.
 
 **Migration risk if unresolved:** Low, provided the orphan status is confirmed.
@@ -696,7 +696,7 @@ should be completed before Batch E starts.
 
 **Owner:** [Design Lead — answer here]
 
-**Answer:** Port `media-print.scss` verbatim to
+**Answer:** Port `_media-print.scss` verbatim to
 `apps/portal-spa/src/styles/print.css`. Import after the design token CSS import
 in `apps/portal-spa/src/main.tsx`. No SCSS processing required — pure
 `@media print {}` CSS. Before Batch E: replace any Bootstrap print selectors

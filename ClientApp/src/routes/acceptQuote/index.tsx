@@ -160,7 +160,7 @@ const AcceptQuote = () => {
       <SummaryAndAccept
         id={id}
         cRMQuoteRequestId={crmQuoteRequestId}
-        summaryHidden={stepProps[3].hidingFields ?? {}}
+        summaryHidden={stepProps[3].hidingFields}
       />
     </WizardStep>,
   ] satisfies readonly WizardStepElement[];

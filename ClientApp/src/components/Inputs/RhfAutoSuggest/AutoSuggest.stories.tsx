@@ -97,6 +97,34 @@ export const EmptyState = meta.story({
   },
 });
 
+export const SearchFailure = meta.story({
+  args: {
+    name: 'suburb',
+    label: 'Suburb',
+    getOptions: () => Promise.reject(new Error('Lookup failed')),
+    onSelectedOption: fn(),
+    placeholder: 'Type to search...',
+  },
+  parameters: {
+    portal: {
+      rhf: {
+        defaultValues: { suburb: '' },
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(
+      canvas.getByRole('combobox', { name: /suburb/i }),
+      'xyz',
+    );
+
+    await expect(
+      await canvas.findByText('Results could not be fetched'),
+    ).toBeVisible();
+  },
+});
+
 export const Loading = meta.story({
   name: 'Loading (AutoSuggestContainer)',
   args: {

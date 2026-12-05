@@ -457,10 +457,12 @@ def test_audit_and_stderr_do_not_persist_credential_values(command: str, blocked
     with tempfile.TemporaryDirectory(prefix='pretooluse-private-') as directory:
         result = subprocess.run(  # nosec B603
             [sys.executable, '-I', '-S', str(GUARD)],
-            input=json.dumps({
-                'tool_name': 'Bash',
-                'tool_input': {'command': command + (f'; {_RM_RF} /' if blocked else '')},
-            }),
+            input=json.dumps(
+                {
+                    'tool_name': 'Bash',
+                    'tool_input': {'command': command + (f'; {_RM_RF} /' if blocked else '')},
+                }
+            ),
             cwd=directory,
             capture_output=True,
             text=True,

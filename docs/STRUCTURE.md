@@ -1,5 +1,12 @@
 # Project Structure
 
+> **Current snapshot verified 2026-12-05.** The React Router application uses
+> `ClientApp/src/entry.client.tsx`, `ClientApp/src/root.tsx`, and
+> `ClientApp/src/routes.ts`; the prior `index.tsx` / `App.tsx` entry-point
+> descriptions below are stale. See
+> [`codebase/STRUCTURE.md`](codebase/STRUCTURE.md) for the concise current
+> inventory.
+
 ## 1) Directory Layout
 
 ```text
@@ -10,6 +17,7 @@ portal.measurement.gov.au/           ← workspace root
 ├── package.json                      ← npm scripts, dependencies, Node engine
 ├── package-lock.json                 ← npm lockfile
 ├── vite.config.mts                   ← Vite config for build/dev server
+├── react-router.config.ts            ← React Router Framework Mode config; SSR disabled
 ├── tsconfig.json                     ← TypeScript config
 ├── vitest.config.ts                  ← Vitest workspace root (composes unit + storybook projects)
 ├── vitest.unit.config.ts             ← unit project: jsdom, 100% thresholds, coverage reporters
@@ -56,8 +64,9 @@ portal.measurement.gov.au/           ← workspace root
     ├── media/                        ← Static media assets (PNG, SVG logos)
     │
     ├── src/                          ← ★ PRIMARY EDITABLE SOURCE ★
-    │   ├── index.tsx                 ← App bootstrap (MSAL → TrustedTypes → React render)
-    │   ├── App.tsx                   ← createBrowserRouter — all 25+ route definitions
+    │   ├── entry.client.tsx          ← Client-side React Router entry point
+    │   ├── root.tsx                  ← Root document and application providers
+    │   ├── routes.ts                 ← React Router Framework Mode route manifest
     │   ├── env.ts                    ← Runtime env vars from window.* (MUST use this)
     │   ├── types.ts                  ← Shared types: KeyValue, FilterKeys, HttpStatusCode
     │   ├── trustedtypes.ts           ← TrustedTypes CSP policy using DOMPurify
@@ -67,7 +76,7 @@ portal.measurement.gov.au/           ← workspace root
     │   │   ├── _variables.scss       ←   NMI design tokens + Bootstrap variable overrides
     │   │   ├── _bootstrap-import.scss ←  Bootstrap @import shim (isolated here only)
     │   │   ├── _mixins.scss          ←   focusGlow, focusDangerGlow, media breakpoints
-    │   │   ├── media-print.scss      ←   Print-only styles (PDF export views)
+    │   │   ├── _media-print.scss      ←   Print-only styles (PDF export views)
     │   │   └── _*.scss               ←   Component-level SCSS partials (20 files)
     │   │
     │   ├── authentication/           ← Azure AD B2C / MSAL auth layer
@@ -223,11 +232,13 @@ portal.measurement.gov.au/           ← workspace root
 
 ## 2) Entry Points
 
-| Entry point                       | Purpose                                                                                                                                                                                                                                    |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ClientApp/src/index.tsx`         | App bootstrap — top-level `await` MSAL init (line 16), TrustedTypes policy, then `createRoot` render. Provider order is `StrictMode` → `ErrorBoundary` → `MsalProvider` → `AccountProvider` → `RouterProvider`; `StrictMode` is outermost. |
-| `ClientApp/src/App.tsx`           | Router — `createBrowserRouter` + `createRoutesFromElements`                                                                                                                                                                                |
-| `ClientApp/src/styles/index.scss` | SCSS entry point for the NMI Bootstrap theme                                                                                                                                                                                               |
+| Entry point                       | Purpose                                                    |
+| --------------------------------- | ---------------------------------------------------------- |
+| `ClientApp/src/entry.client.tsx`  | Client-side entry point for React Router Framework Mode    |
+| `ClientApp/src/root.tsx`          | Root document, application providers, and shared layout    |
+| `ClientApp/src/routes.ts`         | Framework route manifest                                   |
+| `react-router.config.ts`          | React Router Framework Mode configuration; SSR is disabled |
+| `ClientApp/src/styles/index.scss` | SCSS entry point for the NMI Bootstrap theme               |
 
 ## 3) Key Files (read these early)
 
@@ -249,7 +260,7 @@ portal.measurement.gov.au/           ← workspace root
 
 ## 5) Evidence
 
-- `ClientApp/src/index.tsx` — bootstrap entry
-- `ClientApp/src/App.tsx` — full route tree
+- `ClientApp/src/entry.client.tsx` — client bootstrap entry
+- `ClientApp/src/routes.ts` — route manifest
 - `package.json` — root scripts and tooling entrypoint
 - `AGENTS.md` — architecture pointer table

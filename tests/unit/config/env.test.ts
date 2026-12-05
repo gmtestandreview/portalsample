@@ -67,7 +67,9 @@ describe('browser environment contract', () => {
     );
 
     for (const { viteName } of viteMappings) {
-      expect(environmentSource).toContain(`import.meta.env.${viteName}`);
+      expect(environmentSource.replaceAll(/\s+/gu, '')).toContain(
+        `import.meta.env.${viteName}`,
+      );
     }
 
     expect(environmentSource).toMatch(/import\.meta\.env\.(?:DEV|PROD|MODE)/u);
@@ -94,7 +96,7 @@ describe('browser environment contract', () => {
       repositoryRoot,
     );
 
-    expect(environmentSource).toContain('Reflect.get(runtimeEnv, key)');
+    expect(environmentSource).toContain('Reflect.get(sources.runtimeEnv, key)');
     expect(environmentSource).not.toContain(
       "key.replace('VITE_', 'REACT_APP_')",
     );

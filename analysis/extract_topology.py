@@ -103,7 +103,12 @@ def classify_domain(k: str) -> str:
 # ──────────────────────────────────────────────────
 # 3. Parse imports per file
 # ──────────────────────────────────────────────────
-IMPORT_RE = re.compile(r"""(?:import|export)\s+(?:.*?\s+from\s+)?['"]([^'"]+)['"]""")
+# `[^'";]*?\bfrom` stops at the first quote or semicolon, so it spans the lines
+# of a multi-line import clause without overlapping the surrounding whitespace
+# quantifiers (linear time, unlike the former `\s+(?:.*?\s+from\s+)?` form).
+IMPORT_RE = re.compile(
+    r"""\b(?:import|export)\b(?:[^'";]*?\bfrom)?\s*['"]([^'"]+)['"]"""
+)
 
 
 def is_non_code_relative_spec(spec: str) -> bool:
@@ -327,13 +332,13 @@ print()
 print('── API DATA LINEAGE (domain → API client, read/write) ──')
 for d, clients in sorted(domain_api_edges.items()):
     for c, rws in sorted(clients.items()):
-        print(f'  {d:35s} → {c:30s} [{','.join(sorted(rws))}]')
+        print(f'  {d:35s} → {c:30s} [{",".join(sorted(rws))}]')
 print()
 
 print('── sessionStorage LINEAGE (domain → key, ops) ──')
 for d, keys in sorted(domain_session_edges.items()):
     for k, ops in sorted(keys.items()):
-        print(f'  {d:35s} → {k:30s} [{','.join(sorted(ops))}]')
+        print(f'  {d:35s} → {k:30s} [{",".join(sorted(ops))}]')
 print()
 
 print('── ENTRY ROUTES (from App.tsx) ──')

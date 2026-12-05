@@ -28,8 +28,10 @@
       * {
         box-sizing: border-box;
       }
-      html {
-        scroll-behavior: smooth;
+      @media (prefers-reduced-motion: no-preference) {
+        html {
+          scroll-behavior: smooth;
+        }
       }
       body {
         margin: 0;
@@ -1152,7 +1154,9 @@
                 <tr>
                   <td>10</td>
                   <td>Print requirements</td>
-                  <td>Migration approach for <code>media-print.scss</code>.</td>
+                  <td>
+                    Migration approach for <code>_media-print.scss</code>.
+                  </td>
                   <td>Design Lead</td>
                   <td>Batch E</td>
                   <td>

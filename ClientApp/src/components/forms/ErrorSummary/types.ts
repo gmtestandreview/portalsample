@@ -10,4 +10,10 @@ export interface ErrorSummaryProps {
   prefixToRemove?: string;
   isWafViolation?: boolean;
   children?: ReactNode;
+  suppressErrorSummary?: boolean;
+}
+
+export interface FormikErrorSummaryProps {
+  disableLinkedError?: boolean;
+  suppressErrorSummary?: boolean;
 }
