@@ -6,6 +6,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
   waitFor,
 } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
@@ -22,6 +23,7 @@ import type { CustomPaginationProps } from '../../../../ClientApp/src/components
 import type { PaSearchFilterProps } from '../../../../ClientApp/src/components/SearchFilter/types';
 import type { DashboardTab } from '../../../../ClientApp/src/components/SearchFilter/types';
 import { defined } from '../../helpers/defined';
+import { triggerReactAriaTab } from '../../helpers/reactAriaTabs';
 import { omitKeys } from '../../../../ClientApp/src/utils/omitKeys';
 
 interface PaRequestItemMockProps {
@@ -621,7 +623,11 @@ describe('pattern/type approval dashboard', () => {
       expect(mockGetDrafts.mock.calls.length).toBeGreaterThan(0);
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
+    fireEvent.click(
+      within(screen.getByTestId('pa-search-filter')).getByRole('button', {
+        name: 'Apply filters',
+      }),
+    );
 
     await waitFor(() => {
       expect(mockGetDrafts).toHaveBeenLastCalledWith(
@@ -648,7 +654,7 @@ describe('pattern/type approval dashboard', () => {
       expect(mockGetDrafts.mock.calls.length).toBeGreaterThan(0);
     });
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Applications' }));
+    await triggerReactAriaTab('Select your dashboard view', 'Applications');
 
     await waitFor(() => {
       expect(mockGetApplications.mock.calls.length).toBeGreaterThan(0);
@@ -680,16 +686,17 @@ describe('pattern/type approval dashboard', () => {
       expect(mockGetApplications.mock.calls.length).toBeGreaterThan(0);
     });
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Drafts' }));
+    await triggerReactAriaTab('Select your dashboard view', 'Drafts');
 
     await waitFor(() => {
       expect(mockGetDrafts.mock.calls.length).toBeGreaterThan(0);
     });
 
-    expect(screen.getByRole('tab', { name: 'Drafts' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    expect(
+      within(
+        screen.getByRole('tablist', { name: 'Select your dashboard view' }),
+      ).getByRole('tab', { name: 'Drafts' }),
+    ).toHaveAttribute('aria-selected', 'true');
     expect(mockTrackGAEvent).toHaveBeenCalledWith('drafts');
   });
 
@@ -706,10 +713,11 @@ describe('pattern/type approval dashboard', () => {
       expect(mockGetApplications.mock.calls.length).toBeGreaterThan(0);
     });
 
-    expect(screen.getByRole('tab', { name: 'Applications' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    expect(
+      within(
+        screen.getByRole('tablist', { name: 'Select your dashboard view' }),
+      ).getByRole('tab', { name: 'Applications' }),
+    ).toHaveAttribute('aria-selected', 'true');
     expect(mockSessionRemoveItem).toHaveBeenCalledWith('set-tabop-after-save');
   });
 
@@ -1086,7 +1094,11 @@ describe('pattern/type approval dashboard', () => {
       await Promise.resolve();
     });
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Applications' }));
+    fireEvent.click(
+      within(
+        screen.getByRole('tablist', { name: 'Select your dashboard view' }),
+      ).getByRole('tab', { name: 'Applications' }),
+    );
     view.unmount();
     act(() => {
       vi.advanceTimersByTime(301);

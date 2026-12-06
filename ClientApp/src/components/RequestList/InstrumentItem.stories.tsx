@@ -1,5 +1,5 @@
 import preview from '../../../../.storybook/preview';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, screen, userEvent, within } from 'storybook/test';
 import type { ComponentType } from 'react';
 import InstrumentItem from './instrumentItem';
 import type { DashboardItemDto } from '../../api/web-api-client';
@@ -131,7 +131,7 @@ export const DraftActions = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
     await userEvent.click(
-      canvas.getByRole('menuitem', { name: 'Delete request' }),
+      screen.getByRole('menuitem', { name: 'Delete request' }),
     );
     await expect(canvas.getByRole('button', { name: 'Actions' })).toBeVisible();
   },
@@ -144,10 +144,10 @@ export const QuoteAvailableAction = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
     await expect(
-      canvas.getByRole('menuitem', { name: 'View/accept quotation' }),
+      screen.getByRole('menuitem', { name: 'View/accept quotation' }),
     ).toBeVisible();
     await userEvent.click(
-      canvas.getByRole('menuitem', { name: 'View/accept quotation' }),
+      screen.getByRole('menuitem', { name: 'View/accept quotation' }),
     );
   },
 });
@@ -159,10 +159,10 @@ export const InProgressRecalibrationAction = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
     await expect(
-      canvas.getByRole('menuitem', { name: 'Request recalibration' }),
+      screen.getByRole('menuitem', { name: 'Request recalibration' }),
     ).toBeVisible();
     await userEvent.click(
-      canvas.getByRole('menuitem', { name: 'Request recalibration' }),
+      screen.getByRole('menuitem', { name: 'Request recalibration' }),
     );
   },
 });
@@ -195,10 +195,10 @@ export const MissingReportMetadata = meta.story({
     ).toBeNull();
     await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
     await expect(
-      canvas.getByRole('menuitem', { name: 'Request recalibration' }),
+      screen.getByRole('menuitem', { name: 'Request recalibration' }),
     ).toBeVisible();
     await userEvent.click(
-      canvas.getByRole('menuitem', { name: 'Request recalibration' }),
+      screen.getByRole('menuitem', { name: 'Request recalibration' }),
     );
   },
 });
@@ -210,7 +210,7 @@ export const DraftEditAction = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
     await userEvent.click(
-      canvas.getByRole('menuitem', { name: 'Edit request' }),
+      screen.getByRole('menuitem', { name: 'Edit request' }),
     );
   },
 });
@@ -220,7 +220,7 @@ export const ReportIssuedLatestAction = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
     await userEvent.click(
-      canvas.getByRole('menuitem', { name: 'View latest report' }),
+      screen.getByRole('menuitem', { name: 'View latest report' }),
     );
   },
 });
@@ -238,10 +238,10 @@ export const ReportIssuedWithoutQuoteIdOffersRecalibration = meta.story({
       canvas.queryByRole('menuitem', { name: 'View latest report' }),
     ).toBeNull();
     await expect(
-      canvas.getByRole('menuitem', { name: 'Request recalibration' }),
+      screen.getByRole('menuitem', { name: 'Request recalibration' }),
     ).toBeVisible();
     await userEvent.click(
-      canvas.getByRole('menuitem', { name: 'Request recalibration' }),
+      screen.getByRole('menuitem', { name: 'Request recalibration' }),
     );
   },
 });

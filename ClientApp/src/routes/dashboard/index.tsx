@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router';
-import { Col, Row, Tab, Nav } from 'react-bootstrap';
+import { Col, Row } from 'react-bootstrap';
+import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'react-aria-components';
 import { PatternFormat } from 'react-number-format';
 import BlockUISpinner from '../../components/BlockUISpinner';
 import { clearDashboardInfoNotification } from '../../storage/notification';
@@ -278,73 +279,51 @@ const Dashboard = () => {
   const renderDashTCSubView = () => (
     <Row className='mb-3'>
       <Col>
-        <Tab.Container
+        <Tabs
           id='dashboard-type'
-          activeKey={activeTab}
-          onSelect={(key) => {
+          selectedKey={activeTab}
+          onSelectionChange={(key) => {
             selectDashboardTab(key, (tab) => {
               changeTab(tab);
               trackGAEvent(tab);
             });
           }}
         >
-          <Nav
-            as='ul'
-            variant='underline'
-            className='align-items-center overflow-x-auto no-scrollbars mb-md-3'
+          <TabList
             aria-label='Select your dashboard view'
+            className='nav nav-underline align-items-center overflow-x-auto no-scrollbars mb-md-3'
           >
-            <span className='d-flex flex-nowrap'>
-              <Nav.Item as='li' role='presentation'>
-                <Nav.Link
-                  id={DashboardTab.Drafts}
-                  eventKey={DashboardTab.Drafts}
-                  className='px-3'
-                >
-                  Drafts
-                </Nav.Link>
-              </Nav.Item>
-              <Nav.Item as='li' role='presentation'>
-                <Nav.Link
-                  id={DashboardTab.Requests}
-                  eventKey={DashboardTab.Requests}
-                  className='px-3'
-                >
-                  Requests
-                </Nav.Link>
-              </Nav.Item>
-              <Nav.Item as='li' role='presentation'>
-                <Nav.Link
-                  id={DashboardTab.Instruments}
-                  eventKey={DashboardTab.Instruments}
-                  className='px-3'
-                >
-                  Instrument/artefacts
-                </Nav.Link>
-              </Nav.Item>
-            </span>
-            {!isDataLoading && (
-              <span className='d-flex justify-content-end ms-auto p-2 ps-4 small text-nowrap'>
-                <CustomPaginationHeader
-                  currentPage={currentPage}
-                  totalCount={totalCount}
-                  pageSize={DEFAULT_DASHBOARD_PAGESIZE}
-                />
-              </span>
-            )}
-          </Nav>
-          <Tab.Content>
-            <Tab.Pane eventKey={DashboardTab.Drafts} tabIndex={0}>
+            <Tab id={DashboardTab.Drafts} className='nav-link px-3'>
+              Drafts
+            </Tab>
+            <Tab id={DashboardTab.Requests} className='nav-link px-3'>
+              Requests
+            </Tab>
+            <Tab id={DashboardTab.Instruments} className='nav-link px-3'>
+              Instrument/artefacts
+            </Tab>
+          </TabList>
+          {!isDataLoading && (
+            <div className='d-flex justify-content-end ms-auto p-2 ps-4 small text-nowrap'>
+              <CustomPaginationHeader
+                currentPage={currentPage}
+                totalCount={totalCount}
+                pageSize={DEFAULT_DASHBOARD_PAGESIZE}
+              />
+            </div>
+          )}
+          <TabPanels className='tab-content'>
+            <TabPanel id={DashboardTab.Drafts} className='tab-pane active'>
               {requestTabContent}
-            </Tab.Pane>
-            <Tab.Pane eventKey={DashboardTab.Requests} tabIndex={0}>
+            </TabPanel>
+            <TabPanel id={DashboardTab.Requests} className='tab-pane active'>
               {requestTabContent}
-            </Tab.Pane>
-            <Tab.Pane eventKey={DashboardTab.Instruments} tabIndex={0}>
+            </TabPanel>
+            <TabPanel id={DashboardTab.Instruments} className='tab-pane active'>
               {instrumentTabContent}
-            </Tab.Pane>
-          </Tab.Content>
-        </Tab.Container>
+            </TabPanel>
+          </TabPanels>
+        </Tabs>
       </Col>
     </Row>
   );

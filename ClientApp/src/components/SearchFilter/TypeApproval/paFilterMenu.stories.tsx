@@ -1,5 +1,5 @@
 import preview from '../../../../../.storybook/preview';
-import { within, expect, userEvent, fn } from 'storybook/test';
+import { within, expect, userEvent, fn, screen } from 'storybook/test';
 import type { PatternApprovalDashboardDto } from '../../../api/web-api-client';
 import { withPortalProviders } from '../../../storybook/storybookHarness';
 import PaFilterMenu from './paFilterMenu';
@@ -54,7 +54,7 @@ export const Opened = meta.story({
     await user.click(canvas.getByRole('button', { name: /filters/i }));
 
     await expect(
-      await canvas.findByText('In progress - with NMI'),
+      await screen.findByText('In progress - with NMI'),
     ).toBeVisible();
   },
 });
@@ -80,12 +80,10 @@ export const ResetAppliedFilters = meta.story({
   },
   play: async ({ args, canvas, userEvent }) => {
     const toggle = canvas.getByRole('button', { name: /filters/i });
-    await expect(toggle).toHaveAttribute(
-      'title',
-      '3 filters have been applied',
-    );
+    await expect(toggle).toHaveAccessibleName('Filters, 3 applied');
+    await expect(toggle).toHaveTextContent('3');
     await userEvent.click(toggle);
-    await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Reset' }));
 
     const reset = {
       filterStatusType: 'allStatuses',

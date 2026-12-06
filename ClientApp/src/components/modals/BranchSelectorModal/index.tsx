@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Row, Col, Table } from 'react-bootstrap';
+import { Row, Col } from 'react-bootstrap';
 import { useAccountState } from '../../../authentication/hooks';
 import { useModalState, useModalDispatch } from '../ModalContext';
 import BlockUISpinner from '../../BlockUISpinner';
@@ -166,7 +166,7 @@ const BranchSelectorModal = () => {
                   {'Entity name: '}
                   <strong>{selectedOrganisation}</strong>
                 </p>
-                <Table
+                <table
                   id='select-org-table'
                   data-testid='select-org-table'
                   className='table-sm table-responsive-stack small mb-0'
@@ -232,7 +232,7 @@ const BranchSelectorModal = () => {
                     onChange={handleChange}
                     onClose={handleClose}
                   />
-                </Table>
+                </table>
               </fieldset>
             </div>
           </Col>

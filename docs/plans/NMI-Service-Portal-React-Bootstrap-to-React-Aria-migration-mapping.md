@@ -1662,18 +1662,21 @@ regression contract; it is included in the 55 atomic package count.
 
 #### W5 — Complex components (1/4)
 
-- [ ] Dropdown and search migrated
-- [ ] Tabs and tables migrated
+- [x] Dropdown and search migrated
+- [x] Tabs and tables migrated
 - [x] Pagination and Collapse migrated
-- [ ] Request-list compositions verified
+- [x] Request-list compositions verified
 
 W5.02 replaces the dashboard keyword control with React Aria `SearchField`;
 W5.06 replaces Bootstrap pagination with semantic page controls; W5.07 replaces
 the timeline's Bootstrap Collapse with React Aria Disclosure. Pagination and
-search behavior unit tests pass (19 tests total), and the SearchBox and timeline
-Storybook stories pass with zero automated accessibility violations. W5 remains
-incomplete: the actions dropdown, filter menu, dashboard/request tabs and
-tables, and request-list compositions still require migration and verification.
+search behavior are covered by passing Storybook tests. The Actions menu,
+dashboard filter controls, dashboard tabs, and branch selector table now use
+React Aria or native semantic HTML. Dashboard, type-approval dashboard, filter,
+request-list, and branch-selector stories pass. Unit tests cover tab selection
+and analytics, selected-panel loading, filter application and dismissal, and
+request deletion through the real Actions menu. Dashboard tabs are exercised
+with React Aria's Tabs tester; assertions target the mounted selected panel.
 
 #### W6 — Application routes (0/4)
 

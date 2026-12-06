@@ -22,6 +22,9 @@
     &.active {
       border-bottom-color: $nav-underline-link-active-color;
     }
+    &[data-selected] {
+      border-bottom-color: $nav-underline-link-active-color;
+    }
     &:focus,
     &:focus-visible,
     &:active {

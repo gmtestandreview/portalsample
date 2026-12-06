@@ -1,6 +1,6 @@
 import preview from '../../../../.storybook/preview';
 import { http, HttpResponse } from 'msw/http';
-import { expect, fn, waitFor, within } from 'storybook/test';
+import { expect, fn, screen, waitFor, within } from 'storybook/test';
 import type { PatternApprovalDashboardDetailsDto } from '../../api/web-api-client';
 import { PaDashboardItemStatus } from '../../routes/common/enums';
 import { DashboardTab } from '../SearchFilter/types';
@@ -77,10 +77,10 @@ export const DraftApplication = meta.story({
     await expect((await canvas.findAllByText('Draft'))[0]).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: /actions/i }));
     await expect(
-      canvas.getByRole('menuitem', { name: 'Resume application' }),
+      screen.getByRole('menuitem', { name: 'Resume application' }),
     ).toBeVisible();
     await userEvent.click(
-      canvas.getByRole('menuitem', { name: 'Resume application' }),
+      screen.getByRole('menuitem', { name: 'Resume application' }),
     );
     await waitFor(() => expect(canvas.getByText('/ta/P-0001')).toBeVisible());
     await userEvent.click(
@@ -89,7 +89,7 @@ export const DraftApplication = meta.story({
     await waitFor(() => expect(canvas.getByText('/ta/P-0001')).toBeVisible());
     await userEvent.click(canvas.getByRole('button', { name: /actions/i }));
     await userEvent.click(
-      canvas.getByRole('menuitem', { name: 'Delete application' }),
+      screen.getByRole('menuitem', { name: 'Delete application' }),
     );
     const page = within(document.body);
     await waitFor(() =>
@@ -119,27 +119,27 @@ export const SubmittedApplication = meta.story({
     await expect((await canvas.findAllByText('Submitted'))[0]).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: /actions/i }));
     await expect(
-      canvas.getByRole('menuitem', { name: 'View application details' }),
+      screen.getByRole('menuitem', { name: 'View application details' }),
     ).toBeVisible();
     await expect(
-      canvas.getByRole('menuitem', { name: 'View messages' }),
+      screen.getByRole('menuitem', { name: 'View messages' }),
     ).toBeVisible();
     await userEvent.click(
-      canvas.getByRole('menuitem', { name: 'View application details' }),
+      screen.getByRole('menuitem', { name: 'View application details' }),
     );
     await waitFor(() =>
       expect(canvas.getByText('/ta/P-0002/manage')).toBeVisible(),
     );
     await userEvent.click(canvas.getByRole('button', { name: /actions/i }));
     await userEvent.click(
-      canvas.getByRole('menuitem', { name: 'View messages' }),
+      screen.getByRole('menuitem', { name: 'View messages' }),
     );
     await waitFor(() =>
       expect(canvas.getByText('/ta/P-0002/manage?tab=messages')).toBeVisible(),
     );
     await userEvent.click(canvas.getByRole('button', { name: /actions/i }));
     await userEvent.click(
-      canvas.getByRole('menuitem', { name: 'View application details' }),
+      screen.getByRole('menuitem', { name: 'View application details' }),
     );
     await waitFor(() =>
       expect(canvas.getByText('/ta/P-0002/manage')).toBeVisible(),
@@ -252,7 +252,7 @@ export const InvalidDeleteTarget = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: /actions/i }));
     await userEvent.click(
-      canvas.getByRole('menuitem', { name: 'Delete application' }),
+      screen.getByRole('menuitem', { name: 'Delete application' }),
     );
   },
 });
@@ -270,7 +270,7 @@ export const DeleteDraftApplication = meta.story({
     const page = within(document.body);
     await userEvent.click(canvas.getByRole('button', { name: /actions/i }));
     await userEvent.click(
-      canvas.getByRole('menuitem', { name: 'Delete application' }),
+      screen.getByRole('menuitem', { name: 'Delete application' }),
     );
     await userEvent.click(
       await page.findByRole('button', { name: 'Yes, delete application' }),
@@ -298,7 +298,7 @@ export const DeleteDraftApplicationFailure = meta.story({
     const page = within(document.body);
     await userEvent.click(canvas.getByRole('button', { name: /actions/i }));
     await userEvent.click(
-      canvas.getByRole('menuitem', { name: 'Delete application' }),
+      screen.getByRole('menuitem', { name: 'Delete application' }),
     );
     await waitFor(() =>
       expect(

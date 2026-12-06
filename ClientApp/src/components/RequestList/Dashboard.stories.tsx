@@ -1,5 +1,5 @@
 import preview from '../../../../.storybook/preview';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, screen } from 'storybook/test';
 import type { ComponentType } from 'react';
 import {
   AccountStateCtx,
@@ -283,7 +283,7 @@ export const DraftRequest = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
     await userEvent.click(
-      await canvas.findByRole('menuitem', { name: 'Edit request' }),
+      await screen.findByRole('menuitem', { name: 'Edit request' }),
     );
   },
 });
@@ -295,7 +295,7 @@ export const QuoteAvailable = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
     await userEvent.click(
-      await canvas.findByRole('menuitem', {
+      await screen.findByRole('menuitem', {
         name: 'View/accept quotation',
       }),
     );
@@ -312,19 +312,19 @@ export const ReportIssued = meta.story({
 
     await openActions();
     await userEvent.click(
-      await canvas.findByRole('menuitem', { name: 'View report' }),
+      await screen.findByRole('menuitem', { name: 'View report' }),
     );
     await openActions();
     await userEvent.click(
-      await canvas.findByRole('menuitem', { name: 'View quotation' }),
+      await screen.findByRole('menuitem', { name: 'View quotation' }),
     );
     await openActions();
     await userEvent.click(
-      await canvas.findByRole('menuitem', { name: 'View request' }),
+      await screen.findByRole('menuitem', { name: 'View request' }),
     );
     await openActions();
     await userEvent.click(
-      await canvas.findByRole('menuitem', { name: 'Request recalibration' }),
+      await screen.findByRole('menuitem', { name: 'Request recalibration' }),
     );
     await userEvent.click(canvas.getByRole('tab', { name: 'Report' }));
     await userEvent.click(canvas.getByRole('button', { name: 'View report' }));
@@ -369,10 +369,10 @@ export const AllRequestStates = meta.story({
     }
     await userEvent.click(draftActions);
     await expect(
-      canvas.getByRole('menuitem', { name: 'Delete request' }),
+      screen.getByRole('menuitem', { name: 'Delete request' }),
     ).toBeVisible();
     await userEvent.click(
-      canvas.getByRole('menuitem', { name: 'Delete request' }),
+      screen.getByRole('menuitem', { name: 'Delete request' }),
     );
   },
 });
@@ -394,11 +394,11 @@ export const WithdrawnReport = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
     await userEvent.click(
-      await canvas.findByRole('menuitem', { name: 'Request recalibration' }),
+      await screen.findByRole('menuitem', { name: 'Request recalibration' }),
     );
     await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
     await userEvent.click(
-      await canvas.findByRole('menuitem', { name: 'View quotation' }),
+      await screen.findByRole('menuitem', { name: 'View quotation' }),
     );
     await userEvent.click(canvas.getByRole('tab', { name: 'Report' }));
     await expect(canvas.getByText('Report ID:')).toBeVisible();

@@ -77,19 +77,16 @@ describe('pa filter menu', () => {
 
     const toggle = screen.getByRole('button', { name: /Filters.*applied/i });
 
-    expect(toggle).toHaveAttribute('title', 'No filters applied');
+    expect(toggle).toHaveAccessibleName('Filters, no filters applied');
     expect(within(toggle).getByRole('status')).toHaveTextContent('');
 
     await userEvent.click(toggle);
 
-    expect(document.querySelector('[aria-label="Filter Menu"]')).toHaveClass(
-      'filter-menu',
-      'show',
-    );
+    expect(screen.getByRole('dialog', { name: 'Filter Menu' })).toBeVisible();
     expect(mocks.trackGAEvent).toHaveBeenCalledWith('search-filter-dropdown');
   });
 
-  it('counts changed year, status, and sort filters in the toggle title', () => {
+  it('counts changed year, status, and sort filters in the toggle label', () => {
     expect.hasAssertions();
 
     resetMocks();
@@ -103,7 +100,7 @@ describe('pa filter menu', () => {
 
     const toggle = screen.getByRole('button', { name: /Filters.*applied/i });
 
-    expect(toggle).toHaveAttribute('title', '3 filters have been applied');
+    expect(toggle).toHaveAccessibleName('Filters, 3 applied');
     expect(within(toggle).getByRole('status')).toHaveTextContent('3');
   });
 
@@ -164,7 +161,7 @@ describe('pa filter menu', () => {
 
     const toggle = screen.getByRole('button', { name: /Filters.*applied/i });
 
-    expect(toggle).toHaveAttribute('title', '0 filters have been applied');
+    expect(toggle).toHaveAccessibleName('Filters, 0 applied');
     expect(within(toggle).getByRole('status')).toHaveTextContent('0');
   });
 
@@ -258,9 +255,7 @@ describe('pa filter menu', () => {
 
     resetMocks();
 
-    // Dismissing the dropdown routes through onToggle, which clicks the hidden close button so
-    // the same teardown runs however the menu was left - otherwise edits made and abandoned
-    // would still be sitting there the next time it opens.
+    // Escape dismisses the React Aria popover and runs the same close handler as Cancel.
     const { setInitialFilters } = renderMenu({
       filterYearType: 'olderthantwoyears',
       filterStatusType: PatternApprovalStatusEnumDto.Completed,
@@ -268,10 +263,13 @@ describe('pa filter menu', () => {
     });
     const user = await openMenu();
 
-    await user.click(screen.getByRole('button', { name: /Filters.*applied/i }));
+    await user.keyboard('{Escape}');
 
     expect(mocks.trackGAEvent).toHaveBeenCalledWith('CloseFilter');
     expect(setInitialFilters).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole('dialog', { name: 'Filter Menu' }),
+    ).not.toBeInTheDocument();
   });
 
   it('disables status options for draft pattern approval dashboard filters', async () => {
