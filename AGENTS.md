@@ -72,8 +72,7 @@ automatic host loading requires separately configured enforcement.
    reference if not already loaded.
 5. Apply matching instructions under `.github/instructions/`, especially
    `snapshot-boundaries.instructions.md`, `yup-extension-guard.instructions.md`,
-   `Route-security-review.instructions.md`, `config-policy.instructions.md`,
-   `code-change-discipline.instructions.md` and
+   `config-policy.instructions.md`, `code-change-discipline.instructions.md` and
    `generated-and-tracked-boundaries.instructions.md`. Use available repository
    files to discover scope; Caveman memory `mem_cea0f1f93d17c278` is an optional
    index, not an authority or prerequisite.

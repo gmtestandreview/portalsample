@@ -1,4 +1,3 @@
-import { Alert } from 'react-bootstrap';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import type { AlertProps, BaseAlertProps } from './types';
@@ -17,51 +16,73 @@ import { omitUndefined } from '../../utils/omitUndefined';
  *
  */
 
-const AlertMessage = (props: Readonly<BaseAlertProps>) => {
-  const {
-    id,
-    testId,
-    children,
-    canClose,
-    onClose,
-    className = '', // default props
-    variant,
-    role,
-    ariaLive,
-  } = props;
-
-  // Remember which content was dismissed: new content re-shows the alert
-  // without syncing state from an effect.
+const useAlertDismissal = (children: ReactNode, onClose?: () => void) => {
   const [dismissed, setDismissed] = useState<{ content: ReactNode } | null>(
     null,
   );
-  const show = dismissed === null || dismissed.content !== children;
-
-  const closeAlert = () => {
-    if (onClose) {
-      onClose();
-    }
-
+  const dismiss = () => {
+    onClose?.();
     setDismissed({ content: children });
   };
 
+  return {
+    isVisible: dismissed === null || dismissed.content !== children,
+    dismiss,
+  };
+};
+
+const buildAlertClassName = (props: Readonly<BaseAlertProps>) => {
+  const alertClassName = [
+    'alert',
+    props.variant ? `alert-${props.variant}` : '',
+    props.canClose ? 'alert-dismissible' : '',
+    'd-flex',
+    props.className ?? '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return alertClassName;
+};
+
+const AlertCloseButton = (props: Readonly<{ onClose: () => void }>) => (
+  <button
+    type='button'
+    className='btn-close'
+    aria-label='Close alert'
+    onClick={props.onClose}
+  />
+);
+
+const AlertSurface = (
+  props: Readonly<BaseAlertProps & { className: string; dismiss: () => void }>,
+) => (
+  <div
+    {...omitUndefined({
+      id: props.id,
+      'data-testid': props.testId,
+      role: props.role,
+      tabIndex: props.tabIndex,
+    })}
+    className={props.className}
+    aria-live={props.ariaLive ?? 'polite'}
+  >
+    {props.children}
+    {props.canClose ? <AlertCloseButton onClose={props.dismiss} /> : null}
+  </div>
+);
+
+const AlertMessage = (props: Readonly<BaseAlertProps>) => {
+  const { isVisible, dismiss } = useAlertDismissal(
+    props.children,
+    props.onClose,
+  );
+  if (!isVisible) return null;
   return (
-    <Alert
-      {...omitUndefined({
-        id,
-        'data-testid': testId,
-        role,
-        dismissible: canClose,
-        variant,
-      })}
-      className={`d-flex ${className}`}
-      onClose={closeAlert}
-      show={show}
-      aria-live={ariaLive ?? 'polite'}
-      tabIndex={-1}
-    >
-      {children}
-    </Alert>
+    <AlertSurface
+      {...props}
+      className={buildAlertClassName(props)}
+      dismiss={dismiss}
+    />
   );
 };
 
@@ -164,4 +185,9 @@ export const AlertWarning = (props: Readonly<AlertProps>) => (
  */
 export const AlertError = (props: Readonly<AlertProps>) => (
   <AlertMessage variant='danger' role='alert' ariaLive='assertive' {...props} />
+);
+
+/** Displays neutral information without announcing static content. */
+export const AlertBasic = (props: Readonly<AlertProps>) => (
+  <AlertMessage variant='basic' role='status' ariaLive='off' {...props} />
 );

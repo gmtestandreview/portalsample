@@ -26,8 +26,6 @@ Logical domain-based grouping for agent discovery.
 
 ## Security
 
-- `sast-sca-security-analyzer.agent.md`
-- `se-security-reviewer.agent.md`
 - `wg-code-sentinel.agent.md`
 - `agent-governance-reviewer.agent.md`
 

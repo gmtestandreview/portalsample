@@ -1,8 +1,9 @@
-import { Button, Container, Nav, Navbar } from 'react-bootstrap';
+import { Container, Nav, Navbar } from 'react-bootstrap';
 import { useNavigate } from 'react-router';
 import type { FormBannerProps } from './types';
 import SaveAndExitButton from '../SaveAndExitButton';
 import NavigationButton from '../../Buttons/LinkButton';
+import SecondaryButton from '../../Buttons/SecondaryButton';
 import SkipLinks from '../../Utilities/skipLinks';
 import NavbarMessage from '../../Header/NavbarMessage';
 
@@ -81,16 +82,17 @@ const FormBanner = ({
                       <SaveAndExitButton />
                     ) : null}
                     {showDiscardButton ? (
-                      <Button
+                      <SecondaryButton
+                        type='button'
                         data-testid='discard-changes-button'
                         onClick={() => {
                           onClick();
                         }}
-                        variant='tertiary-colorbg'
+                        className='btn-tertiary-colorbg'
                       >
                         <i className='icon-close me-1' aria-hidden='true' />
                         {discardButtonTitle}
-                      </Button>
+                      </SecondaryButton>
                     ) : null}
                   </Nav>
                 </Navbar.Collapse>

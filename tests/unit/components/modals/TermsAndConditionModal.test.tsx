@@ -265,9 +265,10 @@ describe('terms and condition modal', () => {
 
     renderModalFor(alice);
 
-    expect(
-      screen.getByRole('button', { name: /exit portal/iu }),
-    ).toHaveAttribute('href', '/sign-out');
+    expect(screen.getByRole('link', { name: /exit portal/iu })).toHaveAttribute(
+      'href',
+      '/sign-out',
+    );
   });
 
   it('does not call the API while MSAL is in progress', async () => {

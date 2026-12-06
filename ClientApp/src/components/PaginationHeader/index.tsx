@@ -1,6 +1,9 @@
 export interface CustomPaginationHeaderProps {
+  /** Number of results across all pages. */
   totalCount: number;
+  /** Maximum number of results displayed on each page. */
   pageSize: number;
+  /** One-based index of the page whose result range is shown. */
   currentPage: number;
 }
 

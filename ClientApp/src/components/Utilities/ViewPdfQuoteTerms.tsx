@@ -13,10 +13,15 @@ import { trackGAEvent } from '../../analytics/GoogleAnalytics';
 import { getQuotationPdfUrl } from './getQuotationPdfUrl';
 
 export interface ViewPdfQuoteTermsProps {
+  /** Text shown immediately before the terms PDF link. */
   prefixText: string;
+  /** Text shown immediately after the terms PDF link. */
   suffixText: string;
+  /** Quote request details used to locate the terms page in the PDF. */
   quotationData: RequestForQuoteDetails | undefined;
+  /** Receives whether terms retrieval or opening failed. */
   setFileError(value: boolean): void;
+  /** Receives the terms-loading state while the PDF is retrieved. */
   setIsLoading(value: boolean): void;
 }
 

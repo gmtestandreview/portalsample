@@ -5,6 +5,7 @@ import { useRhfFormApi } from '../RhfForm/rhfFormApiContext';
 import { omitUndefined } from '../../../utils/omitUndefined';
 
 export interface SubmitFormButtonProps {
+  /** Optional button content that replaces the default Submit label. */
   children?: IntentButtonChildren;
 }
 

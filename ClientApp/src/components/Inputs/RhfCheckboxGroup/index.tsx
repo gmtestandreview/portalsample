@@ -1,17 +1,17 @@
+import type { Ref } from 'react';
+import {
+  CheckboxButton,
+  CheckboxField,
+  CheckboxGroup,
+  FieldError,
+  Label,
+  Text,
+} from 'react-aria-components';
 import { useRhfFieldA11y } from '../useRhfFieldA11y';
-import RhfChoiceGroupLayout from '../RhfChoiceGroupLayout';
 import type { RhfCheckboxGroupProps, RhfCheckboxOption } from './types';
+import Details from '../../forms/Details';
 
-/**
- * React Hook Form counterpart of `CheckboxGroup`. The field holds the array of
- * selected option values (as a checkbox array does), so it must render
- * inside a `FormProvider`. Ticking appends the value; unticking removes it.
- * `onChange` is a side-effect hook run after the update.
- *
- * In summary mode nothing is rendered: the earlier group compared the whole
- * array to a single option value, which never matched, so it rendered nothing
- * either. Summaries render their own selected labels.
- */
+/** RHF checkbox group that keeps the option values in their original types. */
 const RhfCheckboxGroup = <T,>(props: Readonly<RhfCheckboxGroupProps<T>>) => {
   const {
     displayHorizontally,
@@ -24,93 +24,136 @@ const RhfCheckboxGroup = <T,>(props: Readonly<RhfCheckboxGroupProps<T>>) => {
     onChange,
     isSummary,
     supressFieldLevelMessages,
-    containerClassName = '', // default props
-    legendClassName = '', // default props
-    className = '', // default props
+    containerClassName = '',
+    legendClassName = '',
+    className = '',
   } = props;
-
-  const fieldA11y = useRhfFieldA11y({
+  const field = useRhfFieldA11y({
     name,
     id,
     inlineHelp,
     supressFieldLevelMessages,
   });
-  const {
-    fieldValue,
-    fieldRef,
-    fieldName,
-    onFieldChange,
-    onFieldBlur,
-    controlId: legendId,
-  } = fieldA11y;
 
   if (isSummary) {
     return null;
   }
 
-  const selected: T[] = Array.isArray(fieldValue) ? (fieldValue as T[]) : [];
+  const selected: T[] = Array.isArray(field.fieldValue)
+    ? (field.fieldValue as T[])
+    : [];
+  const selectedKeys = selected.map((value) => {
+    const index = options.findIndex((option) => option.value === value);
+    return options.at(index)?.id ?? `${field.controlId}-${index}`;
+  });
+  const firstEnabledIndex = options.findIndex((option) => !option.disabled);
 
-  const toggle = (value: T, checked: boolean) => {
-    const next = checked
-      ? [...selected, value]
-      : selected.filter((item) => item !== value);
-    onFieldChange(next);
+  const updateSelection = (keys: string[]) => {
+    const retained = selected.filter((value) => {
+      const index = options.findIndex((option) => option.value === value);
+      const key = options.at(index)?.id ?? `${field.controlId}-${index}`;
+      return keys.includes(key);
+    });
+    const added = options.flatMap((option, index) => {
+      const key = option.id ?? `${field.controlId}-${index}`;
+      return keys.includes(key) && !selected.includes(option.value)
+        ? [option.value]
+        : [];
+    });
+    const next = [...retained, ...added];
+    field.onFieldChange(next);
     onChange?.(next);
   };
 
-  const renderOption = (option: RhfCheckboxOption<T>, index: number) => {
-    const optionId = option.id ?? `${legendId}-${index}`;
-    return (
-      <div className='form-field-container mb-0'>
-        <div className={`checkbox ${className}`}>
-          <input
-            ref={index === 0 ? fieldRef : null}
-            id={optionId}
-            name={fieldName}
-            type='checkbox'
-            value={String(option.value)}
-            checked={selected.includes(option.value)}
-            disabled={option.disabled}
-            aria-describedby={
-              option.descriptor ? `${optionId}-descriptor` : undefined
-            }
-            onChange={(event) => {
-              toggle(option.value, event.target.checked);
-            }}
-            onBlur={onFieldBlur}
-          />
-          <label htmlFor={optionId}>
-            <i className='icon-tick' aria-hidden='true' />
-            <span className='d-flex flex-column'>{option.label}</span>
-          </label>
-          {option.descriptor ? (
-            <span
-              id={`${optionId}-descriptor`}
-              className='checkbox-description d-block mt-2 fw-normal text-body'
-            >
-              {option.descriptor}
-            </span>
-          ) : null}
-        </div>
-      </div>
-    );
-  };
-
   return (
-    <RhfChoiceGroupLayout
-      name={name}
-      legend={legend}
-      legendId={legendId}
-      legendClassName={legendClassName}
-      fieldA11y={fieldA11y}
-      inlineHelp={inlineHelp}
-      inlineHelpTitle={inlineHelpTitle}
-      containerClassName={containerClassName}
-      displayHorizontally={displayHorizontally}
-      options={options}
-      optionKey={(option) => String(option.value)}
-      renderOption={renderOption}
-    />
+    <div
+      id={name}
+      tabIndex={-1}
+      onFocus={(event) => {
+        if (event.target === event.currentTarget) {
+          event.currentTarget
+            .querySelector<HTMLInputElement>(
+              'input[type="checkbox"]:not(:disabled)',
+            )
+            ?.focus();
+        }
+      }}
+    >
+      <CheckboxGroup
+        className={`form-field-container ${containerClassName}`}
+        value={selectedKeys}
+        isInvalid={!!field.errorMessage}
+        validationBehavior='aria'
+        onChange={updateSelection}
+      >
+        <Label className={`form-label ${legendClassName}`}>{legend}</Label>
+        {inlineHelp && !inlineHelpTitle ? (
+          <Text slot='description' className='contextual-help'>
+            {inlineHelp}
+          </Text>
+        ) : null}
+        {inlineHelp && inlineHelpTitle ? (
+          <Text
+            slot='description'
+            elementType='div'
+            className='contextual-help'
+          >
+            <Details title={inlineHelpTitle} inlineHelp={inlineHelp} />
+          </Text>
+        ) : null}
+        <div
+          className={`checkbox-group ${displayHorizontally ? 'horizontal' : 'vertical'}`}
+        >
+          {options.map((option, index) =>
+            renderOption(option, index, {
+              firstEnabledIndex,
+              fieldRef: field.fieldRef,
+              className,
+              controlId: field.controlId,
+              onFieldBlur: field.onFieldBlur,
+            }),
+          )}
+        </div>
+        <FieldError className='form-validation-message'>
+          {field.errorMessage}
+        </FieldError>
+      </CheckboxGroup>
+    </div>
+  );
+};
+
+const renderOption = <T,>(
+  option: RhfCheckboxOption<T>,
+  index: number,
+  props: Readonly<{
+    firstEnabledIndex: number;
+    fieldRef: Ref<HTMLInputElement>;
+    className: string;
+    controlId: string;
+    onFieldBlur: () => void;
+  }>,
+) => {
+  const optionId = option.id ?? `${props.controlId}-${index}`;
+  return (
+    <CheckboxField
+      key={optionId}
+      id={optionId}
+      value={optionId}
+      inputRef={index === props.firstEnabledIndex ? props.fieldRef : null}
+      isDisabled={option.disabled ?? false}
+      onBlur={props.onFieldBlur}
+      className={`checkbox ${props.className}`}
+    >
+      <CheckboxButton>
+        <i className='icon-tick' aria-hidden='true' />
+        <span className='d-flex flex-column'>{option.label}</span>
+      </CheckboxButton>
+      {option.descriptor ? (
+        <Text slot='description' className='checkbox-description'>
+          {option.descriptor}
+        </Text>
+      ) : null}
+    </CheckboxField>
   );
 };
 

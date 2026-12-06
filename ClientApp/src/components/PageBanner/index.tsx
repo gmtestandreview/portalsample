@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Col, Container, Row } from 'react-bootstrap';
 import CustomBreadcrumb from '../Breadcrumb';
 import type { CustomBreadcrumbItem } from '../Breadcrumb';
 import HeaderIntroText from '../HeaderIntroText';
@@ -7,6 +6,7 @@ import HeaderIntroText from '../HeaderIntroText';
 export interface PageBannerProps {
   /** Rendered once per page as the `h1` route-change and skip-link focus target. */
   title: ReactNode;
+  /** Ordered navigation items leading to the current page. */
   breadcrumbs: CustomBreadcrumbItem[];
   /** Introductory text shown under the title. Omit it for a title-only banner. */
   children?: ReactNode;
@@ -32,27 +32,27 @@ const PageBanner = ({
   const hasIntro = Boolean(children);
 
   return (
-    <Container fluid className='default-banner-background mb-5'>
-      <Container>
-        <Row>
-          <Col hidden={hideBreadcrumb}>
-            <CustomBreadcrumb breadcrumbs={breadcrumbs} />
-          </Col>
-        </Row>
-        <Row className={compact ? 'gs-wrapper-sm' : 'gs-wrapper'}>
-          <Col md={12} lg={9}>
+    <section className='default-banner-background page-banner'>
+      <div className='nmi-content-container'>
+        <div className='page-banner-breadcrumb' hidden={hideBreadcrumb}>
+          <CustomBreadcrumb breadcrumbs={breadcrumbs} />
+        </div>
+        <div
+          className={`page-banner-content ${compact ? 'gs-wrapper-sm' : 'gs-wrapper'}`}
+        >
+          <div className='page-banner-copy'>
             <h1
               id='page-title'
               tabIndex={-1}
-              className={`banner-title ${hasIntro ? 'mb-2' : 'mb-4'}`}
+              className={`banner-title ${hasIntro ? 'page-banner-title-intro' : 'page-banner-title-only'}`}
             >
               {title}
             </h1>
             {hasIntro && <HeaderIntroText>{children}</HeaderIntroText>}
-          </Col>
-        </Row>
-      </Container>
-    </Container>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 };
 

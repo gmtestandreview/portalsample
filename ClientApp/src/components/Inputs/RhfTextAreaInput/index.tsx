@@ -1,10 +1,15 @@
-import Form from 'react-bootstrap/Form';
+import {
+  FieldError,
+  Label,
+  Text,
+  TextArea,
+  TextField,
+} from 'react-aria-components';
 import SummaryDisplay from '../../SummaryDisplay';
-import { omitUndefined } from '../../../utils/omitUndefined';
 import { useRhfFieldA11y } from '../useRhfFieldA11y';
 import type { RhfTextAreaInputProps } from './types';
 import { removeSupplementaryPlaneCharacters } from '../../../utils/removeSupplementaryPlaneCharacters';
-import { renderRhfFieldLayout } from '../renderRhfFieldLayout';
+import { omitUndefined } from '../../../utils/omitUndefined';
 
 const DEFAULT_ROWS = 3;
 /**
@@ -38,10 +43,7 @@ const RhfTextAreaInput = (props: Readonly<RhfTextAreaInputProps>) => {
     onFieldChange,
     onFieldBlur,
     controlId,
-    helpId,
-    validationMessageId,
     errorMessage,
-    describedBy,
   } = useRhfFieldA11y({ name, id, inlineHelp, supressFieldLevelMessages });
   const textValue = typeof fieldValue === 'string' ? fieldValue : '';
 
@@ -73,50 +75,47 @@ const RhfTextAreaInput = (props: Readonly<RhfTextAreaInputProps>) => {
     : '';
   const hasExceededMaximum = showCounter && usedCharacters > maxCharacters;
 
-  return renderRhfFieldLayout({
-    controlId,
-    containerClassName,
-    ...omitUndefined({ label, inlineHelp, helpId, errorMessage }),
-    validationMessageId,
-    errorMessageSuffix: hasExceededMaximum ? (
-      <span className='visually-hidden'>
-        {', '}
-        {counterText}
-      </span>
-    ) : null,
-    children: (
-      <>
-        <Form.Control
-          className={`form-field form-text-area ${className}`}
-          as='textarea'
-          rows={rows ?? DEFAULT_ROWS}
-          name={fieldName}
-          ref={fieldRef}
-          isInvalid={!!errorMessage}
-          {...omitUndefined({
-            disabled,
-            'aria-describedby': describedBy,
-            'aria-invalid': errorMessage ? true : undefined,
-            placeholder,
-          })}
-          value={textValue}
-          onBlur={handleBlur}
-          onChange={(event) => {
-            onFieldChange(
-              removeSupplementaryPlaneCharacters(event.target.value),
-            );
-          }}
-        />
-        {showCounter && (
-          <div
-            className={`text-end ${hasExceededMaximum ? 'counterLabelExceedsMax' : 'counterLabelWithinMax'}`}
-          >
-            <span className='small'>{counterText}</span>
-          </div>
-        )}
-      </>
-    ),
-  });
+  return (
+    <TextField
+      className={`form-field-container ${containerClassName}`}
+      {...omitUndefined({ isDisabled: disabled })}
+      isInvalid={!!errorMessage}
+      validationBehavior='aria'
+    >
+      {label ? <Label className='form-label'>{label}</Label> : null}
+      {inlineHelp ? (
+        <Text slot='description' className='contextual-help'>
+          {inlineHelp}
+        </Text>
+      ) : null}
+      <TextArea
+        id={controlId}
+        className={`form-control form-field form-text-area ${className}`}
+        rows={rows ?? DEFAULT_ROWS}
+        name={fieldName}
+        ref={fieldRef}
+        placeholder={placeholder}
+        value={textValue}
+        onBlur={handleBlur}
+        onChange={(event) => {
+          onFieldChange(removeSupplementaryPlaneCharacters(event.target.value));
+        }}
+      />
+      {showCounter && (
+        <div
+          className={`text-end ${hasExceededMaximum ? 'counterLabelExceedsMax' : 'counterLabelWithinMax'}`}
+        >
+          <span className='small'>{counterText}</span>
+        </div>
+      )}
+      <FieldError className='form-validation-message'>
+        {errorMessage}
+        {hasExceededMaximum ? (
+          <span className='visually-hidden'>, {counterText}</span>
+        ) : null}
+      </FieldError>
+    </TextField>
+  );
 };
 
 export default RhfTextAreaInput;

@@ -8,6 +8,7 @@ import {
   DashboardItemStatus as DashboardItemStatusValue,
   PaDashboardItemStatus as PaDashboardItemStatusValue,
 } from '../../routes/common/enums';
+import type { ReactNode } from 'react';
 
 type StatusTone = 'success' | 'warning' | 'neutral';
 
@@ -19,6 +20,8 @@ export interface StatusPillProps {
     | PaDashboardItemStatus
     | ReportStatus
     | string;
+  /** Optional display copy for surfaces with a more specific status label. */
+  label?: ReactNode;
   /** Optional CSS classes applied to the rendered badge. */
   className?: string;
 }
@@ -133,6 +136,15 @@ const pillPropsByStatus = new Map<string, PillProps>([
         },
       ] as [string, PillProps],
   ),
+  [
+    'Quote - Closed',
+    {
+      background: 'bg-dark-gray',
+      text: 'text-light',
+      label: 'Quote closed',
+      tone: 'neutral',
+    },
+  ],
   ...['Quote request submitted', 'Submitted'].map(
     (status) =>
       [
@@ -180,7 +192,11 @@ const getPillProps = (status: string): PillProps =>
  * Presents a compact, colour-coded label for request, quote, report, and
  * pattern-approval workflow states.
  */
-const StatusPill = ({ status, className }: Readonly<StatusPillProps>) => {
+const StatusPill = ({
+  status,
+  label,
+  className,
+}: Readonly<StatusPillProps>) => {
   const pillProps = getPillProps(status);
   const classes = [
     'badge',
@@ -194,7 +210,7 @@ const StatusPill = ({ status, className }: Readonly<StatusPillProps>) => {
 
   return (
     <span className={classes} data-tone={pillProps.tone}>
-      {pillProps.label}
+      {label ?? pillProps.label}
     </span>
   );
 };

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Row, Col, Button, Form, Dropdown, Container } from 'react-bootstrap';
+import { Row, Col, Form, Dropdown, Container } from 'react-bootstrap';
 import {
   FormProvider,
   type SubmitHandler,
@@ -7,6 +7,8 @@ import {
 } from 'react-hook-form';
 import type { RadioButtonProps } from '../Inputs/RhfRadioButton/types';
 import RhfRadioButtonGroup from '../Inputs/RhfRadioButtonGroup';
+import SecondaryButton from '../Buttons/SecondaryButton';
+import PrimaryButton from '../Buttons/PrimaryButton';
 import { defaultFilter } from '../../routes/common/constants';
 import { trackGAEvent } from '../../analytics/GoogleAnalytics';
 import {
@@ -60,7 +62,9 @@ const renderFilterMenu = ({
       onToggle={(isOpen) => {
         trackGAEvent('search-filter-dropdown');
         setShow(isOpen);
-        if (!isOpen) closeBtnRef.current?.click();
+        if (!isOpen) {
+          closeBtnRef.current?.click();
+        }
       }}
     >
       <Dropdown.Toggle
@@ -139,7 +143,8 @@ const renderFilterMenu = ({
                   </Row>
                 </Col>
                 <Col xs={2} md={1} className='text-end'>
-                  <Button
+                  <SecondaryButton
+                    type='button'
                     ref={closeBtnRef}
                     data-testid='close-filter-button'
                     onClick={(event) => {
@@ -147,55 +152,54 @@ const renderFilterMenu = ({
                       handleClose(event);
                       reset(formValues);
                     }}
-                    variant='tertiary'
-                    className='ms-md-auto'
+                    className='btn-tertiary ms-md-auto'
                   >
                     <i className='icon-close me-1' aria-hidden='true' />
                     <span className='visually-hidden'>Close filter menu</span>
-                  </Button>
+                  </SecondaryButton>
                 </Col>
               </Row>
               <Row className='mb-3'>
                 <Col>
                   <div className='d-grid w-100 gap-3 d-md-flex justify-content-md-between'>
-                    <Button
+                    <SecondaryButton
+                      type='button'
                       data-testid='cancel-filter-button'
                       onClick={(event) => {
                         trackGAEvent('CancelFilter');
                         handleClose(event);
                         reset(formValues);
                       }}
-                      variant='tertiary'
-                      className='me-md-auto -mb-4 order-2 order-md-0'
+                      className='btn-tertiary me-md-auto -mb-4 order-2 order-md-0'
                     >
                       <i className='icon-close me-1' aria-hidden='true' />
                       {' Cancel'}
-                    </Button>
+                    </SecondaryButton>
                     <div className='d-grid gap-4 d-md-flex'>
-                      <Button
+                      <SecondaryButton
+                        type='button'
                         data-testid='reset-filter-button'
                         onClick={(event) => {
                           trackGAEvent('ResetFilter');
                           handleResetFilters(event);
                           reset(defaultFilter);
                         }}
-                        variant='secondary'
                         className='me-md-auto order-2 order-md-0'
                       >
                         Reset
-                      </Button>
-                      <Button
+                      </SecondaryButton>
+                      <PrimaryButton
+                        type='button'
                         data-testid='apply-filter-button'
                         onClick={(event) => {
                           trackGAEvent('ApplyFilter');
                           void handleSubmit(onSubmit)();
                           handleClose(event);
                         }}
-                        variant='primary'
                         className='ms-md-auto'
                       >
                         Show results
-                      </Button>
+                      </PrimaryButton>
                     </div>
                   </div>
                 </Col>

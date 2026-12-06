@@ -1,4 +1,3 @@
-import { Row, Col } from 'react-bootstrap';
 import RhfSelectInput from '../RhfSelectInput';
 import RhfTextInput from '../RhfTextInput';
 import states from './constants';
@@ -41,28 +40,24 @@ const RhfManualAddressInput = (props: Readonly<ManualAddressInputProps>) => {
         {...omitUndefined({ disabled })}
         {...rest}
       />
-      <Row>
-        <Col md={6}>
-          <RhfTextInput
-            key={`${name}.postcode`}
-            name={`${name}.postcode`}
-            label='Postcode'
-            {...omitUndefined({ disabled })}
-            {...rest}
-          />
-        </Col>
-        <Col md={6}>
-          <RhfSelectInput
-            key={`${name}.state`}
-            name={`${name}.state`}
-            label='State'
-            options={states}
-            addBlank
-            {...omitUndefined({ disabled })}
-            {...rest}
-          />
-        </Col>
-      </Row>
+      <div className='address-subfields-grid'>
+        <RhfTextInput
+          key={`${name}.postcode`}
+          name={`${name}.postcode`}
+          label='Postcode'
+          {...omitUndefined({ disabled })}
+          {...rest}
+        />
+        <RhfSelectInput
+          key={`${name}.state`}
+          name={`${name}.state`}
+          label='State'
+          options={states}
+          addBlank
+          {...omitUndefined({ disabled })}
+          {...rest}
+        />
+      </div>
     </>
   );
 };

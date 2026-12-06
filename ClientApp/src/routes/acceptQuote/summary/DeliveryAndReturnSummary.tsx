@@ -15,11 +15,14 @@ import { isSummaryFieldHidden } from './types';
 import type { AcceptQuoteSummarySectionProps } from './types';
 
 interface AddressSources {
+  /** Street address used when the return address is the business address. */
   streetAddress: AddressDetailsDto | undefined;
+  /** Postal address used when the return address is the postal address. */
   postalAddress: AddressDetailsDto | undefined;
 }
 
 interface ReturnAddressSummaryProps extends AddressSources {
+  /** Selected return contact and address details for the accepted quote. */
   deliveryAndReturnStep: DeliveryAndReturnStep;
 }
 
@@ -73,6 +76,7 @@ const ReturnAddressSummary = ({
 
 interface DeliveryAndReturnSummaryProps
   extends AcceptQuoteSummarySectionProps, AddressSources {
+  /** Return details for the accepted quote, when a step is available. */
   deliveryAndReturnStep: DeliveryAndReturnStep | undefined;
 }
 

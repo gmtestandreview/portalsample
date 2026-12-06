@@ -4,6 +4,13 @@
 .form-field-container {
   margin-bottom: 2rem;
 }
+
+.address-subfields-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  column-gap: 1.5rem;
+}
+
 .subform-field-container {
   position: relative;
   /* Checklist vert line */
@@ -386,6 +393,159 @@ legend {
           display: block;
         }
       }
+    }
+  }
+}
+
+// React Aria checkbox and radio controls keep their native inputs visually
+// hidden inside the clickable label. Style the visible control from RAC state.
+.form-field-container {
+  .checkbox-group.horizontal .checkbox {
+    width: auto;
+  }
+
+  .checkbox-group,
+  .radio-group {
+    &.horizontal {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+    }
+  }
+
+  .checkbox {
+    &.react-aria-CheckboxButton,
+    .react-aria-CheckboxButton {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      margin: 0;
+      padding: 8px 0;
+      color: $body-color;
+      cursor: pointer;
+      line-height: 28px;
+
+      &::before {
+        position: absolute;
+        top: 8px;
+        left: 0;
+        box-sizing: border-box;
+        width: 28px;
+        height: 28px;
+        border: 1px solid $body-color;
+        background: $white;
+        content: '';
+      }
+
+      > span {
+        padding-left: 42px;
+      }
+
+      > i {
+        display: none;
+        position: absolute;
+        top: 8px;
+        left: 7px;
+      }
+
+      &[data-selected='true'] {
+        color: $nmi-primary;
+        font-weight: 600;
+
+        &::before {
+          border: 3px solid $nmi-primary;
+        }
+
+        > i {
+          display: block;
+        }
+      }
+
+      &[data-focus-visible]::before {
+        outline: 2px dotted $nmi-primary;
+        outline-offset: 2px;
+      }
+
+      &[data-disabled] {
+        color: $nmi-dark-gray;
+        cursor: not-allowed;
+
+        &::before {
+          border-color: $nmi-dark-gray;
+          background: $dashboard-background;
+        }
+      }
+
+      .checkbox-description {
+        margin-left: 0;
+      }
+    }
+  }
+
+  .radio-group.vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .radio-button {
+    > .react-aria-RadioButton {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      min-width: 3.1rem;
+      color: $body-color;
+      cursor: pointer;
+      line-height: $line-height-sm;
+
+      &::before {
+        position: absolute;
+        top: 7px;
+        left: 10px;
+        font-family: 'nmi-iconfont';
+        font-size: rfs-value(24px);
+        content: $icon-radio-unchecked;
+      }
+
+      > span {
+        padding: 7px 0 7px 40px;
+      }
+
+      &[data-selected='true'] {
+        color: $nmi-primary;
+        font-weight: 600;
+
+        &::before {
+          content: $icon-radio-checked;
+          font-weight: 400;
+        }
+      }
+
+      &[data-focus-visible] {
+        outline: 2px dotted $nmi-primary;
+        outline-offset: 2px;
+      }
+
+      &[data-disabled] {
+        color: $nmi-dark-gray;
+        cursor: not-allowed;
+        font-weight: normal;
+      }
+    }
+
+    > .react-aria-RadioButton .radio-description {
+      display: block;
+      margin-top: 0.75rem;
+      color: $body-color;
+      font-weight: normal;
+    }
+
+    &:not([data-selected='true']) > .subform-field-container {
+      display: none;
+    }
+
+    &[data-selected='true'] > .subform-field-container {
+      display: block;
     }
   }
 }

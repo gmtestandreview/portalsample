@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Col, Row, Container, Button } from 'react-bootstrap';
+import { Col, Row, Container } from 'react-bootstrap';
 import { useMsal } from '@azure/msal-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import BlockUISpinner from '../../components/BlockUISpinner';
+import SecondaryButton from '../../components/Buttons/SecondaryButton';
 import {
   clearDashboardNotification,
   clearDashboardInfoNotification,
@@ -258,14 +259,14 @@ const Quotation = (props: Readonly<QuotationtProps>) => {
                       <i className='icon-close me-1' aria-hidden='true' />
                       {' Cancel'}
                     </Link>
-                    <Button
-                      variant='secondary'
+                    <SecondaryButton
+                      type='button'
                       data-testid='decline-button'
                       className='ms-md-auto'
                       onClick={showDeclineQuoteModal}
                     >
                       Decline quote
-                    </Button>
+                    </SecondaryButton>
                     <Link
                       data-testid='new-request-button'
                       to={`/accept-quote-create/${id ?? ''}`}

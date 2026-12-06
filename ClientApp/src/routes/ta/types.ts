@@ -16,38 +16,56 @@ import type { FormValues, Hideable } from '../../components/forms/types';
 import type { InitialValue } from '../../types';
 
 export interface TASummaryProps {
+  /** Indicates that the type-approval application has been submitted. */
   isSubmitted?: boolean;
+  /** Form registration path for the summary values. */
   name: string;
+  /** Stable identifier used to associate the summary with its application. */
   id?: string;
 }
 
 export interface TAOrganisationAndContactProps {
+  /** Renders organisation and contact values in read-only summary mode. */
   isSummary?: boolean | undefined;
+  /** Form registration path for the organisation-and-contact section. */
   name: string;
 }
 
 export interface TAApplicationAndInstrumentProps {
+  /** Renders application and instrument values in read-only summary mode. */
   isSummary?: boolean | undefined;
+  /** Form registration path for the application-and-instrument section. */
   name: string;
 }
 
 export interface TASupportingDocumentsProps {
+  /** Renders uploaded files and metadata in read-only summary mode. */
   isSummary: boolean;
+  /** Form registration path for the supporting-document field. */
   name: string;
+  /** Attachment operations used to upload and manage supporting documents. */
   attachment: AttachmentFunction;
   /** When omitted, uploads go through `attachment.onUploadFiles`. */
   onUploadAttachment?:
     | ((token: string, fileData: FileParameter[]) => Promise<AttachmentDto[]>)
     | undefined;
+  /** Current upload progress shown beside files being transferred. */
   progress?: UploadProgress | undefined;
+  /** Updates or clears the current upload-progress state. */
   setProgress?: React.Dispatch<
     React.SetStateAction<UploadProgress | undefined>
   >;
+  /** Indicates that one or more files are currently uploading. */
   uploading?: boolean;
+  /** Cancels an in-progress upload by file name. */
   handleCancelFile?: (fileName: string) => Promise<void>;
+  /** Disables controls that would start a new file upload. */
   disableUpload?: boolean | undefined;
+  /** Prevents changes to documents that have already been committed. */
   suppressDocChanges?: boolean;
+  /** Additional upload errors to display with form and file errors. */
   externalErrors?: string[];
+  /** Replaces the externally supplied upload-error messages. */
   setExternalErrors?: React.Dispatch<React.SetStateAction<string[]>>;
 }
 export interface AttachmentFunction {

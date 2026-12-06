@@ -1,7 +1,7 @@
 import { useMsal } from '@azure/msal-react';
 import { useState, useCallback, useEffect } from 'react';
 import { useParams } from 'react-router';
-import { Button, Col, Row } from 'react-bootstrap';
+import { Col, Row } from 'react-bootstrap';
 import { FormProvider, useForm } from 'react-hook-form';
 import {
   type AttachmentDto,
@@ -10,6 +10,7 @@ import {
 } from '../../../api/web-api-client';
 
 import useHtmlTitle from '../../../components/Utilities/useHtmlTitle';
+import PrimaryButton from '../../../components/Buttons/PrimaryButton';
 
 import useBodyClass from '../../../components/Utilities/useBodyClass';
 import BlockUISpinner from '../../../components/BlockUISpinner';
@@ -213,15 +214,15 @@ const ApplicationDocuments = () => {
               <Row>
                 <Col md={12} className='text-end'>
                   {filesToCommit && (
-                    <Button
-                      variant='primary'
+                    <PrimaryButton
+                      type='button'
                       onClick={(e) => {
                         e.preventDefault();
                         void methods.handleSubmit(onSubmit)();
                       }}
                     >
                       Commit
-                    </Button>
+                    </PrimaryButton>
                   )}
                 </Col>
               </Row>

@@ -1,29 +1,30 @@
-import { Form } from 'react-bootstrap';
+import {
+  Button,
+  FieldError,
+  Input,
+  Label,
+  ListBox,
+  ListBoxItem,
+  Popover,
+  Select,
+  SelectValue,
+  Text,
+  TextField,
+} from 'react-aria-components';
 import SummaryDisplay from '../../SummaryDisplay';
 import type { RhfSelectInputProps } from './types';
-import { omitUndefined } from '../../../utils/omitUndefined';
 import { useRhfFieldA11y } from '../useRhfFieldA11y';
 
 type SelectOptions<T extends string | number> =
   RhfSelectInputProps<T>['options'];
 
 type FieldState = ReturnType<typeof useRhfFieldA11y>;
+const BLANK_OPTION_KEY = '__rhf-blank-option__';
+const optionKeyFor = (value: string | number) =>
+  `option-${typeof value}-${String(value)}`;
 
-const InlineHelp = ({
-  inlineHelp,
-  helpId,
-}: Readonly<{
-  inlineHelp: RhfSelectInputProps['inlineHelp'];
-  helpId: FieldState['helpId'];
-}>) =>
-  inlineHelp ? (
-    <Form.Text as='p' id={helpId} className='contextual-help text-muted'>
-      {inlineHelp}
-    </Form.Text>
-  ) : null;
-
-const displayTextFor = <T extends string | number>(
-  options: SelectOptions<T>,
+const displayTextFor = (
+  options: SelectOptions<string | number>,
   value: unknown,
 ) => options?.find((option) => option.value === value)?.displayText;
 
@@ -64,12 +65,16 @@ const ReadOnlyView = <T extends string | number>({
 }>) => {
   const selectedText = displayTextFor(options, field.fieldValue) ?? '';
   return (
-    <Form.Group controlId={field.controlId} className='form-field-container'>
-      <Form.Label className={inlineHelp ? 'pb-0' : ''}>{label}</Form.Label>
-      <InlineHelp inlineHelp={inlineHelp} helpId={field.helpId} />
-      <Form.Control
-        className='form-field form-text-input-read'
-        type='text'
+    <TextField className='form-field-container' isReadOnly>
+      <Label className='form-label'>{label}</Label>
+      {inlineHelp ? (
+        <Text slot='description' className='contextual-help'>
+          {inlineHelp}
+        </Text>
+      ) : null}
+      <Input
+        id={field.controlId}
+        className='form-control form-field form-text-input-read'
         name={field.fieldName}
         readOnly
         value={
@@ -78,7 +83,7 @@ const ReadOnlyView = <T extends string | number>({
             : selectedText
         }
       />
-    </Form.Group>
+    </TextField>
   );
 };
 
@@ -93,68 +98,99 @@ const SelectView = <T extends string | number>({
     defaultValue = '', // default props
     defaultDisplayText,
     className = '', // default props
-    containerClassName = '', // default props
     disabled,
     onChange,
     addBlank,
   } = props;
   const { errorMessage } = field;
 
-  const onSelectChange = (rawValue: string) => {
-    const selected = options?.find(
-      (option) => String(option.value) === rawValue,
-    );
-    const nextValue = selected ? selected.value : defaultValue;
+  const onSelectChange = (key: string) => {
+    let nextValue: T | '' = defaultValue;
+    if (key !== BLANK_OPTION_KEY) {
+      const selected = options?.find(
+        (option) => optionKeyFor(option.value) === key,
+      );
+      nextValue = selected?.value ?? defaultValue;
+    }
     field.onFieldChange(nextValue);
     onChange?.(nextValue);
   };
 
+  const selectedOption = options?.find(
+    (option) => option.value === field.fieldValue,
+  );
+  let selectedKey: string | null = null;
+  if (selectedOption) {
+    selectedKey = optionKeyFor(selectedOption.value);
+  } else if (addBlank) {
+    selectedKey = BLANK_OPTION_KEY;
+  }
+  const blankLabel = defaultDisplayText ?? 'Please select';
+  const selectedValue =
+    isBlank(field.fieldValue) && addBlank ? BLANK_OPTION_KEY : selectedKey;
+
   return (
-    <Form.Group controlId={field.controlId} className='form-field-container'>
-      <Form.Label>{label}</Form.Label>
-      <InlineHelp inlineHelp={inlineHelp} helpId={field.helpId} />
-      <div className={`d-grid gap-2 ${containerClassName}`}>
-        <Form.Control
-          as='select'
-          {...omitUndefined({
-            disabled,
-            'aria-describedby': field.describedBy,
-            'aria-invalid': errorMessage ? true : undefined,
-          })}
-          className={`form-field form-select ${className}`}
-          name={field.fieldName}
-          ref={field.fieldRef}
-          value={toControlValue(field.fieldValue)}
-          onBlur={field.onFieldBlur}
-          onChange={(event) => {
-            onSelectChange(event.target.value);
+    <Select
+      className='form-field-container'
+      name={field.fieldName}
+      value={selectedValue}
+      placeholder={addBlank ? blankLabel : ''}
+      isDisabled={disabled ?? false}
+      isInvalid={!!errorMessage}
+      validationBehavior='aria'
+      onBlur={field.onFieldBlur}
+      onChange={(key) => {
+        onSelectChange(String(key ?? ''));
+      }}
+    >
+      <Label className='form-label'>{label}</Label>
+      {inlineHelp ? (
+        <Text slot='description' className='contextual-help'>
+          {inlineHelp}
+        </Text>
+      ) : null}
+      <Button
+        id={field.controlId}
+        className={`form-control form-field form-select ${className}`}
+        ref={field.fieldRef}
+      >
+        <SelectValue className='form-select-value'>
+          {({ isPlaceholder, selectedText }) => {
+            if (isPlaceholder) return addBlank ? blankLabel : '';
+            return selectedText;
           }}
-          isInvalid={!!errorMessage}
-        >
-          {addBlank && (
-            <option value={defaultValue}>
-              {defaultDisplayText ?? 'Please select'}
-            </option>
-          )}
-          {options?.map((option) => (
-            <option
-              value={option.value}
-              key={option.value}
-              className={option.className}
-              disabled={option.disabled}
-              hidden={option.hidden}
-            >
-              {option.displayText}
-            </option>
-          ))}
-        </Form.Control>
-        {errorMessage ? (
-          <Form.Control.Feedback type='invalid' id={field.validationMessageId}>
-            {errorMessage}
-          </Form.Control.Feedback>
-        ) : null}
-      </div>
-    </Form.Group>
+        </SelectValue>
+        <span className='select-chevron' aria-hidden='true'>
+          ⌄
+        </span>
+      </Button>
+      <FieldError className='form-validation-message'>
+        {errorMessage}
+      </FieldError>
+      <Popover>
+        <ListBox>
+          {addBlank ? (
+            <ListBoxItem id={BLANK_OPTION_KEY} textValue={blankLabel}>
+              {blankLabel}
+            </ListBoxItem>
+          ) : null}
+          {options?.map((option) => {
+            if (option.hidden) return null;
+            return (
+              <ListBoxItem
+                key={optionKeyFor(option.value)}
+                id={optionKeyFor(option.value)}
+                textValue={option.displayText}
+                isDisabled={option.disabled ?? false}
+                {...(option.className ? { className: option.className } : {})}
+              >
+                {option.displayText}
+              </ListBoxItem>
+            );
+          })}
+        </ListBox>
+      </Popover>
+    </Select>
   );
 };
 

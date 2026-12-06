@@ -12,8 +12,11 @@ export interface CustomBreadcrumbItem {
 }
 
 export interface CustomBreadcrumbProps {
+  /** Ordered breadcrumb items; the current page is the final item without `to`. */
   breadcrumbs: CustomBreadcrumbItem[];
+  /** Additional CSS classes applied to the breadcrumb navigation container. */
   containerClassName?: string;
+  /** Accessible label announced for the breadcrumb navigation landmark. */
   ariaLabel?: string;
 }
 

@@ -13,18 +13,31 @@ import { getCertificateSuggestions } from './certificateSuggestions';
 import type { CertificateMatchType } from './certificateSuggestions';
 
 export interface RhfCertificateNumberLookupProps {
+  /** DOM id for the input; defaults to `name`. */
   id?: string | undefined;
+  /** React Hook Form path for the typed or selected certificate name. */
   name: string;
+  /** React Hook Form path where selecting a suggestion stores its certificate id. */
   idName: string;
+  /** Input label. Defaults to `Certificate number`. */
   label?: string | undefined;
+  /** Placeholder text for the certificate search input. */
   placeholder?: string | undefined;
+  /** Heading for the optional inline help content. */
   inlineHelpTitle?: string | undefined;
+  /** Optional content displayed in the lookup's inline help disclosure. */
   inlineHelp?: ReactNode;
+  /** Property name on each `certNameOptions` record whose text is matched. */
   optionsFieldName?: string | undefined;
+  /** Optional form path whose value constrains suggestions by a matching record property. */
   parentName?: string | undefined;
+  /** Record property name compared with the value at `parentName`. */
   parentOptionsName?: string | undefined;
+  /** Case-insensitive matching mode for the certificate name and configured parent value. */
   matchType?: CertificateMatchType | undefined;
+  /** Maximum number of matching suggestions; defaults to 30. */
   maxResults?: number | undefined;
+  /** Shows the current certificate name as summary text instead of the lookup input. */
   isSummary?: boolean | undefined;
 }
 

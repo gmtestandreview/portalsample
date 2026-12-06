@@ -33,6 +33,8 @@ export interface BaseAlertProps {
   role?: string | undefined;
   /** Live announcement setting; each variant supplies a default. */
   ariaLive?: 'off' | 'polite' | 'assertive' | undefined;
+  /** Tab order value for alerts that need programmatic focus. */
+  tabIndex?: number | undefined;
 }
 
 export type AlertProps = Omit<BaseAlertProps, 'variant'>;

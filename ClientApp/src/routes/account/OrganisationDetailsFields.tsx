@@ -7,7 +7,9 @@ import RhfNumberInput from '../../components/Inputs/RhfNumberInput';
 import RhfOrganisationNameLookup from '../../components/Inputs/RhfOrganisationNameLookup';
 
 export interface OrganisationDetailsFieldsProps {
+  /** Placeholder shown while entering the organisation's street address. */
   streetAddressPlaceholder: string;
+  /** Placeholder shown while entering the organisation's postal address. */
   postalAddressPlaceholder: string;
 }
 

@@ -44,7 +44,7 @@ const failingResolver: Resolver<Values> = () => ({
 });
 
 describe('rhf checkbox group behavior', () => {
-  it('renders a fieldset with legend, options and prefilled selection', () => {
+  it('renders a labelled checkbox group with options and prefilled selection', () => {
     expect.hasAssertions();
 
     render(
@@ -58,7 +58,7 @@ describe('rhf checkbox group behavior', () => {
       </Harness>,
     );
 
-    expect(screen.getByTestId('fs-methods')).toHaveAccessibleName('Methods');
+    expect(screen.getByRole('group', { name: 'Methods' })).toBeInTheDocument();
     expect(screen.getByLabelText(/Email/)).not.toBeChecked();
     expect(screen.getByLabelText('SMS')).toBeChecked();
     expect(screen.getByText('By email')).toBeInTheDocument();
@@ -78,7 +78,7 @@ describe('rhf checkbox group behavior', () => {
     expect(emailCheckbox).toHaveAccessibleDescription('By email');
   });
 
-  it('wires the inline help and falls back to a name based id for options without one', () => {
+  it('wires inline help and gives options stable input ids', () => {
     expect.hasAssertions();
 
     render(
@@ -92,8 +92,9 @@ describe('rhf checkbox group behavior', () => {
       </Harness>,
     );
 
-    expect(screen.getByText('Pick any')).toHaveAttribute('id', 'help-methods');
-    // option without an id falls back to a name based id
+    expect(
+      screen.getByRole('group', { name: 'Methods' }),
+    ).toHaveAccessibleDescription('Pick any');
     expect(screen.getByLabelText('Post')).toHaveAttribute('id', 'methods-2');
   });
 
@@ -164,14 +165,13 @@ describe('rhf checkbox group behavior', () => {
     expect(screen.getByText('Choose a method')).toHaveClass(
       'form-validation-message',
     );
-    expect(screen.getByTestId('fs-methods')).toHaveAttribute(
-      'aria-invalid',
+    expect(screen.getByRole('group', { name: 'Methods' })).toHaveAttribute(
+      'data-invalid',
       'true',
     );
-    expect(screen.getByTestId('fs-methods')).toHaveAttribute(
-      'aria-describedby',
-      'help-methods methods-validation-msg',
-    );
+    expect(
+      screen.getByRole('group', { name: 'Methods' }),
+    ).toHaveAccessibleDescription('Pick any Choose a method');
   });
 
   it('shows the message once touched by blurring an option', async () => {
@@ -235,7 +235,7 @@ describe('rhf checkbox group behavior', () => {
     expect(screen.getByText('Methods')).toHaveClass('visually-hidden');
     expect(screen.getByText('What is this?')).toBeInTheDocument();
     expect(document.querySelector('.checkbox.checkbox-sm')).not.toBeNull();
-    expect(document.querySelector('.row .col')).not.toBeNull();
+    expect(document.querySelector('.checkbox-group.horizontal')).not.toBeNull();
   });
 
   it('renders nothing in summary mode, as the earlier group did for array values', () => {
@@ -252,7 +252,7 @@ describe('rhf checkbox group behavior', () => {
       </Harness>,
     );
 
-    expect(container.querySelector('fieldset')).toBeNull();
+    expect(container.querySelector('[role="group"]')).toBeNull();
   });
 
   it('treats a stored value that is not a list as nothing selected and starts a list on tick', async () => {

@@ -8,6 +8,7 @@ import {
 
 const meta = preview.meta({
   component: () => <output>Filter profile helpers.</output>,
+  tags: ['!autodocs'],
 });
 
 export const CoversDefaultAndAppliedProfiles = meta.story({

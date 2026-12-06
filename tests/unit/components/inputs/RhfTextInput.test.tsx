@@ -213,13 +213,8 @@ describe('rhf text input behavior', () => {
       </Harness>,
     );
 
-    expect(screen.getByText('Legal name')).toHaveAttribute(
-      'id',
-      'help-organisationName',
-    );
-    expect(screen.getByRole('textbox')).toHaveAttribute(
-      'aria-describedby',
-      'help-organisationName',
+    expect(screen.getByRole('textbox')).toHaveAccessibleDescription(
+      'Legal name',
     );
   });
 
@@ -256,15 +251,11 @@ describe('rhf text input behavior', () => {
 
     await form.submit();
 
-    expect(screen.getByText('Enter a name')).toHaveAttribute(
-      'id',
-      'organisationName-validation-msg',
+    expect(screen.getByText('Enter a name')).toHaveClass(
+      'form-validation-message',
     );
-    expect(input).toHaveClass('is-invalid');
-    expect(input).toHaveAttribute(
-      'aria-describedby',
-      'organisationName-validation-msg',
-    );
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAccessibleDescription('Enter a name');
   });
 
   it('shows the validation message once the field has been touched', async () => {
@@ -302,10 +293,7 @@ describe('rhf text input behavior', () => {
 
     const input = screen.getByRole('textbox');
 
-    expect(input).toHaveAttribute(
-      'aria-describedby',
-      'help-organisationName organisationName-validation-msg',
-    );
+    expect(input).toHaveAccessibleDescription('Legal name Enter a name');
     expect(input).toHaveAttribute('aria-invalid', 'true');
   });
 
@@ -313,7 +301,7 @@ describe('rhf text input behavior', () => {
     expect.hasAssertions();
 
     const form = createFormHandle<Values>();
-    const { container } = render(
+    render(
       <Harness form={form} resolver={failingResolver}>
         <RhfTextInput
           name='organisationName'
@@ -326,13 +314,8 @@ describe('rhf text input behavior', () => {
 
     await form.submit();
 
-    expect(container.querySelector('details')).toHaveAttribute(
-      'id',
-      'help-organisationName',
-    );
-    expect(screen.getByRole('textbox')).toHaveAttribute(
-      'aria-describedby',
-      'help-organisationName organisationName-validation-msg',
+    expect(screen.getByRole('textbox')).toHaveAccessibleDescription(
+      /What is this\?.*Enter a name/,
     );
   });
 
@@ -350,7 +333,6 @@ describe('rhf text input behavior', () => {
 
     expect(screen.queryByText('Enter a name')).not.toBeInTheDocument();
     expect(screen.getByRole('textbox')).not.toHaveAttribute('aria-invalid');
-    expect(screen.getByRole('textbox')).not.toHaveClass('is-invalid');
   });
 
   it('focuses the invalid input when a submit attempt fails', async () => {
@@ -388,9 +370,8 @@ describe('rhf text input behavior', () => {
     const input = screen.getByRole('textbox');
 
     expect(screen.queryByText('Enter a name')).not.toBeInTheDocument();
-    expect(input).not.toHaveClass('is-invalid');
     expect(input).not.toHaveAttribute('aria-invalid');
-    expect(input).toHaveAttribute('aria-describedby', 'help-organisationName');
+    expect(input).toHaveAccessibleDescription('Legal name');
   });
 
   it('renders a summary line instead of an input', () => {

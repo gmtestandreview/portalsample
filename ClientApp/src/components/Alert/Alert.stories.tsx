@@ -1,7 +1,13 @@
 import preview from '../../../../.storybook/preview';
 import { useState } from 'react';
 import { expect } from 'storybook/test';
-import { AlertError, AlertInfo, AlertSuccess, AlertWarning } from './index';
+import {
+  AlertBasic,
+  AlertError,
+  AlertInfo,
+  AlertSuccess,
+  AlertWarning,
+} from './index';
 
 const AlertContentChangeExample = () => {
   const [message, setMessage] = useState('Original alert content.');
@@ -56,6 +62,19 @@ export const Info = meta.story({
   },
 });
 
+export const Basic = meta.story({
+  render: (args) => <AlertBasic {...args} />,
+  args: {
+    children: 'Static information for users.',
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('status')).toHaveAttribute(
+      'aria-live',
+      'off',
+    );
+  },
+});
+
 export const Success = meta.story({
   render: (args) => <AlertSuccess {...args} />,
   args: {
@@ -95,7 +114,7 @@ export const PreviouslyDismissedContentStaysHidden = meta.story({
   render: () => <AlertContentChangeExample />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Close alert' }));
-    await expect(canvas.getByRole('status')).not.toHaveClass('show');
+    await expect(canvas.queryByRole('status')).not.toBeInTheDocument();
 
     await userEvent.click(
       canvas.getByRole('button', { name: 'Use alternate alert' }),
@@ -107,7 +126,7 @@ export const PreviouslyDismissedContentStaysHidden = meta.story({
     await userEvent.click(
       canvas.getByRole('button', { name: 'Restore original alert' }),
     );
-    await expect(canvas.getByRole('status')).not.toHaveClass('show');
+    await expect(canvas.queryByRole('status')).not.toBeInTheDocument();
   },
 });
 

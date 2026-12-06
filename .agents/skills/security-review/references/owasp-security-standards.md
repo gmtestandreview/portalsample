@@ -1,10 +1,9 @@
----
-applyTo: '**'
-description:
-  'Comprehensive secure coding standards based on OWASP Top 10 2025, with 55+
-  anti-patterns, detection regex, framework-specific fixes for modern web and
-  backend frameworks, and AI/LLM security guidance.'
----
+# Security Standards Reference
+
+This reference preserves the repository's security standards corpus. Treat
+detection patterns as investigation leads, verify behavior in context, follow
+active repository policy, and check current standards before making
+version-specific claims.
 
 # Security Standards
 

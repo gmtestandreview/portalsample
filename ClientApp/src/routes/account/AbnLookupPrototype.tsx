@@ -14,7 +14,10 @@ const SAMPLE_PROFILE = {
 };
 
 type Scenario = 'activeMatch' | 'changedName' | 'cancelled' | 'unavailable';
-type PrototypeProps = Readonly<{ scenario: Scenario }>;
+export interface PrototypeProps {
+  /** Lookup result scenario rendered by the account-creation prototype. */
+  readonly scenario: Scenario;
+}
 type TextFieldProps = Readonly<
   { label: string } & Pick<
     ComponentProps<'input'>,

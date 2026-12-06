@@ -1,7 +1,9 @@
 import type React from 'react';
 
 export interface ProgressBarProps {
+  /** Progress amount; values are clamped to the inclusive range from 0 to 100. */
   percent: number;
+  /** Accessible status label displayed beside the percentage. */
   status: string;
 }
 

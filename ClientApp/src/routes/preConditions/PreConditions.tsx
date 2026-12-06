@@ -31,7 +31,9 @@ import type { ModalState } from '../../components/modals/ModalContext';
 import { BranchSelectionModalMode } from '../../components/modals/BranchSelectorModal/enums';
 
 export interface PreConditionsProps {
+  /** Route content rendered after authentication and account checks. */
   children: ReactNode;
+  /** Includes the portal header and footer around the protected content. */
   displayHeaderAndFooter?: boolean;
 }
 

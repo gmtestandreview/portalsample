@@ -172,8 +172,13 @@ if (components.length === 0) {
 }
 
 const reusableComponentStoryPrefix = './ClientApp/src/components/';
-const reusableComponents = components.filter((component) =>
-  String(component.path ?? '').startsWith(reusableComponentStoryPrefix),
+const documentedComponentIds = new Set(
+  docsEntries.map((entry) => String(entry.id).replace(/--documentation$/u, '')),
+);
+const reusableComponents = components.filter(
+  (component) =>
+    String(component.path ?? '').startsWith(reusableComponentStoryPrefix) &&
+    documentedComponentIds.has(component.id),
 );
 
 if (reusableComponents.length === 0) {

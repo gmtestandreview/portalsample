@@ -1,6 +1,6 @@
 import preview from '../../../../../.storybook/preview';
 import { http, HttpResponse } from 'msw/http';
-import { expect, fn, screen, userEvent } from 'storybook/test';
+import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
 import TermsAndConditionModal from '.';
 import { withPortalProviders } from '../../../storybook/storybookHarness';
 
@@ -8,6 +8,7 @@ const setAgree = fn();
 
 const meta = preview.meta({
   component: TermsAndConditionModal,
+  tags: ['!autodocs'],
   decorators: [withPortalProviders],
   parameters: {
     portal: {
@@ -29,7 +30,7 @@ export const AcceptsTerms = meta.story({
     await userEvent.click(
       await screen.findByRole('button', { name: 'Agree and continue' }),
     );
-    await expect(setAgree).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(setAgree).toHaveBeenCalledTimes(1));
   },
 });
 
@@ -59,7 +60,8 @@ export const WaitsWithoutAccount = meta.story({
     const agree = await screen.findByRole('button', {
       name: 'Agree and continue',
     });
+    await waitFor(() => expect(agree).toBeVisible());
     await userEvent.click(agree);
-    await expect(agree).toBeVisible();
+    await waitFor(() => expect(agree).toBeVisible());
   },
 });

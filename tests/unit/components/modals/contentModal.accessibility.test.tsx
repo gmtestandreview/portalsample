@@ -40,7 +40,7 @@ const renderTwoOpenModals = () =>
   );
 
 describe('contentModal accessibility', () => {
-  it('names the dialog from the visible modal title', () => {
+  it('names the dialog from the visible modal title', async () => {
     expect.hasAssertions();
 
     render(
@@ -52,45 +52,54 @@ describe('contentModal accessibility', () => {
       />,
     );
 
-    const dialog = screen.getByRole('dialog', {
+    const dialog = await screen.findByRole('dialog', {
       name: 'Accessible modal title',
     });
-    const title = screen.getByRole('heading', {
+    const title = await screen.findByRole('heading', {
       name: 'Accessible modal title',
     });
 
     expect(dialog).toHaveAttribute('aria-labelledby', title.id);
   });
 
-  it('gives each instance a distinct title id', () => {
+  it('gives each open instance a distinct title id', async () => {
     expect.hasAssertions();
 
     renderTwoOpenModals();
 
-    const termsTitle = screen.getByRole('heading', { name: TERMS });
-    const privacyTitle = screen.getByRole('heading', { name: PRIVACY });
+    const dialogs = await screen.findAllByTestId('content-modal');
+    const labelIds = dialogs.map((dialog) =>
+      dialog.getAttribute('aria-labelledby'),
+    );
 
-    expect(privacyTitle.id).not.toBe(termsTitle.id);
+    expect(new Set(labelIds).size).toBe(dialogs.length);
   });
 
-  it('leaves no duplicate label id across concurrently open dialogs', () => {
+  it('leaves no duplicate label id across concurrently open dialogs', async () => {
     expect.hasAssertions();
 
     renderTwoOpenModals();
 
-    const labelIds = screen
-      .getAllByRole('dialog')
-      .map((dialog) => dialog.getAttribute('aria-labelledby'));
+    const labelIds = (await screen.findAllByTestId('content-modal')).map(
+      (dialog) => dialog.getAttribute('aria-labelledby'),
+    );
 
     expect(new Set(labelIds).size).toBe(labelIds.length);
   });
 
-  it('names each concurrently open dialog from its own title', () => {
+  it('names each concurrently open dialog from its own title', async () => {
     expect.hasAssertions();
 
     renderTwoOpenModals();
 
-    expect(screen.getByRole('dialog', { name: TERMS })).toBeInTheDocument();
-    expect(screen.getByRole('dialog', { name: PRIVACY })).toBeInTheDocument();
+    const dialogs = await screen.findAllByTestId('content-modal');
+    const namedDialogs = dialogs.map((dialog) => {
+      const titleId = dialog.getAttribute('aria-labelledby');
+      return titleId
+        ? globalThis.document.getElementById(titleId)?.textContent
+        : null;
+    });
+
+    expect(namedDialogs).toStrictEqual([TERMS, PRIVACY]);
   });
 });

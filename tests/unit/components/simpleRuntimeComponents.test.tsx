@@ -4,6 +4,7 @@ import { MemoryRouter, useLocation } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { CustomAccordion, CustomAccordionBody } from '@/components/Accordion';
 import {
+  AlertBasic,
   AlertError,
   AlertInfo,
   AlertSuccess,
@@ -149,6 +150,41 @@ describe('simple reusable runtime components', () => {
     expect(screen.getByText('Simple content')).toBeInTheDocument();
   });
 
+  it('keeps one accordion section expanded and lets the open section collapse', async () => {
+    expect.assertions(5);
+
+    resetSimpleRuntimeMocks();
+
+    const user = userEvent.setup();
+    render(
+      <CustomAccordion>
+        <CustomAccordionBody eventKey='0' name='First section'>
+          First content
+        </CustomAccordionBody>
+        <CustomAccordionBody eventKey='1' name='Second section'>
+          Second content
+        </CustomAccordionBody>
+      </CustomAccordion>,
+    );
+
+    const firstSection = screen.getByRole('button', { name: 'First section' });
+    const secondSection = screen.getByRole('button', {
+      name: 'Second section',
+    });
+
+    expect(firstSection).toHaveAttribute('aria-expanded', 'true');
+    expect(secondSection).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(secondSection);
+
+    expect(firstSection).toHaveAttribute('aria-expanded', 'false');
+    expect(secondSection).toHaveAttribute('aria-expanded', 'true');
+
+    await user.click(secondSection);
+
+    expect(secondSection).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('dismisses closeable alerts and invokes the close callback', async () => {
     expect.hasAssertions();
 
@@ -187,6 +223,7 @@ describe('simple reusable runtime components', () => {
     [AlertInfo, 'Information', 'polite', 'alert-info'],
     [AlertWarning, 'Warning', 'polite', 'alert-warning'],
     [AlertError, 'Failed', 'assertive', 'alert-danger'],
+    [AlertBasic, 'Important', 'off', 'alert-basic'],
   ])(
     'renders the %s alert variant with live-region behavior',
     (Component, message, ariaLive, className) => {

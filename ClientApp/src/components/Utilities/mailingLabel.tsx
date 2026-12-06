@@ -1,12 +1,18 @@
 import { useRef, useState } from 'react';
 import '../../styles/_media-print.scss';
-import { Button, Card, Col, Row } from 'react-bootstrap';
+import { Card, Col, Row } from 'react-bootstrap';
+import SecondaryButton from '../Buttons/SecondaryButton';
 
 export interface MailingLabelProps {
+  /** Quote identifier printed on the mailing label. */
   quotationIdNum?: string | undefined;
+  /** Test officer name shown in the return-address details. */
   nmiTestOfficerName?: string | undefined;
+  /** Facility name shown in the return-address details. */
   nmiFacilityName?: string | undefined;
+  /** Facility address shown in the return-address details. */
   nmiFacilityAddress?: string | undefined;
+  /** Shows the print and copy controls when true. */
   showPrintOrCopy?: boolean | undefined;
 }
 
@@ -89,40 +95,40 @@ const MailingLabel = ({
               hidden={!showPrintOrCopy}
             >
               <div className='d-grid gap-2 d-flex flex-md-column justify-content-end text-nowrap -mt-4'>
-                <Button
-                  variant='btn btn-tertiary'
+                <SecondaryButton
+                  type='button'
+                  className='btn-tertiary'
                   onClick={handlePrint}
-                  title='Print shipping address label (opens in new window)'
                 >
-                  <i className='icon-printer me-1' aria-hidden='true' /> Print{' '}
+                  <i className='icon-printer me-1' aria-hidden='true' />{' '}
+                  <span title='Print shipping address label (opens in new window)'>
+                    Print
+                  </span>{' '}
                   <span className='visually-hidden'>
                     shipping address label
                   </span>
-                </Button>
-                <Button
-                  variant='btn btn-tertiary'
+                </SecondaryButton>
+                <SecondaryButton
+                  type='button'
+                  className='btn-tertiary'
                   onClick={copyToClipboardClick}
-                  title={
-                    isCopyClipboard
-                      ? 'Copied to clipboard!'
-                      : 'Copy to clipboard'
-                  }
                 >
                   {isCopyClipboard ? (
                     <>
-                      <i className='icon-tick me-1' aria-hidden='true' />{' '}
-                      Copied!
+                      <i className='icon-tick me-1' aria-hidden='true' />
+                      <span title='Copied to clipboard!'>Copied!</span>
                     </>
                   ) : (
                     <>
-                      <i className='icon-copy me-1' aria-hidden='true' /> Copy
+                      <i className='icon-copy me-1' aria-hidden='true' />
+                      <span title='Copy to clipboard'>Copy</span>
                     </>
                   )}
 
                   <span className='visually-hidden'>
                     shipping address label to clipboard
                   </span>
-                </Button>
+                </SecondaryButton>
               </div>
             </Col>
           </Row>

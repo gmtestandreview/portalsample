@@ -1,13 +1,14 @@
 import { orIfEmpty } from '../../utils/orIfEmpty';
 import { Link } from 'react-router';
 import type { NavigateFunction } from 'react-router';
-import { Row, Col, Tab, Card, Button, Table } from 'react-bootstrap';
+import { Row, Col, Tab, Card, Table } from 'react-bootstrap';
 import Nav from 'react-bootstrap/Nav';
 import type {
   InstrumentArtefactDto,
   DashboardItemDto,
 } from '../../api/web-api-client';
 import Actions from '../Actions';
+import SecondaryButton from '../Buttons/SecondaryButton';
 import type { DropdownActionItem } from '../Actions';
 import { DashboardItemStatus, ReportStatus } from '../../routes/common/enums';
 import { trackGAEvent } from '../../analytics/GoogleAnalytics';
@@ -106,8 +107,8 @@ const renderInstrumentReportsContent = (
         <Col />
         <Col md className='text-center'>
           {canViewLatestReport && requestForQuoteId !== undefined && (
-            <Button
-              variant='secondary'
+            <SecondaryButton
+              type='button'
               data-testid={
                 artefact.tmasTcReportName === undefined
                   ? undefined
@@ -119,7 +120,7 @@ const renderInstrumentReportsContent = (
               }}
             >
               View latest report
-            </Button>
+            </SecondaryButton>
           )}
         </Col>
         <Col md>
@@ -137,7 +138,12 @@ const renderInstrumentReportsContent = (
 };
 
 /** Renders an instrument request item and its measurement details in the dashboard. */
-const InstrumentItem = (props: Readonly<{ request: DashboardItemDto }>) => {
+const InstrumentItem = (
+  props: Readonly<{
+    /** Dashboard instrument request and its measurement details. */
+    request: DashboardItemDto;
+  }>,
+) => {
   const { request } = props;
 
   const { requestedFor, requestForQuote, sourceReferenceId, artefact } =

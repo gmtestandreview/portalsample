@@ -1,5 +1,6 @@
 import { useMsal } from '@azure/msal-react';
-import { Alert, Col, Row } from 'react-bootstrap';
+import { Col, Row } from 'react-bootstrap';
+import { AlertError } from '../../components/Alert';
 import { use, useEffect, useState } from 'react';
 import { AcceptQuoteClient } from '../../api/web-api-client';
 import type {
@@ -141,10 +142,10 @@ const DeliveryAndReturn = (props: Readonly<DeliveryAndReturnProps>) => {
         )}
       </AcceptQuoteStepInfo>
       {loadFailed && (
-        <Alert variant='danger' role='alert' className='mb-4'>
+        <AlertError className='mb-4'>
           We could not load your delivery and return details. Please refresh the
           page or try again later.
-        </Alert>
+        </AlertError>
       )}
       {!loadFailed && !acceptQuotePreInfo?.receiptAndDispatchNA && (
         <>

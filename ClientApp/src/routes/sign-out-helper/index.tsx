@@ -1,7 +1,8 @@
-import { Button, Col, Container, Row } from 'react-bootstrap';
+import { Col, Container, Row } from 'react-bootstrap';
 import useBodyClass from '../../components/Utilities/useBodyClass';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
 import BodyText from '../../components/BodyText';
+import LinkButton from '../../components/Buttons/LinkButton';
 
 const SignoutHelper = () => {
   useHtmlTitle('NMI Services portal | NMI');
@@ -30,14 +31,15 @@ const SignoutHelper = () => {
       </Row>
       <Row>
         <Col md={12} lg={9}>
-          <Button
+          <LinkButton
+            as='a'
             variant='primary'
             data-testid='back-to-nmi-org-button'
             className='ms-md-auto'
             href='https://measurement.gov.au'
           >
             Exit portal
-          </Button>
+          </LinkButton>
         </Col>
       </Row>
     </Container>

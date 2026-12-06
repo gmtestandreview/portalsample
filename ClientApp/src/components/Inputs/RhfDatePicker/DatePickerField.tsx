@@ -28,21 +28,35 @@ import { getButtonClassName } from '../../Buttons/buttonClassName';
 const PORTAL_LOCALE = 'en-AU';
 
 export interface DatePickerFieldProps {
+  /** Additional class name applied to the field container. */
   containerClassName?: string;
+  /** Validation message displayed below the date segments. */
   errorMessage?: string;
+  /** Id applied to the field wrapper for labels and focus links. */
   id: string;
+  /** Contextual help content associated with the date input. */
   inlineHelp?: ReactNode;
+  /** Prevents editing the date and opening the calendar. */
   isDisabled?: boolean;
+  /** Prevents editing while keeping the date value visible. */
   isReadOnly?: boolean;
+  /** Visible label for the date input. */
   label: string;
+  /** Latest selectable calendar date, inclusive. */
   maxValue?: CalendarDate;
+  /** Earliest selectable calendar date, inclusive. */
   minValue?: CalendarDate;
+  /** Name assigned to the underlying date control. */
   name: string;
+  /** Called when focus leaves the date control. */
   onBlur: () => void;
+  /** Called with a completed calendar date or `null` when the date is cleared. */
   onChange: (value: CalendarDate | null) => void;
   /** Called on leaving the field with some segments filled and others empty. */
   onIncomplete?: (text: string) => void;
+  /** Ref assigned to the field wrapper. */
   ref?: Ref<HTMLDivElement>;
+  /** Controlled calendar value; `null` represents an empty date. */
   value: CalendarDate | null;
 }
 

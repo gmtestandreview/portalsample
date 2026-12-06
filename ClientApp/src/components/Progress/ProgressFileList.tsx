@@ -4,7 +4,9 @@ import type { FileProgress } from '../../api/web-api-client';
 import { FileStatus } from '../../routes/ta/types';
 
 export interface FileListProps {
+  /** Files whose upload status and progress are displayed. */
   files: FileProgress[];
+  /** Called with the selected file name when its upload is cancelled. */
   onCancelFile?: (fileName: string) => void;
 }
 

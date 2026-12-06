@@ -8,10 +8,15 @@ import PrimaryButton from '../Buttons/PrimaryButton';
 import { serializeToHtml, type CustomElement } from './slateHtml';
 
 export interface SlateEditorProps {
+  /** Slate document nodes currently displayed in the editor. */
   value: CustomElement[];
+  /** Receives the updated Slate document after editing. */
   setValue: (value: CustomElement[]) => void;
+  /** Prompt shown in the editor while it contains no text. */
   placeholder?: string;
+  /** Called when the editor's submit action is activated. */
   onSubmit?: () => void;
+  /** Maximum number of characters allowed in the editor. */
   maxCharacters?: number;
 }
 

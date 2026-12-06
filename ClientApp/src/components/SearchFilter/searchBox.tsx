@@ -1,6 +1,7 @@
-import { Button, Form, InputGroup } from 'react-bootstrap';
+import { Form, InputGroup } from 'react-bootstrap';
 import { useRef, useState } from 'react';
 import type { SearchBoxProps } from './searchBoxProps';
+import SecondaryButton from '../Buttons/SecondaryButton';
 
 /** Renders the dashboard search field and its submit control. */
 const SearchBox = (props: Readonly<SearchBoxProps>) => {
@@ -63,17 +64,17 @@ const SearchBox = (props: Readonly<SearchBoxProps>) => {
         />
         {searchValue && (
           <InputGroup.Text className='p-0 border-0'>
-            <Button
+            <SecondaryButton
+              type='button'
               data-testid='clear-search-button'
               onClick={(e) => {
                 handleSearchClear(e);
               }}
-              variant='tertiary'
-              className='ms-md-auto'
+              className='btn-tertiary ms-md-auto'
             >
               <i className='icon-close me-1' aria-hidden='true' />
               <span className='visually-hidden'>Clear keyword</span>
-            </Button>
+            </SecondaryButton>
           </InputGroup.Text>
         )}
       </InputGroup>

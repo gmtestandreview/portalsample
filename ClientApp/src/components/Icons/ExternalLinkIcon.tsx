@@ -1,4 +1,5 @@
 export interface ClassName {
+  /** Additional CSS classes applied to the decorative external-link icon. */
   className?: string;
 }
 

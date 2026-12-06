@@ -1,7 +1,7 @@
 import type React from 'react';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Row, Col, Card, Button } from 'react-bootstrap';
+import { Row, Col, Card } from 'react-bootstrap';
 import { useMsal } from '@azure/msal-react';
 import {
   type PatternApprovalDashboardDetailsDto,
@@ -10,6 +10,7 @@ import {
 } from '../../api/web-api-client';
 import { PaDashboardItemStatus } from '../../routes/common/enums';
 import StatusPill from '../Pill/StatusPill';
+import SecondaryButton from '../Buttons/SecondaryButton';
 import Actions, { type DropdownActionItem } from '../Actions';
 import { trackGAEvent } from '../../analytics/GoogleAnalytics';
 import { DashboardTab } from '../SearchFilter/types';
@@ -36,8 +37,11 @@ const isNonEmptyReferenceId = (
   typeof referenceId === 'string' && referenceId.trim().length > 0;
 
 export interface PaRequestItemProps {
+  /** Pattern approval request details displayed in the dashboard item. */
   request: PatternApprovalDashboardDetailsDto;
+  /** Dashboard tab used to select the actions available for this request. */
   tab: DashboardTab;
+  /** Receives the success state after a request is deleted. */
   setDeleteSuccess: (success: boolean) => void;
 }
 
@@ -298,8 +302,8 @@ const PaRequestItem = ({
           <Row className='-d-none'>
             <Col md className='text-center'>
               {isViewApplicationVisible ? (
-                <Button
-                  variant='secondary'
+                <SecondaryButton
+                  type='button'
                   data-testid={portalElementId(
                     'RefId-',
                     '-view-details-button',
@@ -311,10 +315,10 @@ const PaRequestItem = ({
                   }}
                 >
                   View application details
-                </Button>
+                </SecondaryButton>
               ) : (
-                <Button
-                  variant='secondary'
+                <SecondaryButton
+                  type='button'
                   data-testid={portalElementId('RefId-', '-resume-appl-button')}
                   className='ms-md-auto'
                   onClick={() => {
@@ -323,18 +327,17 @@ const PaRequestItem = ({
                   }}
                 >
                   Resume application
-                </Button>
+                </SecondaryButton>
               )}
               {status !== PaDashboardItemStatus.PaDraft && (
-                <Button
+                <SecondaryButton
+                  type='button'
                   onClick={() => {
                     routeToMessages();
                   }}
-                  type='button'
-                  className='btn btn-secondary ms-4'
-                  title={`${messageCount} unread messages`}
+                  className='ms-4'
                 >
-                  <span>
+                  <span title={`${messageCount} unread messages`}>
                     <span className='d-none d-md-inline-block'>
                       {'Messages '}
                     </span>
@@ -352,7 +355,7 @@ const PaRequestItem = ({
                       </>
                     )}
                   </span>
-                </Button>
+                </SecondaryButton>
               )}
             </Col>
           </Row>

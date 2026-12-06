@@ -14,7 +14,9 @@ import { Link } from 'react-router';
  */
 
 export interface BackToDashboardButtonProps {
+  /** Additional classes applied to the button's layout wrapper. */
   containerClassName?: string;
+  /** Additional classes applied to the dashboard navigation link. */
   className?: string;
 }
 

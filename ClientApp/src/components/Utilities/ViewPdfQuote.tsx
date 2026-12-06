@@ -12,9 +12,13 @@ import AppLogger from '../../instrumentation/AppLogger';
 import { getQuotationPdfUrl } from './getQuotationPdfUrl';
 
 export interface ViewPdfQuoteProps {
+  /** Label displayed on the quote PDF link. */
   text: string;
+  /** Quote request details that identify the offered quote PDF. */
   quotationData: RequestForQuoteDetails | undefined;
+  /** Receives whether quote retrieval or opening failed. */
   setFileError(value: boolean): void;
+  /** Receives the quote-loading state while the PDF is retrieved. */
   setIsLoading(value: boolean): void;
 }
 

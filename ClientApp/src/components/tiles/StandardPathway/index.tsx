@@ -1,4 +1,3 @@
-import { Card } from 'react-bootstrap';
 import { Link } from 'react-router';
 import BodyText from '../../BodyText';
 import type {
@@ -14,16 +13,14 @@ const StandardPathwayBody = (props: Readonly<StandardBasePathwayProps>) => {
   const { title, bodyText, linkDescription, digitalIdentity } = props;
   return (
     <>
-      <Card.Body bsPrefix='standard-pathway-body'>
-        <Card.Title as='h3' className='mt-0'>
-          {title}
-        </Card.Title>
+      <div className='standard-pathway-body'>
+        <h3 className='standard-pathway-title'>{title}</h3>
         {bodyText ? (
-          <Card.Text as='div'>
+          <div className='standard-pathway-description'>
             <BodyText>{bodyText}</BodyText>
-          </Card.Text>
+          </div>
         ) : null}
-      </Card.Body>
+      </div>
       {digitalIdentity ? (
         <DigitalIdentityFooter linkDescription={linkDescription} />
       ) : (
@@ -41,18 +38,12 @@ const ExternalStandardPathway = (
   const rel = target === '_blank' ? 'noopener noreferrer nofollow' : undefined;
 
   return (
-    <Card
-      as='a'
-      target={target}
-      bsPrefix='standard-pathway'
-      href={linkHref}
-      rel={rel}
-    >
+    <a className='standard-pathway' target={target} href={linkHref} rel={rel}>
       {target === '_blank' && (
         <span className='visually-hidden'> Opens in a new tab</span>
       )}
       <StandardPathwayBody {...rest} />
-    </Card>
+    </a>
   );
 };
 
@@ -61,9 +52,9 @@ const InternalStandardPathway = (
 ) => {
   const { to, ...rest } = props;
   return (
-    <Card as={Link} to={to} bsPrefix='standard-pathway' data-pii='login'>
+    <Link className='standard-pathway' to={to} data-pii='login'>
       <StandardPathwayBody {...rest} />
-    </Card>
+    </Link>
   );
 };
 

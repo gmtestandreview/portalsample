@@ -21,8 +21,15 @@ export const SingleSection = meta.story({
   args: {
     id: 'wizard-accordion-single',
   },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText('Quote request details')).toBeVisible();
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button', {
+      name: 'Quote request details',
+    });
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   },
 });
 

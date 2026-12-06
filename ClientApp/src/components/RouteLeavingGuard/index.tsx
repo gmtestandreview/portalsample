@@ -1,8 +1,8 @@
-import Modal from 'react-bootstrap/Modal';
-import Button from 'react-bootstrap/Button';
 import { useBlocker } from 'react-router';
 import type { RouteLeavingGuardProps } from './types';
 import PrimaryButton from '../Buttons/PrimaryButton';
+import SecondaryButton from '../Buttons/SecondaryButton';
+import AriaModal from '../modals/AriaModal';
 
 /** Prompts users to confirm before leaving a route with unsaved changes. */
 const RouteLeavingGuard = ({
@@ -32,33 +32,24 @@ const RouteLeavingGuard = ({
   };
 
   return (
-    <Modal
-      show={blocker.state === 'blocked'}
-      aria-labelledby='modal-unsaved'
-      tabIndex={-1}
-      onHide={closeModal}
-      backdrop='static'
-      keyboard={false}
-      data-testid='prompt-save-modal'
-    >
-      <Modal.Header closeButton>
-        <Modal.Title id='modal-unsaved' as='h3'>
-          {title}
-        </Modal.Title>
-      </Modal.Header>
-      <Modal.Body>{body}</Modal.Body>
-      <Modal.Footer>
+    <AriaModal
+      isOpen={blocker.state === 'blocked'}
+      onClose={closeModal}
+      title={title}
+      testId='prompt-save-modal'
+      footer={
         <div className='mt-5 d-grid w-100 gap-3 d-md-flex justify-content-md-between'>
-          <Button
+          <SecondaryButton
+            type='button'
             data-testid='prompt-cancel-button'
             onClick={closeModal}
-            variant='tertiary'
-            className='me-md-auto order-2 order-md-0'
+            className='btn-tertiary me-md-auto order-2 order-md-0'
           >
             <i className='icon-close me-1' aria-hidden='true' />
             {cancelBtn}
-          </Button>
+          </SecondaryButton>
           <PrimaryButton
+            type='button'
             data-testid='prompt-leave-button'
             onClick={handleConfirmNavigationClick}
             className='ms-md-auto'
@@ -66,8 +57,10 @@ const RouteLeavingGuard = ({
             {confirmBtn}
           </PrimaryButton>
         </div>
-      </Modal.Footer>
-    </Modal>
+      }
+    >
+      {body}
+    </AriaModal>
   );
 };
 export default RouteLeavingGuard;

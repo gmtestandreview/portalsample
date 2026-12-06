@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import type { DataTable } from 'playwright-bdd';
 import { Given, Then, When } from '../../support/fixtures';
+import { selectReactAriaOption } from '../../support/reactAriaSelect';
 
 const stepLocations = new Map([
   ['Organisation details', 'organisation-details'],
@@ -122,14 +123,16 @@ When(
       .getByRole('group', { name: 'Select all that apply' })
       .getByText(/^NMI Pattern Approval Certificate/)
       .click();
-    await page
-      .getByLabel('Select the category of your instrument')
-      .selectOption({
-        label: instrumentCategory,
-      });
-    await page.getByLabel('Select the type of your instrument').selectOption({
-      label: instrumentType,
-    });
+    await selectReactAriaOption(
+      page,
+      'Select the category of your instrument',
+      instrumentCategory,
+    );
+    await selectReactAriaOption(
+      page,
+      'Select the type of your instrument',
+      instrumentType,
+    );
     await page.getByLabel('Instrument make (optional)').fill(instrumentMake);
     await page.getByLabel('Model (optional)').fill(model);
     await page.getByLabel('Summary of application').fill(summary);
@@ -150,7 +153,7 @@ When(
 
     await expect(page.getByText(fileName, { exact: true })).toBeVisible();
 
-    await page.getByLabel('Category').selectOption(category);
+    await selectReactAriaOption(page, 'Category', category);
     await page.getByTestId('save-and-next-button').click();
   },
 );

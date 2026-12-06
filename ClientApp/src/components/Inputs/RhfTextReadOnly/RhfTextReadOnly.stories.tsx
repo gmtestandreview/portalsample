@@ -41,9 +41,10 @@ export const WithInlineHelp = meta.story({
     await expect(
       canvas.getByText('The value is set when the request is created.'),
     ).toBeInTheDocument();
-    await expect(canvas.getByLabelText('Reference number')).toHaveAttribute(
-      'aria-describedby',
-      'help-reference',
+    await expect(
+      canvas.getByLabelText('Reference number'),
+    ).toHaveAccessibleDescription(
+      'The value is set when the request is created.',
     );
   },
 });

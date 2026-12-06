@@ -4,8 +4,11 @@ import Welcome from '../../components/Welcome';
 import StandardPathway from '../../components/tiles/StandardPathway';
 
 interface DashboardQuickLinksProps {
+  /** Link text for the service pathway card. */
   serviceTitle?: string;
+  /** Portal path opened by the service pathway card. */
   servicePath?: string;
+  /** Link text for the external feedback pathway card. */
   feedbackTitle?: string;
 }
 

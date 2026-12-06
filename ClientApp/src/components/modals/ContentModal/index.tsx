@@ -1,12 +1,15 @@
-import { useId } from 'react';
 import type { ReactElement } from 'react';
-import Modal from 'react-bootstrap/Modal';
 import PrimaryButton from '../../Buttons/PrimaryButton';
+import AriaModal from '../AriaModal';
 
 export interface ContentModalProps {
+  /** Controls whether the modal is visible. */
   showModal: boolean;
+  /** Called when the modal close control or primary action is activated. */
   onCancelModal: () => void;
+  /** Main content rendered in the modal body. */
   modalBody: ReactElement;
+  /** Heading that names the modal dialog. */
   modalTitle: string;
 }
 
@@ -14,31 +17,25 @@ export interface ContentModalProps {
 const ContentModal = (props: Readonly<ContentModalProps>) => {
   const { showModal, onCancelModal, modalBody, modalTitle } = props;
 
-  // Per-instance so concurrently mounted modals cannot collide. Footer renders
-  // three, and a shared literal id made every dialog resolve its accessible
-  // name to whichever title came first in document order.
-  const titleId = useId();
-
   return (
-    <Modal
+    <AriaModal
+      isOpen={showModal}
+      onClose={onCancelModal}
+      title={modalTitle}
       size='lg'
-      show={showModal}
-      aria-labelledby={titleId}
-      tabIndex={-1}
-      onHide={onCancelModal}
-    >
-      <Modal.Header closeButton>
-        <Modal.Title id={titleId} as='h3'>
-          {modalTitle}
-        </Modal.Title>
-      </Modal.Header>
-      <Modal.Body>{modalBody}</Modal.Body>
-      <Modal.Footer className='justify-content-end'>
+      testId='content-modal'
+      closeButton
+      isDismissable
+      isKeyboardDismissDisabled={false}
+      footerClassName='justify-content-end'
+      footer={
         <PrimaryButton data-testid='close-button' onClick={onCancelModal}>
           Close
         </PrimaryButton>
-      </Modal.Footer>
-    </Modal>
+      }
+    >
+      {modalBody}
+    </AriaModal>
   );
 };
 

@@ -22,12 +22,19 @@ class SubmitModeContext implements WizardYupResolverContext {
 }
 
 export interface RhfFormProps<T extends FormValues> {
+  /** Values used to initialise the form; a new object identity resets it. */
   initialValues: T;
+  /** Schema used for validation when saving a draft. */
   validateSoft?: ValidationSchema;
+  /** Schema used for validation when progressing or submitting. */
   validateHard?: ValidationSchema;
+  /** Rules identifying fields omitted from submitted values while hidden. */
   hidingFields?: Hideable;
+  /** Receives normalized form values after a next or submit action. */
   onSubmit: (values: T) => undefined | Promise<unknown>;
+  /** Receives normalized form values after save and exit. */
   onSaveAndExit?: (values: T) => undefined | Promise<unknown>;
+  /** Form content, or a render function receiving the form API. */
   children?: ReactNode | ((api: RhfFormApi) => ReactNode);
 }
 

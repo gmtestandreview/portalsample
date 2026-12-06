@@ -1,12 +1,17 @@
-import Form from 'react-bootstrap/Form';
 import { InputGroup } from 'react-bootstrap';
+import {
+  FieldError,
+  Input,
+  Label,
+  Text,
+  TextField,
+} from 'react-aria-components';
 import SummaryDisplay from '../../SummaryDisplay';
 import { getPhoneNumberFormat } from './phoneFormat';
 import { NumericFormatFixed, PatternFormatFixed } from './types';
 import { omitUndefined } from '../../../utils/omitUndefined';
 import { useRhfFieldA11y } from '../useRhfFieldA11y';
 import type { RhfNumberInputProps } from './types';
-import { renderRhfFieldLayout } from '../renderRhfFieldLayout';
 
 const PHONE_FORMAT_KEYWORD = 'checkPhoneFormat';
 
@@ -49,10 +54,7 @@ const RhfNumberInput = (props: Readonly<RhfNumberInputProps>) => {
     onFieldChange,
     onFieldBlur,
     controlId,
-    helpId,
-    validationMessageId,
     errorMessage,
-    describedBy,
   } = useRhfFieldA11y({ name, id, inlineHelp, supressFieldLevelMessages });
 
   const fieldValue =
@@ -80,12 +82,12 @@ const RhfNumberInput = (props: Readonly<RhfNumberInputProps>) => {
   }
 
   const controlProps = {
-    customInput: Form.Control,
+    customInput: Input,
     type: 'text',
+    id: controlId,
     className: `form-field form-text-input mb-0 ${className}`,
     name: fieldName,
     getInputRef: fieldRef,
-    isInvalid: !!errorMessage,
     onBlur: onFieldBlur,
     onChange: (event: { target: { value: string } }) => {
       onFieldChange(event.target.value);
@@ -95,8 +97,6 @@ const RhfNumberInput = (props: Readonly<RhfNumberInputProps>) => {
     ...omitUndefined({
       disabled,
       readOnly: readonly,
-      'aria-describedby': describedBy,
-      'aria-invalid': errorMessage ? true : undefined,
       placeholder,
       maxLength,
       valueIsNumericString,
@@ -122,22 +122,34 @@ const RhfNumberInput = (props: Readonly<RhfNumberInputProps>) => {
       />
     );
 
-  return renderRhfFieldLayout({
-    controlId,
-    containerClassName,
-    ...omitUndefined({ label, inlineHelp, helpId, errorMessage }),
-    validationMessageId,
-    children: prepend ? (
-      <InputGroup>
-        <InputGroup.Text id={`input-prepend-${controlId}`}>
-          {prepend}
-        </InputGroup.Text>
-        {renderControl()}
-      </InputGroup>
-    ) : (
-      renderControl()
-    ),
-  });
+  return (
+    <TextField
+      className={`form-field-container ${containerClassName}`}
+      {...omitUndefined({ isDisabled: disabled, isReadOnly: readonly })}
+      isInvalid={!!errorMessage}
+      validationBehavior='aria'
+    >
+      <Label className='form-label'>{label}</Label>
+      {inlineHelp ? (
+        <Text slot='description' className='contextual-help'>
+          {inlineHelp}
+        </Text>
+      ) : null}
+      {prepend ? (
+        <InputGroup>
+          <InputGroup.Text id={`input-prepend-${controlId}`}>
+            {prepend}
+          </InputGroup.Text>
+          {renderControl()}
+        </InputGroup>
+      ) : (
+        renderControl()
+      )}
+      <FieldError className='form-validation-message'>
+        {errorMessage}
+      </FieldError>
+    </TextField>
+  );
 };
 
 export default RhfNumberInput;

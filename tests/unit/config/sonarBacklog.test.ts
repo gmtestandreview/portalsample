@@ -355,6 +355,7 @@ describe('sonar all-issue backlog pressure tests', () => {
               ['scripts/sonar-issues-backlog.mjs', '--out', outputPath],
               {
                 SONAR_HOST_URL: host,
+                SONAR_ALLOWED_ORIGINS: host,
                 SONAR_TOKEN: 'test-token',
                 SONAR_PROJECT_KEY: 'demo-project',
               },
@@ -414,6 +415,7 @@ describe('sonar all-issue backlog pressure tests', () => {
               ['scripts/sonar-issues-backlog.mjs', '--out', outputPath],
               {
                 SONAR_HOST_URL: host,
+                SONAR_ALLOWED_ORIGINS: host,
                 SONAR_TOKEN: 'test-token',
                 SONAR_PROJECT_KEY: 'demo-project',
               },
@@ -455,6 +457,7 @@ describe('sonar all-issue backlog pressure tests', () => {
               ['scripts/sonar-issues-backlog.mjs', '--out', outputPath],
               {
                 SONAR_HOST_URL: host,
+                SONAR_ALLOWED_ORIGINS: host,
                 SONAR_TOKEN: 'test-token',
                 SONAR_PROJECT_KEY: 'demo-project',
                 SONAR_REQUEST_TIMEOUT_MS: '10',
@@ -503,6 +506,7 @@ describe('sonar all-issue backlog pressure tests', () => {
         async (host) => {
           const result = await runScript(['scripts/sonar-issues-backlog.mjs'], {
             SONAR_HOST_URL: host,
+            SONAR_ALLOWED_ORIGINS: host,
             SONAR_TOKEN: 'test-token',
             SONAR_PROJECT_KEY: 'demo-project',
           });
@@ -548,6 +552,7 @@ describe('sonar all-issue backlog pressure tests', () => {
         async (host) => {
           const result = await runScript(['scripts/sonar-issues-backlog.mjs'], {
             SONAR_HOST_URL: host,
+            SONAR_ALLOWED_ORIGINS: host,
             SONAR_TOKEN: 'test-token',
             SONAR_PROJECT_KEY: 'demo-project',
           });

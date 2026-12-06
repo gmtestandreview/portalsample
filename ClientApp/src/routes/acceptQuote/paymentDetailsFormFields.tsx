@@ -286,6 +286,7 @@ const RhfInvoiceContact = () => {
 };
 
 interface PaymentDetailsFormFieldsProps {
+  /** Quote identifier included in purchase-order help text when available. */
   quotationId?: string | undefined;
 }
 

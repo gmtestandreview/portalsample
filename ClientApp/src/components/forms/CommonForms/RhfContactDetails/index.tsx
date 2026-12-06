@@ -9,14 +9,23 @@ import RhfHidableField from '../../RhfHidableField';
 import { getTitles } from '../titleOptions';
 
 export interface ContactDetailsProps {
+  /** React Hook Form path to the contact object; its fields include `title`, `titleOther`, `firstName`, `lastName`, `role`, `phone`, `mobile`, and `email`. */
   name: string;
+  /** Shows read-only contact values; an empty-string contact value displays `No details added`. */
   isSummary?: boolean | undefined;
+  /** Label for the title field. Defaults to `Title (optional)`. */
   titleLabel?: string;
+  /** Label for the first-name field. Defaults to `First name`. */
   firstNameLabel?: string;
+  /** Label for the last-name field. Defaults to `Last name`. */
   lastNameLabel?: string;
+  /** Label for the role field. Defaults to `Role (optional)`. */
   roleLabel?: string;
+  /** Label for the business-phone field. Defaults to `Business phone`. */
   businessPhoneLabel?: string;
+  /** Label for the mobile-phone field. Defaults to `Mobile phone`. */
   mobilePhoneLabel?: string;
+  /** Label for the email-address field. Defaults to `Email address`. */
   emailAddressLabel?: string;
 }
 

@@ -18,6 +18,7 @@ import AppLogger from '../instrumentation/AppLogger';
 import { BranchSelectionModalMode } from '../components/modals/BranchSelectorModal/enums';
 
 interface AccountProviderProps {
+  /** Application content rendered within the account state provider. */
   children: ReactNode;
 }
 

@@ -1,4 +1,4 @@
-import { Alert, Button } from 'react-bootstrap';
+import { AlertSuccess } from '../../../components/Alert';
 import { useNavigate, useParams, Link } from 'react-router';
 import useHtmlTitle from '../../../components/Utilities/useHtmlTitle';
 import useBodyClass from '../../../components/Utilities/useBodyClass';
@@ -8,6 +8,7 @@ import { formatBannerTitle } from '../../common/helperFunctions';
 import SessionStorageCache from '../../../storage/sessionStorageCache';
 import { DashboardTab } from '../../../components/SearchFilter/types';
 import PageContent from '../../../components/PageContent';
+import SecondaryButton from '../../../components/Buttons/SecondaryButton';
 
 /** Shows the confirmation page after a pattern approval application is submitted. */
 const RequestForPatternApprovalCreated = () => {
@@ -41,9 +42,8 @@ const RequestForPatternApprovalCreated = () => {
         <h1 id='page-title' tabIndex={-1}>
           Your application has been submitted
         </h1>
-        <Alert
-          variant='success'
-          data-testid='application-submit-success'
+        <AlertSuccess
+          testId='application-submit-success'
           role='status'
           aria-live='polite'
           className='d-flex mb-4'
@@ -67,18 +67,18 @@ const RequestForPatternApprovalCreated = () => {
               given a permanent reference number.
             </p>
             <div className='d-grid d-md-block mb-2'>
-              <Button
+              <SecondaryButton
+                type='button'
                 data-testid='go-to-dashboard-button'
                 onClick={() => {
                   goToDashboard();
                 }}
-                className='btn btn-secondary'
               >
                 Go to dashboard
-              </Button>
+              </SecondaryButton>
             </div>
           </div>
-        </Alert>
+        </AlertSuccess>
         <p>We&apos;ve received your application for pattern approval.</p>
         <p>
           A confirmation email has been sent to you, including a copy of your

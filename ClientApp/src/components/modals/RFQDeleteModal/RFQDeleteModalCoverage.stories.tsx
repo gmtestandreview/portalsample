@@ -12,6 +12,7 @@ const LocationPath = () => {
 
 const meta = preview.meta({
   component: RFQDeleteModal,
+  tags: ['!autodocs'],
   decorators: [withPortalProviders],
   parameters: {
     portal: {

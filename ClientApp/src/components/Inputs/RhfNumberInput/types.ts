@@ -1,11 +1,34 @@
-import type { ReactNode } from 'react';
-
-import type { FormControlProps } from 'react-bootstrap';
-import type { BsPrefixRefForwardingComponent } from 'react-bootstrap/esm/helpers';
+import type {
+  ChangeEventHandler,
+  ElementType,
+  FocusEventHandler,
+  ReactNode,
+} from 'react';
 import { NumericFormat, PatternFormat } from 'react-number-format';
 
+interface NumericFormatCustomInputProps {
+  'aria-describedby'?: string;
+  'aria-invalid'?: boolean;
+  autoComplete?: string;
+  className?: string;
+  disabled?: boolean;
+  id?: string;
+  isInvalid?: boolean;
+  maxLength?: number;
+  name?: string;
+  onBlur?: FocusEventHandler<HTMLInputElement>;
+  onChange?: ChangeEventHandler<HTMLInputElement>;
+  placeholder?: string;
+  readOnly?: boolean;
+  role?: string;
+  type?: string;
+  value?: string | number | string[];
+}
+
+type NumericFormatCustomInput = ElementType<NumericFormatCustomInputProps>;
+
 export interface NumberInputProps {
-  customInput?: BsPrefixRefForwardingComponent<'input', FormControlProps>;
+  customInput?: NumericFormatCustomInput;
   label?: string;
   name: string;
   inlineHelp?: string | ReactNode;
@@ -48,7 +71,7 @@ export interface NumberInputProps {
 export type FormatInputValueFunction = (inputValue: string) => string;
 
 export interface INumericFormatProps {
-  customInput?: BsPrefixRefForwardingComponent<'input', FormControlProps>;
+  customInput?: NumericFormatCustomInput;
   type?: string;
   className?: string;
   isInvalid?: boolean;
@@ -96,24 +119,42 @@ export const PatternFormatFixed =
  * `allowedDecimalSeparators`, and `defaultValue`.
  */
 export interface RhfNumberInputProps {
+  /** Visible label for the field and its summary value. */
   label?: string | undefined;
+  /** React Hook Form name used to read and update this field's value. */
   name: string;
+  /** Contextual help content displayed with the field. */
   inlineHelp?: ReactNode;
+  /** Prevents the user from editing the input. */
   disabled?: boolean | undefined;
+  /** Renders the input as read-only while keeping its value in the form. */
   readonly?: boolean | undefined;
+  /** Overrides the generated input id. */
   id?: string | undefined;
+  /** Placeholder text shown while the field is empty. */
   placeholder?: string | undefined;
+  /** Additional class name applied to the field container. */
   containerClassName?: string | undefined;
+  /** Additional class name applied to the formatted input. */
   className?: string | undefined;
+  /** Text displayed before the input and before the value in summary mode. */
   prepend?: string | undefined;
   /** A pattern such as `#### ### ###`, a function, or `checkPhoneFormat`. */
   format?: string | FormatInputValueFunction | undefined;
+  /** Maximum input length, including any formatting characters. */
   maxLength?: number | undefined;
+  /** Groups digits with commas when `true` or with the supplied separator. */
   thousandSeparator?: boolean | string | undefined;
+  /** Pads the formatted value with zeros to the configured `decimalScale`. */
   fixedDecimalScale?: boolean | undefined;
+  /** Maximum number of digits displayed after the decimal separator. */
   decimalScale?: number | undefined;
+  /** Treats the form value as a numeric string when parsing it for formatting. */
   valueIsNumericString?: boolean | undefined;
+  /** Allows negative values in numeric input mode. */
   allowNegative?: boolean | undefined;
+  /** Hides the field-level validation message. */
   supressFieldLevelMessages?: boolean | undefined;
+  /** Replaces the input with a summary display of the current value. */
   isSummary?: boolean | undefined;
 }

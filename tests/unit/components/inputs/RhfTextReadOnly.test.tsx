@@ -138,8 +138,7 @@ describe('rhf text read-only behavior', () => {
     const input = screen.getByRole('textbox', { name: 'Reference number' });
     const help = screen.getByText('This reference is assigned automatically.');
 
-    expect(help).toHaveAttribute('id', 'help-reference');
-    expect(input).toHaveAttribute('aria-describedby', 'help-reference');
+    expect(input).toHaveAccessibleDescription(help.textContent);
   });
 
   it('shows titled inline help in a details disclosure', () => {
@@ -162,11 +161,10 @@ describe('rhf text read-only behavior', () => {
     expect(
       screen.getByText('This reference is assigned automatically.'),
     ).toBeInTheDocument();
-    expect(container.querySelector('details')).toHaveAttribute(
-      'id',
-      'help-reference',
+    expect(container.querySelector('details')).toBeInTheDocument();
+    expect(input).toHaveAccessibleDescription(
+      'About this value This reference is assigned automatically.',
     );
-    expect(input).toHaveAttribute('aria-describedby', 'help-reference');
   });
 
   it('renders the RHF value as a summary instead of a form control', () => {

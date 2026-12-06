@@ -2,7 +2,8 @@ import { orIfEmpty } from '../../utils/orIfEmpty';
 import { useFormContext, useWatch } from 'react-hook-form';
 import Row from 'react-bootstrap/Row';
 import { useMemo } from 'react';
-import { Alert, Card, Col, Container } from 'react-bootstrap';
+import { Card, Col, Container } from 'react-bootstrap';
+import { AlertWarning } from '../../components/Alert';
 import RhfHidableField from '../../components/forms/RhfHidableField';
 import RhfSelectInput from '../../components/Inputs/RhfSelectInput';
 import RhfTextAreaInput from '../../components/Inputs/RhfTextAreaInput';
@@ -23,7 +24,13 @@ import type { SelectInputOption } from '../../components/Inputs/RhfSelectInput/t
 import RhfCheckboxGroup from '../../components/Inputs/RhfCheckboxGroup';
 import AppLogger from '../../instrumentation/AppLogger';
 import RhfCertificateNumberLookup from '../../components/Inputs/RhfCertificateNumberLookup';
-import RhfRadioButton from '../../components/Inputs/RhfRadioButton';
+import {
+  Label as AriaLabel,
+  RadioButton as AriaRadioButton,
+  RadioField,
+  RadioGroup,
+} from 'react-aria-components';
+import { useRhfFieldA11y } from '../../components/Inputs/useRhfFieldA11y';
 import InstrumentInfoPanel from './instrumentInfoPanel';
 import RhfTextInput from '../../components/Inputs/RhfTextInput';
 import { sortList } from '../common/helperFunctions';
@@ -111,6 +118,12 @@ const ApplicationTypeSelector = ({
   selectedOtherSubOptions,
   onApplicationTypeChange,
 }: ApplicationTypeSelectorProps) => {
+  const field = useRhfFieldA11y({ name: getName('patternApprovalType') });
+  const selectedIndex = applicationTypes.findIndex(
+    (application) => application.value === field.fieldValue,
+  );
+  const selectedKey = selectedIndex < 0 ? null : `application-${selectedIndex}`;
+
   if (isSummary) {
     return (
       <Container>
@@ -174,23 +187,43 @@ const ApplicationTypeSelector = ({
   return (
     <Container>
       <Row className='mb-5'>
-        <fieldset id='appl-selector' role='group' tabIndex={-1}>
-          <legend className='h4'>What type of application do you need?</legend>
+        <RadioGroup
+          id='appl-selector'
+          className='form-field-container'
+          value={selectedKey}
+          validationBehavior='aria'
+          onBlur={field.onFieldBlur}
+          onChange={(key) => {
+            const index = Number(key.slice('application-'.length));
+            const application = applicationTypes.at(index);
+            if (!application) return;
+            field.onFieldChange(application.value);
+            onApplicationTypeChange();
+          }}
+        >
+          <AriaLabel className='h4'>
+            What type of application do you need?
+          </AriaLabel>
           {applicationTypes.map((application) => (
             <Card
               key={application.key}
               className={`mb-1 border border-3 border-white ${selectedApplication === application.value ? 'selected-application' : ''}`}
             >
               <Card.Body className='d-flex flex-column align-items-start p-0'>
-                <div className='form-field-container mb-0 w-100' tabIndex={-1}>
-                  <RhfRadioButton
-                    id={`radio-${application.id}`}
-                    name={getName('patternApprovalType')}
-                    label={application.label}
-                    onChange={onApplicationTypeChange}
-                    value={application.value}
-                  />
-                </div>
+                <RadioField
+                  id={`radio-${application.id}`}
+                  value={`application-${applicationTypes.indexOf(application)}`}
+                  inputRef={
+                    applicationTypes.indexOf(application) === 0
+                      ? field.fieldRef
+                      : null
+                  }
+                  className='radio-button form-field-container mb-0 w-100'
+                >
+                  <AriaRadioButton>
+                    <span>{application.label}</span>
+                  </AriaRadioButton>
+                </RadioField>
                 <ApplicationSubOptions
                   application={application}
                   getName={getName}
@@ -199,7 +232,7 @@ const ApplicationTypeSelector = ({
               </Card.Body>
             </Card>
           ))}
-        </fieldset>
+        </RadioGroup>
       </Row>
     </Container>
   );
@@ -232,12 +265,7 @@ const getInstrumentTypes = (
 };
 
 const OimlWarningPanel = () => (
-  <Alert
-    variant='warning'
-    className='d-flex'
-    role='alert'
-    aria-live='assertive'
-  >
+  <AlertWarning className='d-flex' role='alert' ariaLive='assertive'>
     <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
       <div className='bgCircle me-3'>
         <i className='icon-warning' aria-hidden='true' />
@@ -257,7 +285,7 @@ const OimlWarningPanel = () => (
         could remove it during assessment.
       </p>
     </div>
-  </Alert>
+  </AlertWarning>
 );
 
 // Lookup values are loaded in the parent component and live in the form

@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import type { NavigateFunction } from 'react-router';
-import { Row, Col, Tab, Card, Button } from 'react-bootstrap';
+import { Row, Col, Tab, Card } from 'react-bootstrap';
 import Nav from 'react-bootstrap/Nav';
 import type {
   DashboardItemDto,
@@ -8,6 +8,7 @@ import type {
   ReportDto,
 } from '../../api/web-api-client';
 import Actions from '../Actions';
+import SecondaryButton from '../Buttons/SecondaryButton';
 import type { DropdownActionItem } from '../Actions';
 import { DashboardItemStatus } from '../../routes/common/enums';
 import {
@@ -133,8 +134,8 @@ const renderQuotationContent = (
       {quotationRouteId !== undefined && (
         <Row>
           <Col md className='text-center'>
-            <Button
-              variant='secondary'
+            <SecondaryButton
+              type='button'
               data-testid={`RefId-${quotationRouteId}-view-quotation-button`}
               className='ms-md-auto'
               onClick={() => {
@@ -144,7 +145,7 @@ const renderQuotationContent = (
               }}
             >
               View quotation
-            </Button>
+            </SecondaryButton>
           </Col>
         </Row>
       )}
@@ -239,8 +240,8 @@ const renderReportDtoContent = (
         <Col />
         <Col md className='text-center'>
           {requestForQuoteId !== undefined && (
-            <Button
-              variant='secondary'
+            <SecondaryButton
+              type='button'
               data-testid={
                 reportDto.reportId === undefined
                   ? undefined
@@ -253,7 +254,7 @@ const renderReportDtoContent = (
               }}
             >
               View report
-            </Button>
+            </SecondaryButton>
           )}
         </Col>
         <Col md>
@@ -286,7 +287,12 @@ const renderReportDtoContent = (
 );
 
 /** Renders a dashboard request with its status, details, and available actions. */
-const RequestItem = (props: Readonly<{ request: DashboardItemDto }>) => {
+const RequestItem = (
+  props: Readonly<{
+    /** Dashboard request data used to render its status, details, and actions. */
+    request: DashboardItemDto;
+  }>,
+) => {
   const { request } = props;
 
   const {

@@ -1,7 +1,8 @@
 # Skill routing
 
 Read this at task intake, after [AGENTS.md](../../AGENTS.md). It maps a task to
-the skills under `.claude/skills/`, `skills/` and `.github/skills/`.
+the skills under `.agents/skills/`, `.claude/skills/`, `skills/` and
+`.github/skills/`.
 
 ## Authority and precedence
 
@@ -22,6 +23,7 @@ the skills under `.claude/skills/`, `skills/` and `.github/skills/`.
 
 | Location          | Contents                                                                                        |
 | ----------------- | ----------------------------------------------------------------------------------------------- |
+| `.agents/skills/` | Repository-specific skills, including the focused `security-review` skill.                      |
 | `skills/`         | Canonical team skills. `.claude/skills/<name>` symlinks to these (for example `vitest`).        |
 | `.claude/skills/` | Claude Code skills: team skills plus React, Storybook, accessibility and review skills.         |
 | `.github/skills/` | Copilot-oriented skills. Some set `disable-model-invocation: true` and run only when requested. |
@@ -96,20 +98,20 @@ to every change, not only refactors.
 
 ### Review, security and quality gates
 
-| Situation                                               | Skill                                                                  |
-| ------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Reviewing a diff or PR                                  | `code-reviewer`, per `using-a-team`                                    |
-| Bug hunt across local branch changes                    | `find-bugs`                                                            |
-| Acting on review feedback                               | `receiving-code-review`                                                |
-| SonarQube findings or quality-gate remediation          | `sonarqube-code-quality` (`.github`)                                   |
-| Security review of routes, auth, dependencies or config | `security-code-review` (`.github`); `security-best-practices`          |
-| Secrets in code, CI or config                           | `secrets-management`; follow the AGENTS.md secrets protocol            |
-| Threat modelling a feature or system                    | `threat-model-analyst` (`.github`)                                     |
-| PR readiness check                                      | `finishing-a-development-branch`; `pre-pr-validation` (`.github`)      |
-| Failing GitHub PR checks                                | `gh-fix-ci`                                                            |
-| Workflow files, triggers, permissions                   | `managing-github-actions`, per `using-a-team`                          |
-| Dependabot configuration or update PRs                  | `dependabot` (`.claude` or `.github`); `dependency-updater`            |
-| Core Web Vitals or load performance                     | `core-web-vitals`; `web-performance-optimization`; `performance-audit` |
+| Situation                                      | Skill                                                                  |
+| ---------------------------------------------- | ---------------------------------------------------------------------- |
+| Reviewing a diff or PR                         | `code-reviewer`, per `using-a-team`                                    |
+| Bug hunt across local branch changes           | `find-bugs`                                                            |
+| Acting on review feedback                      | `receiving-code-review`                                                |
+| SonarQube findings or quality-gate remediation | `sonarqube-code-quality` (`.github`)                                   |
+| Focused source-code security review            | `security-review` (`.agents/skills`)                                   |
+| Secrets in code, CI or config                  | `secrets-management`; follow the AGENTS.md secrets protocol            |
+| Threat modelling a feature or system           | `threat-model-analyst` (`.github`)                                     |
+| PR readiness check                             | `finishing-a-development-branch`; `pre-pr-validation` (`.github`)      |
+| Failing GitHub PR checks                       | `gh-fix-ci`                                                            |
+| Workflow files, triggers, permissions          | `managing-github-actions`, per `using-a-team`                          |
+| Dependabot configuration or update PRs         | `dependabot` (`.claude` or `.github`); `dependency-updater`            |
+| Core Web Vitals or load performance            | `core-web-vitals`; `web-performance-optimization`; `performance-audit` |
 
 ### Planning, documentation and authoring
 

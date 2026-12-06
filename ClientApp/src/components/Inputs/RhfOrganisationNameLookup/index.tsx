@@ -12,16 +12,27 @@ import { useDebouncedLookupState } from '../RhfAutoSuggest/useDebouncedLookupSta
 import { omitUndefined } from '../../../utils/omitUndefined';
 
 export interface OrganisationNameLookupProps {
+  /** DOM id for the input. */
   id?: string;
+  /** React Hook Form path for the typed or selected organisation name. */
   name: string;
+  /** Input label. Defaults to `Organisation name`. */
   label?: string;
+  /** Placeholder text for the organisation search input. */
   placeholder?: string;
+  /** Heading for the optional inline help content. */
   inlineHelpTitle?: string;
+  /** Optional content displayed in the lookup's inline help disclosure. */
   inlineHelp?: string | ReactNode;
+  /** Property name on each `orgNameOptions` record that is matched and shown as the suggestion. */
   optionsFieldName?: string;
+  /** Optional form path whose value constrains suggestions by a matching record property. */
   parentName?: string;
+  /** Record property name compared with the value at `parentName`. */
   parentOptionsName?: string;
+  /** Case-insensitive matching mode for the organisation name and configured parent value. Defaults to `includes`. */
   matchType?: 'startsWith' | 'includes' | 'endsWith';
+  /** Maximum number of matching suggestions; defaults to 30. */
   maxResults?: number;
 }
 

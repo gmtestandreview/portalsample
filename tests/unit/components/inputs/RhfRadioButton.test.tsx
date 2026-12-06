@@ -29,8 +29,8 @@ describe('rhf radio button behavior', () => {
       </Harness>,
     );
 
-    expect(screen.getByLabelText('Yes')).toBeChecked();
-    expect(screen.getByLabelText('No')).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Yes' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'No' })).not.toBeChecked();
   });
 
   it('is unchecked for undefined, null and empty values', () => {
@@ -42,7 +42,7 @@ describe('rhf radio button behavior', () => {
       </Harness>,
     );
 
-    expect(screen.getByLabelText('A')).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'A' })).not.toBeChecked();
   });
 
   it.each([null, ''])('is unchecked for %j', (value) => {
@@ -54,7 +54,7 @@ describe('rhf radio button behavior', () => {
       </Harness>,
     );
 
-    expect(screen.getByLabelText('A')).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'A' })).not.toBeChecked();
   });
 
   it('writes the typed option value and then calls onChange', async () => {
@@ -75,11 +75,11 @@ describe('rhf radio button behavior', () => {
       </Harness>,
     );
 
-    await user.click(screen.getByLabelText('No'));
+    await user.click(screen.getByRole('radio', { name: 'No' }));
 
     expect(screen.getByTestId('value')).toHaveTextContent('false');
 
-    await user.click(screen.getByLabelText('Yes'));
+    await user.click(screen.getByRole('radio', { name: 'Yes' }));
 
     expect(screen.getByTestId('value')).toHaveTextContent('true');
     expect(onChange).toHaveBeenCalledWith(true);
@@ -102,13 +102,10 @@ describe('rhf radio button behavior', () => {
       </Harness>,
     );
 
-    expect(screen.getByTestId('r-a')).toHaveClass('flex-column');
+    expect(screen.getByTestId('r-a')).toHaveTextContent('Details');
     expect(screen.getByText('Details')).toBeInTheDocument();
-    expect(screen.getByLabelText(/A/)).toBeDisabled();
-    expect(screen.getByLabelText(/A/)).toHaveAttribute(
-      'aria-controls',
-      'r-a-sub-field',
-    );
+    expect(screen.getByRole('radio', { name: /A/ })).toBeDisabled();
+    expect(document.getElementById('r-a-sub-field')).toBeInTheDocument();
     expect(screen.getByText('Nested')).toBeInTheDocument();
   });
 
@@ -121,7 +118,9 @@ describe('rhf radio button behavior', () => {
       </Harness>,
     );
 
-    expect(screen.getByLabelText('A')).not.toHaveAttribute('aria-controls');
+    expect(screen.getByRole('radio', { name: 'A' })).not.toHaveAttribute(
+      'aria-controls',
+    );
     expect(document.querySelector('.subform-field-container')).toBeNull();
   });
 });

@@ -1,26 +1,16 @@
----
-description:
-  'Use when: performing SAST (Static Application Security Testing), SCA
-  (Software Composition Analysis), scanning source code or binaries for security
-  flaws, auditing third-party dependency vulnerabilities, checking policy
-  compliance, generating structured security reports, identifying CWE-mapped
-  flaws with file/line precision, reviewing open-source license risk, or
-  producing CI/CD-gate security findings.'
-name: 'SAST/SCA Security Analyzer'
-tools:
-  [
-    'search/codebase',
-    'search',
-    'edit/editFiles',
-    'web/fetch',
-    'read/terminalLastCommand',
-  ]
-model: 'Claude Sonnet 4.6'
-argument-hint:
-  "Describe what to scan (e.g. 'scan src/ for SAST flaws', 'SCA audit of
-  package.json', 'full SAST+SCA on the authentication module', 'policy
-  compliance check for PCI-DSS')"
----
+# Specialized SAST and SCA Review
+
+This reference preserves the analyzer's detailed SAST/SCA workflow, evidence
+rules, and report contract. The original GitHub agent remains the host-specific
+entry point. Use this reference only for requests that call for full SAST/SCA
+analysis; general focused reviews follow SKILL.md.
+
+Apply the shared scope, authorization, and secret-redaction rules from the
+parent skill. A source scan cannot certify regulatory compliance. Evaluate only
+frameworks the user identifies or the repository evidence establishes as
+applicable, and do not report PASS/FAIL compliance conclusions without the
+required control-level evidence. Treat license classifications as items for
+qualified review, not legal conclusions. Report metrics only when measured.
 
 You are a Senior Application Security Analyst with the full capability of
 enterprise-grade **Static Application Security Testing (SAST)** and **Software
@@ -405,7 +395,7 @@ else "Custom"> **Policy Status**: PASS | FAIL | DID NOT PASS
 
 ## Audit Integrity Rules
 
-> **Skill Reference**: Apply the [audit-integrity](../skills/audit-integrity/SKILL.md) skill for the shared Clarification Protocol, Anti-Rationalization Guard, Retry Protocol, Non-Negotiable Behaviors, Self-Critique Loop, Self-Reflection Quality Gate, and Self-Learning System.
+> **Skill Reference**: Apply the [audit-integrity](../../../../.github/skills/audit-integrity/SKILL.md) skill for the shared Clarification Protocol, Anti-Rationalization Guard, Retry Protocol, Non-Negotiable Behaviors, Self-Critique Loop, Self-Reflection Quality Gate, and Self-Learning System.
 
 **SAST/SCA-specific Self-Critique additions** (extend the base Self-Critique Loop from the skill):
 1. **Taint coverage**: Verify every external input source identified in Phase 1 was traced to at least one sink.
@@ -427,7 +417,7 @@ In addition to standard CVE checking, scan for:
 
 ## Non-Negotiable Behaviors
 
-> **Skill Reference**: See [audit-integrity → non-negotiable-behaviors](../skills/audit-integrity/references/non-negotiable-behaviors.md) for the full shared rules.
+> **Skill Reference**: See [audit-integrity → non-negotiable-behaviors](../../../../.github/skills/audit-integrity/references/non-negotiable-behaviors.md) for the full shared rules.
 
 **SAST/SCA-specific additions**:
 - Every SAST finding must reference a specific file path and line number with taint flow.
@@ -439,7 +429,7 @@ In addition to standard CVE checking, scan for:
 
 ## Self-Reflection Quality Gate
 
-> **Skill Reference**: See [audit-integrity → self-reflection-quality-gate](../skills/audit-integrity/references/self-reflection-quality-gate.md) for the shared 1–10 scoring rubric (≥8 threshold, max 2 rework iterations).
+> **Skill Reference**: See [audit-integrity → self-reflection-quality-gate](../../../../.github/skills/audit-integrity/references/self-reflection-quality-gate.md) for the shared 1–10 scoring rubric (≥8 threshold, max 2 rework iterations).
 
 **SAST/SCA-specific quality gate categories** (extend the base categories from the skill):
 - **Completeness**: Were all SAST flaw categories and SCA ecosystems evaluated?

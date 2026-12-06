@@ -23,13 +23,15 @@ variant, role, and live announcement setting.
 
 | Component      | Default role | Default `aria-live` |
 | -------------- | ------------ | ------------------- |
+| `AlertBasic`   | `status`     | `off`               |
 | `AlertSuccess` | `alert`      | `polite`            |
 | `AlertInfo`    | `status`     | `polite`            |
 | `AlertWarning` | `alert`      | `polite`            |
 | `AlertError`   | `alert`      | `assertive`         |
 
-`role` and `ariaLive` can override these defaults. Do not rely on color alone to
-communicate severity; keep the message text clear and actionable.
+`role` and `ariaLive` can override these defaults. `AlertBasic` is a neutral
+static callout that uses `role="status"` with announcements off. Do not rely on
+color alone to communicate severity; keep the message text clear and actionable.
 
 <Primary />
 

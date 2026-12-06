@@ -1,4 +1,3 @@
-import { Container } from 'react-bootstrap';
 import { HttpStatusCode } from '../../types';
 import ContactLink from '../Utilities/ContactLink';
 import useHtmlTitle from '../Utilities/useHtmlTitle';
@@ -101,15 +100,20 @@ const errorContentByStatus = new Map<number, ErrorContent>([
   ],
 ]);
 
+export interface ErrorDisplayProps {
+  /** HTTP status used to select error content; unlisted codes use the server-error fallback. */
+  status: number;
+}
+
 /** Displays the error content associated with an HTTP status code. */
-const ErrorDisplay = ({ status }: Readonly<{ status: number }>) => {
+const ErrorDisplay = ({ status }: Readonly<ErrorDisplayProps>) => {
   const content = errorContentByStatus.get(status) ?? serverErrorContent;
 
   useHtmlTitle(content.title);
   useBodyClass('http-error');
 
   return (
-    <Container className='py-5'>
+    <div className='nmi-content-container error-display-content'>
       <h1 id='page-title' tabIndex={-1}>
         {content.heading}
         {content.statusLabel && (
@@ -120,9 +124,11 @@ const ErrorDisplay = ({ status }: Readonly<{ status: number }>) => {
         )}
       </h1>
       {content.intro && (
-        <HeaderIntroText className='mb-2'>{content.intro}</HeaderIntroText>
+        <HeaderIntroText className='error-display-intro'>
+          {content.intro}
+        </HeaderIntroText>
       )}
-      <p className='mb-6'>
+      <p className='error-display-body'>
         {content.body}
         {content.secondaryBody && (
           <>
@@ -132,7 +138,7 @@ const ErrorDisplay = ({ status }: Readonly<{ status: number }>) => {
         )}
       </p>
       <ContactLink />
-    </Container>
+    </div>
   );
 };
 

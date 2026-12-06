@@ -18,7 +18,7 @@ export const WithIntroduction = meta.story({
     const title = canvas.getByRole('heading', { level: 1 });
 
     await expect(title).toHaveAttribute('id', 'page-title');
-    await expect(title).toHaveClass('mb-2');
+    await expect(title).toHaveClass('page-banner-title-intro');
     await expect(canvas.getByText(/save you time/u)).toBeVisible();
   },
 });
@@ -28,8 +28,8 @@ export const TitleOnly = meta.story({
   play: async ({ canvas }) => {
     const title = canvas.getByRole('heading', { level: 1 });
 
-    await expect(title).toHaveClass('mb-4');
-    await expect(title).not.toHaveClass('mb-2');
+    await expect(title).toHaveClass('page-banner-title-only');
+    await expect(title).not.toHaveClass('page-banner-title-intro');
   },
 });
 
@@ -41,7 +41,7 @@ export const Compact = meta.story({
   },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole('heading', { level: 1 }).closest('.row'),
+      canvas.getByRole('heading', { level: 1 }).closest('.page-banner-content'),
     ).toHaveClass('gs-wrapper-sm');
   },
 });

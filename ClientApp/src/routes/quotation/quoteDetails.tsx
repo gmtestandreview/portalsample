@@ -1,4 +1,5 @@
-import { Col, Row, Alert } from 'react-bootstrap';
+import { Col, Row } from 'react-bootstrap';
+import { AlertInfo } from '../../components/Alert';
 import { useMemo } from 'react';
 import InTextLink from '../../components/InTextLink';
 import type { RequestForQuoteDetails } from '../../api/web-api-client';
@@ -22,8 +23,11 @@ import {
 /** Displays the quotation details and related delivery information. */
 const QuoteDetails = (
   props: Readonly<{
+    /** Quote request and quotation values rendered on the page. */
     quotationData: RequestForQuoteDetails | undefined;
+    /** Renders quote details without interactive form controls. */
     isSummary: boolean | undefined;
+    /** Indicates a quote file operation failed and a dashboard notice is needed. */
     fileError: boolean | undefined;
   }>,
 ) => {
@@ -65,13 +69,7 @@ const QuoteDetails = (
             {fileError && showDashboardMessage(dashboardMessage)}
             {quoteStatus === QuoteStatus.QuoteAvailable && (
               <Col>
-                <Alert
-                  variant='info'
-                  data-testid='info-summary'
-                  role='status'
-                  aria-live='polite'
-                  className='d-flex mb-4'
-                >
+                <AlertInfo testId='info-summary' className='d-flex mb-4'>
                   <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
                     <div className='bgCircle mb-3 me-3'>
                       <i className='icon-info' aria-hidden='true' />
@@ -86,7 +84,7 @@ const QuoteDetails = (
                       not correct before proceeding.
                     </p>
                   </div>
-                </Alert>
+                </AlertInfo>
               </Col>
             )}
           </Row>

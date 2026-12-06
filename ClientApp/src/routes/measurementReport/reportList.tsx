@@ -1,4 +1,5 @@
-import { Col, Row, Alert, Table } from 'react-bootstrap';
+import { Col, Row, Table } from 'react-bootstrap';
+import { AlertInfo } from '../../components/Alert';
 import { Link } from 'react-router';
 import type {
   InstrumentArtefactDto,
@@ -20,7 +21,9 @@ const formattedDate = (dateToFormat: Date | string | undefined) =>
 /** Lists measurement reports with status and pagination controls. */
 const ReportList = (
   props: Readonly<{
+    /** Current page of instrument reports and pagination metadata. */
     pagedListArtefactData: PagedListOfInstrumentArtefactDto;
+    /** Updates the selected report-list page after pagination. */
     setCurrentPage: (page: number) => void;
   }>,
 ) => {
@@ -35,13 +38,7 @@ const ReportList = (
       </Row>
       <Row className='mb-3'>
         <Col>
-          <Alert
-            variant='info'
-            data-testid='info-summary'
-            role='status'
-            aria-live='polite'
-            className='d-flex mb-4'
-          >
+          <AlertInfo testId='info-summary' className='d-flex mb-4'>
             <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
               <div className='bgCircle mb-3 me-3'>
                 <i className='icon-info' aria-hidden='true' />
@@ -55,7 +52,7 @@ const ReportList = (
                 examination.
               </p>
             </div>
-          </Alert>
+          </AlertInfo>
         </Col>
       </Row>
       <Row className='mb-3'>

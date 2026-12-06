@@ -1,64 +1,70 @@
-import { useController } from 'react-hook-form';
+import {
+  RadioButton as AriaRadioButton,
+  RadioField,
+  RadioGroup,
+  Text,
+} from 'react-aria-components';
+import { useRhfFieldA11y } from '../useRhfFieldA11y';
 import type { RhfRadioButtonProps } from './types';
 
-const stringOrEmpty = (value: unknown): string =>
-  typeof value === 'string' ||
-  typeof value === 'number' ||
-  typeof value === 'boolean'
-    ? String(value)
-    : '';
-
-/**
- * React Hook Form counterpart of the stand-alone `RadioButton` (one radio laid
- * out by the caller). Checked state is a string comparison with the field
- * value, as in the earlier radio, so boolean and enum-backed fields both work.
- * Selecting always writes `value` to the field; `onChange` is a side-effect
- * hook run afterwards.
- */
+/** RHF radio option for use when a separate group owns the field presentation. */
 const RhfRadioButton = <T,>(props: Readonly<RhfRadioButtonProps<T>>) => {
-  const { label, value, descriptor, disabled, id, name, subFormField } = props;
-  const { onChange } = props;
-  const { field } = useController({ name });
+  const {
+    label,
+    value,
+    descriptor,
+    disabled,
+    id,
+    name,
+    subFormField,
+    onChange,
+  } = props;
+  const field = useRhfFieldA11y({ name, disabled });
+  const selected = field.fieldValue === value;
+  const isDisabled = disabled ?? false;
 
   return (
-    <div className='radio-button'>
-      <input
-        ref={field.ref}
-        name={field.name}
-        type='radio'
+    <RadioGroup
+      aria-label={label}
+      className='radio-button-single'
+      value={selected ? 'selected' : null}
+      isDisabled={isDisabled}
+      validationBehavior='aria'
+      onBlur={field.onFieldBlur}
+      onChange={(key) => {
+        if (key !== 'selected') return;
+        field.onFieldChange(value);
+        onChange?.(value);
+      }}
+    >
+      <RadioField
         id={id}
-        value={String(value)}
-        checked={String(value) === stringOrEmpty(field.value)}
-        disabled={disabled}
-        onChange={() => {
-          field.onChange(value);
-          onChange?.(value);
-        }}
-        onBlur={field.onBlur}
-        aria-controls={subFormField ? `${id}-sub-field` : undefined}
-      />
-      <label
-        htmlFor={id}
-        data-testid={id}
-        className={`form-field ${descriptor ? 'flex-column' : ''}`}
+        inputRef={field.fieldRef}
+        value='selected'
+        isDisabled={isDisabled}
+        className='radio-button'
       >
-        {label}
-        {descriptor ? (
-          <>
-            <br />{' '}
-            <span className='d-block mt-3 fw-normal text-body'>
-              {descriptor}
-            </span>
-          </>
+        <AriaRadioButton
+          aria-controls={subFormField ? `${id}-sub-field` : undefined}
+          data-testid={id}
+        >
+          <span className='d-flex flex-column'>
+            {label}
+            {descriptor ? (
+              <Text slot='description' className='radio-description'>
+                {descriptor}
+              </Text>
+            ) : null}
+          </span>
+        </AriaRadioButton>
+        {subFormField ? (
+          <div id={`${id}-sub-field`} className='subform-field-container'>
+            <div className='checklist-line' />
+            {subFormField}
+          </div>
         ) : null}
-      </label>
-      {subFormField ? (
-        <div id={`${id}-sub-field`} className='subform-field-container'>
-          <div className='checklist-line' />
-          {subFormField}
-        </div>
-      ) : null}
-    </div>
+      </RadioField>
+    </RadioGroup>
   );
 };
 

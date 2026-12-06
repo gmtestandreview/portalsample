@@ -6,6 +6,7 @@ import {
   installMockAuthentication,
 } from '../support/mock-authentication';
 import { installMockApi } from '../support/mock-api';
+import { selectReactAriaOption } from '../support/reactAriaSelect';
 
 const rfqStepLocations = [
   'organisation-and-contact',
@@ -135,12 +136,12 @@ When(
     await page.getByRole('radio', { name: /Yes$/ }).check();
     await page.getByLabel('Serial number', { exact: true }).fill('SN123456');
     await page.getByLabel('Number of items', { exact: true }).fill('1');
-    await page
-      .getByLabel('Measurement category', { exact: true })
-      .selectOption({ label: 'Mass' });
-    await page
-      .getByLabel('Instrument/artefact type', { exact: true })
-      .selectOption({ label: 'Analytical balance' });
+    await selectReactAriaOption(page, 'Measurement category', 'Mass');
+    await selectReactAriaOption(
+      page,
+      'Instrument/artefact type',
+      'Analytical balance',
+    );
     await page
       .getByLabel('Testing/calibration requirements', { exact: true })
       .fill('Calibrate across the operating range.');

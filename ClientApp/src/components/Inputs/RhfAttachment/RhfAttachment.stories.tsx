@@ -74,6 +74,11 @@ const AttachmentValidationHarness = (
   );
 };
 
+const chooseCategory = async (button: HTMLElement, category: string) => {
+  await userEvent.click(button);
+  await userEvent.click(screen.getByRole('option', { name: category }));
+};
+
 /**
  * React Hook Form counterpart of `AttachmentNew`. It binds to an attachment
  * list field and must render inside a `FormProvider`; the portal harness
@@ -143,8 +148,8 @@ export const UploadsAFile = meta.story({
     await expect(await canvas.findByText('saved.pdf')).toBeVisible();
     await expect(args.onUploadFiles).toHaveBeenCalledTimes(1);
     await expect(
-      canvas.getByRole('combobox', { name: 'Category' }),
-    ).toHaveValue('Certificate');
+      canvas.getByRole('button', { name: 'Category' }),
+    ).toHaveTextContent('Certificate');
   },
 });
 
@@ -429,7 +434,7 @@ export const ScalarUploadResult = meta.story({
   args: {
     onUploadFiles: fn(() => Promise.resolve(savedDocument)),
   },
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas }) => {
     const file = new File(['pdf'], 'saved.pdf');
     await userEvent.upload(canvas.getByTestId('drag-upload-documents'), file);
     await expect(canvas.findByText('saved.pdf')).resolves.toBeVisible();
@@ -601,9 +606,9 @@ export const SavesCategoryChanges = meta.story({
       rhf: { defaultValues: { documents: [savedDocument] } },
     },
   },
-  play: async ({ canvas, userEvent, args }) => {
-    await userEvent.selectOptions(
-      canvas.getByRole('combobox', { name: 'Category' }),
+  play: async ({ canvas, args }) => {
+    await chooseCategory(
+      canvas.getByRole('button', { name: 'Category' }),
       'Test Report',
     );
     await expect(args.onCategoryUpdate).toHaveBeenCalledWith(
@@ -623,18 +628,18 @@ export const RejectsCategoryChanges = meta.story({
       rhf: { defaultValues: { documents: [savedDocument] } },
     },
   },
-  play: async ({ canvas, userEvent, args }) => {
-    const category = canvas.getByRole('combobox', { name: 'Category' });
-    await userEvent.selectOptions(category, 'Test Report');
+  play: async ({ canvas, args }) => {
+    const category = canvas.getByRole('button', { name: 'Category' });
+    await chooseCategory(category, 'Test Report');
     await expect(args.onCategoryUpdate).toHaveBeenCalledWith(
       'doc-1',
       'Test Report',
     );
-    await expect(category).toHaveValue('Certificate');
+    await expect(category).toHaveTextContent('Certificate');
     await expect(args.setErrors).toHaveBeenCalled();
     await expect(canvas.getByRole('alert')).toHaveTextContent('Could not save');
-    await userEvent.selectOptions(category, 'Manuals');
-    await waitFor(() => expect(category).toHaveValue('Certificate'));
+    await chooseCategory(category, 'Manuals');
+    await waitFor(() => expect(category).toHaveTextContent('Certificate'));
     await expect(args.onCategoryUpdate).toHaveBeenCalledTimes(2);
     await expect(canvas.getAllByRole('alert')).toHaveLength(1);
   },
@@ -654,10 +659,10 @@ export const UnnamedDocumentCategoryFailure = meta.story({
       },
     },
   },
-  play: async ({ canvas, userEvent }) => {
-    const category = canvas.getByRole('combobox', { name: 'Category' });
-    await userEvent.selectOptions(category, 'Test Report');
-    await waitFor(() => expect(category).toHaveValue('Certificate'));
+  play: async ({ canvas }) => {
+    const category = canvas.getByRole('button', { name: 'Category' });
+    await chooseCategory(category, 'Test Report');
+    await waitFor(() => expect(category).toHaveTextContent('Certificate'));
     await expect(canvas.getByRole('alert')).toHaveTextContent(
       'Could not save the category for .',
     );
@@ -674,7 +679,7 @@ export const EarlierCategoryFailurePreservesLatestChoice = meta.story({
       rhf: { defaultValues: { documents: [savedDocument] } },
     },
   },
-  play: async ({ canvas, userEvent, args }) => {
+  play: async ({ canvas, args }) => {
     const updateCategory = args.onCategoryUpdate;
     if (!updateCategory) {
       throw new Error('Category update handler is required for this story.');
@@ -691,11 +696,11 @@ export const EarlierCategoryFailurePreservesLatestChoice = meta.story({
       )
       .mockResolvedValueOnce(undefined);
 
-    const category = canvas.getByRole('combobox', { name: 'Category' });
-    await userEvent.selectOptions(category, 'Test Report');
-    await userEvent.selectOptions(category, 'Manuals');
+    const category = canvas.getByRole('button', { name: 'Category' });
+    await chooseCategory(category, 'Test Report');
+    await chooseCategory(category, 'Manuals');
     await expect(updateCategory).toHaveBeenCalledTimes(2);
-    await waitFor(() => expect(category).toHaveValue('Manuals'));
+    await waitFor(() => expect(category).toHaveTextContent('Manuals'));
 
     if (!rejectFirstUpdate) {
       throw new Error('The first category update did not start.');
@@ -704,7 +709,7 @@ export const EarlierCategoryFailurePreservesLatestChoice = meta.story({
     await waitFor(() =>
       expect(canvas.getByRole('alert')).toHaveTextContent('Could not save'),
     );
-    await expect(category).toHaveValue('Manuals');
+    await expect(category).toHaveTextContent('Manuals');
   },
 });
 
@@ -714,10 +719,10 @@ export const CategoryChangeWithoutSaver = meta.story({
       rhf: { defaultValues: { documents: [savedDocument] } },
     },
   },
-  play: async ({ canvas, userEvent }) => {
-    const category = canvas.getByRole('combobox', { name: 'Category' });
-    await userEvent.selectOptions(category, 'Test Report');
-    await expect(category).toHaveValue('Test Report');
+  play: async ({ canvas }) => {
+    const category = canvas.getByRole('button', { name: 'Category' });
+    await chooseCategory(category, 'Test Report');
+    await expect(category).toHaveTextContent('Test Report');
   },
 });
 
@@ -733,8 +738,8 @@ export const CategoryStartsUnset = meta.story({
   },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole('combobox', { name: 'Category' }),
-    ).toHaveValue('');
+      canvas.getByRole('button', { name: 'Category' }),
+    ).toHaveTextContent('Select');
   },
 });
 
@@ -790,7 +795,7 @@ export const RequiresCategoryAfterBlur = meta.story({
     },
   },
   play: async ({ canvas, userEvent }) => {
-    const category = canvas.getByRole('combobox', { name: 'Category' });
+    const category = canvas.getByRole('button', { name: 'Category' });
     await userEvent.click(category);
     await userEvent.tab();
     await expect(

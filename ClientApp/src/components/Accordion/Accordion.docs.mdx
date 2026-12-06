@@ -18,10 +18,10 @@ import * as AccordionStories from './Accordion.stories';
 
 ## Components
 
-`CustomAccordion` wraps React Bootstrap's `Accordion` with the
-`wizard-accordion` style prefix. `CustomAccordionBody` is the item component for
-its headers and content. The wrapper opens the item whose `eventKey` is `'0'` on
-first render.
+`CustomAccordion` groups React Aria disclosures with the `wizard-accordion`
+style prefix. `CustomAccordionBody` is the item component for its headers and
+content. The wrapper opens the item whose `eventKey` is `'0'` on first render
+and allows one section to be expanded at a time.
 
 <Primary />
 
@@ -58,10 +58,10 @@ uses `CustomAccordion` as its component. The table below follows
 
 ## Interaction and accessibility
 
-React Bootstrap renders each header as a button and manages its expanded state
-and relationship to the content panel. Use a descriptive `name` so the header
-identifies the section. The stories show the supported header layouts and the
-initially expanded item.
+React Aria renders each header as a button inside a heading and manages expanded
+state and its relationship to the content panel. Use a descriptive `name` so the
+header identifies the section. The stories show the supported header layouts,
+keyboard toggling, and the initially expanded item.
 
 ## Related documentation
 

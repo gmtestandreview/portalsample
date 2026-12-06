@@ -1,0 +1,17 @@
+import ReactBootstrap, {
+  Modal as ModalDialog,
+} from 'react-bootstrap';
+import {
+  Alert,
+  Modal,
+} from 'react-bootstrap';
+import type { ButtonProps } from 'react-bootstrap/Button';
+export { Dropdown as DropdownControl } from 'react-bootstrap';
+export type { InputGroupProps } from 'react-bootstrap/InputGroup';
+const accordion = import('react-bootstrap/Accordion');
+const modalModule = require('react-bootstrap/Modal');
+const { Modal: RequiredModal } = require('react-bootstrap/Modal');
+vi.mock('react-bootstrap');
+type BootstrapModule = typeof import('bootstrap');
+import bootstrapIcons from 'bootstrap-icons';
+import legacyBootstrap from 'react-bootstrap-legacy';

@@ -26,21 +26,32 @@ export interface UserProfile {
 }
 
 export interface SearchFilterProps {
+  /** Additional classes applied to the filter container. */
   containerClassName?: string;
+  /** Additional classes applied to the search and filter layout. */
   className?: string;
+  /** Current dashboard filters, or `undefined` when no profile is available. */
   initialFilters: UserProfile | undefined;
+  /** Updates the stored filter profile after filter changes. */
   setInitialFilters: Dispatch<SetStateAction<UserProfile | undefined>>;
+  /** Resets dashboard pagination when the applied filters change. */
   setCurrentPage: Dispatch<SetStateAction<number>>;
+  /** Placeholder text shown in the dashboard search input. */
   placeholder?: string;
 }
 
 export interface PaSearchFilterProps {
+  /** Additional classes applied to the filter container. */
   containerClassName?: string;
+  /** Additional classes applied to the search and filter layout. */
   className?: string;
+  /** Current pattern-approval filter state. */
   initialFilters: PatternApprovalDashboardDto;
+  /** Updates the pattern-approval filter state after filter changes. */
   setInitialFilters: Dispatch<
     SetStateAction<PatternApprovalDashboardDto | undefined>
   >;
+  /** Resets dashboard pagination when the applied filters change. */
   setCurrentPage: Dispatch<SetStateAction<number>>;
 }
 

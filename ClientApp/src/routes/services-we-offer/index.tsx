@@ -1,6 +1,7 @@
 import { orIfEmpty } from '../../utils/orIfEmpty';
 import { useEffect, useState } from 'react';
-import { Col, Row, Container, Card, Alert, Button } from 'react-bootstrap';
+import { Col, Row, Container, Card } from 'react-bootstrap';
+import { AlertError } from '../../components/Alert';
 import { useNavigate, useSearchParams } from 'react-router';
 
 import { useMsal } from '@azure/msal-react';
@@ -9,6 +10,7 @@ import useBodyClass from '../../components/Utilities/useBodyClass';
 import type { CustomBreadcrumbItem } from '../../components/Breadcrumb';
 import PageBanner from '../../components/PageBanner';
 import PrimaryButton from '../../components/Buttons/PrimaryButton';
+import SecondaryButton from '../../components/Buttons/SecondaryButton';
 import {
   LookupClient,
   type ServiceDto,
@@ -228,12 +230,9 @@ const ServicesWeOffer = () => {
   }
 
   const renderErrors = () => (
-    <Alert
-      variant='danger'
-      role='alert'
-      aria-live='assertive'
+    <AlertError
       id='form-error-summary'
-      data-testid='form-error-summary'
+      testId='form-error-summary'
       className='d-flex mb-3'
       tabIndex={-1}
     >
@@ -243,9 +242,9 @@ const ServicesWeOffer = () => {
         </div>
       </div>
       <div>
-        <Alert.Heading as='h2' className='h5 fw-normal'>
+        <h2 className='h5 fw-normal'>
           The following issue(s) must be corrected before you can continue:
-        </Alert.Heading>
+        </h2>
         <ul>
           {/* {
                         map(Object.keys(errors), (key) => (
@@ -256,7 +255,7 @@ const ServicesWeOffer = () => {
           <li>You must select at least one NMI service below</li>
         </ul>
       </div>
-    </Alert>
+    </AlertError>
   );
 
   const renderServicesSelector = () => (
@@ -429,17 +428,18 @@ const ServicesWeOffer = () => {
           <Row>
             <Col md={12}>
               <div className='mt-5 d-grid w-100 gap-3 d-md-flex justify-content-md-between'>
-                <Button
+                <SecondaryButton
+                  type='button'
                   hidden={!originalDefaultService}
                   data-testid='go-to-dashboard-button'
-                  variant='tertiary'
+                  className='btn-tertiary'
                   onClick={() => {
                     routeToDefaultDashboard();
                   }}
                 >
                   <i className='icon-close me-1' aria-hidden='true' />
                   {'Cancel'}
-                </Button>
+                </SecondaryButton>
                 <PrimaryButton
                   data-testid='save-button'
                   onClick={() => {

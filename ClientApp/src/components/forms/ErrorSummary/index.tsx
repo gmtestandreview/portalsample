@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import type React from 'react';
-import { Alert } from 'react-bootstrap';
 import { useFormState } from 'react-hook-form';
 import { Link } from 'react-router';
 import type {
@@ -12,6 +11,7 @@ import HashLink from '../../Utilities/hashLink';
 import { HttpStatusCode } from '../../../types';
 import { omitUndefined } from '../../../utils/omitUndefined';
 import { flattenRhfErrors } from './rhfErrors';
+import { AlertError } from '../../Alert';
 
 type FlatErrorData = Record<string, string>;
 
@@ -78,29 +78,21 @@ const keyToSentenceCase = (key: string, depth?: number, separator = '.') => {
 };
 
 const ErrorSummaryAlert = ({ children }: { children: React.ReactNode }) => (
-  <Alert
-    variant='danger'
-    role='alert'
-    aria-live='assertive'
-    id='form-error-summary'
-    data-testid='form-error-summary'
-    className='d-flex'
-    tabIndex={-1}
-  >
+  <AlertError id='form-error-summary' testId='form-error-summary' tabIndex={-1}>
     <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
       <div className='bgCircle me-3'>
         <i className='icon-warning' aria-hidden='true' />
       </div>
     </div>
     <div>{children}</div>
-  </Alert>
+  </AlertError>
 );
 
 const renderErrors = (errors: FlatErrorData, disableLinkedError?: boolean) => (
   <ErrorSummaryAlert>
-    <Alert.Heading as='h2' className='h5 fw-normal'>
+    <h2 className='h5 fw-normal'>
       The following issue(s) must be corrected before you can continue:
-    </Alert.Heading>
+    </h2>
     <ul>
       {Object.entries(errors).map(([key, value]) =>
         renderErrorListItem(

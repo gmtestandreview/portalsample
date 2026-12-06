@@ -1,5 +1,5 @@
 import { orIfEmpty } from '../../../utils/orIfEmpty';
-import { Button, Col, Container, Nav, Row, Tab } from 'react-bootstrap';
+import { Col, Container, Nav, Row, Tab } from 'react-bootstrap';
 import { useParams } from 'react-router';
 import {
   lazy,
@@ -24,6 +24,7 @@ import {
   CustomAccordionBody,
 } from '../../../components/Accordion';
 import BackToDashboardButton from '../../../components/Buttons/BackToDashboardButton';
+import SecondaryButton from '../../../components/Buttons/SecondaryButton';
 import {
   type ApplicationDetailsDto,
   type RequestForPatternApprovalAppDetails,
@@ -298,15 +299,13 @@ const ApplicationDetails = () => {
                       </Row>
                       <Row>
                         <Col md={12}>
-                          <Button
+                          <SecondaryButton
+                            type='button'
                             onClick={() => {
                               routeToMessages();
                             }}
-                            type='button'
-                            className='btn btn-secondary'
-                            title={`${messageCount} unread messages`}
                           >
-                            <span>
+                            <span title={`${messageCount} unread messages`}>
                               <span className='d-none d-md-inline-block'>
                                 {'Messages '}
                               </span>
@@ -329,7 +328,7 @@ const ApplicationDetails = () => {
                                 </>
                               )}
                             </span>
-                          </Button>
+                          </SecondaryButton>
                         </Col>
                       </Row>
                       <Row>

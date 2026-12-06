@@ -8,6 +8,7 @@ import { isHidden } from '../../../components/forms/utils';
  * library.
  */
 export interface AcceptQuoteSummarySectionProps {
+  /** Values loaded for the accepted quote and displayed by this section. */
   values: SummaryAndAcceptStep;
   /** The page's hiding rules, keyed like the values (see `summaryAndAcceptProps`). */
   hidden: Hideable<

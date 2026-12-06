@@ -1,7 +1,13 @@
 import { useRef, useState } from 'react';
-import type { ChangeEvent } from 'react';
-import { Col, Form, Row } from 'react-bootstrap';
 import { useController } from 'react-hook-form';
+import {
+  DropZone,
+  FieldError,
+  FileTrigger,
+  Label,
+  Text,
+  TextField,
+} from 'react-aria-components';
 import type {
   AttachmentDto,
   ProblemDetails,
@@ -10,6 +16,7 @@ import { formatBytes } from '../../../utils';
 import BlockUISpinner from '../../BlockUISpinner';
 import type { AttachmentProps } from './types';
 import RhfAttachmentItem from './RhfAttachmentItem';
+import SecondaryButton from '../../Buttons/SecondaryButton';
 import ProgressBar from '../../Progress/ProgressBar';
 import ProgressFileList from '../../Progress/ProgressFileList';
 import { omitUndefined } from '../../../utils/omitUndefined';
@@ -72,7 +79,10 @@ const RhfAttachment = (props: Readonly<AttachmentProps>) => {
     disableUpload,
   } = props;
 
-  const { field, fieldState, formState } = useController({ name });
+  const { field, fieldState, formState } = useController({
+    name,
+    defaultValue: [],
+  });
   const value: unknown = field.value;
   // A form may hand us a bare object or null; normalise once so every reader
   // below, and each item's `name.index.category` path, sees a list.
@@ -87,6 +97,8 @@ const RhfAttachment = (props: Readonly<AttachmentProps>) => {
 
   const inputRef = useRef<HTMLInputElement>(null);
   const maxSizeInBytes = maxSizeInMB * 1024 * 1024;
+  const showFieldError =
+    (fieldState.isTouched || formState.isSubmitted) && !!fieldState.error;
 
   const addErrors = (messages: string[]) => {
     setErrors((newErrors) => [...newErrors, ...messages]);
@@ -97,12 +109,6 @@ const RhfAttachment = (props: Readonly<AttachmentProps>) => {
     setErrors((current) =>
       current.includes(message) ? current : [...current, message],
     );
-  };
-
-  const clearFileInput = () => {
-    if (inputRef.current) {
-      inputRef.current.value = '';
-    }
   };
 
   const uploadFiles = async (files: File[]) => {
@@ -125,7 +131,6 @@ const RhfAttachment = (props: Readonly<AttachmentProps>) => {
     if (files.length === 1) {
       if (oversizeFiles.length === 0) {
         await uploadFiles(files);
-        clearFileInput();
       }
       return;
     }
@@ -133,38 +138,37 @@ const RhfAttachment = (props: Readonly<AttachmentProps>) => {
     await uploadFiles(files.filter((file) => file.size <= maxSizeInBytes));
   };
 
-  const onInputFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+  const processSelectedFiles = async (files: File[]) => {
     setErrors([]);
     setIsUploading(true);
-    if (event.currentTarget.files !== null) {
-      const files = Array.from(event.currentTarget.files);
-      const allowedTypeList = allowedTypes
-        .split(',')
-        .map((type) => type.trim());
-      const validationErrors = getUploadValidationErrors(
-        files,
-        allowedTypeList,
-        maxFiles,
-      );
+    const allowedTypeList = allowedTypes.split(',').map((type) => type.trim());
+    const validationErrors = getUploadValidationErrors(
+      files,
+      allowedTypeList,
+      maxFiles,
+    );
 
+    try {
       if (validationErrors.length > 0) {
         addErrors(validationErrors);
       } else {
-        try {
-          await uploadSelectedFiles(files);
-        } catch (error_) {
-          const problemDetails = error_ as ProblemDetails;
-          addErrors(
-            Object.values(
-              (problemDetails['errors'] as
-                | Record<string, string[]>
-                | undefined) ?? {},
-            ).flat(),
-          );
-        }
+        await uploadSelectedFiles(files);
       }
+    } catch (error_) {
+      const problemDetails = error_ as ProblemDetails;
+      addErrors(
+        Object.values(
+          (problemDetails['errors'] as Record<string, string[]> | undefined) ??
+            {},
+        ).flat(),
+      );
+    } finally {
+      setIsUploading(false);
     }
-    setIsUploading(false);
+  };
+
+  const onFileTriggerSelect = (files: FileList | null) => {
+    if (files) void processSelectedFiles(Array.from(files));
   };
 
   const onConfirmDeleteFile = async (attachment: AttachmentDto) => {
@@ -178,7 +182,6 @@ const RhfAttachment = (props: Readonly<AttachmentProps>) => {
             (item: AttachmentDto) => item.id !== attachment.id,
           ),
         );
-        clearFileInput();
       }
     } catch (error_) {
       setErrors((newErrors) => [...newErrors, String(error_)]);
@@ -224,6 +227,7 @@ const RhfAttachment = (props: Readonly<AttachmentProps>) => {
     <>
       <div
         className={`form-field-container position-relative ${containerClassName ?? ''}`}
+        aria-busy={isUploading || isDeleting}
       >
         {isDeleting && (
           <BlockUISpinner>
@@ -231,92 +235,94 @@ const RhfAttachment = (props: Readonly<AttachmentProps>) => {
           </BlockUISpinner>
         )}
 
-        <Row className='mb-4'>
-          <Col>
-            <div
-              className={`position-relative text-center mb-3 p-4 ${className}`}
+        <TextField validationBehavior='aria' isInvalid={showFieldError}>
+          <Label className='mb-0 text-center'>{label}</Label>
+          <Text
+            slot='description'
+            id={`help-${controlId}`}
+            className='contextual-help form-text text-center'
+          >
+            {inlineHelp}
+          </Text>
+          <FieldError
+            id={`${controlId}-validation-msg`}
+            className='invalid-feedback form-validation-message'
+          >
+            {showFieldError ? fieldState.error?.message : undefined}
+          </FieldError>
+        </TextField>
+        <DropZone
+          data-testid={`drop-zone-${controlId}`}
+          className={`react-aria-DropZone position-relative text-center mb-3 p-4 ${className}`}
+          {...omitUndefined({ 'aria-label': ariaLabel ?? label })}
+          aria-describedby={
+            showFieldError ? `${controlId}-validation-msg` : `help-${controlId}`
+          }
+          {...omitUndefined({ isDisabled: disableUpload })}
+          getDropOperation={(_, operations) =>
+            !disableUpload && operations.includes('copy') ? 'copy' : 'cancel'
+          }
+          onDrop={(event) => {
+            const fileItems = event.items.filter(
+              (item) => item.kind === 'file',
+            );
+            void Promise.all(fileItems.map((item) => item.getFile()))
+              .then(processSelectedFiles)
+              .catch((error_: unknown) => {
+                addErrors([String(error_)]);
+              });
+          }}
+        >
+          <span className='d-block text-center'>
+            <i className='icon-file fs-1' aria-hidden='true' />
+          </span>
+          <FileTrigger
+            ref={inputRef}
+            data-testid={`drag-upload-${controlId}`}
+            {...omitUndefined({ 'aria-label': ariaLabel ?? label })}
+            acceptedFileTypes={allowedTypes
+              .split(',')
+              .map((type) => type.trim())}
+            allowsMultiple={allowMultiple === true}
+            onSelect={onFileTriggerSelect}
+          >
+            <SecondaryButton
+              type='button'
+              {...omitUndefined({ disabled: disableUpload })}
+              id={controlId}
+              name={name}
+              data-testid={controlId}
+              className='d-flex d-md-inline-block gap-2 position-relative btn btn-nmi-secondary flex-grow-1 mx-auto mb-2'
+              title={
+                disableUpload
+                  ? 'Drag files disabled'
+                  : (buttonTitle ?? 'Drag files here')
+              }
+              aria-invalid={showFieldError || undefined}
+              aria-describedby={
+                showFieldError
+                  ? `${controlId}-validation-msg`
+                  : `help-${controlId}`
+              }
             >
-              <span className='d-block text-center'>
-                <i className='icon-file fs-1' aria-hidden='true' />
+              {buttonTitle ?? 'Browse files'}
+            </SecondaryButton>
+          </FileTrigger>
+          <div>
+            <p className='small'>
+              <span className='text-right'>
+                <strong>{'Maximum size for each file: '}</strong>
+                {maxSizeInMB}
+                MB each
               </span>
-              <Form.Label
-                htmlFor={`drag-upload-${controlId}`}
-                className='mb-0 text-center'
-                onClick={(e: React.MouseEvent<HTMLElement>) => {
-                  e.preventDefault();
-                }}
-                aria-label={ariaLabel}
-              >
-                {label}
-              </Form.Label>
-              <div
-                id={`help-${controlId}`}
-                className='contextual-help form-text text-center'
-              >
-                {inlineHelp}
-              </div>
-              <input
-                disabled={disableUpload}
-                ref={inputRef}
-                id={`drag-upload-${controlId}`}
-                data-testid={`drag-upload-${controlId}`}
-                type='file'
-                accept={allowedTypes}
-                multiple={allowMultiple === true ? true : undefined}
-                readOnly
-                tabIndex={0}
-                title={
-                  disableUpload
-                    ? 'Drag files disabled'
-                    : (buttonTitle ?? 'Drag files here')
-                }
-                // TO DO: Move the inline style into own class
-                className='position-absolute top-0 start-0 w-100 h-100 opacity-0'
-                style={{
-                  cursor: 'grab',
-                  zIndex: 2,
-                }}
-                onChange={(event) => {
-                  void onInputFileChange(event);
-                }}
-              />
-              <input
-                disabled={disableUpload}
-                type='button'
-                id={controlId}
-                name={name}
-                data-testid={controlId}
-                value={buttonTitle ?? 'Browse files'}
-                // TO DO: Move the inline style into own class
-                className='d-flex d-md-inline-block gap-2 position-relative btn btn-nmi-secondary flex-grow-1 mx-auto mb-2'
-                style={{ zIndex: 3 }}
-                aria-describedby={
-                  (fieldState.isTouched || formState.isSubmitted) &&
-                  fieldState.error
-                    ? `${controlId}-validation-msg`
-                    : `help-${controlId}`
-                }
-                onClick={() => {
-                  inputRef.current?.click();
-                }}
-              />
-            </div>
-            <div>
-              <p className='small'>
-                <span className='text-right'>
-                  <strong>{'Maximum size for each file: '}</strong>
-                  {maxSizeInMB}
-                  MB each
-                </span>
-                <br />
-                <span>
-                  <strong>{'Accepted file types: '}</strong>
-                  <span>{allowedTypes}</span>
-                </span>
-              </p>
-            </div>
-          </Col>
-        </Row>
+              <br />
+              <span>
+                <strong>{'Accepted file types: '}</strong>
+                <span>{allowedTypes}</span>
+              </span>
+            </p>
+          </div>
+        </DropZone>
       </div>
       {isUploading && (
         <div
@@ -331,7 +337,7 @@ const RhfAttachment = (props: Readonly<AttachmentProps>) => {
       {progress &&
       progress.status !== 'Completed' &&
       progress.status !== 'CompletedWithErrors' ? (
-        <Col>
+        <div role='status' aria-live='polite'>
           <ProgressBar
             percent={progress.percent ?? 0}
             status={progress.status ?? ''}
@@ -346,10 +352,10 @@ const RhfAttachment = (props: Readonly<AttachmentProps>) => {
             files={progress.files ?? []}
             {...omitUndefined({ onCancelFile: handleCancelFile })}
           />
-        </Col>
+        </div>
       ) : (
         attachments.length > 0 && (
-          <Row className='mb-4'>
+          <div className='mb-4'>
             <h3 className='h4 mb-1'>
               {attachments.length}
               {' files uploaded'}
@@ -357,8 +363,8 @@ const RhfAttachment = (props: Readonly<AttachmentProps>) => {
             <p className='h6 mb-3'>
               Select a category to classify each document
             </p>
-            <Col id='file-upload-attachments'>{renderAttachments()}</Col>
-          </Row>
+            <div id='file-upload-attachments'>{renderAttachments()}</div>
+          </div>
         )
       )}
     </>

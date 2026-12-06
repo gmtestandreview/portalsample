@@ -1,4 +1,5 @@
-import { Alert, Button, Col, Container, Row } from 'react-bootstrap';
+import { Col, Container, Row } from 'react-bootstrap';
+import { AlertInfo } from '../../components/Alert';
 import { Link, useNavigate } from 'react-router';
 import { useMsal } from '@azure/msal-react';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
@@ -7,6 +8,7 @@ import type { CustomBreadcrumbItem } from '../../components/Breadcrumb';
 import PageBanner from '../../components/PageBanner';
 import useBodyClass from '../../components/Utilities/useBodyClass';
 import InTextLink from '../../components/InTextLink';
+import PrimaryButton from '../../components/Buttons/PrimaryButton';
 import { downloadFileFromUrl } from '../common/helperFunctions';
 
 /** Presents information to review before starting a pattern approval application. */
@@ -82,13 +84,7 @@ const PreApplication = () => {
         </Row>
         <Row className='mb-4'>
           <Col>
-            <Alert
-              variant='info'
-              data-testid='info-summary'
-              role='status'
-              aria-live='polite'
-              className='d-flex mb-4'
-            >
+            <AlertInfo testId='info-summary' className='d-flex mb-4'>
               <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
                 <div className='bgCircle mb-3 me-3'>
                   <i className='icon-info' aria-hidden='true' />
@@ -127,7 +123,7 @@ const PreApplication = () => {
                   </p>
                 </div>
               </div>
-            </Alert>
+            </AlertInfo>
           </Col>
         </Row>
         <Row className=''>
@@ -140,16 +136,16 @@ const PreApplication = () => {
               >
                 <i className='icon-close me-1' aria-hidden='true' /> Cancel
               </Link>
-              <Button
+              <PrimaryButton
+                type='button'
                 data-testid='start-application-button'
-                variant='primary'
                 className='ms-md-auto'
                 onClick={() => {
                   void navigate('/ta/type-approval-create');
                 }}
               >
                 Start application
-              </Button>
+              </PrimaryButton>
             </div>
           </Col>
         </Row>

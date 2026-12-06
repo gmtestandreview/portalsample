@@ -1,4 +1,4 @@
-import type { PropsWithChildren } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 import { omitUndefined } from '../../utils/omitUndefined';
 
 const handleHashLinkClick = (
@@ -40,6 +40,8 @@ const handleHashLinkClick = (
 };
 
 interface HashLinkProps {
+  /** Link content that names the in-page destination. */
+  children?: ReactNode;
   /** Hash or element ID to scroll to when the link is activated. */
   to: string;
   /** Additional CSS classes applied to the anchor. */

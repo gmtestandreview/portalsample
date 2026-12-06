@@ -1,7 +1,7 @@
 import type React from 'react';
-import Modal from 'react-bootstrap/Modal';
-import Button from 'react-bootstrap/Button';
 import PrimaryButton from '../../Buttons/PrimaryButton';
+import SecondaryButton from '../../Buttons/SecondaryButton';
+import AriaModal from '../AriaModal';
 
 export interface ConfirmationModalProps {
   isOpen: boolean;
@@ -37,36 +37,25 @@ const ConfirmationModal = (props: Readonly<ConfirmationModalProps>) => {
   };
 
   return (
-    <Modal
+    <AriaModal
+      isOpen={isOpen}
+      onClose={onModalNo}
+      title={titleText}
       size='lg'
-      show={isOpen}
-      aria-labelledby='modal-confirmation'
-      tabIndex={-1}
-      onHide={onModalNo}
-      backdrop='static'
-      keyboard={false}
-      data-testid='prompt-confirmation-modal'
-    >
-      <Modal.Header>
-        <Modal.Title id='modal-confirmation' as='h3'>
-          {titleText}
-        </Modal.Title>
-      </Modal.Header>
-      <Modal.Body>
-        <div>{bodyText}</div>
-      </Modal.Body>
-      <Modal.Footer>
+      testId='prompt-confirmation-modal'
+      footer={
         <div className='mt-5 d-grid w-100 gap-3 d-md-flex justify-content-md-between'>
-          <Button
-            variant='tertiary'
+          <SecondaryButton
+            type='button'
             data-testid='prompt-no-button'
             onClick={onModalNoClick}
-            className='me-md-auto order-2 order-md-0'
+            className='btn-tertiary me-md-auto order-2 order-md-0'
           >
             <i className='icon-close me-1' aria-hidden='true' />
             {noButtonTitle}
-          </Button>
+          </SecondaryButton>
           <PrimaryButton
+            type='button'
             data-testid='prompt-yes-button'
             onClick={onModalYesClick}
             className='ms-md-auto'
@@ -74,8 +63,10 @@ const ConfirmationModal = (props: Readonly<ConfirmationModalProps>) => {
             {yesButtonTitle}
           </PrimaryButton>
         </div>
-      </Modal.Footer>
-    </Modal>
+      }
+    >
+      <div>{bodyText}</div>
+    </AriaModal>
   );
 };
 

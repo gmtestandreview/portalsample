@@ -48,6 +48,7 @@ const SelectorUnmountHarness = () => {
 
 const meta = preview.meta({
   component: BranchSelectorModal,
+  tags: ['!autodocs'],
   decorators: modalsMetaOptions.decorators,
   parameters: {
     ...modalsMetaOptions.parameters,

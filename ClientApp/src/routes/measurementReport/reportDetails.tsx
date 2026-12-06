@@ -1,4 +1,5 @@
-import { Col, Row, Alert } from 'react-bootstrap';
+import { Col, Row } from 'react-bootstrap';
+import { AlertInfo } from '../../components/Alert';
 import InTextLink from '../../components/InTextLink';
 import type { RequestForQuoteDetails } from '../../api/web-api-client';
 import ExternalLinkIcon from '../../components/Icons/ExternalLinkIcon';
@@ -13,7 +14,9 @@ import {
 /** Displays the details and actions for a measurement report. */
 const ReportDetails = (
   props: Readonly<{
+    /** Report and request details displayed for the selected measurement report. */
     reportData: RequestForQuoteDetails | undefined;
+    /** Indicates that a report-file operation failed and a dashboard notice is needed. */
     fileError: boolean | undefined;
   }>,
 ) => {
@@ -41,13 +44,7 @@ const ReportDetails = (
         <Row className='mb-3'>
           {fileError && dashMessage()}
           <Col>
-            <Alert
-              variant='info'
-              data-testid='info-summary'
-              role='status'
-              aria-live='polite'
-              className='d-flex mb-4'
-            >
+            <AlertInfo testId='info-summary' className='d-flex mb-4'>
               <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
                 <div className='bgCircle mb-3 me-3'>
                   <i className='icon-info' aria-hidden='true' />
@@ -61,7 +58,7 @@ const ReportDetails = (
                   examination.
                 </p>
               </div>
-            </Alert>
+            </AlertInfo>
           </Col>
         </Row>
       </>

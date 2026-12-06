@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Button, Col, Collapse, Row } from 'react-bootstrap';
+import { Col, Collapse, Row } from 'react-bootstrap';
+import SecondaryButton from '../../../components/Buttons/SecondaryButton';
 
 const ApplicationTimeline = () => {
   const [openRecent, setOpenRecent] = useState(true);
@@ -8,10 +9,10 @@ const ApplicationTimeline = () => {
     <Row id='application-timeline-recent' className='timeline-items mb-4'>
       <Col>
         <section className='recent-details'>
-          <Button
+          <SecondaryButton
+            type='button'
             id='recent-timeline-toggle'
-            variant='tertiary'
-            className='d-flex align-items-center mb-3'
+            className='btn-tertiary d-flex align-items-center mb-3'
             onClick={() => {
               setOpenRecent((isOpen) => !isOpen);
             }}
@@ -21,7 +22,7 @@ const ApplicationTimeline = () => {
           >
             <i className='icon-chevron-right me-2 p-2' aria-hidden='true' />
             <span>Recent</span>
-          </Button>
+          </SecondaryButton>
           <Collapse in={openRecent} className='-details-text'>
             <div id='recent-collapse-section'>
               <div className='ms-5 py-2'>

@@ -229,7 +229,7 @@ describe('static route pages', () => {
     expect(
       screen.getByRole('heading', { name: /close your browser window/i }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Exit portal' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Exit portal' })).toHaveAttribute(
       'href',
       'https://measurement.gov.au',
     );

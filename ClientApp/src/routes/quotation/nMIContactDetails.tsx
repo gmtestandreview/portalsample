@@ -6,6 +6,7 @@ const quotationHeading =
 
 const NMIContactDetails = (
   props: Readonly<{
+    /** Quote request data supplying the NMI test-officer contact details. */
     quotationData: RequestForQuoteDetails | undefined;
   }>,
 ) => (

@@ -1,6 +1,5 @@
 import Row from 'react-bootstrap/Row';
 import { useLocation, useParams } from 'react-router';
-import { Button } from 'react-bootstrap';
 import { useWatch } from 'react-hook-form';
 import RhfContactDetails from '../../components/forms/CommonForms/RhfContactDetails';
 import RhfHidableField from '../../components/forms/RhfHidableField';
@@ -12,6 +11,7 @@ import type { OrganisationAndContact as OrganisationAndContactValues } from '../
 import ContactInfoAlert from '../common/ContactInfoAlert';
 import FormattedAbn from '../common/FormattedAbn';
 import PrincipalContactSelection from '../common/PrincipalContactSelection';
+import SecondaryButton from '../../components/Buttons/SecondaryButton';
 
 /** Renders the organisation and contact details step in a quote request. */
 const OrganisationAndContact = () => {
@@ -123,16 +123,16 @@ const OrganisationAndContact = () => {
             ]}
           />
           <div className='mb-4 px-5'>
-            <Button
-              variant='link'
+            <SecondaryButton
+              type='button'
               data-testid='open-manage-branch-division-button'
               role='button'
               onClick={onShowBranchSelectorClick}
-              className='ms-2'
+              className='btn-link ms-2'
               disabled={isCorrectBranchOrLocation !== YesNo.No}
             >
               Change branch/location
-            </Button>
+            </SecondaryButton>
           </div>
         </Row>
       )}

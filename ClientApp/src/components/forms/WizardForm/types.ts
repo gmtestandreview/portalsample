@@ -168,17 +168,29 @@ export interface SubmitFormResult {
  *                                    all steps from the form level.
  */
 export interface WizardFormProps {
+  /** Wizard steps rendered by the form container. */
   children?: ReactElement | ReactElement[];
+  /** Label shown on the control that returns to the previous step. */
   previousButtonTitle?: string;
+  /** Label shown on the control that saves and advances to the next step. */
   nextButtonTitle?: string;
+  /** Label shown on the final step's submit control. */
   lastStepNextButtonTitle?: string;
+  /** Route opened after the user saves a draft and exits. */
   locationAfterExit?: string;
+  /** Route opened after the final step submits successfully. */
   locationOnCompletion: string;
+  /** Enables save-and-exit for the wizard steps. */
   canSaveDraft?: boolean;
+  /** Shows the save-and-next or final submit control. */
   showSaveAndNextButton?: boolean;
+  /** Shows a shortcut that returns the user to the dashboard. */
   showGoToDashboardButton?: boolean;
+  /** Shows the form banner above the current step. */
   showBanner?: boolean;
+  /** Optional confirmation modal shown before final submission. */
   confirmationOnSubmission?: ModalProps;
+  /** Chooses an alternate route for a given server error code and type. */
   getRedirectionLocationOnError?: (
     errorCode: number,
     errorType: ErrorType,

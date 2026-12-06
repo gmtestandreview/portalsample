@@ -151,10 +151,8 @@ describe('rhf checkbox behavior', () => {
       </Harness>,
     );
 
-    expect(screen.getByText('Required')).toHaveAttribute('id', 'help-accepted');
-    expect(screen.getByRole('checkbox')).toHaveAttribute(
-      'aria-describedby',
-      'help-accepted',
+    expect(screen.getByRole('checkbox')).toHaveAccessibleDescription(
+      'Required',
     );
   });
 
@@ -206,11 +204,10 @@ describe('rhf checkbox behavior', () => {
 
     await form.submit();
 
-    expect(screen.getByText('You must accept')).toHaveAttribute(
-      'id',
-      'accepted-validation-msg',
+    expect(screen.getByText('You must accept')).toHaveClass(
+      'form-validation-message',
     );
-    expect(box).toHaveAttribute('aria-describedby', 'accepted-validation-msg');
+    expect(box).toHaveAccessibleDescription('You must accept');
   });
 
   it('shows the validation message once the field has been touched', async () => {
@@ -267,11 +264,7 @@ describe('rhf checkbox behavior', () => {
     const box = screen.getByRole('checkbox');
 
     expect(box).toHaveAttribute('aria-invalid', 'true');
-    expect(box).toHaveClass('is-invalid');
-    expect(box).toHaveAttribute(
-      'aria-describedby',
-      'help-accepted accepted-validation-msg',
-    );
+    expect(box).toHaveAccessibleDescription('Required You must accept');
   });
 
   it('is not marked invalid while the error is hidden', async () => {

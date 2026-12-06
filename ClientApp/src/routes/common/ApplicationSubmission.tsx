@@ -20,8 +20,11 @@ type StartableApplicationAction =
   | { type: 'copy'; applicationType: ApplicationType; sourceId: string };
 
 type ApplicationSubmissionProps = Readonly<{
+  /** Creates a new application or copies an existing application. */
   action: ApplicationAction;
+  /** Builds a destination URL from the identifier returned by the API. */
   redirectTo: (applicationId: string) => string;
+  /** Selects whether submission waits for an account or locks on cleanup. */
   lifecycle: 'wait-for-account' | 'lock-on-cleanup';
 }>;
 

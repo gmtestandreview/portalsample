@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 
 export interface HeaderIntroTextProps {
+  /** Introductory content shown beneath a page heading. */
   children: ReactNode;
+  /** Additional CSS classes applied to the paragraph. */
   className?: string;
 }
 

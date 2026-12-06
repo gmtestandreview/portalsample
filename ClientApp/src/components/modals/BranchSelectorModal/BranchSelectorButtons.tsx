@@ -1,6 +1,6 @@
 import type React from 'react';
-import { Button } from 'react-bootstrap';
 import PrimaryButton from '../../Buttons/PrimaryButton';
+import SecondaryButton from '../../Buttons/SecondaryButton';
 
 interface BranchSelectorButtonsProps {
   showCloseButton: boolean;
@@ -15,16 +15,16 @@ const BranchSelectorButtons = (
   return (
     <div className='d-grid w-100 gap-3 d-md-flex justify-content-md-between'>
       {showCloseButton && (
-        <Button
+        <SecondaryButton
+          type='button'
           data-testid='exit-portal-button'
           onClick={onClose}
-          variant='tertiary'
-          className='me-md-auto order-2 order-md-0'
+          className='btn-tertiary me-md-auto order-2 order-md-0'
         >
           {/* Fix 10 — S6772: JSX spacing fix for icon followed by text */}
           <i className='icon-close me-1' aria-hidden='true' />
           {' Cancel'}
-        </Button>
+        </SecondaryButton>
       )}
       <PrimaryButton
         data-testid='save-button'

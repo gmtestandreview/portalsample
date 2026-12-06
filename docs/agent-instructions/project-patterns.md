@@ -75,9 +75,8 @@ elsewhere without checking this order.
   redirect behaviour is specified in
   [precondition-redirect-matrix.md](../architecture/precondition-redirect-matrix.md);
   reproduce it or change it deliberately.
-- Any new, moved or re-parented route needs a review against
-  `Route-security-review.instructions.md` and an entry in
-  `tests/e2e/route-coverage.ts` (`app-bdd` or `storybook-bdd`).
+- Any new, moved or re-parented route needs a focused security review and an
+  entry in `tests/e2e/route-coverage.ts` (`app-bdd` or `storybook-bdd`).
 - Read account state with `useAccountState()` and mutate with
   `useAccountDispatch()` from `authentication/hooks.tsx`. Never import
   `AccountStateCtx` or `AccountDispatchCtx` directly. Modal state uses

@@ -7,11 +7,17 @@ import { omitUndefined } from '../../../utils/omitUndefined';
 export interface FormBannerSlotProps {
   /** A caller-supplied banner replaces the standard one. */
   banner?: ReactNode;
+  /** Controls whether the standard banner is rendered. */
   showBanner?: boolean | undefined;
+  /** Main heading displayed in the standard banner. */
   title?: string | undefined;
+  /** Reference text displayed alongside the form title. */
   refTitle?: string | undefined;
+  /** Supporting text displayed beneath the title. */
   subTitle?: string | undefined;
+  /** Shows the action that returns the user to the dashboard when true. */
   showGoToDashboardButton?: boolean | undefined;
+  /** Configuration for the discard or delete action shown in the banner. */
   discard?: DiscardProps | undefined;
   /** Shows Save and exit in the banner. Defaults to true. */
   canSaveDraft?: boolean | undefined;

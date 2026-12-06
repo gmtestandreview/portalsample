@@ -1,5 +1,5 @@
 import preview from '../../../../../.storybook/preview';
-import { expect, screen, within } from 'storybook/test';
+import { expect, screen, waitFor, within } from 'storybook/test';
 import type { userEvent } from 'storybook/test';
 import { withPortalProviders } from '../../../storybook/storybookHarness';
 import RhfTextInput from '../../Inputs/RhfTextInput';
@@ -32,6 +32,7 @@ const ConfirmationSurface = ({
 
 const meta = preview.meta({
   title: 'Forms/WizardForm/ConfirmationButtonCoverage',
+  tags: ['!autodocs'],
   component: ConfirmationSurface,
   decorators: [withPortalProviders],
   parameters: {
@@ -47,7 +48,9 @@ const openConfirmation = async (
   user: PlayUser,
 ) => {
   await user.click(canvas.getByRole('button', { name: 'Submit request' }));
-  return screen.findByRole('dialog');
+  const dialog = await screen.findByRole('dialog');
+  await waitFor(() => expect(dialog).toBeVisible());
+  return dialog;
 };
 
 export const EmptyConfirmationUsesDefaultLabels = meta.story({
@@ -62,7 +65,7 @@ export const EmptyConfirmationUsesDefaultLabels = meta.story({
       within(dialog).getByRole('button', { name: 'Yes' }),
     ).toBeVisible();
     await userEvent.click(within(dialog).getByRole('button', { name: 'No' }));
-    await expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   },
 });
 

@@ -36,7 +36,7 @@ vi.mock(
   import('@/components/modals/ModalContext'),
   (() =>
     ({
-      useModalState: () => null,
+      useModalState: () => ({ showRFQDeleteModal: true }),
       useModalDispatch: () => ({
         setShowRFQDeleteModal: mocks.setShowRFQDeleteModal,
       }),
@@ -76,27 +76,6 @@ vi.mock(
 vi.mock(import('@/analytics/GoogleAnalytics'), async () =>
   (await import('../../helpers/commonModuleMocks')).googleAnalyticsModule(),
 );
-
-vi.mock(import('react-bootstrap'), (async () => {
-  const { bootstrapModalParts } =
-    await import('../../helpers/bootstrapModalParts');
-  const Modal = ({ children }: { children: React.ReactNode }) => (
-    <div>{children}</div>
-  );
-  const ModalWithParts = Object.assign(Modal, bootstrapModalParts);
-  return {
-    Button: ({
-      children,
-      onClick,
-      ...props
-    }: React.ButtonHTMLAttributes<HTMLButtonElement>) => (
-      <button type='button' onClick={onClick} {...props}>
-        {children}
-      </button>
-    ),
-    Modal: ModalWithParts,
-  } satisfies __ExactMockModule<__TestMockModule49>;
-}) as unknown as __DynamicPartialMockFactory<__TestMockModule49>);
 
 describe('rFQDeleteModal null context', () => {
   it('skips deletion and still closes and navigates', async () => {

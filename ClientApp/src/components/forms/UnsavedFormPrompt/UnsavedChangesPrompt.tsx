@@ -4,12 +4,15 @@ import RouteLeavingGuard from '../../RouteLeavingGuard';
 // In-app navigation is blocked via useBlocker inside RouteLeavingGuard.
 
 export interface UnsavedChangesPromptProps {
+  /** Destination path used to identify the route being left. */
   path?: string | undefined;
+  /** Whether the form has changes that have not been saved. */
   isDirty: boolean;
   /** Allows the active submit handler to navigate before the count settles. */
   isSubmitting?: boolean;
   /** True when the form currently has no validation errors. */
   isValid: boolean;
+  /** Number of submission attempts, used to distinguish an untouched form. */
   submitCount: number;
   /** Runs when the user confirms leaving, e.g. to clear form errors. */
   onProceed?: (() => void) | undefined;

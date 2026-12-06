@@ -12,7 +12,9 @@ import type { ReactNode } from 'react';
  */
 
 export interface BodyTextProps {
+  /** Text or elements rendered as the paragraph's body copy. */
   children: ReactNode;
+  /** Additional CSS classes applied to the paragraph. */
   className?: string;
 }
 

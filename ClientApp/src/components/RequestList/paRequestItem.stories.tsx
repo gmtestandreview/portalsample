@@ -125,7 +125,7 @@ export const SubmittedApplication = meta.story({
       canvas.getByRole('menuitem', { name: 'View messages' }),
     ).toBeVisible();
     await userEvent.click(
-      canvas.getByTestId('RefId-P-0002-view-details-button'),
+      canvas.getByRole('menuitem', { name: 'View application details' }),
     );
     await waitFor(() =>
       expect(canvas.getByText('/ta/P-0002/manage')).toBeVisible(),

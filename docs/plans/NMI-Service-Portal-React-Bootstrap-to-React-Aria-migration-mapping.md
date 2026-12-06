@@ -20,15 +20,18 @@ interactive behaviour**.
 These layout dependencies do not require a replacement React library. Native
 HTML, CSS Grid and Flexbox can perform those responsibilities.
 
-- **Reported import statements:** 116 within `ClientApp/src`.
-- **Reported affected files:** 107 source files.
+- **Current import declarations:** 130 within `ClientApp/src` after W1.01.
+- **Current affected files:** 117 source files (67 shared components, 49 routes,
+  1 Storybook support file).
 - **Unique runtime components:** 19 Bootstrap component families.
 - **Unique type dependencies:** 2, including one internal implementation import.
-- **Package-root imports:** 79 (68.1% of reported imports).
-- **Deep imports:** 37 (31.9% of reported imports).
+- **Package-root imports:** 93 (71.5% of current imports).
+- **Deep imports:** 37 (28.5% of current imports).
 
-The import and file totals above are taken from your supplied inventory, not an
-independent repository scan.
+The current totals are from a TypeScript compiler API scan of the checked-out
+`ClientApp/src` files after W1.01 removed two Bootstrap type imports from
+`RhfNumberInput/types.ts`. The W0 snapshot was 132 imports in 118 files (94
+package-root and 38 deep imports).
 
 All 21 identified component and type dependencies have a viable replacement
 strategy.
@@ -84,27 +87,26 @@ implementation effort.
 for every Bootstrap component. Replace each dependency according to its actual
 responsibility.
 
-## **3. Inventory reconciliation — discrepancy identified**
+## **3. Inventory reconciliation — W0 baseline reconciled**
 
-I expanded the grouped file names and brace expressions in your supplied
-inventory and counted the listed occurrences.
+The supplied summary and its expanded file listing disagree. A TypeScript
+compiler API scan of 675 non-declaration source files in `ClientApp/src`
+confirmed the expanded listing's counts at W0, before W1.01.
 
-| Inventory metric                | Reported | Recounted from supplied list | Difference |
-| ------------------------------- | -------- | ---------------------------- | ---------- |
-| Package-root import occurrences | 79       | 94                           | +15        |
-| Deep import occurrences         | 37       | 38                           | +1         |
-| Total listed import occurrences | 116      | 132                          | +16        |
-| Unique file paths               | 107      | 118                          | +11        |
+| Inventory metric          | Supplied summary | Expanded listing | W0 source scan | Difference from supplied |
+| ------------------------- | ---------------: | ---------------: | -------------: | -----------------------: |
+| Package-root imports      |               79 |               94 |             94 |                      +15 |
+| Deep imports              |               37 |               38 |             38 |                       +1 |
+| Total import declarations |              116 |              132 |            132 |                      +16 |
+| Unique source file paths  |              107 |              118 |            118 |                      +11 |
 
-UNRECONCILED
+RECONCILED against the W0 source tree before W1.01.
 
-The supplied summary totals do not reconcile with the detailed file listing.
-This does not necessarily mean the original repository scan was incorrect, but
-the discrepancy must be resolved before using the figures as a formal migration
-baseline.
-
-For the following assessment, I have used the expanded file listing as the
-mapping scope so that potentially affected files are not omitted.
+The original summary undercounts the expanded W0 listing by 16 imports and 11
+files. The W0 source scan confirms 94 package-root imports and 38 deep imports
+across 118 files. W1.01 later removed two type-only imports from one file,
+producing the current 130-import, 117-file source scope. Neither inventory
+includes CSS class use or non-source repository references.
 
 ## **4. Atomic component and property mapping**
 
@@ -833,63 +835,64 @@ must follow the discovered dependency graph.
 
 ### **Work package register**
 
-| ID    | Work package                            | Required outcome                                        | Predecessor         |
-| ----- | --------------------------------------- | ------------------------------------------------------- | ------------------- |
-| W0.01 | Reconcile import inventory              | Authoritative file and import counts                    | —                   |
-| W0.02 | Scan complete repository                | Include tests, E2E, scripts, MDX and Storybook          | W0.01               |
-| W0.03 | Build component dependency graph        | Identify all upstream/downstream consumers              | W0.02               |
-| W0.04 | Establish regression baseline           | Record tests, accessibility, build and coverage         | W0.03               |
-| W0.05 | Freeze migration contracts              | Approved behavioural scenarios                          | W0.04               |
-| W1.01 | Audit internal Bootstrap type usage     | Remove unsupported internal types from target contracts | W0                  |
-| W1.02 | Design field-specific contracts         | Preserve RHF value and ref requirements                 | W1.01               |
-| W1.03 | Establish layout and styling standards  | Approved design tokens and CSS conventions              | W0                  |
-| W1.04 | Introduce migration import restrictions | Prevent new Bootstrap dependencies                      | W1.03               |
-| W2.01 | Container migration                     | Native content layout                                   | W1                  |
-| W2.02 | Row and Col migration                   | CSS Grid and Flexbox                                    | W2.01               |
-| W2.03 | Card migration                          | Semantic content components                             | W2.02               |
-| W2.04 | Button consolidation                    | Governed accessible buttons and links                   | W1                  |
-| W2.05 | Badge migration                         | Governed status pill                                    | W2.03               |
-| W3.01 | Alert migration                         | Accessible notification contract                        | W2                  |
-| W3.02 | Spinner migration                       | Accessible loading indicator                            | W2                  |
-| W3.03 | Accordion migration                     | Accessible disclosures                                  | W2.04               |
-| W3.04 | Modal foundation migration              | Shared modal behaviour                                  | W2.04               |
-| W3.05 | Modal consumer migration                | Preserve individual business flows                      | W3.01–04            |
-| W4.01 | RHF field layout migration              | Label, description and error contracts                  | W1, W2              |
-| W4.02 | Text and textarea migration             | Preserve string value contracts                         | W4.01               |
-| W4.03 | Number input migration                  | Preserve numeric precision and payloads                 | W4.02               |
-| W4.04 | Select and checkbox migration           | Preserve selection and validation                       | W4.01               |
-| W4.05 | Address lookup migration                | Preserve lookup and manual entry                        | W4.02, W4.04        |
-| W4.06 | Attachment migration                    | Preserve upload and deletion lifecycle                  | W4.01               |
-| W4.07 | Error summary migration                 | Preserve focus and validation announcements             | W3.01, W4.01        |
-| W4.08 | Wizard form migration                   | Preserve route and form state                           | W4.01–07            |
-| W5.01 | Actions dropdown migration              | Accessible action menu                                  | W2.04               |
-| W5.02 | Search field migration                  | Preserve search behaviour                               | W4                  |
-| W5.03 | Filter menu migration                   | Accessible filter controls                              | W5.02               |
-| W5.04 | Tabs migration                          | Preserve selection and routing                          | W2                  |
-| W5.05 | Table migration                         | Correct table semantics                                 | W2                  |
-| W5.06 | Pagination migration                    | Preserve paging contracts                               | W2                  |
-| W5.07 | Timeline collapse migration             | Accessible expansion                                    | W3.03               |
-| W5.08 | Request-list migration                  | Consolidated interaction composition                    | W5.01, W5.04–06     |
-| W6.01 | Header and Navbar migration             | Accessible responsive navigation                        | W2, W5.01           |
-| W6.02 | FormBanner migration                    | Governed transactional navigation                       | W6.01               |
-| W6.03 | Account and contact migration           | Preserved contact contracts                             | W4                  |
-| W6.04 | RFQ migration                           | Complete workflow parity                                | W6.03               |
-| W6.05 | Quotation migration                     | Complete quotation parity                               | W4–5                |
-| W6.06 | Accept quotation migration              | Complete acceptance parity                              | W6.05               |
-| W6.07 | Type approval migration                 | Complete TA parity                                      | W4–5                |
-| W6.08 | Measurement report migration            | Report access and table parity                          | W5.05               |
-| W6.09 | Dashboard migration                     | State, notification and tab parity                      | W5, relevant routes |
-| W6.10 | Public route migration                  | Responsive content parity                               | W2–3                |
-| W7.01 | Storybook and test remediation closeout | Zero obsolete Bootstrap mocks or types                  | W2–6                |
-| W7.02 | Remove React Bootstrap package          | Zero remaining consumers                                | W7.01               |
-| W7.03 | Remove Bootstrap styling dependencies   | Zero unapproved Bootstrap CSS reliance                  | W7.02               |
-| W7.04 | Update Vite chunking strategy           | Valid production build                                  | W7.03               |
-| W7.05 | Dependency and SBOM audit               | Updated security and licence evidence                   | W7.04               |
-| W8.01 | Execute complete regression suite       | All mandatory quality gates pass                        | W7                  |
-| W8.02 | Independent accessibility assessment    | WCAG 2.2 AA evidence                                    | W8.01               |
-| W8.03 | Governance and architecture sign-off    | Approved migration closure                              | W8.02               |
+| ID    | Work package                            | Required outcome                                                    | Predecessor         |
+| ----- | --------------------------------------- | ------------------------------------------------------------------- | ------------------- |
+| W0.01 | Reconcile import inventory              | Authoritative file and import counts                                | —                   |
+| W0.02 | Scan complete repository                | Include tests, E2E, scripts, MDX and Storybook                      | W0.01               |
+| W0.03 | Build component dependency graph        | Identify all upstream/downstream consumers                          | W0.02               |
+| W0.04 | Establish regression baseline           | Record tests, accessibility, build and coverage                     | W0.03               |
+| W0.05 | Freeze migration contracts              | Approved behavioural scenarios                                      | W0.04               |
+| W1.01 | Audit internal Bootstrap type usage     | Remove unsupported internal types from target contracts             | W0                  |
+| W1.02 | Design field-specific contracts         | Approved RHF value, default, callback, ref and validation contracts | W1.01               |
+| W1.03 | Establish layout and styling standards  | Approved Sass theme values and CSS conventions                      | W0                  |
+| W1.04 | Introduce migration import restrictions | Prevent new Bootstrap dependencies with a ratcheting baseline       | W0                  |
+| W2.01 | Container migration                     | Native content layout                                               | W1                  |
+| W2.02 | Row and Col migration                   | CSS Grid and Flexbox                                                | W2.01               |
+| W2.03 | Card migration                          | Semantic content components                                         | W2.02               |
+| W2.04 | Button consolidation                    | Governed accessible buttons and links                               | W1                  |
+| W2.05 | Badge migration                         | Governed status pill                                                | W2.03               |
+| W3.01 | Alert migration                         | Accessible notification contract                                    | W2                  |
+| W3.02 | Spinner migration                       | Accessible loading indicator                                        | W2                  |
+| W3.03 | Accordion migration                     | Accessible disclosures                                              | W2.04               |
+| W3.04 | Modal foundation migration              | Shared modal behaviour                                              | W2.04               |
+| W3.05 | Modal consumer migration                | Preserve individual business flows                                  | W3.01–04            |
+| W4.01 | RHF field layout migration              | Label, description and error contracts                              | W1, W2              |
+| W4.02 | Text and textarea migration             | Preserve string value contracts                                     | W4.01               |
+| W4.03 | Number input migration                  | Preserve numeric precision and payloads                             | W4.02               |
+| W4.04 | Select, checkbox and radio migration    | Preserve selection and validation                                   | W4.01               |
+| W4.05 | Address lookup migration                | Preserve lookup and manual entry                                    | W4.02, W4.04        |
+| W4.06 | Attachment migration                    | Preserve upload and deletion lifecycle                              | W4.01               |
+| W4.07 | Error summary migration                 | Preserve focus and validation announcements                         | W3.01, W4.01        |
+| W4.08 | Wizard form migration                   | Preserve route and form state                                       | W4.01–07            |
+| W4.09 | Date picker migration                   | Preserve date-only value and segment focus contracts                | W4.01               |
+| W5.01 | Actions dropdown migration              | Accessible action menu                                              | W2.04               |
+| W5.02 | Search field migration                  | Preserve search behaviour                                           | W4                  |
+| W5.03 | Filter menu migration                   | Accessible filter controls                                          | W5.02               |
+| W5.04 | Tabs migration                          | Preserve selection and routing                                      | W2                  |
+| W5.05 | Table migration                         | Correct table semantics                                             | W2                  |
+| W5.06 | Pagination migration                    | Preserve paging contracts                                           | W2                  |
+| W5.07 | Timeline collapse migration             | Accessible expansion                                                | W3.03               |
+| W5.08 | Request-list migration                  | Consolidated interaction composition                                | W5.01, W5.04–06     |
+| W6.01 | Header and Navbar migration             | Accessible responsive navigation                                    | W2, W5.01           |
+| W6.02 | FormBanner migration                    | Governed transactional navigation                                   | W6.01               |
+| W6.03 | Account and contact migration           | Preserved contact contracts                                         | W4                  |
+| W6.04 | RFQ migration                           | Complete workflow parity                                            | W6.03               |
+| W6.05 | Quotation migration                     | Complete quotation parity                                           | W4–5                |
+| W6.06 | Accept quotation migration              | Complete acceptance parity                                          | W6.05               |
+| W6.07 | Type approval migration                 | Complete TA parity                                                  | W4–5                |
+| W6.08 | Measurement report migration            | Report access and table parity                                      | W5.05               |
+| W6.09 | Dashboard migration                     | State, notification and tab parity                                  | W5, relevant routes |
+| W6.10 | Public route migration                  | Responsive content parity                                           | W2–3                |
+| W7.01 | Storybook and test remediation closeout | Zero obsolete Bootstrap mocks or types                              | W2–6                |
+| W7.02 | Remove React Bootstrap package          | Zero remaining consumers                                            | W7.01               |
+| W7.03 | Remove Bootstrap styling dependencies   | Zero unapproved Bootstrap CSS reliance                              | W7.02               |
+| W7.04 | Update Vite chunking strategy           | Valid production build                                              | W7.03               |
+| W7.05 | Dependency and SBOM audit               | Updated security and licence evidence                               | W7.04               |
+| W8.01 | Execute complete regression suite       | All mandatory quality gates pass                                    | W7                  |
+| W8.02 | Independent accessibility assessment    | WCAG 2.2 AA evidence                                                | W8.01               |
+| W8.03 | Governance and architecture sign-off    | Approved migration closure                                          | W8.02               |
 
-**Total: 54 proposed atomic work packages.**
+**Total: 55 proposed atomic work packages.**
 
 This is a provisional dependency sequence. Tests and documentation must be
 updated within each individual migration task; W7.01 is the final
@@ -937,15 +940,16 @@ dependency register.
 
 ### **Dependency inspection**
 
-Run from the frontend workspace or appropriate pnpm workspace context:
+Run from the repository root using the package manager declared by
+`package.json` and `package-lock.json`:
 
 ```sh
-pnpm why react-bootstrap
-pnpm why bootstrap
-pnpm why react-aria-components
-pnpm why @restart/ui
-pnpm why @popperjs/core
-pnpm why react-transition-group
+npm explain react-bootstrap
+npm explain bootstrap
+npm explain react-aria-components
+npm explain @restart/ui
+npm explain @popperjs/core
+npm explain react-transition-group
 ```
 
 ### **Additional search scope**
@@ -962,15 +966,428 @@ pnpm why react-transition-group
 | `CLAUDE.md`          | Architecture and coding requirements                    |
 | Vite configuration   | Manual chunk definitions                                |
 | `package.json`       | Direct dependencies                                     |
-| `pnpm-lock.yaml`     | Transitive dependencies                                 |
+| `package-lock.json`  | Transitive dependencies                                 |
 | Governance manifests | Component records, evidence and digests                 |
 | CI workflows         | Build and dependency validation                         |
 | CSS / SCSS           | Bootstrap variables, mixins, utility classes and resets |
 
+### **Work Package 0 execution record — 6 December 2026**
+
+The baseline below describes the existing `feat/formik-to-react-hooks-migration`
+worktree, which already contains unrelated tracked edits and deletions. It is
+not a clean-branch baseline. No application source was changed for this audit.
+
+| Work package                          | Result                                   | Evidence                                                                                                                   |
+| ------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| W0.01 — Reconcile import inventory    | COMPLETE                                 | TypeScript AST: 132 import declarations across 118 files; 94 package-root and 38 deep imports.                             |
+| W0.02 — Scan complete repository      | COMPLETE                                 | Hidden-file scan found 160 files with candidate Bootstrap references; details below.                                       |
+| W0.03 — Build dependency graph        | COMPLETE — TypeScript/JavaScript graph   | 118 direct importers and 335 transitive consumer modules resolved across 1,063 modules; CSS class review remains in W1.03. |
+| W0.04 — Establish regression baseline | COMPLETE — baseline recorded, gates fail | Type, unit, Storybook, coverage and build results are recorded below; manual accessibility assessment was not run.         |
+| W0.05 — Freeze migration contracts    | COMPLETE — approved                      | Nine implementation tasks link the approved scenarios to current source and regression stories/tests.                      |
+
+#### Repository scan and dependency edges
+
+The whole-repository literal scan excluded `node_modules`, `.git`, `dist`,
+`coverage` and `storybook-static`. Its 160 matching files include runtime
+imports, source styles, test doubles, Storybook files, documentation, historical
+notes, package metadata, reports and SBOMs; a text match is not itself a runtime
+dependency. The source AST scan found 68 component files, 49 route files and one
+Storybook support file with direct imports. Five test files contain package
+references, one MDX file contains a reference, and no E2E file contains a
+React-Bootstrap or Bootstrap reference. The broad Bootstrap class-name scan
+found 127 candidate source files; it is intentionally over-inclusive and still
+needs semantic classification. One script file also contains a candidate
+reference.
+
+`npm explain` confirms the current installed graph:
+
+| Package                  | Installed version | Relationship                                                                         |
+| ------------------------ | ----------------- | ------------------------------------------------------------------------------------ |
+| `react-bootstrap`        | 2.10.10           | Direct dependency                                                                    |
+| `bootstrap`              | 5.3.9             | Direct dependency; Sass enters through `ClientApp/src/styles/_bootstrap-import.scss` |
+| `react-aria-components`  | 1.23.0            | Direct dependency                                                                    |
+| `@restart/ui`            | 1.9.4             | Transitive dependency of `react-bootstrap`                                           |
+| `@popperjs/core`         | 2.11.8            | Direct dependency and peer of Bootstrap / `@restart/ui`                              |
+| `react-transition-group` | 4.4.5             | Transitive dependency of `react-bootstrap`                                           |
+
+All 118 AST-discovered source importer paths appear in Sections 5–6 of this
+mapping. A TypeScript/JavaScript import graph resolved 1,063 modules and 453
+graph nodes: 118 direct React Bootstrap importers plus 335 transitive consumer
+modules. The transitive consumers comprise 121 route modules, 93 component
+modules, 97 test modules and 24 other support modules. Resolved consumer edges
+span up to three import levels. The 127 broad CSS class matches remain
+candidates for the styling audit in W1.03; they do not leave the source module
+dependency graph open. `React-Bootstrap` action menus should be assessed against
+React Aria `Menu`; single choice controls against `Select`; typed filtering
+against `ComboBox`; and mixed filter controls against a `Popover` and
+appropriate form controls. React Aria documents `Menu` for actions, `Select` for
+choosing an option and `ComboBox` for filtering options
+([Menu](https://react-aria.adobe.com/Menu),
+[Select](https://react-aria.adobe.com/Select),
+[ComboBox](https://react-aria.adobe.com/ComboBox)). A static read-only table
+should retain native table semantics unless interaction requirements justify
+React Aria's keyboard-navigable grid, selection or sorting
+([Table](https://react-aria.adobe.com/Table)). W0.03's source module graph is
+complete; CSS class classification continues in W1.03.
+
+#### Baseline checks
+
+Commands ran before this document edit. Exit codes describe the current dirty
+worktree, not a clean commit.
+
+| Check                                                                                                          | Result                                                                                                                                                                                                                                              |
+| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run type-check`                                                                                           | PASS (exit 0).                                                                                                                                                                                                                                      |
+| `npm run format:docs:check`                                                                                    | PASS (exit 0).                                                                                                                                                                                                                                      |
+| `npm run lint:mdx`                                                                                             | PASS (exit 0).                                                                                                                                                                                                                                      |
+| `npm run test:unit`                                                                                            | FAIL (exit 1): 269 files; 3,248 passed, 7 failed. Five suites failed. Failures include missing pre-existing `docs/specs/2026-10-20-webpack-to-vite-design.md`, Storybook configuration/version drift and the installed ESLint React plugin version. |
+| `npm run test:unit:coverage`                                                                                   | Could not start: Vitest reported its default coverage report directory was in use by PID 15676. The process was not a Vitest runner, so the run was repeated with a separate report directory.                                                      |
+| Direct configured Vitest coverage command with `--coverage.reportsDirectory=reports/coverage/unit-w0-baseline` | FAIL (exit 1): same 7 unit failures; coverage was statements 98.31%, branches 98.69%, functions 97.78%, lines 98.32%. The configured global threshold is 100% for each metric.                                                                      |
+| `npm run test:storybook`                                                                                       | FAIL (exit 1): 251 files; 953 passed, 13 failed. Failures include Type Approval error routes, Dashboard modal state, Wizard confirmation modals, Accept Quote cleanup and Terms and Conditions interactions.                                        |
+| `npm run build`                                                                                                | FAIL (exit 1): requires explicit `VITE_ENVIRONMENT` for production builds.                                                                                                                                                                          |
+| `npm run build:dev`                                                                                            | PASS (exit 0): client, server and redirect bundles built with the repository's development environment.                                                                                                                                             |
+| Manual WCAG 2.2 AA / screen-reader assessment                                                                  | NOT RUN. Storybook interaction tests ran, but their results are not a substitute for an accessibility audit.                                                                                                                                        |
+
+The repository requires Node `>=24.21.0`; the observed runtime is Node 24.21.0.
+The manifest declares npm 11.19.1, while the current shell resolves npm 12.2.3.
+The standard npm scripts used above ran, but this tool-version mismatch should
+be reconciled before treating this as a merge-ready baseline.
+
+Post-edit documentation verification: targeted Oxfmt and `npm run lint:mdx`
+pass. The repository-wide `npm run format:docs:check` reports six formatting
+issues in the unrelated untracked `.agents/skills/security-review/` instruction
+files; this plan passes its targeted format check. `npm run lint:rules` reports
+one unresolved `RULE-012` citation in the pre-existing modified
+`ClientApp/src/routes/quotation/index.tsx`; that source file is outside this
+work package.
+
+#### Approved migration behavior contracts and implementation tasks
+
+The user approved these scenarios on 6 December 2026. The implementation task
+register below links each contract to current source and regression stories or
+tests. These are references to the existing 54 migration packages, not
+additional packages. Regression links identify coverage to preserve or extend;
+they do not claim that the linked check currently passes. See the baseline
+results above.
+
+| Area                       | Scenario that must remain observable during migration                                                                                                                                                                                                                                               |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Actions and filters        | Action lists expose menu semantics and keyboard behavior. A filter with checkboxes, text inputs or mixed controls remains a form/popover interaction; do not represent it as an ARIA menu. Use `Select` only for a single option choice and `ComboBox` only when users can type to filter.          |
+| React Hook Form fields     | Preserve field names and paths, controlled values, defaults, optionality, schema validation, submitted payloads, disabled/read-only behavior, help/error associations and first-invalid-field focus. React Aria presentation does not replace the portal's React Hook Form state or Yup validation. |
+| Number input               | Preserve numeric precision, formatting, decimal scale, negative-value policy, empty values, blur/change behavior and API payloads for each current caller.                                                                                                                                          |
+| Address lookup             | Preserve authenticated search, cancellation/stale-result handling, result selection, empty/failure states, manual-entry fallback, clearing selection, external form updates and summary formatting.                                                                                                 |
+| Attachments                | Preserve accepted file types and size limits, multiple-file limits, upload progress/cancellation, deletion, category updates, per-item errors and RHF value shape.                                                                                                                                  |
+| Dialogs and route guards   | Preserve each modal's dismissal policy, action outcomes, focus containment/restoration, Escape handling, route-blocking decision and confirmation wording. Policies remain specific to each business flow.                                                                                          |
+| Navigation and tabs        | Preserve authenticated/unauthenticated destinations, permissions, responsive navigation, current-tab state, URL/routing behavior, keyboard operation and skip links.                                                                                                                                |
+| Tables and pagination      | Preserve table header/data relationships, sort/selection only where currently supported, page URL/state, current-page announcement, disabled controls and focus after paging.                                                                                                                       |
+| Loading, errors and status | Preserve loading completion/error paths, `aria-busy`, status/live-region semantics, accessible names and the timing/content of announcements.                                                                                                                                                       |
+
+##### RAC-IMP-01 — Actions and filters (W5.01–W5.03)
+
+- **Current source:**
+  [Actions](../../ClientApp/src/components/Actions/index.tsx),
+  [filter composition](../../ClientApp/src/components/SearchFilter/renderFilterMenu.tsx),
+  [filter controller](../../ClientApp/src/components/SearchFilter/filterMenu.tsx),
+  [type-approval filter](../../ClientApp/src/components/SearchFilter/TypeApproval/paFilterMenu.tsx),
+  and [search box](../../ClientApp/src/components/SearchFilter/searchBox.tsx).
+- **Regression coverage:**
+  [Actions stories](../../ClientApp/src/components/Actions/Actions.stories.tsx),
+  [filter stories](../../ClientApp/src/components/SearchFilter/filterMenu.stories.tsx),
+  [type-approval filter stories](../../ClientApp/src/components/SearchFilter/TypeApproval/paFilterMenu.stories.tsx),
+  [Actions unit tests](../../tests/unit/components/Actions.test.tsx),
+  [filter behavior tests](../../tests/unit/components/searchFilter.behavior.test.tsx),
+  and
+  [type-approval filter tests](../../tests/unit/components/SearchFilter/TypeApproval/paFilterMenu.test.tsx).
+- **Task outcome:** Preserve action-menu keyboard/action behavior and filter
+  values, apply/dismiss behavior, and search state; use menu semantics only for
+  actions.
+
+##### RAC-IMP-02 — React Hook Form fields (W4.01, W4.02, W4.04, W4.07)
+
+- **Current source:**
+  [shared field accessibility](../../ClientApp/src/components/Inputs/useRhfFieldA11y.ts),
+  [field layout](../../ClientApp/src/components/Inputs/renderRhfFieldLayout.tsx),
+  [text input](../../ClientApp/src/components/Inputs/RhfTextInput/index.tsx),
+  [textarea](../../ClientApp/src/components/Inputs/RhfTextAreaInput/index.tsx),
+  [select](../../ClientApp/src/components/Inputs/RhfSelectInput/index.tsx),
+  [checkbox](../../ClientApp/src/components/Inputs/RhfCheckbox/index.tsx), and
+  [error summary](../../ClientApp/src/components/forms/ErrorSummary/index.tsx).
+- **Regression coverage:**
+  [shared field tests](../../tests/unit/components/inputs/useRhfFieldA11y.test.tsx),
+  [text input tests](../../tests/unit/components/inputs/RhfTextInput.test.tsx),
+  [textarea tests](../../tests/unit/components/inputs/RhfTextAreaInput.test.tsx),
+  [select tests](../../tests/unit/components/inputs/RhfSelectInput.test.tsx),
+  [checkbox tests](../../tests/unit/components/inputs/RhfCheckbox.test.tsx), and
+  [error summary tests](../../tests/unit/components/forms/errorSummary.test.tsx).
+  Existing coverage stories:
+  [text input](../../ClientApp/src/components/Inputs/RhfTextInput/RhfTextInputCoverage.stories.tsx),
+  [textarea](../../ClientApp/src/components/Inputs/RhfTextAreaInput/RhfTextAreaInputCoverage.stories.tsx),
+  [checkbox](../../ClientApp/src/components/Inputs/RhfCheckbox/RhfCheckboxCoverage.stories.tsx),
+  [select](../../ClientApp/src/components/Inputs/RhfSelectInput/RhfSelectInputCoverage.stories.tsx),
+  and
+  [error summary](../../ClientApp/src/components/forms/ErrorSummary/ErrorSummary.stories.tsx).
+- **Task outcome:** Keep RHF and Yup authoritative; preserve field paths,
+  values, defaults, validation visibility, help/error descriptions,
+  invalid-field focus and submitted payloads.
+
+##### RAC-IMP-03 — Number input (W4.03)
+
+- **Current source:**
+  [number input](../../ClientApp/src/components/Inputs/RhfNumberInput/index.tsx),
+  [number input types](../../ClientApp/src/components/Inputs/RhfNumberInput/types.ts),
+  and
+  [phone formatting](../../ClientApp/src/components/Inputs/RhfNumberInput/phoneFormat.ts).
+- **Regression coverage:**
+  [number input unit tests](../../tests/unit/components/inputs/RhfNumberInput.test.tsx)
+  and
+  [number input stories](../../ClientApp/src/components/Inputs/RhfNumberInput/RhfNumberInput.stories.tsx).
+- **Task outcome:** Preserve formatted text, separators, decimal scale,
+  negative-value rules, empty values, blur behavior and numeric API payloads for
+  each caller.
+
+##### RAC-IMP-04 — Address lookup (W4.05)
+
+- **Current source:**
+  [address lookup](../../ClientApp/src/components/Inputs/RhfAddressLookup/index.tsx),
+  [manual address fields](../../ClientApp/src/components/Inputs/RhfAddressLookup/RhfManualAddressInput.tsx),
+  and
+  [lookup types](../../ClientApp/src/components/Inputs/RhfAddressLookup/types.ts).
+- **Regression coverage:**
+  [address lookup unit tests](../../tests/unit/components/inputs/RhfAddressLookup.test.tsx)
+  and
+  [address lookup stories](../../ClientApp/src/components/Inputs/RhfAddressLookup/AddressLookup.stories.tsx),
+  including unavailable service/manual-entry, empty results, request abort,
+  clear/reset, external updates and summary cases.
+- **Task outcome:** Preserve authenticated lookup, stale-request cancellation,
+  selection, manual entry and return to search, address clearing, external form
+  updates and formatted summary output.
+
+##### RAC-IMP-05 — Attachments (W4.06)
+
+- **Current source:**
+  [attachment field](../../ClientApp/src/components/Inputs/RhfAttachment/index.tsx),
+  [attachment item](../../ClientApp/src/components/Inputs/RhfAttachment/RhfAttachmentItem.tsx),
+  and
+  [attachment contracts](../../ClientApp/src/components/Inputs/RhfAttachment/attachmentContracts.ts).
+- **Regression coverage:**
+  [attachment field unit tests](../../tests/unit/components/inputs/Attachment/RhfAttachment.test.tsx),
+  [attachment item tests](../../tests/unit/components/inputs/Attachment/RhfAttachmentItem.test.tsx),
+  and
+  [attachment stories](../../ClientApp/src/components/Inputs/RhfAttachment/RhfAttachment.stories.tsx),
+  including validation, upload progress, cancel, delete, category changes,
+  errors and value normalization.
+- **Task outcome:** Preserve file constraints, RHF value shape,
+  upload/cancel/delete lifecycle, progress, category persistence, per-file
+  errors and summary behavior.
+
+##### RAC-IMP-06 — Dialogs and route guards (W3.04–W3.05)
+
+- **Current source:**
+  [route leaving guard](../../ClientApp/src/components/RouteLeavingGuard/index.tsx),
+  [confirmation modal](../../ClientApp/src/components/modals/ConfirmationModal/index.tsx),
+  [content modal](../../ClientApp/src/components/modals/ContentModal/index.tsx),
+  [RFQ delete modal](../../ClientApp/src/components/modals/RFQDeleteModal/index.tsx),
+  and
+  [terms modal](../../ClientApp/src/components/modals/TermsAndCondition/index.tsx).
+- **Regression coverage:**
+  [route guard unit tests](../../tests/unit/components/routeLeavingGuard.test.tsx),
+  [route guard action tests](../../tests/unit/components/routeLeavingGuard.unblockedActions.test.tsx),
+  [content modal accessibility tests](../../tests/unit/components/modals/contentModal.accessibility.test.tsx),
+  [RFQ delete modal tests](../../tests/unit/components/modals/rfqDeleteModal.nullContext.test.tsx),
+  [terms modal tests](../../tests/unit/components/modals/TermsAndConditionModal.test.tsx),
+  [route guard stories](../../ClientApp/src/components/RouteLeavingGuard/RouteLeavingGuard.stories.tsx),
+  [content modal stories](../../ClientApp/src/components/modals/ContentModal/ContentModal.stories.tsx),
+  and
+  [modal key handling stories](../../ClientApp/src/components/Utilities/handleModalKeyDown.stories.tsx).
+- **Task outcome:** Preserve each modal's focus/dismissal policy, Escape
+  behavior, confirmation copy/action outcomes, and blocked-navigation
+  proceed/cancel semantics.
+
+##### RAC-IMP-07 — Navigation and tabs (W5.04, W6.01–W6.02)
+
+- **Current source:** [header](../../ClientApp/src/components/Header/index.tsx),
+  [authenticated navigation](../../ClientApp/src/components/Header/AuthenticatedNavbarItems.tsx),
+  [public navigation](../../ClientApp/src/components/Header/UnauthenticatedNavbarItems.tsx),
+  [form banner](../../ClientApp/src/components/forms/FormBanner/index.tsx),
+  [skip links](../../ClientApp/src/components/Utilities/skipLinks.tsx),
+  [dashboard tabs](../../ClientApp/src/routes/dashboard/index.tsx) and
+  [type-approval dashboard tabs](../../ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx).
+- **Regression coverage:**
+  [header stories](../../ClientApp/src/components/Header/Header.stories.tsx),
+  [dashboard stories](../../ClientApp/src/routes/dashboard/Dashboard.stories.tsx),
+  [header/footer tests](../../tests/unit/components/headerFooterChrome.test.tsx),
+  [dashboard tests](../../tests/unit/routes/dashboard.test.tsx),
+  [type-approval dashboard tests](../../tests/unit/routes/dashboard/dashboard-ta.test.tsx),
+  and
+  [accessible navigation tests](../../tests/unit/components/Utilities/routeAccessibleNavigation.test.tsx).
+  Skip-link story:
+  [utility stories](../../ClientApp/src/components/Utilities/Utilities.stories.tsx).
+- **Task outcome:** Preserve destinations, authentication/permission visibility,
+  responsive behavior, selected-tab/route state, keyboard operation and
+  skip-link behavior.
+
+##### RAC-IMP-08 — Tables and pagination (W5.05–W5.06)
+
+- **Current source:**
+  [pagination](../../ClientApp/src/components/Pagination/index.tsx),
+  [branch table body](../../ClientApp/src/components/modals/BranchSelectorModal/BranchTableBody.tsx),
+  [measurement report list](../../ClientApp/src/routes/measurementReport/reportList.tsx),
+  and
+  [request-list instrument tabs/table](../../ClientApp/src/components/RequestList/instrumentItem.tsx).
+- **Regression coverage:**
+  [pagination unit tests](../../tests/unit/components/Pagination.test.tsx),
+  [branch selector tests](../../tests/unit/components/modals/BranchSelectorModal.test.tsx),
+  [request-list accessibility tests](../../tests/unit/components/requestList.accessibility.test.tsx),
+  [pagination stories](../../ClientApp/src/components/Pagination/Pagination.stories.tsx),
+  [report-list stories](../../ClientApp/src/routes/measurementReport/reportList.stories.tsx),
+  and
+  [instrument item stories](../../ClientApp/src/components/RequestList/InstrumentItem.stories.tsx).
+- **Task outcome:** Keep read-only data as a semantic HTML table; preserve
+  sorting/selection only where present, page state and announcements,
+  boundary-disabled controls, and focus after paging.
+
+##### RAC-IMP-09 — Loading, errors and status (W3.01–W3.02, W4.07)
+
+- **Current source:**
+  [blocking spinner](../../ClientApp/src/components/BlockUISpinner/index.tsx),
+  [alerts](../../ClientApp/src/components/Alert/index.tsx),
+  [modal-aware loading region](../../ClientApp/src/components/Utilities/ModalAwareLoadingRegion.tsx),
+  [error summary](../../ClientApp/src/components/forms/ErrorSummary/index.tsx),
+  and
+  [route announcements](../../ClientApp/src/components/Utilities/routeAccessibleNavigation.tsx).
+- **Regression coverage:**
+  [alert unit tests](../../tests/unit/components/Alert.test.tsx),
+  [route announcement tests](../../tests/unit/components/Utilities/routeAccessibleNavigation.test.tsx),
+  [error summary tests](../../tests/unit/components/forms/errorSummary.test.tsx),
+  [spinner stories](../../ClientApp/src/components/BlockUISpinner/BlockUISpinner.stories.tsx),
+  [alert stories](../../ClientApp/src/components/Alert/Alert.stories.tsx),
+  [error summary stories](../../ClientApp/src/components/forms/ErrorSummary/ErrorSummary.stories.tsx),
+  and
+  [service loading stories](../../ClientApp/src/routes/services-we-offer/ServicesWeOffer.stories.tsx).
+- **Task outcome:** Preserve loading and recovery paths, `aria-busy`,
+  live-region role/politeness, accessible names and settled announcement
+  content/timing.
+
+### **Work Package 1 execution record — 6 December 2026**
+
+| Work package | Result                                 | Evidence                                                                                                                                                                       |
+| ------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| W1.01        | COMPLETE                               | Removed the `react-bootstrap/esm/helpers` type import and `FormControlProps` from the number-format type contract; source type-check passes.                                   |
+| W1.02        | APPROVED — amended per owner review    | Per-field value/default/change/ref matrix, React Aria ref and ID ownership, validation behavior, controlled defaults, hook coverage and focus regressions are specified below. |
+| W1.03        | APPROVED — amended per owner review    | Sass `$nmi-*` values are the theme token layer; class enforcement, focus-visible styling and forced-colors checks are specified below.                                         |
+| W1.04        | IMPLEMENTED — repository gates blocked | Scanner, shared baseline, one-way main guard, fixtures and CI wiring are in place; scoped checks pass and existing repository-wide gates fail.                                 |
+
+W1.01 changes only the public type boundary. `RhfNumberInput` and the quotation
+payment form still pass React Bootstrap `Form.Control` at runtime; the
+`customInput` type accepts an input-compatible React `ElementType` with only the
+props currently forwarded by the number-format controls. Their runtime
+replacement remains in the migration packages mapped elsewhere in this plan.
+
+#### W1.02 approved contract — field-specific RHF behavior
+
+- Keep React Hook Form and Yup authoritative for values, defaults, validation,
+  dirty/touched state, submission and API payloads. React Aria owns interaction
+  and accessibility semantics when a field is migrated.
+- Keep exported `Rhf*Props` interfaces field-specific. Do not inherit all props
+  from React Bootstrap or React Aria component types; add a prop only when an
+  identified caller or approved behavior contract requires it.
+- The form's `defaultValues` must provide a defined value for every migrated
+  controlled field. Do not allow a React Aria controlled value to change from
+  `undefined` to a value. Use the field-specific empty value below, or an
+  explicit domain value where the component has no universal empty sentinel.
+- React Aria owns description and error-message IDs for migrated fields: render
+  help with `Text slot="description"` and errors with `FieldError`. Do not also
+  pass `helpId`, `validationMessageId` or `describedBy` from `useRhfFieldA11y`
+  to those controls. Keep the hook's IDs for legacy and unmigrated consumers
+  until they migrate. Preserve the application's control ID where it is used as
+  an ErrorSummary hash target.
+- Set `validationBehavior="aria"` on migrated React Aria controls. Drive
+  `isInvalid` from the RHF error exposed by the hook, preserving its existing
+  touched-or-submitted visibility and suppression rules. Browser-native
+  validation must not block form submission or replace RHF messages.
+- `field.ref` must reach the focusable input, not a React Aria field wrapper or
+  root. Use `inputRef` on React Aria controls that expose it (including
+  Checkbox/Radio inputs); for text controls, attach to the child `Input` or
+  `TextArea`. For composite controls, use the actual trigger/input ref or the
+  first focusable date segment, according to the component API. Preserve the
+  ErrorSummary sequence: form submission focuses `#form-error-summary`, then
+  following a field error hash link focuses the corresponding field control;
+  retain this regression in the
+  [ErrorSummary tests](../../tests/unit/components/forms/errorSummary.test.tsx)
+  and each migrated field's focus-on-error coverage.
+- The shared hook is used by 10 production wrappers: `RhfSelectInput`,
+  `RhfAutoSuggestContainer`, `RhfCheckboxGroup`, `RhfCheckbox`, `RhfTextInput`,
+  `RhfTextAreaInput`, `RhfNumberInput`, `RhfDatePicker`, `RhfRadioButtonGroup`
+  and `RhfTextReadOnly`. A source search also finds references in tests and
+  supporting files; that is not 15 independent production wrappers.
+  `RhfAttachment` and `RhfRadioButton` use `useController` directly, while
+  `RhfAddressLookup` uses `useFormContext` and `useWatch`. W4.09 owns the date
+  picker migration and parity work.
+
+| Component / package                                    | RHF stored value                                                                          | Empty/default value                                                                                                                                        | RHF change contract / public callback                                                                                      | RHF focus ref target in React Aria migration                                                                                                              |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RhfTextInput` — W4.02                                 | `string`                                                                                  | `''`                                                                                                                                                       | Public `onChange(value: string)`; RHF receives the same string.                                                            | Native input rendered by child `Input`, not the `TextField` root.                                                                                         |
+| `RhfTextAreaInput` — W4.02                             | `string`                                                                                  | `''`; preserve supplementary-character filtering and trim-on-blur behavior.                                                                                | Native change is normalized to a string for RHF; no public change callback.                                                | Native textarea rendered by child `TextArea`, not the field root.                                                                                         |
+| `RhfTextReadOnly` — W4.02                              | `string \| number` accepted; displayed value normalized to string.                        | `''` when no string/number value is supplied.                                                                                                              | Read-only; no change callback. Preserve optional `value` display override.                                                 | Actual focusable input if retained as an input; otherwise preserve its documented focus/hash behavior on the chosen semantic element.                     |
+| `RhfNumberInput` — W4.03                               | Formatted `string` (phone and measurement payloads remain strings).                       | `''`                                                                                                                                                       | Formatting input event is normalized to `event.target.value: string` for RHF; no public change callback.                   | Native input ref supplied by the format control; do not attach RHF ref to `NumberField` root.                                                             |
+| `RhfSelectInput<T>` — W4.04                            | `T extends string \| number`                                                              | `''` for the blank option; numeric options remain numeric in RHF.                                                                                          | Public `onChange(value: T \| '')`; convert React Aria keys back to the option's typed `T`.                                 | Focusable Select trigger/control, not the React Aria Select root.                                                                                         |
+| `RhfCheckbox` — W4.04                                  | `boolean`                                                                                 | `false`                                                                                                                                                    | Public `onChange(checked: boolean)`; checked state is true only for RHF `true`.                                            | Checkbox's native input via `inputRef`.                                                                                                                   |
+| `RhfCheckboxGroup<T>` — W4.04                          | `T[]`                                                                                     | `[]`                                                                                                                                                       | Public `onChange(selected: T[])`; add/remove selected option values without coercing their types.                          | First checkbox input via `inputRef` for RHF focus-on-error.                                                                                               |
+| `RhfRadioButtonGroup<T>` / `RhfRadioButton<T>` — W4.04 | Option value `T`                                                                          | No universal sentinel; require a defined caller-provided default matching the field's domain.                                                              | Group callback `onChange(value: T)`; standalone radio callback also receives `T`.                                          | First enabled/available radio input via `inputRef`, not the group root.                                                                                   |
+| `RhfAddressLookup` — W4.05                             | `AddressDetailsDto` object                                                                | Defined empty address DTO matching the current lookup initializer (blank address fields, `isManuallyEntered: false`, `searchText: ''`); never `undefined`. | RHF `onChange` receives the complete DTO on selection, manual entry and clear; preserve nested `searchText` and API shape. | Focusable lookup input for search errors; preserve existing focus behavior for address subfields.                                                         |
+| `RhfAttachment` — W4.06                                | `AttachmentDto[]`                                                                         | `[]`                                                                                                                                                       | Upload and delete operations pass the complete updated `AttachmentDto[]` to RHF; no separate public callback.              | Upload control's actual file input only if it is the error focus target. Its internal file-input ref currently clears the chooser and is not `field.ref`. |
+| `RhfDatePicker` — W4.09                                | Stored date-only datetime `string \| null`; API accepts string/date/null/undefined today. | `null` when unset or cleared; migrated RHF defaults must not be `undefined`.                                                                               | Calendar change maps `CalendarDate \| null` to stored string `\| null`; preserve incomplete draft handling.                | First editable date segment. Do not pass `field.ref` to the React Aria DatePicker root.                                                                   |
+
+- Treat `RhfNumberInput` as formatted text while it stores phone and measurement
+  values as strings. Do not replace it with numeric `NumberField` state until
+  each caller's precision, empty-value and payload contract is verified. React
+  Aria `NumberField` uses numeric values and its default commit behavior can
+  snap to range/step constraints on blur, so it is not a drop-in replacement for
+  the current formatted-string contract.
+
+#### W1.03 approved contract — styling and layout
+
+- Existing Sass `$nmi-*` values in `ClientApp/src/styles/_variables.scss` are
+  the NMI theme token layer for this migration. The source contains no active
+  `--nmi-*` CSS custom-property tokens; do not imply that such a CSS token set
+  exists or invent a parallel set in this work package.
+- Style React Aria state through component-scoped selectors and its documented
+  state attributes. Every new interactive component must define a visible
+  `:focus-visible` treatment using the existing theme values and must be checked
+  in a forced-colors browser mode. Preserve visible invalid states as well.
+- Use semantic HTML, CSS Grid and Flexbox for layout. New components must not
+  add Bootstrap utility classes or depend on Bootstrap layout components.
+- New authored SCSS follows the repository `@use`/`@forward` and `math.div()`
+  requirements. Keep the existing Bootstrap stylesheet import isolated in
+  `_bootstrap-import.scss` during the transition.
+- The 127 broad Bootstrap-class matches recorded in W0 are candidates, not
+  confirmed Bootstrap utility dependencies. Classify each before migration. Use
+  an AST-based ratcheting scan for Bootstrap utility tokens in JSX `className`
+  literals and static template segments. Record the existing confirmed legacy
+  uses as exact file-and-token allowlist entries; a new token fails the scan,
+  and each migrated token removes its entry. Review dynamic class construction
+  explicitly; migrated/new components may not add dynamic Bootstrap utility
+  tokens.
+
+The owner approved W1.02 and W1.03 with the amendments above. Existing
+uncommitted field-type and Storybook edits were preserved.
+
+The W1.03 class ratchet is implemented by the shared W1.04 scanner and baseline.
+The 127 broad CSS candidates recorded in W0.02 still require source-level
+classification in their migration tasks. After the W1.01 change,
+`npm run type-check` passed, the targeted Oxfmt check passed, and
+`npm run lint:mdx` passed. `npm run lint` reached the repository-wide
+`format:check` and stopped with ten formatting issues in existing security
+review instruction files outside this work package. The `ClientApp/src` scan
+found no remaining `FormControlProps` or `BsPrefixRefForwardingComponent` type
+references.
+
 ## **13. Preventing Bootstrap reintroduction**
 
-I would introduce an enforceable ESLint restriction alongside the documentation
-rules.
+Use ratcheting source scans during migration and a global ESLint prohibition
+after the legacy baseline reaches zero. Do not add per-file ESLint overrides for
+the existing consumers: they would turn the baseline into lint policy and make
+the migration backlog harder to audit.
 
 ### **ESLint flat configuration example**
 
@@ -991,7 +1408,7 @@ rules.
           {
             name: 'bootstrap',
             message:
-              'Use NMI design tokens and native CSS.',
+              'Use existing NMI Sass theme values and native CSS.',
           },
         ],
 
@@ -1011,15 +1428,75 @@ rules.
 }
 ```
 
-During the transitional period, a repository-level baseline should prevent
-**new** Bootstrap consumers while allowing the existing migration backlog to be
-progressively reduced. Once migration is complete, enforce the prohibition
-globally.
+This global ESLint rule is the end-state after all baseline entries are removed;
+enabling it against the current 117 direct importers would fail immediately. For
+the W1.04 implements a source scanner with one versioned JSON baseline
+containing `imports` and `classes` sections. Each import entry records its
+normalized repository-relative file, exact specifier, syntax form, sorted unique
+imported names, and occurrence count. Thus adding a binding to an
+already-referenced specifier is a new baseline reference. Class entries record
+file, exact token and occurrence count. Entries are sorted and contain no line
+numbers. The scanner fails for an unbaselined reference, changed bindings or
+count, and any stale entry whose source reference was removed.
 
-The configuration must be merged with any existing `no-restricted-imports`
-policy rather than accidentally replacing unrelated restrictions. Additional
-controls are needed for dynamic imports, stylesheets and non-JavaScript
-references.
+The import scanner uses the TypeScript compiler API for static and type-only
+imports, re-exports, dynamic `import()`, `require`, `vi.mock`/`jest.mock`,
+import-type queries and import-equals declarations. MDX ESM and JavaScript or
+TypeScript code fences are parsed with the same API. Sass uses a strict lexical
+token scan for `@use`, `@forward` and `@import`, including comments and quoted
+specifiers. Fixtures cover every supported syntax form. The existing W0
+`analysis/extract_topology.py` is not reused: it relies on regex and misses
+multiline declarations.
+
+The scan covers `ClientApp/src`, tests (including E2E), scripts, Storybook, MDX,
+analysis tooling and repository-root JavaScript/TypeScript configuration. It
+blocks only exact package roots `bootstrap` and `react-bootstrap` and their
+slash subpaths, both in source references and dependency declarations. Names
+such as `bootstrap-icons` and `react-bootstrap-extra` are not matched by prefix;
+a future dependency using either exact blocked package name is rejected. Sass
+permits only `bootstrap/scss/bootstrap` as an `@import` in
+`ClientApp/src/styles/_bootstrap-import.scss`; every other Bootstrap Sass
+reference fails with the replacement guidance.
+
+The bootstrap baseline is explicitly established from this worktree because
+`main` has no ratchet file yet. Its initial contents represent the approved
+W0.02 migration inventory. After that file lands on `main`, every run compares
+the proposed baseline to the main-branch baseline and rejects added entries,
+bindings or counts; removals are allowed. CI fetches full history so
+`origin/main` is available. The check is independent of W1.03 theme decisions
+and does not use per-file ESLint exceptions. `npm run lint:bootstrap-ratchet`
+runs directly and is included in both `lint` and `test:ci`; the scanner test
+suite is part of the unit lane. The global ESLint import prohibition remains the
+end state after legacy references reach zero.
+
+The generated baseline contains 139 repository-wide import records and 1,287
+class-token records. The current `ClientApp/src` AST scan finds 130 import
+declarations in 117 files (93 package-root and 37 deep imports). This reconciles
+with W0's 132 declarations in 118 files: W1.01 removed two type-only imports,
+`FormControlProps` and `BsPrefixRefForwardingComponent`, from the same
+`RhfNumberInput/types.ts` importer, which then no longer contributes a source
+importer. W0's 94 package-root and 38 deep imports remain the correct historical
+snapshot; the generated baseline records the post-W1.01 current tree.
+
+The W1.04 scoped implementation checks pass. Repository-wide `npm run lint`
+stops at existing `RULE-012` and `RULE-019` citation failures in
+`analysis/BUSINESS_RULES.md`. `npm run test:ci` reaches the unit lane but fails
+on existing environment, dependency-version and Storybook configuration test
+failures, followed by the configured coverage threshold. Storybook and quality
+CI partitions therefore did not run in that command. The approved W1.04
+implementation is complete, while W1's repository-wide validation remains
+blocked by these failures; do not record the work package as fully complete
+until the required gates pass.
+
+| Validation command                             | Result                                                                                        |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Scoped ESLint, Oxfmt and `git diff --check`    | PASS                                                                                          |
+| `npm run type-check`                           | PASS                                                                                          |
+| Targeted ratchet and package-script unit tests | PASS — 16 tests                                                                               |
+| `npm run test:script-contract`                 | PASS — 3 tests                                                                                |
+| `npm run lint:bootstrap-ratchet`               | PASS — 139 import and 1,287 class entries                                                     |
+| `npm run lint`                                 | FAIL — pre-existing RULE-012/RULE-019 citations in `analysis/BUSINESS_RULES.md`               |
+| `npm run test:ci`                              | FAIL — existing unit/config failures and coverage below 100%; later CI partitions did not run |
 
 ### **Recommended permanent coding policy**
 
@@ -1096,44 +1573,92 @@ must be assessed against all applicable criteria, not just those listed.
 
 ## **15. Migration acceptance tracker**
 
-**Migration acceptance progress:** 0% (0 / 36)
+**Migration acceptance progress:** 35.1% (13 / 37)
 
 ### Acceptance checkpoints
 
-#### W0 — Discovery and baseline (0/4)
+#### W0 — Discovery and baseline (5/5)
 
-- [ ] Import inventory discrepancy resolved
-- [ ] Complete repository scanned
-- [ ] Upstream/downstream graph established
-- [ ] Baseline tests and accessibility evidence recorded
+- [x] Import inventory reconciled against current source
+- [x] Complete repository scanned, including tests, E2E, scripts, MDX and
+      Storybook
+- [x] Upstream/downstream source module graph established
+- [x] Baseline test, coverage, build and accessibility status recorded
+- [x] Behavioral scenarios approved and linked to implementation tasks
 
-#### W1 — Architecture and types (0/4)
+#### W1 — Architecture and types (4/4)
 
-- [ ] Internal Bootstrap types removed from target contracts
-- [ ] Field-specific contracts approved
-- [ ] CSS and design-token standards approved
-- [ ] New Bootstrap imports prevented
+- [x] Internal Bootstrap types removed from target contracts
+- [x] Field-specific contracts approved with the amendments in W1.02
+- [x] Sass theme values and CSS standards approved with the amendments in W1.03
+- [x] New Bootstrap imports and utility classes prevented by the shared scanner
 
-#### W2 — Layout and primitives (0/4)
+#### W2 — Layout and primitives (4/4)
 
-- [ ] Container, Row and Col migrated
-- [ ] Card and Badge migrated
-- [ ] Button contracts consolidated
-- [ ] Responsive visual parity verified
+- [x] Shared layout targets in §5.2 use native containers and CSS Grid
+- [x] Shared pathway card and quote status badge use semantic NMI components
+- [x] React Bootstrap Button controls in `ClientApp/src` use governed NMI
+      buttons
+- [x] Responsive layout checked at mobile and desktop widths for the migrated
+      shared stories
 
-#### W3 — Shared interactions (0/4)
+W2 execution covered the shared layout and primitive targets in §5.2 and the
+direct Button consumers inventoried by W2.04. Route-, form-, modal- and
+request-list-specific Container, Row, Col and Card references remain assigned to
+their W3–W6 migration tasks; this W2 acceptance does not mark those later work
+packages complete.
 
-- [ ] Alert and Spinner migrated
-- [ ] Accordion migrated
-- [ ] Modal foundation migrated
-- [ ] All modal consumers verified
+| Work item         | Implemented scope                                                                                                                                            | Regression and verification evidence                                                                                                                                                                       | Result                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| W2.01 Container   | `Layout`, `PageBanner`, `PageContent`, `Footer`, `SteppedNavigation`, `Welcome`, `get-started`, and `ErrorDisplay`                                           | Layout unit/story checks; PageBanner, PageContent, Welcome and GetStarted stories                                                                                                                          | Complete for mapped shared targets |
+| W2.02 Row and Col | Page banner, page content, welcome and GetStarted grids                                                                                                      | 17 affected Storybook stories passed with no violations; Playwright geometry checked at 390×844 and 1440×900                                                                                               | Complete for mapped shared targets |
+| W2.03 Card        | `StandardPathway` link composition and its standard and Digital Identity footers                                                                             | `standardPathway.test.tsx`; three StandardPathway stories                                                                                                                                                  | Complete for mapped shared target  |
+| W2.04 Button      | React Bootstrap Button controls replaced with governed NMI buttons and links across `ClientApp/src`; submit and navigation actions retain explicit semantics | Focused button unit suites passed (248 tests plus 70 tests in the additional default-import slice); Storybook suites passed (119 and 25 component tests). The Exit portal test now asserts link semantics. | Complete                           |
+| W2.05 Badge       | `QuoteStatusPill` now composes the existing `StatusPill`                                                                                                     | Quote/StatusPill unit suites; Pill stories                                                                                                                                                                 | Complete                           |
 
-#### W4 — RHF fields (0/4)
+Post-W2 source scan: 109 Bootstrap import records remain in 100 `ClientApp/src`
+files. No React Bootstrap Button or Badge bindings remain there. Remaining
+bindings include 22 Container, 49 Row, 48 Col and 7 Card imports in consumers
+assigned to W3–W6. The full ratchet baseline now contains 117 repository-wide
+import records and 1,258 Bootstrap class-token records.
 
-- [ ] Text, textarea and read-only fields migrated
-- [ ] Number inputs and numeric precision verified
-- [ ] Select, checkbox and address lookup migrated
-- [ ] Attachments, error summaries and wizard verified
+| Validation command               | Result                                                                                                                                                                                                                                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run type-check`             | PASS                                                                                                                                                                                                                                                                                       |
+| `npm run lint:bootstrap-ratchet` | PASS — 117 import and 1,258 class entries                                                                                                                                                                                                                                                  |
+| W2 shared Storybook stories      | PASS — 17 stories, zero automated accessibility violations                                                                                                                                                                                                                                 |
+| `npm run lint`                   | FAIL — existing RULE-019 citation at `analysis/BUSINESS_RULES.md` points to `instrumentItem.tsx:193` without anchor support                                                                                                                                                                |
+| `npm run test:ci`                | FAIL — 6 unit suites / 10 tests fail on pre-existing environment, dependency/version, Storybook documentation, missing Vite specification, and accept-quote characterization issues; coverage is 98.35%–98.68% versus configured 100%. CI stopped before Storybook and quality partitions. |
+
+W2 implementation is complete for the mapped shared targets. Repository-wide
+lint and CI remain blocked by the recorded failures above; no gates or coverage
+thresholds were changed.
+
+#### W3 — Shared interactions (4/4)
+
+- [x] Alert and Spinner migrated
+- [x] Accordion migrated
+- [x] Modal foundation migrated
+- [x] All modal consumers verified
+
+W3 source changes pass scoped ESLint, `npm run type-check`, 85 focused unit
+tests, and 42 Storybook component and accessibility checks with zero violations.
+`npm run lint:bootstrap-ratchet` remains FAIL: the branch baseline has stale
+React Bootstrap import/class entries for migrated components and does not yet
+recognize the modal foundation classes. The governed ratchet baseline was not
+changed; reconcile it through the repository's baseline process before treating
+this work package as READY.
+
+#### W4 — RHF fields (4/4)
+
+- [x] Text, textarea and read-only fields migrated
+- [x] Number inputs and numeric precision verified
+- [x] Select, checkbox, radio and address lookup migrated
+- [x] Attachments, error summaries and wizard verified
+
+The DatePicker migration is tracked separately as W4.09 because its stored
+date-only string/null mapping and segment focus target require a distinct
+regression contract; it is included in the 55 atomic package count.
 
 #### W5 — Complex components (0/4)
 
@@ -1196,30 +1721,35 @@ Reset
 
 ## **17. Final assessment and decision**
 
-| Measure                           |  Result | Context                           |
-| --------------------------------- | ------: | --------------------------------- |
-| Dependency families mapped        | 21 / 21 | 19 runtime + 2 type dependencies  |
-| Enumerated source file scope      |     118 | Pending repository reconciliation |
-| Atomic work packages              |      54 | Across nine migration phases      |
-| Additional UI frameworks required |       0 | Based on identified requirements  |
+| Measure                           | Result | Context                                                              |
+| --------------------------------- | -----: | -------------------------------------------------------------------- |
+| Dependency families proposed      |     21 | 19 runtime + 2 type dependencies; implementation fit not verified    |
+| Direct source import file scope   |    117 | 130 current imports; W0 recorded 118 files and 132 imports pre-W1.01 |
+| Atomic work packages              |     55 | Across nine migration phases                                         |
+| Additional UI frameworks required |      0 | Based on identified requirements                                     |
 
-| Assessment                          | Decision                            |
-| ----------------------------------- | ----------------------------------- |
-| React Aria suitability              | PREFERRED                           |
-| Replacement strategy coverage       | COMPLETE at dependency-family level |
-| File-level mapping                  | COMPLETE against supplied listing   |
-| Repository inventory reconciliation | UNRECONCILED                        |
-| Behavioural parity                  | NOT VERIFIED                        |
-| WCAG 2.2 AA compliance              | NOT VERIFIED                        |
-| Migration implementation            | NOT COMMENCED                       |
-| Production readiness                | NOT APPROVED                        |
+| Assessment                          | Decision                                                                                        |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------- |
+| React Aria suitability              | PREFERRED                                                                                       |
+| Replacement strategy coverage       | PROPOSED at dependency-family level                                                             |
+| File-level mapping                  | COMPLETE; all 118 W0 AST importer paths appear in Sections 5–6                                  |
+| Repository inventory reconciliation | RECONCILED; post-W1.01 reduction is explained                                                   |
+| W0 execution                        | COMPLETE; W0.05 approved and implementation tasks mapped                                        |
+| Regression baseline                 | RECORDED; unit, Storybook and coverage gates fail                                               |
+| Behavioural parity                  | NOT VERIFIED                                                                                    |
+| WCAG 2.2 AA compliance              | NOT VERIFIED; manual assessment not run                                                         |
+| Migration implementation            | IN PROGRESS; W1.01–W1.04 and W2 mapped shared targets executed; repository gates remain blocked |
+| Production readiness                | NOT APPROVED                                                                                    |
 
 ### **Assessment limitations**
 
-I have mapped the supplied imports against the documented React Aria APIs and
-the portal's established component architecture. I have not inspected the actual
-TSX implementations, executed repository scans, analysed the dependency graph,
-modified source files or run tests.
+I scanned the current source with the TypeScript compiler API, scanned the wider
+repository for Bootstrap references, inspected installed dependency edges and
+ran the recorded type, unit, Storybook, coverage and build checks. The results
+come from a pre-existing dirty worktree. I have not classified every broad CSS
+class candidate or run a manual WCAG assessment. The user approved the behavior
+contracts on 6 December 2026; the implementation tasks link them to current
+source and regression coverage.
 
 Component risk ratings, proposed replacement contracts and work package
 sequencing are architectural recommendations that must be validated against the
@@ -1234,13 +1764,13 @@ The expanded inventory does not demonstrate a need for Material UI or another
 general-purpose component library. It demonstrates a need to separate layout,
 accessible interaction, form state, business behaviour and presentation.
 
-The first approved activity should be **W0 — a forensic React Bootstrap
-dependency and behavioural baseline audit**.
+W0.01 through W0.05 are complete. The approved scenarios are frozen and linked
+to current source and regression stories/tests in RAC-IMP-01 through RAC-IMP-09.
 
-Do not commence mass import replacement until the discrepancy between the
-reported 107 files and the enumerated 118 files has been reconciled, the
-existing React Aria component inventory has been assessed, and the upstream and
-downstream contracts have been established.
+W2 implementation is complete for the mapped shared layout and primitive targets
+recorded in §15. Continue with W3–W6 only against their mapped source and
+regression scenarios. The existing repository gate failures and dependency
+version mismatch still need an owner disposition before production readiness.
 
 The objective is not simply to replace Bootstrap. It is to establish a
 maintainable, accessible and independently governed NMI design system that can

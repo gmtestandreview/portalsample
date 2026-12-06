@@ -1,5 +1,5 @@
 import { Navigate } from 'react-router';
-import { Button, Col, Container, Row } from 'react-bootstrap';
+import { Col, Container, Row } from 'react-bootstrap';
 import { useFormState } from 'react-hook-form';
 import { FormStepStatus } from '../../../api/web-api-client';
 import { omitUndefined } from '../../../utils/omitUndefined';
@@ -19,6 +19,7 @@ import type {
 } from '../types';
 import RhfUnsavedFormPrompt from '../UnsavedFormPrompt/RhfUnsavedFormPrompt';
 import PreviousStepButton from './PreviousStepButton';
+import SecondaryButton from '../../Buttons/SecondaryButton';
 import RhfNextStepButton from './RhfNextStepButton';
 import type { WizardStepError } from './types';
 import { useWizardStepController } from './useWizardStepController';
@@ -140,16 +141,15 @@ const StepContent = <T extends FormValues>({
                   className='me-md-auto order-2 order-md-0'
                 />
                 {discard?.showCancelButton && (
-                  <Button
+                  <SecondaryButton
                     type='button'
                     data-testid='cancel-button'
                     onClick={cancel}
-                    variant='tertiary'
-                    className='me-md-auto order-2 order-md-0'
+                    className='btn-tertiary me-md-auto order-2 order-md-0'
                   >
                     <i className='icon-close me-1' aria-hidden='true' />
                     {discard.cancelButtonTitle}
-                  </Button>
+                  </SecondaryButton>
                 )}
                 {showSaveAndNextButton !== false && (
                   <RhfNextStepButton

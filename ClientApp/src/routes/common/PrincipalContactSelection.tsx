@@ -40,11 +40,17 @@ export const ContactSelectionHelp = () => (
 );
 
 type PrincipalContactSelectionProps = Readonly<{
+  /** React Hook Form field name for the principal-contact choice. */
   name: string;
+  /** Base DOM identifier used to associate the radio group with its label. */
   id: string;
+  /** Prefix used to create stable identifiers for the radio options. */
   optionIdPrefix: string;
+  /** Accessible legend describing the contact choice. */
   legend: string;
+  /** Current contact details shown beside the option to use them. */
   currentContactDetails: ReactNode;
+  /** Renders the selection as a read-only summary when true. */
   isSummary?: boolean;
 }>;
 

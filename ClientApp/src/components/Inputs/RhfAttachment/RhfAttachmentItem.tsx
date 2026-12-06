@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button } from 'react-bootstrap';
 import { useController, useFormContext } from 'react-hook-form';
 import type { AttachmentDto } from '../../../api/web-api-client';
 import { formatBytes } from '../../../utils';
@@ -7,6 +6,7 @@ import ConfirmationModal from '../../modals/ConfirmationModal';
 import RhfSelectInput from '../RhfSelectInput';
 import type { SelectInputOption } from '../RhfSelectInput/types';
 import { getFileUrlFromBase64 } from '../../../routes/common/helperFunctions';
+import SecondaryButton from '../../Buttons/SecondaryButton';
 
 interface RhfAttachmentItemProps {
   attachment: AttachmentDto;
@@ -182,19 +182,19 @@ const RhfAttachmentItem = ({
         </div>
         {canRemove && (
           <div className='d-flex align-items-center ms-3'>
-            <Button
-              variant='btn btn-flat'
+            <SecondaryButton
+              type='button'
               data-testid={cancelButtonId}
               id={cancelButtonId}
               name={cancelButtonId}
               title='Delete'
               aria-label={`Delete ${attachment.attachmentName ?? ''}`}
-              className='p-0 fs-7 d-flex align-self-center'
+              className='btn-flat p-0 fs-7 d-flex align-self-center'
               onClick={showModal}
             >
               <i className='icon-close' aria-hidden='true' />
               <span className='visually-hidden'>{`Delete ${attachment.attachmentName ?? ''}`}</span>
-            </Button>
+            </SecondaryButton>
           </div>
         )}
         {canRemove && (

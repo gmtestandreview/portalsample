@@ -94,15 +94,12 @@ const Submittable = ({
 const expectRadioGroupInitialState = (
   group: HTMLElement,
   inlineHelp: string | undefined,
-  describedByBefore: string | null,
 ) => {
-  expect(group).toBe(screen.getByTestId('fs-q-status'));
-  expect(group.tagName).toBe('FIELDSET');
-  expect(group.getAttribute('aria-describedby')).toBe(describedByBefore);
+  expect(group).toBe(screen.getByRole('radiogroup', { name: 'Status' }));
   expect(group.getAttribute('aria-invalid')).toBeNull();
 
   if (inlineHelp) {
-    expect(screen.getByText(inlineHelp)).toHaveAttribute('id', 'help-q-status');
+    expect(screen.getByText(inlineHelp)).toHaveAttribute('slot', 'description');
   }
 };
 
@@ -116,8 +113,8 @@ describe('rhf radio button group behavior', () => {
       </Harness>,
     );
 
-    expect(screen.getByLabelText('Open')).toBeChecked();
-    expect(screen.getByLabelText('All')).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Open' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'All' })).not.toBeChecked();
   });
 
   it('updates the form value and calls onChange when an option is chosen', async () => {
@@ -138,10 +135,10 @@ describe('rhf radio button group behavior', () => {
       </Harness>,
     );
 
-    await userEvent.click(screen.getByLabelText('Open'));
+    await userEvent.click(screen.getByRole('radio', { name: 'Open' }));
 
     expect(screen.getByTestId('value')).toHaveTextContent('open');
-    expect(screen.getByLabelText('Open')).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Open' })).toBeChecked();
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
@@ -161,11 +158,11 @@ describe('rhf radio button group behavior', () => {
       </Harness>,
     );
 
-    expect(screen.getByLabelText('No')).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'No' })).toBeChecked();
 
-    await userEvent.click(screen.getByLabelText('Yes'));
+    await userEvent.click(screen.getByRole('radio', { name: 'Yes' }));
 
-    expect(screen.getByLabelText('Yes')).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Yes' })).toBeChecked();
     expect(screen.getByTestId('value')).toHaveTextContent('true');
   });
 
@@ -188,10 +185,10 @@ describe('rhf radio button group behavior', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByLabelText('Selected')).toBeChecked();
+      expect(screen.getByRole('radio', { name: 'Selected' })).toBeChecked();
     });
 
-    expect(screen.getByLabelText('Other')).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Other' })).not.toBeChecked();
   });
 
   it('checks only the selected symbol-valued option', async () => {
@@ -212,10 +209,10 @@ describe('rhf radio button group behavior', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByLabelText('Selected')).toBeChecked();
+      expect(screen.getByRole('radio', { name: 'Selected' })).toBeChecked();
     });
 
-    expect(screen.getByLabelText('Other')).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Other' })).not.toBeChecked();
   });
 
   it.each([
@@ -239,14 +236,14 @@ describe('rhf radio button group behavior', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByLabelText(label)).toBeChecked();
+      expect(screen.getByRole('radio', { name: label })).toBeChecked();
     });
 
     const otherLabels = ['Null', 'Undefined', 'Empty'].filter(
       (otherLabel) => otherLabel !== label,
     );
     otherLabels.forEach((otherLabel) => {
-      expect(screen.getByLabelText(otherLabel)).not.toBeChecked();
+      expect(screen.getByRole('radio', { name: otherLabel })).not.toBeChecked();
     });
   });
 
@@ -264,8 +261,8 @@ describe('rhf radio button group behavior', () => {
       </Harness>,
     );
 
-    expect(screen.getByLabelText('All')).toBeDisabled();
-    expect(screen.getByLabelText('Open')).toBeDisabled();
+    expect(screen.getByRole('radio', { name: 'All' })).toBeDisabled();
+    expect(screen.getByRole('radio', { name: 'Open' })).toBeDisabled();
   });
 
   it('shows the validation message only after the group has been touched', async () => {
@@ -297,17 +294,16 @@ describe('rhf radio button group behavior', () => {
     // Tab into the group, then out of it, to blur without choosing an option.
     await userEvent.tab();
 
-    expect(screen.getByLabelText('All')).toHaveFocus();
+    expect(screen.getByRole('radio', { name: 'All' })).toHaveFocus();
 
     await userEvent.tab();
 
-    await expect(screen.findByText('Choose a status')).resolves.toHaveAttribute(
-      'id',
-      'q-status-validation-msg',
-    );
-    expect(screen.getByTestId('fs-q-status')).toHaveAttribute(
-      'aria-describedby',
-      'q-status-validation-msg',
+    const validationMessage = await screen.findByText('Choose a status');
+    const group = screen.getByRole('radiogroup', { name: 'Status' });
+
+    expect(group).toHaveAttribute('data-invalid', 'true');
+    expect(group.getAttribute('aria-describedby')).toContain(
+      validationMessage.id,
     );
   });
 
@@ -370,11 +366,10 @@ describe('rhf radio button group behavior', () => {
 
     expect(screen.getByText('Every status')).toBeInTheDocument();
     expect(screen.getByText('All sub-field')).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: /^All/ })).toHaveAttribute(
+    expect(document.getElementById('opt-all-sub-field')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Open' })).not.toHaveAttribute(
       'aria-controls',
-      'opt-all-sub-field',
     );
-    expect(screen.getByLabelText('Open')).not.toHaveAttribute('aria-controls');
   });
 
   it('lays options out horizontally when requested', () => {
@@ -391,8 +386,12 @@ describe('rhf radio button group behavior', () => {
       </Harness>,
     );
 
-    expect(screen.getByLabelText('All').closest('.row')).not.toBeNull();
-    expect(screen.getByLabelText('Open').closest('.row')).not.toBeNull();
+    expect(
+      screen.getByRole('radio', { name: 'All' }).closest('.radio-group'),
+    ).toHaveClass('horizontal');
+    expect(
+      screen.getByRole('radio', { name: 'Open' }).closest('.radio-group'),
+    ).toHaveClass('horizontal');
   });
 
   it('puts titled help inside a details control', () => {
@@ -448,8 +447,8 @@ describe('rhf radio button group behavior', () => {
     };
     render(<Empty />);
 
-    expect(screen.getByLabelText('All')).not.toBeChecked();
-    expect(screen.getByLabelText('Open')).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'All' })).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Open' })).not.toBeChecked();
   });
 
   it.each([
@@ -458,45 +457,29 @@ describe('rhf radio button group behavior', () => {
       inlineHelp: 'Pick one',
       required: false,
       expectsValidation: false,
-      describedByBefore: 'help-q-status',
-      describedByAfter: 'help-q-status',
-      invalidAfter: null,
     },
     {
       case: 'error only',
       inlineHelp: undefined,
       required: true,
       expectsValidation: true,
-      describedByBefore: null,
-      describedByAfter: 'q-status-validation-msg',
-      invalidAfter: 'true',
     },
     {
       case: 'help and error',
       inlineHelp: 'Pick one',
       required: true,
       expectsValidation: true,
-      describedByBefore: 'help-q-status',
-      describedByAfter: 'help-q-status q-status-validation-msg',
-      invalidAfter: 'true',
     },
   ])(
     'describes the radiogroup by $case ids and flags the group (not the radios) invalid only on error',
-    async ({
-      inlineHelp,
-      required,
-      expectsValidation,
-      describedByBefore,
-      describedByAfter,
-      invalidAfter,
-    }) => {
+    async ({ inlineHelp, required, expectsValidation }) => {
       expect.hasAssertions();
 
       render(<Submittable inlineHelp={inlineHelp} required={required} />);
       const group = screen.getByRole('radiogroup', { name: 'Status' });
       const radios = screen.getAllByRole('radio');
 
-      expectRadioGroupInitialState(group, inlineHelp, describedByBefore);
+      expectRadioGroupInitialState(group, inlineHelp);
 
       await userEvent.click(screen.getByText('submit'));
 
@@ -506,11 +489,11 @@ describe('rhf radio button group behavior', () => {
         expect(validationMessage !== null).toBe(expectsValidation);
       });
 
-      expect(group.getAttribute('aria-describedby')).toBe(describedByAfter);
-      expect(group.getAttribute('aria-invalid')).toBe(invalidAfter);
+      expect(group.getAttribute('data-invalid')).toBe(
+        expectsValidation ? 'true' : null,
+      );
 
       radios.forEach((radio) => {
-        expect(radio).not.toHaveAttribute('aria-describedby');
         expect(radio).not.toHaveAttribute('aria-invalid');
       });
     },

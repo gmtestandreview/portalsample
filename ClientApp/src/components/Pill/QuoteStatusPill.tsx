@@ -1,11 +1,13 @@
-import Badge from 'react-bootstrap/Badge';
-import type {
-  DashboardItemStatus,
-  QuoteStatus,
+import StatusPill from './StatusPill';
+import {
+  QuoteStatus as QuoteStatusValue,
+  type DashboardItemStatus,
+  type QuoteStatus,
 } from '../../routes/common/enums';
 import { toQuoteStatus } from '../../routes/common/helperFunctions';
 
 export interface StatusPillProps {
+  /** Request or quote workflow status mapped to a label and semantic colour. */
   status: DashboardItemStatus | QuoteStatus | string;
 }
 
@@ -15,54 +17,21 @@ export interface StatusPillProps {
  * @returns jsx
  */
 const QuoteStatusPill = ({ status }: Readonly<StatusPillProps>) => {
-  const getPillProps = (
-    itemStatus: DashboardItemStatus | QuoteStatus | string,
-  ) => {
-    switch (itemStatus) {
-      case 'Report - In progress':
-      case 'Report - Issued':
-      case 'Report - Withdrawn':
-      case 'Artefact - Received':
-      case 'Quote - Accepted':
-        return {
-          bgColour: 'success-dark',
-          textColour: 'light',
-          text: 'Quotation accepted',
-        };
-      case 'Quote - Declined':
-        return {
-          bgColour: 'danger',
-          textColour: 'light',
-          text: 'Quotation declined',
-        };
-      case 'Quote - Expired':
-        return {
-          bgColour: 'danger-light',
-          textColour: 'dark',
-          text: 'Quotation expired',
-        };
-      case 'Quote - Closed':
-        return {
-          bgColour: 'dark-gray',
-          textColour: 'light',
-          text: 'Quotation closed',
-        };
-      default:
-        return {
-          bgColour: 'info',
-          textColour: 'light',
-          text: itemStatus,
-        };
-    }
-  };
+  const quoteStatus = toQuoteStatus(status) ?? status;
+  const label = quoteStatusLabels.get(quoteStatus) ?? status;
 
-  const pillProps = getPillProps(toQuoteStatus(status) ?? status);
-
-  return (
-    <Badge pill bg={pillProps.bgColour} text={pillProps.textColour}>
-      {pillProps.text}
-    </Badge>
-  );
+  return <StatusPill status={quoteStatus} label={label} />;
 };
+
+const quoteStatusLabels = new Map<string, string>([
+  [QuoteStatusValue.ReportInProgress, 'Quotation accepted'],
+  [QuoteStatusValue.ReportIssued, 'Quotation accepted'],
+  [QuoteStatusValue.ReportWithdrawn, 'Quotation accepted'],
+  [QuoteStatusValue.ArtifactReceived, 'Quotation accepted'],
+  [QuoteStatusValue.QuoteAccepted, 'Quotation accepted'],
+  [QuoteStatusValue.QuoteDeclined, 'Quotation declined'],
+  [QuoteStatusValue.QuoteExpired, 'Quotation expired'],
+  [QuoteStatusValue.QuoteClosed, 'Quotation closed'],
+]);
 
 export default QuoteStatusPill;

@@ -56,8 +56,13 @@ const failingResolver: Resolver<Values> = () => ({
   },
 });
 
+const chooseOption = async (name: string) => {
+  await userEvent.click(screen.getByRole('button'));
+  await userEvent.click(await screen.findByRole('option', { name }));
+};
+
 describe('rhf select input behavior', () => {
-  it('renders the label, a blank option and the given options', () => {
+  it('renders the label, a blank option and the given options', async () => {
     expect.hasAssertions();
 
     render(
@@ -73,16 +78,24 @@ describe('rhf select input behavior', () => {
       </Harness>,
     );
 
-    const select = screen.getByRole('combobox', { name: 'Category' });
+    const select = screen.getByRole('button');
 
+    expect(select).toHaveAccessibleName(/Category/);
     expect(select).toHaveClass('form-select-sm');
-    expect(screen.getByRole('option', { name: 'Please select' })).toHaveValue(
-      '',
+
+    await userEvent.click(select);
+
+    await expect(
+      screen.findByRole('option', { name: 'Please select' }),
+    ).resolves.toBeInTheDocument();
+
+    expect(screen.getByRole('option', { name: 'Manuals' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
     );
-    expect(screen.getByRole('option', { name: 'Manuals' })).toBeDisabled();
   });
 
-  it('uses a custom blank label and renders no options when none are given', () => {
+  it('uses a custom blank label and renders no options when none are given', async () => {
     expect.hasAssertions();
 
     render(
@@ -96,11 +109,14 @@ describe('rhf select input behavior', () => {
       </Harness>,
     );
 
-    expect(screen.getAllByRole('option')).toHaveLength(1);
+    await userEvent.click(screen.getByRole('button'));
+
+    await expect(screen.findAllByRole('option')).resolves.toHaveLength(1);
+
     expect(screen.getByRole('option', { name: 'Select' })).toBeInTheDocument();
   });
 
-  it('omits the blank option unless asked for', () => {
+  it('omits the blank option unless asked for', async () => {
     expect.hasAssertions();
 
     render(
@@ -109,7 +125,9 @@ describe('rhf select input behavior', () => {
       </Harness>,
     );
 
-    expect(screen.getAllByRole('option')).toHaveLength(2);
+    await userEvent.click(screen.getByRole('button'));
+
+    await expect(screen.findAllByRole('option')).resolves.toHaveLength(2);
   });
 
   it('shows the form value and applies the id and disabled state', () => {
@@ -127,9 +145,9 @@ describe('rhf select input behavior', () => {
       </Harness>,
     );
 
-    const select = screen.getByRole('combobox', { name: 'Category' });
+    const select = screen.getByRole('button');
 
-    expect(select).toHaveValue('cert');
+    expect(select).toHaveTextContent('Certificate');
     expect(select).toHaveAttribute('id', 'category-select');
     expect(select).toBeDisabled();
   });
@@ -150,7 +168,7 @@ describe('rhf select input behavior', () => {
       </Harness>,
     );
 
-    await userEvent.selectOptions(screen.getByRole('combobox'), 'cert');
+    await chooseOption('Certificate');
 
     expect(screen.getByTestId('value')).toHaveTextContent('"cert"');
     expect(onChange).toHaveBeenCalledWith('cert');
@@ -172,7 +190,8 @@ describe('rhf select input behavior', () => {
       </Harness>,
     );
 
-    await userEvent.selectOptions(screen.getByRole('combobox'), 'Two');
+    await userEvent.click(screen.getByRole('button'));
+    await userEvent.click(await screen.findByRole('option', { name: 'Two' }));
 
     expect(screen.getByTestId('value')).toHaveTextContent('2');
   });
@@ -193,7 +212,7 @@ describe('rhf select input behavior', () => {
       </Harness>,
     );
 
-    await userEvent.selectOptions(screen.getByRole('combobox'), '');
+    await chooseOption('Please select');
 
     expect(screen.getByTestId('value')).toHaveTextContent('""');
     expect(onChange).toHaveBeenCalledWith('');
@@ -208,7 +227,7 @@ describe('rhf select input behavior', () => {
       </Harness>,
     );
 
-    await userEvent.selectOptions(screen.getByRole('combobox'), 'cert');
+    await chooseOption('Certificate');
 
     expect(screen.getByTestId('value')).toHaveTextContent('"cert"');
   });
@@ -227,7 +246,7 @@ describe('rhf select input behavior', () => {
       </Harness>,
     );
 
-    expect(screen.getByRole('combobox')).toHaveValue('');
+    expect(screen.getByRole('button')).toHaveAccessibleName(/Category/);
   });
 
   it('shows the blank option for a value that matches no option', () => {
@@ -239,7 +258,7 @@ describe('rhf select input behavior', () => {
       </Harness>,
     );
 
-    expect(screen.getByRole('combobox')).toHaveValue('');
+    expect(screen.getByRole('button')).toHaveAccessibleName(/Category/);
   });
 
   it('shows the validation message only after a submit attempt', async () => {
@@ -250,7 +269,7 @@ describe('rhf select input behavior', () => {
         <RhfSelectInput name='category' label='Category' options={options} />
       </Harness>,
     );
-    const select = screen.getByRole('combobox', { name: 'Category' });
+    const select = screen.getByRole('button');
 
     expect(screen.queryByText('Select a category')).not.toBeInTheDocument();
 
@@ -258,16 +277,14 @@ describe('rhf select input behavior', () => {
       await formMethods?.handleSubmit(() => undefined)();
     });
 
-    expect(screen.getByText('Select a category')).toHaveAttribute(
-      'id',
-      'category-validation-msg',
+    expect(screen.getByText('Select a category')).toHaveClass(
+      'form-validation-message',
     );
-    expect(select).toHaveClass('is-invalid');
-    expect(select).toHaveAttribute(
-      'aria-describedby',
-      'category-validation-msg',
+    expect(select).toHaveAccessibleDescription('Select a category');
+    expect(select.closest('.form-field-container')).toHaveAttribute(
+      'data-invalid',
+      'true',
     );
-    expect(select).toHaveAttribute('aria-invalid', 'true');
   });
 
   it('has no aria-describedby or aria-invalid while the field is valid', () => {
@@ -279,7 +296,7 @@ describe('rhf select input behavior', () => {
       </Harness>,
     );
 
-    const select = screen.getByRole('combobox', { name: 'Category' });
+    const select = screen.getByRole('button');
 
     expect(select).not.toHaveAttribute('aria-describedby');
     expect(select).not.toHaveAttribute('aria-invalid');
@@ -295,7 +312,8 @@ describe('rhf select input behavior', () => {
       </Harness>,
     );
 
-    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.click(screen.getByRole('button', { name: /Category/ }));
+    await userEvent.keyboard('{Escape}');
     await userEvent.tab();
     await act(async () => {
       await formMethods?.trigger();
@@ -318,12 +336,8 @@ describe('rhf select input behavior', () => {
       </Harness>,
     );
 
-    const help = screen.getByText('Pick the closest match');
-
-    expect(help).toHaveAttribute('id', 'help-category');
-    expect(screen.getByRole('combobox', { name: 'Category' })).toHaveAttribute(
-      'aria-describedby',
-      'help-category',
+    expect(screen.getByRole('button')).toHaveAccessibleDescription(
+      'Pick the closest match',
     );
   });
 
@@ -345,9 +359,8 @@ describe('rhf select input behavior', () => {
       await formMethods?.handleSubmit(() => undefined)();
     });
 
-    expect(screen.getByRole('combobox', { name: 'Category' })).toHaveAttribute(
-      'aria-describedby',
-      'help-category category-validation-msg',
+    expect(screen.getByRole('button')).toHaveAccessibleDescription(
+      'Pick the closest match Select a category',
     );
   });
 
@@ -367,7 +380,7 @@ describe('rhf select input behavior', () => {
 
     expect(screen.getByText('Category')).toBeInTheDocument();
     expect(screen.getByText('Certificate')).toBeInTheDocument();
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('renders an empty summary value when the selection matches no option', () => {
@@ -418,7 +431,7 @@ describe('rhf select input behavior', () => {
 
     expect(box).toHaveValue('Certificate');
     expect(box).toHaveAttribute('readonly');
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.getByText('Some help')).toBeInTheDocument();
   });
 

@@ -19,9 +19,7 @@ export const ClipboardCopy = meta.story({
   play: async ({ canvas, userEvent }) => {
     spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);
     await userEvent.click(canvas.getByRole('button', { name: /copy/i }));
-    await expect(
-      canvas.getByRole('button', { name: /copied/i }),
-    ).toHaveAttribute('title', 'Copied to clipboard!');
+    await expect(canvas.getByTitle('Copied to clipboard!')).toBeInTheDocument();
   },
 });
 
@@ -31,10 +29,7 @@ export const ClipboardFailure = meta.story({
       new Error('Clipboard unavailable'),
     );
     await userEvent.click(canvas.getByRole('button', { name: /copy/i }));
-    await expect(canvas.getByRole('button', { name: /copy/i })).toHaveAttribute(
-      'title',
-      'Copy to clipboard',
-    );
+    await expect(canvas.getByTitle('Copy to clipboard')).toBeInTheDocument();
   },
 });
 

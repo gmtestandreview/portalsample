@@ -1,7 +1,5 @@
 import { orIfEmpty } from '../../../utils/orIfEmpty';
 import { useRef } from 'react';
-import Button from 'react-bootstrap/Button';
-import Form from 'react-bootstrap/Form';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useAccount, useMsal } from '@azure/msal-react';
 import { AddressClient } from '../../../api/web-api-client';
@@ -17,6 +15,7 @@ import type { AddressLookupProps } from './types';
 import { silentRequestFor } from '../../../authentication/silentRequest';
 import { HttpStatusCode } from '../../../types';
 import SummaryDisplay from '../../SummaryDisplay';
+import SecondaryButton from '../../Buttons/SecondaryButton';
 import AppLogger from '../../../instrumentation/AppLogger';
 import { getFormattedAddress } from '../../../routes/common/helperFunctions';
 import { omitUndefined } from '../../../utils/omitUndefined';
@@ -208,38 +207,38 @@ const RhfAddressLookup = (props: Readonly<AddressLookupProps>) => {
   }
 
   return manual ? (
-    <fieldset className='d-block' aria-live='polite' role='group'>
+    <fieldset className='d-block' aria-live='polite'>
       <legend>
         {label}
         <span className='visually-hidden'>
           {' - Enter the address manually.'}
         </span>
       </legend>
-      <Form.Group className='form-field-container'>
-        <Form.Text className='contextual-help'>
-          <Button
-            variant='tertiary'
-            size='sm'
+      <div className='form-field-container'>
+        <p className='contextual-help'>
+          <SecondaryButton
+            type='button'
+            className='btn-tertiary btn-sm'
             onClick={() => {
               setManual(false);
             }}
           >
             <i className='icon-search me-1' aria-hidden='true' />
             {' Find an address'}
-          </Button>
+          </SecondaryButton>
           {' or enter an address below'}
           <span className='visually-hidden'>.</span>
-        </Form.Text>
+        </p>
         <RhfManualAddressInput
           name={name}
           {...omitUndefined({ disabled, inlineHelp })}
         />
-      </Form.Group>
+      </div>
     </fieldset>
   ) : (
-    <fieldset className='d-block' aria-live='polite' role='group'>
+    <fieldset className='d-block' aria-live='polite'>
       <legend className='visually-hidden'>Find an address.</legend>
-      <Form.Group className='form-field-container'>
+      <div className='form-field-container'>
         <RhfAutoSuggest<MatchedAddress>
           getOptions={getAddresses}
           label={label ?? 'Address'}
@@ -251,15 +250,19 @@ const RhfAddressLookup = (props: Readonly<AddressLookupProps>) => {
             placeholder,
           })}
         />
-        <Form.Text as='p' className='contextual-help'>
+        <p className='contextual-help'>
           {'Or you can: '}
-          <Button variant='tertiary' size='sm' onClick={onEnterManually}>
+          <SecondaryButton
+            type='button'
+            className='btn-tertiary btn-sm'
+            onClick={onEnterManually}
+          >
             <i className='icon-enter me-1' aria-hidden='true' />
             {' Enter it manually'}
-          </Button>
+          </SecondaryButton>
           <span className='visually-hidden'>.</span>
-        </Form.Text>
-      </Form.Group>
+        </p>
+      </div>
     </fieldset>
   );
 };

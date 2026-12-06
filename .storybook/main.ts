@@ -55,8 +55,6 @@ export default defineMain({
     {
       name: '@storybook/addon-docs',
       options: {
-        // Do not nest `docs` here: the addon preset reads options.docs as the
-        // --docs CLI flag, and any object is truthy, which forces docs-only mode.
         mdxPluginOptions: {
           mdxCompileOptions: {
             remarkPlugins: [remarkGfm],

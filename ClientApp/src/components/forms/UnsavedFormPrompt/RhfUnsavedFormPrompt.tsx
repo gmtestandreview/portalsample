@@ -9,7 +9,12 @@ import UnsavedChangesPrompt from './UnsavedChangesPrompt';
  * it. That is safe: confirming proceeds with the navigation, and a reload of the
  * step resets the form (and its submit count).
  */
-const RhfUnsavedFormPrompt = ({ path }: Readonly<{ path?: string }>) => {
+const RhfUnsavedFormPrompt = ({
+  path,
+}: Readonly<{
+  /** Destination path used to identify the route being left. */
+  path?: string;
+}>) => {
   const { clearErrors } = useFormContext();
   const { isDirty, isSubmitting, isValid, submitCount } = useFormState();
 

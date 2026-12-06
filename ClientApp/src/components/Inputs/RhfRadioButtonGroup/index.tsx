@@ -1,17 +1,19 @@
-import type { RhfRadioButtonGroupProps, RhfRadioOption } from './types';
+import type { Ref } from 'react';
+import {
+  FieldError,
+  Label,
+  RadioButton,
+  RadioField,
+  RadioGroup,
+  Text,
+} from 'react-aria-components';
+import Details from '../../forms/Details';
 import SummaryDisplay from '../../SummaryDisplay';
 import { useRhfFieldA11y } from '../useRhfFieldA11y';
-import type { RhfRules } from '../useRhfFieldA11y';
-import RhfChoiceGroupLayout from '../RhfChoiceGroupLayout';
+import type { RhfRadioButtonGroupProps, RhfRadioOption } from './types';
 
-/**
- * React Hook Form counterpart of `RadioButtonGroup`. It reads the form through
- * `useController`, so it must render inside a `FormProvider`. `onChange` is a
- * side-effect hook (analytics, derived state); the field value is always
- * updated by the group itself, with the option's typed value.
- */
 const RhfRadioButtonGroup = <T,>(
-  props: Readonly<RhfRadioButtonGroupProps<T> & { rules?: RhfRules }>,
+  props: Readonly<RhfRadioButtonGroupProps<T>>,
 ) => {
   const {
     displayHorizontally,
@@ -22,101 +24,139 @@ const RhfRadioButtonGroup = <T,>(
     legend,
     id,
     onChange,
+    rules,
     disabled,
     isSummary,
-    containerClassName = '', // default props
-    className = '', // default props
-    rules,
+    containerClassName = '',
+    className = '',
   } = props;
-
-  const fieldA11y = useRhfFieldA11y({ name, id, inlineHelp, rules });
-  const {
-    fieldValue,
-    fieldRef,
-    fieldName,
-    onFieldChange,
-    onFieldBlur,
-    controlId: baseId,
-  } = fieldA11y;
+  const field = useRhfFieldA11y({ name, id, inlineHelp, disabled, rules });
+  const selectedIndex = options.findIndex(
+    (option) => option.value === field.fieldValue,
+  );
+  const selectedKey = selectedIndex < 0 ? null : `option-${selectedIndex}`;
 
   if (isSummary) {
-    if (!fieldValue) return null;
-    const selectedOption = options.find(
-      (option) => option.value === fieldValue,
-    );
+    const selected = selectedIndex < 0 ? undefined : options.at(selectedIndex);
+    if (
+      selectedIndex < 0 &&
+      (field.fieldValue === null ||
+        field.fieldValue === undefined ||
+        field.fieldValue === '')
+    ) {
+      return null;
+    }
     return (
       <SummaryDisplay
         label={legend}
-        value={selectedOption?.label ?? 'No details added'}
-        id={baseId}
-        as='span'
-        containerClassName={containerClassName}
-        className={className}
+        value={selected?.label ?? 'No details added'}
+        className={props.className}
       />
     );
   }
 
-  const renderOption = (option: RhfRadioOption<T>, index: number) => {
-    const { descriptor, subFormField } = option;
-    const subFieldId = `${option.id}-sub-field`;
-    return (
-      <div className='radio-button'>
-        <input
-          ref={index === 0 ? fieldRef : null}
-          name={fieldName}
-          type='radio'
-          id={option.id}
-          value={String(option.value)}
-          checked={option.value === fieldValue}
-          disabled={disabled ?? option.disabled}
-          onChange={() => {
-            onFieldChange(option.value);
-            onChange?.(option.value);
-          }}
-          onBlur={onFieldBlur}
-          aria-controls={subFormField ? subFieldId : undefined}
-        />
-        <label
-          htmlFor={option.id}
-          data-testid={option.id}
-          className={`form-field ${descriptor ? 'flex-column' : ''}`}
-        >
-          {option.label}
-          {descriptor ? (
-            <>
-              <br />{' '}
-              <span className='d-block mt-3 fw-normal text-body'>
-                {descriptor}
-              </span>
-            </>
-          ) : null}
-        </label>
-        {subFormField ? (
-          <div id={subFieldId} className='subform-field-container'>
-            <div className='checklist-line' />
-            {subFormField}
-          </div>
-        ) : null}
-      </div>
-    );
-  };
+  const firstEnabledIndex = options.findIndex(
+    (option) => !(disabled ?? option.disabled),
+  );
 
   return (
-    <RhfChoiceGroupLayout
-      name={name}
-      legend={legend}
-      legendId={baseId}
-      role='radiogroup'
-      fieldA11y={fieldA11y}
-      inlineHelp={inlineHelp}
-      inlineHelpTitle={inlineHelpTitle}
-      containerClassName={containerClassName}
-      displayHorizontally={displayHorizontally}
-      options={options}
-      optionKey={(option) => option.id}
-      renderOption={renderOption}
-    />
+    <div
+      id={name}
+      tabIndex={-1}
+      onFocus={(event) => {
+        if (event.target === event.currentTarget) {
+          event.currentTarget
+            .querySelector<HTMLInputElement>(
+              'input[type="radio"]:not(:disabled)',
+            )
+            ?.focus();
+        }
+      }}
+    >
+      <RadioGroup
+        className={`form-field-container ${containerClassName}`}
+        value={selectedKey}
+        isDisabled={disabled ?? false}
+        isInvalid={!!field.errorMessage}
+        validationBehavior='aria'
+        onBlur={field.onFieldBlur}
+        onChange={(key) => {
+          if (!key.startsWith('option-')) return;
+          const index = Number(key.slice('option-'.length));
+          if (!Number.isInteger(index) || index < 0) return;
+          const option = options.at(index);
+          if (!option) return;
+          field.onFieldChange(option.value);
+          onChange?.(option.value);
+        }}
+      >
+        <Label className='form-label'>{legend}</Label>
+        {inlineHelp ? (
+          <Text slot='description' className='contextual-help'>
+            {inlineHelpTitle ? (
+              <Details title={inlineHelpTitle} inlineHelp={inlineHelp} />
+            ) : (
+              inlineHelp
+            )}
+          </Text>
+        ) : null}
+        <div
+          className={`radio-group ${displayHorizontally ? 'horizontal' : 'vertical'}`}
+        >
+          {options.map((option, index) =>
+            renderOption(option, index, {
+              fieldRef: field.fieldRef,
+              firstEnabledIndex,
+              disabled: disabled ?? option.disabled ?? false,
+              className,
+              onFieldBlur: field.onFieldBlur,
+            }),
+          )}
+        </div>
+        <FieldError className='form-validation-message'>
+          {field.errorMessage}
+        </FieldError>
+      </RadioGroup>
+    </div>
   );
 };
+
+const renderOption = <T,>(
+  option: RhfRadioOption<T>,
+  index: number,
+  props: Readonly<{
+    fieldRef: Ref<HTMLInputElement>;
+    firstEnabledIndex: number;
+    disabled: boolean;
+    className: string;
+    onFieldBlur: () => void;
+  }>,
+) => (
+  <RadioField
+    key={option.id}
+    id={option.id}
+    value={`option-${index}`}
+    inputRef={index === props.firstEnabledIndex ? props.fieldRef : null}
+    isDisabled={props.disabled}
+    onBlur={props.onFieldBlur}
+    aria-controls={option.subFormField ? `${option.id}-sub-field` : undefined}
+    className={`radio-button ${props.className}`}
+  >
+    <RadioButton>
+      <span className='d-flex flex-column'>
+        {option.label}
+        {option.descriptor ? (
+          <span className='radio-description'>{option.descriptor}</span>
+        ) : null}
+      </span>
+    </RadioButton>
+    {option.subFormField ? (
+      <div id={`${option.id}-sub-field`} className='subform-field-container'>
+        <div className='checklist-line' />
+        {option.subFormField}
+      </div>
+    ) : null}
+  </RadioField>
+);
 
 export default RhfRadioButtonGroup;

@@ -358,7 +358,9 @@ export const BranchSelectorUsesFirstBranchWithoutDefault = meta.story({
   play: async () => {
     const dialog = await findVisibleDialog(/manage your branch or location/iu);
     await expect(
-      within(dialog).getByRole('radio', { name: /acme sydney office/iu }),
+      await within(dialog).findByRole('radio', {
+        name: /acme sydney office/iu,
+      }),
     ).toBeChecked();
   },
 });

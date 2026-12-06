@@ -7,8 +7,11 @@ import DateColumn from './DateColumn';
 type RequestDetailsDisplay = 'instrument' | 'request';
 
 export interface RequestDetailsContentProps {
+  /** Request data used to render instrument, submission, and contact details. */
   requestForQuote: RequestForQuoteDto;
+  /** Optional reference shown alongside the request details. */
   sourceReferenceId: string | undefined;
+  /** Selects the request or instrument presentation of the same detail data. */
   display: RequestDetailsDisplay;
 }
 

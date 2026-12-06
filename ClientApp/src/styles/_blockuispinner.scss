@@ -9,7 +9,26 @@
   text-align: center;
 
   .spinner {
+    display: inline-block;
+    width: 2rem;
+    height: 2rem;
+    border: 0.25rem solid currentcolor;
+    border-right-color: transparent;
+    border-radius: 50%;
     color: #285576;
+    animation: nmi-spinner-rotation 0.75s linear infinite;
+  }
+}
+
+@keyframes nmi-spinner-rotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block-ui .spinner {
+    animation: none;
   }
 }
 

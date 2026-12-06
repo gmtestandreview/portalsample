@@ -46,15 +46,25 @@ export interface DropdownActionItem {
 }
 
 export interface ActionsProps {
+  /** Identifier appended to the dropdown toggle's DOM id. */
   id?: string;
+  /** Renders the dropdown toggle as an icon when set to `icon`. */
   as?: 'icon';
+  /** Actions displayed in the menu; each may navigate or run its own callback. */
   dropDownActions: DropdownActionItem[];
+  /** Fallback click handler used when an action item has no own handler. */
   onItemClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  /** Bootstrap visual variant applied to the dropdown toggle. */
   variant?: string;
+  /** Additional class names applied to the dropdown container. */
   containerClassName?: string;
+  /** Additional class names applied to the dropdown toggle. */
   className?: string;
+  /** Aligns the menu to the start or end edge of the toggle. */
   align?: 'start' | 'end';
+  /** Visible text label for the dropdown toggle. */
   buttonTitle?: string;
+  /** Extra visually hidden text appended to the toggle's accessible name. */
   buttonAriaTitle?: string;
 }
 
