@@ -133,8 +133,8 @@ to change behaviour. Report findings using these stable rule IDs.
   duplication. Do not couple independent rules or introduce metric-only
   abstractions.
   - **ENG-009a — No duplicate code.** Before writing a function, component, hook
-    type, schema, fixture, or test helper, search for an existing one and reuse or
-    extend it. Extract stable, semantically equivalent logic instead of
+    type, schema, fixture, or test helper, search for an existing one and reuse
+    or extend it. Extract stable, semantically equivalent logic instead of
     copy-pasting it; do not abstract differences that are deliberate. Use the
     `dry-refactoring` skill (jscpd-based detection) when removing existing
     duplication.
@@ -170,10 +170,10 @@ to change behaviour. Report findings using these stable rule IDs.
   introduced errors/warnings. Record commands, exit codes, actual results,
   pre-existing failures and NOT RUN checks. No COMPLETE/READY with mandatory
   failures or missing required evidence.
-  - **ENG-016 — SCSS Module System**: All new authored SCSS files must use `@use`
-    / `@forward`, not `@import`. The `@import` rule is deprecated in Dart Sass and
-    will be removed in Sass 3; generated or vendored Sass follows its upstream
-    source and is not edited here.
+  - **ENG-016 — SCSS Module System**: All new authored SCSS files must use
+    `@use` / `@forward`, not `@import`. The `@import` rule is deprecated in Dart
+    Sass and will be removed in Sass 3; generated or vendored Sass follows its
+    upstream source and is not edited here.
   - **ENG-016a — Bootstrap shim**: `ClientApp/src/styles/_bootstrap-import.scss`
     isolates the Bootstrap `@import` to a single file. `index.scss` imports the
     shim (`@import './bootstrap-import'`) rather than Bootstrap directly. Do not
