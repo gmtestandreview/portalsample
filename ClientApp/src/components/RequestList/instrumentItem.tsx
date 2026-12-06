@@ -1,8 +1,8 @@
 import { orIfEmpty } from '../../utils/orIfEmpty';
 import { Link } from 'react-router';
 import type { NavigateFunction } from 'react-router';
-import { Row, Col, Tab, Card, Table } from 'react-bootstrap';
-import Nav from 'react-bootstrap/Nav';
+import { Row, Col, Card } from 'react-bootstrap';
+import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'react-aria-components';
 import type {
   InstrumentArtefactDto,
   DashboardItemDto,
@@ -29,11 +29,10 @@ const renderInstrumentReportsContent = (
 
   return (
     <>
-      <Table
+      <table
         id='instReports-table'
         data-testid='instReports-table'
-        striped
-        className='table-sm table-striped table-responsive-stack small mb-4'
+        className='table table-sm table-striped table-responsive-stack small mb-4'
         aria-live='off'
       >
         <caption id='caption-org-select-list' className='visually-hidden'>
@@ -102,7 +101,7 @@ const renderInstrumentReportsContent = (
             </td>
           </tr>
         </tbody>
-      </Table>
+      </table>
       <Row>
         <Col />
         <Col md className='text-center'>
@@ -154,7 +153,6 @@ const InstrumentItem = (
     heading,
     requestForQuoteId,
     navigate,
-    onDelete,
     onShowRFQDeleteModalClick,
   } = useDashboardRequestItem(request, artefact?.tmasArtefactName);
 
@@ -239,8 +237,6 @@ const InstrumentItem = (
 
   // Card aria-labelledby
   const cardSummaryId = `card-instr-summary-${referenceId}`;
-  const cardTabContentId = `card-instr-tab-content-${referenceId}`;
-
   return (
     <li>
       <Card
@@ -292,35 +288,25 @@ const InstrumentItem = (
                 dropDownActions={getActions()}
                 align='start'
                 containerClassName='dash-item-actions align-self-center'
-                onItemClick={onDelete()}
               />
             </Col>
           </Row>
           <Row>
             <Col>
-              <Tab.Container
-                id={`tabs-${referenceId}`}
-                defaultActiveKey='reports'
-              >
-                <Nav
-                  as='ul'
-                  variant='underline'
+              <Tabs id={`tabs-${referenceId}`} defaultSelectedKey='reports'>
+                <TabList
+                  aria-label='Instrument request information'
                   className='flex-nowrap overflow-x-auto no-scrollbars'
                 >
-                  <Nav.Item as='li' role='presentation'>
-                    <Nav.Link eventKey='details' className='px-3'>
-                      Details
-                    </Nav.Link>
-                  </Nav.Item>
-
-                  <Nav.Item as='li' role='presentation'>
-                    <Nav.Link eventKey='reports' className='px-3'>
-                      Reports
-                    </Nav.Link>
-                  </Nav.Item>
-                </Nav>
-                <Tab.Content id={cardTabContentId}>
-                  <Tab.Pane eventKey='details'>
+                  <Tab id='details' className='px-3'>
+                    Details
+                  </Tab>
+                  <Tab id='reports' className='px-3'>
+                    Reports
+                  </Tab>
+                </TabList>
+                <TabPanels>
+                  <TabPanel id='details' shouldForceMount>
                     {requestForQuote && (
                       <RequestDetailsContent
                         requestForQuote={requestForQuote}
@@ -328,8 +314,8 @@ const InstrumentItem = (
                         display='instrument'
                       />
                     )}
-                  </Tab.Pane>
-                  <Tab.Pane eventKey='reports'>
+                  </TabPanel>
+                  <TabPanel id='reports' shouldForceMount>
                     {artefact &&
                       renderInstrumentReportsContent(
                         requestForQuoteId,
@@ -337,9 +323,9 @@ const InstrumentItem = (
                         navigate,
                         referenceId,
                       )}
-                  </Tab.Pane>
-                </Tab.Content>
-              </Tab.Container>
+                  </TabPanel>
+                </TabPanels>
+              </Tabs>
             </Col>
           </Row>
         </Card.Body>

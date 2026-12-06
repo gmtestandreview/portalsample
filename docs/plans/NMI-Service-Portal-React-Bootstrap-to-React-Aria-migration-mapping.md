@@ -1573,7 +1573,7 @@ must be assessed against all applicable criteria, not just those listed.
 
 ## **15. Migration acceptance tracker**
 
-**Migration acceptance progress:** 35.1% (13 / 37)
+**Migration acceptance progress:** 37.8% (14 / 37)
 
 ### Acceptance checkpoints
 
@@ -1660,12 +1660,20 @@ The DatePicker migration is tracked separately as W4.09 because its stored
 date-only string/null mapping and segment focus target require a distinct
 regression contract; it is included in the 55 atomic package count.
 
-#### W5 — Complex components (0/4)
+#### W5 — Complex components (1/4)
 
 - [ ] Dropdown and search migrated
 - [ ] Tabs and tables migrated
-- [ ] Pagination and Collapse migrated
+- [x] Pagination and Collapse migrated
 - [ ] Request-list compositions verified
+
+W5.02 replaces the dashboard keyword control with React Aria `SearchField`;
+W5.06 replaces Bootstrap pagination with semantic page controls; W5.07 replaces
+the timeline's Bootstrap Collapse with React Aria Disclosure. Pagination and
+search behavior unit tests pass (19 tests total), and the SearchBox and timeline
+Storybook stories pass with zero automated accessibility violations. W5 remains
+incomplete: the actions dropdown, filter menu, dashboard/request tabs and
+tables, and request-list compositions still require migration and verification.
 
 #### W6 — Application routes (0/4)
 

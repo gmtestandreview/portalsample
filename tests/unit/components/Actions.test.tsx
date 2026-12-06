@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import type { MouseEventHandler } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import Actions from '../../../ClientApp/src/components/Actions';
 
@@ -9,8 +8,8 @@ describe(Actions, () => {
   it('uses an item callback before the fallback callback', async () => {
     expect.assertions(3);
 
-    const itemCallback = vi.fn<MouseEventHandler<HTMLButtonElement>>();
-    const fallbackCallback = vi.fn<MouseEventHandler<HTMLButtonElement>>();
+    const itemCallback = vi.fn();
+    const fallbackCallback = vi.fn();
 
     render(
       <MemoryRouter>
@@ -30,7 +29,7 @@ describe(Actions, () => {
       screen.getByRole('menuitem', { name: 'Edit request' }),
     );
 
-    expect(itemCallback).toHaveBeenCalledExactlyOnceWith(expect.anything());
+    expect(itemCallback).toHaveBeenCalledExactlyOnceWith();
     expect(fallbackCallback).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
@@ -38,13 +37,13 @@ describe(Actions, () => {
       screen.getByRole('menuitem', { name: 'Copy request' }),
     );
 
-    expect(fallbackCallback).toHaveBeenCalledExactlyOnceWith(expect.anything());
+    expect(fallbackCallback).toHaveBeenCalledExactlyOnceWith();
   });
 
   it('navigates to a routed action and calls its callback', async () => {
     expect.assertions(2);
 
-    const routeCallback = vi.fn<MouseEventHandler<HTMLButtonElement>>();
+    const routeCallback = vi.fn();
 
     render(
       <MemoryRouter initialEntries={['/']}>
@@ -80,7 +79,7 @@ describe(Actions, () => {
       screen.getByRole('menuitem', { name: 'View report' }),
     );
 
-    expect(routeCallback).toHaveBeenCalledExactlyOnceWith(expect.anything());
+    expect(routeCallback).toHaveBeenCalledExactlyOnceWith();
     expect(
       screen.getByRole('heading', { name: 'Report details' }),
     ).toBeVisible();

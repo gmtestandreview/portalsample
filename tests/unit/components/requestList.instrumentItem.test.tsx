@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import InstrumentItem from '@/components/RequestList/instrumentItem';
 import { DashboardItemStatus, ReportStatus } from '@/routes/common/enums';
@@ -168,7 +168,17 @@ describe('requestList InstrumentItem', () => {
       name: 'Request recalibration',
     })[0];
     await user.click(defined(latestReport, 'latest report link'));
-    await user.click(defined(recalibration, 'recalibration link'));
+    expect(
+      screen.getByRole('status', { name: 'Current route' }),
+    ).toHaveTextContent('/report/Q-2023-007777');
+
+    cleanup();
+    renderInDashboardList(<InstrumentItem request={instrumentRequest} />);
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    const recalibrationAction = screen.getAllByRole('menuitem', {
+      name: 'Request recalibration',
+    })[0];
+    await user.click(defined(recalibrationAction, 'recalibration link'));
 
     expect(trackGAEvent).toHaveBeenCalledWith('View latest report');
     expect(trackGAEvent).toHaveBeenCalledWith('Request recalibration');

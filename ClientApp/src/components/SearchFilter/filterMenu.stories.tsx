@@ -1,5 +1,5 @@
 import preview from '../../../../.storybook/preview';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, screen } from 'storybook/test';
 import {
   defaultUserProfile,
   withPortalProviders,
@@ -43,8 +43,8 @@ export const Opened = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: /filters/i }));
 
     // The radio groups render once the menu is open.
-    await expect(await canvas.findByText('Show results')).toBeVisible();
-    await expect(canvas.getByText('Quote offer is available')).toBeVisible();
+    await expect(await screen.findByText('Show results')).toBeVisible();
+    await expect(screen.getByText('Quote offer is available')).toBeVisible();
   },
 });
 
@@ -84,12 +84,12 @@ export const ApplyStatusAndYear = meta.story({
     const toggle = canvas.getByRole('button', { name: /filters/i });
     await userEvent.click(toggle);
     await userEvent.click(
-      await canvas.findByRole('radio', { name: 'Quote offer is available' }),
+      await screen.findByRole('radio', { name: 'Quote offer is available' }),
     );
     await userEvent.click(
-      canvas.getByRole('radio', { name: 'Current year - 2025' }),
+      screen.getByRole('radio', { name: 'Current year - 2025' }),
     );
-    await userEvent.click(canvas.getByRole('button', { name: 'Show results' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Show results' }));
 
     const applied = {
       ...args.initialFilters,
@@ -119,14 +119,14 @@ export const DismissUnsavedChanges = meta.story({
     const toggle = canvas.getByRole('button', { name: /filters/i });
     await userEvent.click(toggle);
     await userEvent.click(
-      await canvas.findByRole('radio', { name: 'Quote offer is available' }),
+      await screen.findByRole('radio', { name: 'Quote offer is available' }),
     );
-    await userEvent.click(canvas.getByRole('button', { name: 'Cancel' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 
     await userEvent.click(toggle);
     await expect(
-      await canvas.findByRole('radio', { name: 'Show all statuses' }),
+      await screen.findByRole('radio', { name: 'Show all statuses' }),
     ).toBeChecked();
     await userEvent.click(toggle);
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -143,7 +143,7 @@ export const ApplyFromDefaults = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: /filters/i }));
     await userEvent.click(
-      await canvas.findByRole('button', { name: 'Show results' }),
+      await screen.findByRole('button', { name: 'Show results' }),
     );
 
     await expect(args.setInitialFilters).toHaveBeenCalledTimes(1);

@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import type { NavigateFunction } from 'react-router';
-import { Row, Col, Tab, Card } from 'react-bootstrap';
-import Nav from 'react-bootstrap/Nav';
+import { Row, Col, Card } from 'react-bootstrap';
+import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'react-aria-components';
 import type {
   DashboardItemDto,
   DashboardQuoteDto,
@@ -310,7 +310,6 @@ const RequestItem = (
     heading,
     requestForQuoteId,
     navigate,
-    onDelete,
     onShowRFQDeleteModalClick,
   } = useDashboardRequestItem(request, quote?.artefactName);
 
@@ -431,8 +430,6 @@ const RequestItem = (
 
   // Card aria-labelledby
   const cardSummaryId = `card-summary-${referenceId}`;
-  const cardTabContentId = `card-tab-content-${referenceId}`;
-
   return (
     <li>
       {requestForQuote?.hideFromDashboard !== true && (
@@ -512,7 +509,6 @@ const RequestItem = (
                   dropDownActions={getActions()}
                   align='start'
                   containerClassName='dash-item-actions align-self-center'
-                  onItemClick={onDelete()}
                   //     buttonAriaTitle={
                   //         ` menu for ${heading ? `${heading}` : 'Draft request for Quote'},
                   // Ref ID: ${referenceId}`
@@ -522,75 +518,62 @@ const RequestItem = (
             </Row>
             <Row>
               <Col>
-                <Tab.Container
+                <Tabs
                   id={`tabs-${referenceId}`}
-                  defaultActiveKey={resolveDefaultTabKey(report, quote)}
+                  defaultSelectedKey={resolveDefaultTabKey(report, quote)}
                 >
-                  <Nav
-                    as='ul'
-                    variant='underline'
+                  <TabList
+                    aria-label='Request information'
                     className='flex-nowrap overflow-x-auto no-scrollbars'
                   >
-                    <Nav.Item as='li' role='presentation'>
-                      <Nav.Link
-                        eventKey='request'
-                        className='px-3'
-                        onClick={() => {
-                          trackGAEvent('Requestitem/requesttab');
-                        }}
-                      >
-                        Request
-                      </Nav.Link>
-                    </Nav.Item>
+                    <Tab
+                      id='request'
+                      className='px-3'
+                      onPress={() => trackGAEvent('Requestitem/requesttab')}
+                    >
+                      Request
+                    </Tab>
                     {quote && (
-                      <Nav.Item as='li' role='presentation'>
-                        <Nav.Link
-                          eventKey='quotation'
-                          className='px-3'
-                          onClick={() => {
-                            trackGAEvent('Requestitem/quotationtab');
-                          }}
-                        >
-                          Quotation
-                        </Nav.Link>
-                      </Nav.Item>
+                      <Tab
+                        id='quotation'
+                        className='px-3'
+                        onPress={() => trackGAEvent('Requestitem/quotationtab')}
+                      >
+                        Quotation
+                      </Tab>
                     )}
                     {report && (
-                      <Nav.Item as='li' role='presentation'>
-                        <Nav.Link
-                          eventKey='report'
-                          className='px-3'
-                          onClick={() => {
-                            trackGAEvent('Requestitem/reporttab');
-                          }}
-                        >
-                          Report
-                        </Nav.Link>
-                      </Nav.Item>
+                      <Tab
+                        id='report'
+                        className='px-3'
+                        onPress={() => trackGAEvent('Requestitem/reporttab')}
+                      >
+                        Report
+                      </Tab>
                     )}
-                  </Nav>
-                  <Tab.Content id={cardTabContentId}>
+                  </TabList>
+                  <TabPanels>
                     {requestForQuote && (
-                      <Tab.Pane eventKey='request'>
+                      <TabPanel id='request' shouldForceMount>
                         <RequestDetailsContent
                           requestForQuote={requestForQuote}
                           sourceReferenceId={sourceReferenceId}
                           display='request'
                         />
-                      </Tab.Pane>
+                      </TabPanel>
                     )}
                     {quote && (
-                      <Tab.Pane eventKey='quotation'>
+                      <TabPanel id='quotation' shouldForceMount>
                         {renderQuotationContent(
                           quote,
                           status,
                           referenceId,
                           navigate,
                         )}
-                      </Tab.Pane>
+                      </TabPanel>
                     )}
                     {report && (
-                      <Tab.Pane eventKey='report'>
+                      <TabPanel id='report' shouldForceMount>
                         {renderReportDtoContent(
                           report,
                           requestForQuoteId,
@@ -598,10 +581,10 @@ const RequestItem = (
                           status,
                           referenceId,
                         )}
-                      </Tab.Pane>
+                      </TabPanel>
                     )}
-                  </Tab.Content>
-                </Tab.Container>
+                  </TabPanels>
+                </Tabs>
               </Col>
             </Row>
           </Card.Body>

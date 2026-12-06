@@ -1,5 +1,5 @@
 import preview from '../../../../.storybook/preview';
-import { expect, userEvent } from 'storybook/test';
+import { expect, screen, userEvent } from 'storybook/test';
 import Actions from './index';
 import { withPortalProviders } from '../../storybook/storybookHarness';
 
@@ -40,7 +40,7 @@ export const TextButton = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
 
     await expect(
-      canvas.getByRole('menuitem', { name: 'View details' }),
+      screen.getByRole('menuitem', { name: 'View details' }),
     ).toBeVisible();
   },
 });
@@ -62,7 +62,7 @@ export const IconButton = meta.story({
     await userEvent.click(trigger);
 
     await expect(
-      canvas.getByRole('menuitem', { name: 'Delete draft' }),
+      screen.getByRole('menuitem', { name: 'Delete draft' }),
     ).toBeVisible();
   },
 });

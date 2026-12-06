@@ -1,118 +1,142 @@
-import Pagination from 'react-bootstrap/Pagination';
+import type { ReactNode } from 'react';
 import type { CustomPaginationProps } from './types';
 import useVisiblePageRange from './useVisiblePageRange';
 
-/** Renders page navigation controls for a paginated result set. */
+interface PageButtonProps {
+  page: number;
+  currentPage: number;
+  label: string;
+  title?: string;
+  isDisabled?: boolean;
+  onPageChange: (page: number) => void;
+  children: ReactNode;
+  className?: string;
+}
+
+const PageButton = ({
+  page,
+  currentPage,
+  label,
+  title,
+  isDisabled = false,
+  onPageChange,
+  children,
+  className = '',
+}: Readonly<PageButtonProps>) => (
+  <li className='page-item'>
+    <button
+      type='button'
+      className={`page-link ${className}`}
+      aria-label={label}
+      title={title}
+      aria-current={page === currentPage ? 'page' : undefined}
+      disabled={isDisabled}
+      onClick={() => {
+        onPageChange(page);
+      }}
+    >
+      {children}
+    </button>
+  </li>
+);
+
+/** Renders accessible page navigation for a paginated result set. */
 const CustomPagination = (props: Readonly<CustomPaginationProps>) => {
   const {
-    containerClassName = '', // default props
-    className = '', // default props
+    containerClassName = '',
+    className = '',
     currentPage,
     totalPages,
     onPageChange,
-    visiblePageRange: initialVisiblePageRange = 10, // default to 10 if not provided
+    visiblePageRange: initialVisiblePageRange = 10,
   } = props;
-
-  // Use the custom hook for responsive visiblePageRange
   const visiblePageRange = useVisiblePageRange(initialVisiblePageRange);
+  const halfRange = Math.floor(visiblePageRange / 2);
+  let startPage = Math.max(1, currentPage - halfRange);
+  let endPage = Math.min(totalPages, currentPage + halfRange);
 
-  const handlePageChange = (page: number) => {
-    if (page >= 1 && page <= totalPages) {
-      onPageChange(page);
-    }
-  };
+  if (currentPage <= halfRange) {
+    endPage = Math.min(totalPages, visiblePageRange);
+  } else if (currentPage + halfRange > totalPages) {
+    startPage = Math.max(1, totalPages - visiblePageRange + 1);
+  }
 
-  const renderPaginationItems = () => {
-    const items = [];
-    const halfRange = Math.floor(visiblePageRange / 2);
-    let startPage = Math.max(1, currentPage - halfRange);
-    let endPage = Math.min(totalPages, currentPage + halfRange);
-
-    // Adjust the range if near the start or end
-    if (currentPage <= halfRange) {
-      endPage = Math.min(totalPages, visiblePageRange);
-    } else if (currentPage + halfRange > totalPages) {
-      startPage = Math.max(1, totalPages - visiblePageRange + 1);
-    }
-
-    for (const page of Array.from(
-      { length: endPage - startPage + 1 },
-      (_, index) => startPage + index,
-    )) {
-      items.push(
-        <Pagination.Item
-          key={page}
-          active={page === currentPage}
-          onClick={() => {
-            handlePageChange(page);
-          }}
-          aria-label={`Page ${page}`}
-        >
-          {page}
-        </Pagination.Item>,
-      );
-    }
-    return { items, startPage, endPage };
-  };
+  const visiblePages = Array.from(
+    { length: Math.max(0, endPage - startPage + 1) },
+    (_, index) => startPage + index,
+  );
 
   return (
     <nav
       className='pagination-nav'
-      aria-labelledby='pagination'
+      aria-label='Results page navigation'
       hidden={totalPages <= 1}
     >
-      <h2 id='pagination' className='visually-hidden'>
-        Results page navigation
-      </h2>
       <div className={containerClassName}>
-        <Pagination className={className}>
-          <Pagination.First
-            linkClassName={`firstpage ${renderPaginationItems().startPage > 1 ? '' : 'd-none'}`}
-            onClick={() => {
-              handlePageChange(1);
-            }}
+        <ul className={`pagination ${className}`}>
+          <PageButton
+            page={1}
+            currentPage={currentPage}
+            label='Go to first page'
             title='Go to first page'
+            onPageChange={onPageChange}
+            className={`firstpage ${startPage > 1 ? '' : 'd-none'}`}
           >
-            <i className='icon icon-doublechevron-left fs-7' />
-          </Pagination.First>
-          <Pagination.Prev
-            linkClassName={`prev ${currentPage === 1 ? 'd-none' : ''}`}
-            onClick={() => {
-              handlePageChange(currentPage - 1);
-            }}
+            <i
+              className='icon icon-doublechevron-left fs-7'
+              aria-hidden='true'
+            />
+          </PageButton>
+          <PageButton
+            page={Math.max(1, currentPage - 1)}
+            currentPage={currentPage}
+            label='Go back a page'
             title='Go back a page'
+            isDisabled={currentPage === 1}
+            onPageChange={onPageChange}
+            className='prev'
           >
-            <i className='icon icon-chevron-left fs-7' />
-          </Pagination.Prev>
-          {renderPaginationItems().items}
-          <Pagination.Next
-            linkClassName={`next ${currentPage === totalPages ? 'd-none' : ''}`}
-            onClick={() => {
-              handlePageChange(currentPage + 1);
-            }}
+            <i className='icon icon-chevron-left fs-7' aria-hidden='true' />
+          </PageButton>
+          {visiblePages.map((page) => (
+            <PageButton
+              key={page}
+              page={page}
+              currentPage={currentPage}
+              label={`Page ${page}`}
+              onPageChange={onPageChange}
+            >
+              {page}
+            </PageButton>
+          ))}
+          <PageButton
+            page={Math.min(totalPages, currentPage + 1)}
+            currentPage={currentPage}
+            label='Go forward a page'
             title='Go forward a page'
+            isDisabled={currentPage === totalPages}
+            onPageChange={onPageChange}
+            className='next'
           >
-            <i className='icon icon-chevron-right fs-7' />
-          </Pagination.Next>
-
-          <Pagination.Last
-            linkClassName={`lastpage ${renderPaginationItems().endPage < totalPages ? '' : 'd-none'}`}
-            onClick={() => {
-              handlePageChange(totalPages);
-            }}
+            <i className='icon icon-chevron-right fs-7' aria-hidden='true' />
+          </PageButton>
+          <PageButton
+            page={totalPages}
+            currentPage={currentPage}
+            label='Go to last page'
             title='Go to last page'
+            onPageChange={onPageChange}
+            className={`lastpage ${endPage < totalPages ? '' : 'd-none'}`}
           >
-            <i className='icon icon-doublechevron-right fs-7' />
-          </Pagination.Last>
-        </Pagination>
+            <i
+              className='icon icon-doublechevron-right fs-7'
+              aria-hidden='true'
+            />
+          </PageButton>
+        </ul>
       </div>
-      <p className='small text-center'>
-        <span>
-          {'Page '}
-          {currentPage}
-          {' of '}
-          {totalPages}
-        </span>
+      <p className='small text-center' aria-live='polite' aria-atomic='true'>
+        Page {currentPage} of {totalPages}
       </p>
     </nav>
   );

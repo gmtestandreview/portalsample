@@ -21,7 +21,7 @@ const meta = preview.meta({
 
 export const Empty = meta.story({
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('textbox')).toBeVisible();
+    await expect(canvas.getByRole('searchbox')).toBeVisible();
     // No clear button until there is a value.
     await expect(canvas.queryByTestId('clear-search-button')).toBeNull();
   },
@@ -29,7 +29,7 @@ export const Empty = meta.story({
 
 export const TypeAndSubmit = meta.story({
   play: async ({ canvas, args, userEvent }) => {
-    const input = canvas.getByRole('textbox');
+    const input = canvas.getByRole('searchbox');
     await userEvent.type(input, 'Keysight');
 
     // Clear button appears once a value is present.
@@ -46,7 +46,7 @@ export const Prefilled = meta.story({
     initialSearchValue: 'Fluke',
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('textbox')).toHaveValue('Fluke');
+    await expect(canvas.getByRole('searchbox')).toHaveValue('Fluke');
     await expect(canvas.getByTestId('clear-search-button')).toBeVisible();
   },
 });
@@ -54,7 +54,7 @@ export const Prefilled = meta.story({
 export const ClearKeywordButton = meta.story({
   args: { initialSearchValue: 'Fluke', onSearchSubmit: fn() },
   play: async ({ args, canvas, userEvent }) => {
-    const input = canvas.getByRole('textbox');
+    const input = canvas.getByRole('searchbox');
     await userEvent.click(
       canvas.getByRole('button', { name: 'Clear keyword' }),
     );
@@ -69,7 +69,7 @@ export const ClearKeywordButton = meta.story({
 export const DeleteKeyword = meta.story({
   args: { initialSearchValue: 'Fluke', onSearchSubmit: fn() },
   play: async ({ args, canvas, userEvent }) => {
-    const input = canvas.getByRole('textbox');
+    const input = canvas.getByRole('searchbox');
     await userEvent.clear(input);
 
     await expect(input).toHaveValue('');

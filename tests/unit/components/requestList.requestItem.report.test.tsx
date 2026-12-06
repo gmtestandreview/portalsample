@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import RequestItem from '@/components/RequestList/requestItem';
 import { DashboardItemStatus } from '@/routes/common/enums';
@@ -124,14 +124,22 @@ describe('requestList RequestItem report actions', () => {
     await user.click(screen.getByRole('tab', { name: 'Report' }));
 
     await user.click(screen.getByRole('button', { name: 'Actions' }));
+    const recalibration = await screen.findByRole('menuitem', {
+      name: 'Request recalibration',
+    });
+    await user.click(recalibration);
+    expect(
+      screen.getByRole('status', { name: 'Current route' }),
+    ).toHaveTextContent('/request-for-quote-copy/RFQ-2023-009012');
+
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
     const viewRequest = await screen.findByRole('menuitem', {
       name: 'View request',
     });
-    const recalibration = screen.getAllByRole('menuitem', {
-      name: 'Request recalibration',
-    })[0];
     await user.click(viewRequest);
-    await user.click(defined(recalibration, 'recalibration link'));
+    expect(
+      screen.getByRole('status', { name: 'Current route' }),
+    ).toHaveTextContent('/request-for-quote/RFQ-2023-009012/view-summary');
 
     expect(trackGAEvent).toHaveBeenCalledWith('Requestitem/requesttab');
     expect(trackGAEvent).toHaveBeenCalledWith('Requestitem/quotationtab');

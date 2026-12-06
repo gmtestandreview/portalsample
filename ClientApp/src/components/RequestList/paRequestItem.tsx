@@ -1,4 +1,3 @@
-import type React from 'react';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Row, Col, Card } from 'react-bootstrap';
@@ -87,8 +86,7 @@ const PaRequestItem = ({
   const cardRef = useRef<HTMLDivElement>(null);
   const [isFocused, setIsFocused] = useState(false);
 
-  const onDelete = () => (e: React.MouseEvent<HTMLElement>) => {
-    e.preventDefault();
+  const onDelete = () => {
     if (!isNonEmptyReferenceId(portalReferenceId)) {
       return;
     }
@@ -174,8 +172,8 @@ const PaRequestItem = ({
           {
             action: PaRequestAction.Delete,
             text: 'Delete application',
-            onClick: (e) => {
-              onDelete()(e);
+            onClick: () => {
+              onDelete();
               trackGAEvent('Deleteapplication');
             },
           },
@@ -248,7 +246,7 @@ const PaRequestItem = ({
                 dropDownActions={getActions()}
                 align='start'
                 containerClassName='dash-item-actions align-self-center'
-                onItemClick={onDelete()}
+                onItemClick={onDelete}
               />
             </Col>
           </Row>

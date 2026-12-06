@@ -111,9 +111,7 @@ export const DetailsTab = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const user = userEvent.setup();
-    // Click the Details tab — react-bootstrap Tab.Container may not expose
-    // role='tab' in jsdom; find by visible text instead.
-    const detailsTab = canvas.getByText('Details');
+    const detailsTab = canvas.getByRole('tab', { name: 'Details' });
 
     await expect(detailsTab).toHaveTextContent('Details');
 
