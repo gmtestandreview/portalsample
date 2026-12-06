@@ -22,6 +22,9 @@ The exact command definitions are in `package.json`.
   tests.
 - `tests/e2e/features/` and `tests/e2e/steps/` — Playwright-BDD scenarios.
 - `tests/e2e/route-coverage.ts` — route-to-scenario coverage register.
+- `docs/requirements/` — approved product requirements and their linked Gherkin
+  acceptance criteria; see the
+  [requirements and Gherkin policy](../requirements/README.md).
 - `tests/api-contract/` — API contract tests.
 - `quality/` — separate quality regression project using
   `quality/vitest.regression.config.ts`.
