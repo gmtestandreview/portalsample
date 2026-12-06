@@ -529,7 +529,9 @@ const RequestItem = (
                     <Tab
                       id='request'
                       className='px-3'
-                      onPress={() => trackGAEvent('Requestitem/requesttab')}
+                      onPress={() => {
+                        trackGAEvent('Requestitem/requesttab');
+                      }}
                     >
                       Request
                     </Tab>
@@ -537,7 +539,9 @@ const RequestItem = (
                       <Tab
                         id='quotation'
                         className='px-3'
-                        onPress={() => trackGAEvent('Requestitem/quotationtab')}
+                        onPress={() => {
+                          trackGAEvent('Requestitem/quotationtab');
+                        }}
                       >
                         Quotation
                       </Tab>
@@ -546,7 +550,9 @@ const RequestItem = (
                       <Tab
                         id='report'
                         className='px-3'
-                        onPress={() => trackGAEvent('Requestitem/reporttab')}
+                        onPress={() => {
+                          trackGAEvent('Requestitem/reporttab');
+                        }}
                       >
                         Report
                       </Tab>

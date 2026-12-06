@@ -30,6 +30,7 @@
 
 /* Label */
 .form-field-container .form-label,
+.form-field-container .nmi-form-label,
 .form-field-container legend,
 fieldset legend {
   width: 100%;
@@ -48,6 +49,7 @@ legend {
 
 /* Field */
 .form-control,
+.nmi-form-control,
 .form-field {
   width: 100%;
   padding: $input-padding-y $input-padding-x; //12px 15px;
@@ -69,6 +71,7 @@ legend {
 }
 
 .form-control:invalid:focus,
+.nmi-form-control:invalid:focus,
 .form-control.is-invalid:focus,
 // .form-select:invalid:focus,
 // .form-select.is-invalid:focus,
@@ -124,20 +127,27 @@ legend {
 }
 
 /* Error message */
-.form-field-container .form-validation-message {
+.form-field-container .form-validation-message,
+.form-field-container .nmi-validation-message {
   color: $danger;
 }
 
-.form-field-container.validation-error .form-validation-message {
+.form-field-container.validation-error .form-validation-message,
+.form-field-container.validation-error .nmi-validation-message {
   display: block;
 }
 .invalid-feedback {
   // temp fix for BS5.3+ (wasn't required in CA - BS 5.1)
   display: block;
 }
+.nmi-validation-message {
+  display: block;
+}
 
 .was-validated .form-control:invalid,
-.form-control.is-invalid {
+.was-validated .nmi-form-control:invalid,
+.form-control.is-invalid,
+.nmi-form-control.is-invalid {
   background-color: $white;
   &.date-picker {
     background-position: center right 5.25rem;
@@ -926,14 +936,33 @@ See Services We Offer page */
     transition: all 0.2s ease-in-out;
     @extend .shadow;
   }
-  .input-group-text {
-    background-color: transparent;
-    border: none;
-    color: $primary;
+  .search-input-group {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    width: 100%;
   }
-  .form-control {
-    margin-bottom: 0;
+
+  .search-icon {
+    display: flex;
+    align-items: center;
+    padding: 0 0.75rem;
+    color: $primary;
+    text-align: center;
+    white-space: nowrap;
     background-color: transparent;
+    border: 0;
+  }
+
+  .search-keyword-input {
+    width: 1%;
+    min-width: 0;
+    flex: 1 1 auto;
+    background-color: transparent;
+    margin-bottom: 0;
+    padding: 0;
+    border: 0;
     outline: none;
     &:focus,
     &:focus-within,
@@ -941,4 +970,12 @@ See Services We Offer page */
       outline: none;
     }
   }
+
+  .search-clear-button {
+    flex: 0 0 auto;
+  }
+}
+
+.error-summary-icon-group {
+  display: flex;
 }

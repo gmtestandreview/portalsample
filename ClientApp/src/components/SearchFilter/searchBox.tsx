@@ -43,18 +43,14 @@ const SearchBox = (props: Readonly<SearchBoxProps>) => {
       autoComplete='off'
       data-pii='SearchBox'
     >
-      <div className={`input-group ${className}`}>
-        <span
-          id='search-icon'
-          className='input-group-text border-0'
-          aria-hidden='true'
-        >
+      <div className={`search-input-group ${className}`}>
+        <span id='search-icon' className='search-icon' aria-hidden='true'>
           <i className='icon-search text-primary' aria-hidden='true' />
         </span>
         <Input
           ref={inputRef}
           id='dash-search-input'
-          className='-mb-0 px-0 outline-0 border-0'
+          className='search-keyword-input'
           placeholder={placeholder}
           aria-label='Type keyword and press Enter key to search.'
         />
@@ -63,10 +59,9 @@ const SearchBox = (props: Readonly<SearchBoxProps>) => {
             type='button'
             aria-label='Clear keyword'
             data-testid='clear-search-button'
-            className='btn btn-tertiary ms-md-auto'
+            className='search-clear-button btn-tertiary ms-md-auto'
           >
             <i className='icon-close me-1' aria-hidden='true' />
-            <span className='visually-hidden'>Clear keyword</span>
           </Button>
         )}
       </div>

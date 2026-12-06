@@ -90,7 +90,7 @@ const RhfRadioButtonGroup = <T,>(
           onChange?.(option.value);
         }}
       >
-        <Label className='form-label'>{legend}</Label>
+        <Label className='nmi-form-label'>{legend}</Label>
         {inlineHelp ? (
           <Text slot='description' className='contextual-help'>
             {inlineHelpTitle ? (
@@ -143,7 +143,7 @@ const renderOption = <T,>(
     className={`radio-button ${props.className}`}
   >
     <RadioButton>
-      <span className='d-flex flex-column'>
+      <span className='nmi-flex-column'>
         {option.label}
         {option.descriptor ? (
           <span className='radio-description'>{option.descriptor}</span>

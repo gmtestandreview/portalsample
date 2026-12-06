@@ -63,7 +63,7 @@ const ActionMenuItem = ({
       textValue={item.text}
       {...(item.route === undefined ? {} : { href: item.route })}
       onAction={handleAction}
-      className='dropdown-item'
+      className='actions-menu__item'
     >
       {item.text}
     </MenuItem>
@@ -98,7 +98,7 @@ const Actions = (props: Readonly<ActionsProps>) => {
       <MenuTrigger>
         <Button
           {...(id === undefined ? {} : { id: `actions-dropdown-button-${id}` })}
-          className={`btn btn-${variant} ${as === 'icon' ? 'dropdown-toggle-none actions-icon' : ''} ${className}`}
+          className={`actions-menu__trigger btn-${variant} ${as === 'icon' ? 'dropdown-toggle-none actions-icon' : ''} ${className}`}
           aria-label={triggerAccessibleName}
         >
           {as === 'icon' ? (
@@ -116,7 +116,7 @@ const Actions = (props: Readonly<ActionsProps>) => {
         </Button>
         <Popover
           placement={align === 'end' ? 'bottom end' : 'bottom start'}
-          className={`dropdown-menu show actions-menu ${containerClassName}`}
+          className={`actions-menu__popover ${containerClassName}`}
         >
           <Menu aria-label={triggerAccessibleName}>
             {dropDownActions.map((item) => (

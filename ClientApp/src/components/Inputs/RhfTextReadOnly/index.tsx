@@ -121,7 +121,7 @@ const RhfTextReadOnly = (props: Readonly<RhfTextReadOnlyProps>) => {
       isReadOnly
       validationBehavior='aria'
     >
-      <Label className={`form-label ${hasInlineHelp ? 'pb-0' : ''}`}>
+      <Label className={`nmi-form-label ${hasInlineHelp ? 'pb-0' : ''}`}>
         {label}
       </Label>
       {hasInlineHelp && !hasInlineHelpTitle ? (

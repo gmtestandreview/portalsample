@@ -10,7 +10,7 @@ const ApplicationTimeline = () => {
             <Button
               slot='trigger'
               id='recent-timeline-toggle'
-              className='btn btn-tertiary d-flex align-items-center'
+              className='timeline-toggle btn-tertiary d-flex align-items-center'
             >
               <i className='icon-chevron-right me-2 p-2' aria-hidden='true' />
               Recent

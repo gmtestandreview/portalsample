@@ -36,7 +36,7 @@ const buildAlertClassName = (props: Readonly<BaseAlertProps>) => {
     'alert',
     props.variant ? `alert-${props.variant}` : '',
     props.canClose ? 'alert-dismissible' : '',
-    'd-flex',
+    'alert-layout',
     props.className ?? '',
   ]
     .filter(Boolean)
@@ -47,10 +47,12 @@ const buildAlertClassName = (props: Readonly<BaseAlertProps>) => {
 const AlertCloseButton = (props: Readonly<{ onClose: () => void }>) => (
   <button
     type='button'
-    className='btn-close'
+    className='alert-close-button'
     aria-label='Close alert'
     onClick={props.onClose}
-  />
+  >
+    <i className='icon-close' aria-hidden='true' />
+  </button>
 );
 
 const AlertSurface = (

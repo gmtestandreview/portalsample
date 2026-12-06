@@ -212,6 +212,26 @@ to change behaviour. Report findings using these stable rule IDs.
   alternatives and regression risks. Escalate for an owner decision; retention
   alone does not authorise suppression, changed thresholds or a passing
   disposition.
+- **ENG-017 — Bounded test assertions (`vitest/max-expects`):** keep each test
+  focused on one behavior and within the configured expectation limit. Split
+  independently meaningful behaviors into separate tests; do not remove, weaken,
+  or hide assertions just to satisfy the limit.
+- **ENG-018 — No unused imports (`sonarjs/unused-import`):** remove imports that
+  are not used by the file. Consolidate or correct imports when needed; do not
+  retain dead imports through lint suppressions or configuration changes.
+- **ENG-019 — No unused variables (`@typescript-eslint/no-unused-vars`):**
+  remove unused declarations and parameters, or use them where the intended
+  behavior requires it. Do not prefix, rename, or suppress a value merely to
+  evade the configured rule; preserve required public and framework contracts.
+- **ENG-020 — No dead stores (`sonarjs/no-dead-store`):** avoid assigning a
+  value that is overwritten before it is read. Remove the redundant write or
+  restructure the logic so each assignment has a clear use, preserving
+  evaluation order and side effects.
+- **ENG-021 — Typed Vitest mocks (`vitest/require-mock-type-parameters`):**
+  supply the required explicit type parameters when creating Vitest mocks so
+  mocked functions retain the intended argument and return types. Derive types
+  from the real contract where possible; do not use `any` or unsafe casts to
+  bypass typing.
 
 ## Validation and completion
 

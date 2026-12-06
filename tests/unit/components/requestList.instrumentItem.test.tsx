@@ -164,10 +164,8 @@ describe('requestList InstrumentItem', () => {
     const latestReport = (
       await screen.findAllByRole('menuitem', { name: 'View latest report' })
     )[0];
-    const recalibration = screen.getAllByRole('menuitem', {
-      name: 'Request recalibration',
-    })[0];
     await user.click(defined(latestReport, 'latest report link'));
+
     expect(
       screen.getByRole('status', { name: 'Current route' }),
     ).toHaveTextContent('/report/Q-2023-007777');

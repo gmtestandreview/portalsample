@@ -23,10 +23,10 @@ const PageButton = ({
   children,
   className = '',
 }: Readonly<PageButtonProps>) => (
-  <li className='page-item'>
+  <li className='pagination-item'>
     <button
       type='button'
-      className={`page-link ${className}`}
+      className={`pagination-link ${className}`}
       aria-label={label}
       title={title}
       aria-current={page === currentPage ? 'page' : undefined}
@@ -73,14 +73,14 @@ const CustomPagination = (props: Readonly<CustomPaginationProps>) => {
       hidden={totalPages <= 1}
     >
       <div className={containerClassName}>
-        <ul className={`pagination ${className}`}>
+        <ul className={`pagination-list ${className}`}>
           <PageButton
             page={1}
             currentPage={currentPage}
             label='Go to first page'
             title='Go to first page'
             onPageChange={onPageChange}
-            className={`firstpage ${startPage > 1 ? '' : 'd-none'}`}
+            className={`firstpage ${startPage > 1 ? '' : 'pagination-control-hidden'}`}
           >
             <i
               className='icon icon-doublechevron-left fs-7'
@@ -126,7 +126,7 @@ const CustomPagination = (props: Readonly<CustomPaginationProps>) => {
             label='Go to last page'
             title='Go to last page'
             onPageChange={onPageChange}
-            className={`lastpage ${endPage < totalPages ? '' : 'd-none'}`}
+            className={`lastpage ${endPage < totalPages ? '' : 'pagination-control-hidden'}`}
           >
             <i
               className='icon icon-doublechevron-right fs-7'

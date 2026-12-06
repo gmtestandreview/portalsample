@@ -35,9 +35,9 @@ interface ModalHeaderProps {
 const ModalHeader = (props: Readonly<ModalHeaderProps>) => {
   const Title = props.titleAs ?? 'h3';
   return (
-    <header className='modal-header'>
+    <header className='nmi-modal__header'>
       {props.headerContent}
-      <Title id={props.titleId} className='modal-title'>
+      <Title id={props.titleId} className='nmi-modal__title'>
         {props.title}
       </Title>
       {props.closeButton ? <ModalCloseButton onClose={props.onClose} /> : null}
@@ -50,14 +50,16 @@ const ModalCloseButton = (
 ) => (
   <button
     type='button'
-    className='btn-close'
+    className='nmi-modal__close-button'
     aria-label='Close dialog'
     onClick={() => props.onClose?.()}
-  />
+  >
+    <i className='icon-close' aria-hidden='true' />
+  </button>
 );
 
 const ModalFooter = (props: Readonly<AriaModalProps>) => (
-  <footer className={`modal-footer ${props.footerClassName ?? ''}`}>
+  <footer className={`nmi-modal__footer ${props.footerClassName ?? ''}`}>
     {props.footer}
   </footer>
 );
@@ -72,16 +74,18 @@ const ModalDialog = (props: Readonly<ModalDialogProps>) => (
     aria-labelledby={props.titleId}
     data-testid={props.modalProps.testId}
     role={props.modalProps.role ?? 'dialog'}
-    className='modal-content'
+    className='nmi-modal__content'
   >
     <ModalHeader {...props.modalProps} titleId={props.titleId} />
-    <div className='modal-body'>{props.modalProps.children}</div>
+    <div className='nmi-modal__body'>{props.modalProps.children}</div>
     <ModalFooter {...props.modalProps} />
   </Dialog>
 );
 
 const modalSurfaceClassName = (size: 'lg' | undefined) =>
-  ['modal-dialog', size ? `modal-${size}` : ''].filter(Boolean).join(' ');
+  size === undefined
+    ? 'nmi-modal__surface'
+    : 'nmi-modal__surface nmi-modal__surface--lg';
 
 const AriaModal = (props: Readonly<AriaModalProps>) => {
   const titleId = useId();
@@ -93,9 +97,9 @@ const AriaModal = (props: Readonly<AriaModalProps>) => {
       }}
       isDismissable={props.isDismissable ?? false}
       isKeyboardDismissDisabled={props.isKeyboardDismissDisabled ?? true}
-      className='modal show d-block'
+      className='nmi-modal'
     >
-      <div className='modal-backdrop fade show' aria-hidden='true' />
+      <div className='nmi-modal__backdrop' aria-hidden='true' />
       <AriaModalSurface className={modalSurfaceClassName(props.size)}>
         <ModalDialog modalProps={props} titleId={titleId} />
       </AriaModalSurface>

@@ -1,4 +1,4 @@
-import { Col, Row, Table } from 'react-bootstrap';
+import { Col, Row } from 'react-bootstrap';
 import { AlertInfo } from '../../components/Alert';
 import { Link } from 'react-router';
 import type {
@@ -58,10 +58,9 @@ const ReportList = (
       <Row className='mb-3'>
         <Col md={12}>
           <h3 className='h5'>Measurement reports</h3>
-          <Table
+          <table
             id='instReports-table'
             data-testid='instReports-table'
-            striped
             className='table-sm table-hover table-striped table-responsive-stack small mb-4'
             aria-live='off'
           >
@@ -135,7 +134,7 @@ const ReportList = (
                 ),
               )}
             </tbody>
-          </Table>
+          </table>
           {pagedListArtefactData.currentPage !== undefined &&
             pagedListArtefactData.totalPages !== undefined && (
               <CustomPagination

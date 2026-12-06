@@ -8,8 +8,8 @@ describe(Actions, () => {
   it('uses an item callback before the fallback callback', async () => {
     expect.assertions(3);
 
-    const itemCallback = vi.fn();
-    const fallbackCallback = vi.fn();
+    const itemCallback = vi.fn<() => void>();
+    const fallbackCallback = vi.fn<() => void>();
 
     render(
       <MemoryRouter>
@@ -43,7 +43,7 @@ describe(Actions, () => {
   it('navigates to a routed action and calls its callback', async () => {
     expect.assertions(2);
 
-    const routeCallback = vi.fn();
+    const routeCallback = vi.fn<() => void>();
 
     render(
       <MemoryRouter initialEntries={['/']}>

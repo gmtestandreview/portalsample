@@ -600,8 +600,8 @@ accidental navigation for all wizards regardless of `canSaveDraft`
 
 **Category:** Lifecycle **Priority:** P1 **Source:**
 `ClientApp/src/routes/measurementReport/reportList.tsx:116`,
-`ClientApp/src/components/RequestList/instrumentItem.tsx:193-228` **Plain
-English:** A withdrawn measurement report cannot be viewed or downloaded.
+`ClientApp/src/components/RequestList/instrumentItem.tsx:28` **Plain English:**
+A withdrawn measurement report cannot be viewed or downloaded.
 **Specification:**
 
 ```text

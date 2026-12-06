@@ -2,759 +2,788 @@
   "version": 1,
   "imports": [
     {
-      "file": "ClientApp/src/components/Accordion/index.tsx",
-      "specifier": "react-bootstrap",
-      "form": "static-import",
-      "importedNames": ["Accordion"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Actions/index.tsx",
-      "specifier": "react-bootstrap",
-      "form": "static-import",
-      "importedNames": ["Dropdown"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Alert/index.tsx",
-      "specifier": "react-bootstrap",
-      "form": "static-import",
-      "importedNames": ["Alert"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/BlockUISpinner/index.tsx",
-      "specifier": "react-bootstrap",
-      "form": "static-import",
-      "importedNames": ["Spinner"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/ErrorBoundary/ErrorBoundary.stories.tsx",
-      "specifier": "react-bootstrap",
-      "form": "static-import",
-      "importedNames": ["Alert"],
-      "count": 1
-    },
-    {
       "file": "ClientApp/src/components/Header/AuthenticatedNavbarItems.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Dropdown"],
+      "importedNames": [
+        "Dropdown"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/Header/NavbarBrand.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Navbar"],
+      "importedNames": [
+        "Navbar"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/Header/NavbarMessage.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Container"],
+      "importedNames": [
+        "Container"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/Header/UnauthenticatedNavbarItems.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Nav"],
+      "importedNames": [
+        "Nav"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/Header/index.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Container", "Nav", "Navbar"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfAddressLookup/RhfManualAddressInput.tsx",
-      "specifier": "react-bootstrap",
-      "form": "static-import",
-      "importedNames": ["Col", "Row"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfAddressLookup/index.tsx",
-      "specifier": "react-bootstrap/Form",
-      "form": "static-import",
-      "importedNames": ["default"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
-      "specifier": "react-bootstrap",
-      "form": "static-import",
-      "importedNames": ["Col", "Form", "Row"],
+      "importedNames": [
+        "Container",
+        "Nav",
+        "Navbar"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/Inputs/RhfAuthorisedAgent/index.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Row"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfCheckbox/index.tsx",
-      "specifier": "react-bootstrap/Form",
-      "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/Inputs/RhfChoiceGroupLayout/index.tsx",
       "specifier": "react-bootstrap/Col",
       "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "default"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/Inputs/RhfChoiceGroupLayout/index.tsx",
       "specifier": "react-bootstrap/Form",
       "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "default"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/Inputs/RhfChoiceGroupLayout/index.tsx",
       "specifier": "react-bootstrap/Row",
       "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "default"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/Inputs/RhfNumberInput/index.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["InputGroup"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfNumberInput/index.tsx",
-      "specifier": "react-bootstrap/Form",
-      "form": "static-import",
-      "importedNames": ["default"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfSelectInput/index.tsx",
-      "specifier": "react-bootstrap",
-      "form": "static-import",
-      "importedNames": ["Form"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfTextAreaInput/index.tsx",
-      "specifier": "react-bootstrap/Form",
-      "form": "static-import",
-      "importedNames": ["default"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfTextInput/index.tsx",
-      "specifier": "react-bootstrap/Form",
-      "form": "static-import",
-      "importedNames": ["default"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfTextReadOnly/index.tsx",
-      "specifier": "react-bootstrap/Form",
-      "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "InputGroup"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/Inputs/renderRhfFieldLayout.tsx",
       "specifier": "react-bootstrap/Form",
       "form": "static-import",
-      "importedNames": ["default"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Pagination/index.tsx",
-      "specifier": "react-bootstrap/Pagination",
-      "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "default"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/RequestList/DateColumn.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col"],
+      "importedNames": [
+        "Col"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/RequestList/RequestDetailsContent.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Row"],
+      "importedNames": [
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Card", "Col", "Row", "Tab", "Table"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
-      "specifier": "react-bootstrap/Nav",
-      "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "Card",
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/RequestList/noRequests.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Row"],
+      "importedNames": [
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Card", "Col", "Row"],
+      "importedNames": [
+        "Card",
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/RequestList/requestItem.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Card", "Col", "Row", "Tab"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
-      "specifier": "react-bootstrap/Nav",
-      "form": "static-import",
-      "importedNames": ["default"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/RouteLeavingGuard/index.tsx",
-      "specifier": "react-bootstrap/Modal",
-      "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "Card",
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/SearchFilter/TypeApproval/paSearchFilter.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Container", "Row"],
+      "importedNames": [
+        "Col",
+        "Container",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/SearchFilter/index.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Container", "Row"],
+      "importedNames": [
+        "Col",
+        "Container",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Container", "Dropdown", "Form", "Row"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/SearchFilter/searchBox.tsx",
-      "specifier": "react-bootstrap",
-      "form": "static-import",
-      "importedNames": ["Form", "InputGroup"],
+      "importedNames": [
+        "Col",
+        "Container",
+        "Form",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/Utilities/ModalAwareLoadingRegion.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Row"],
+      "importedNames": [
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/Utilities/contactDetails.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Row"],
+      "importedNames": [
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/Utilities/deliveryInstructions.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Row"],
+      "importedNames": [
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/Utilities/mailingLabel.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Card", "Col", "Row"],
+      "importedNames": [
+        "Card",
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/forms/CommonForms/RhfContactDetails/index.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Form", "Row"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/forms/ErrorSummary/index.tsx",
-      "specifier": "react-bootstrap",
-      "form": "static-import",
-      "importedNames": ["Alert"],
+      "importedNames": [
+        "Col",
+        "Form",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/forms/FormBanner/index.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Container", "Nav", "Navbar"],
+      "importedNames": [
+        "Container",
+        "Nav",
+        "Navbar"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/forms/WizardForm/RhfWizardRoutedStep.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Container", "Row"],
+      "importedNames": [
+        "Col",
+        "Container",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/forms/WizardForm/WizardForm.stories.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Container", "Row"],
+      "importedNames": [
+        "Col",
+        "Container",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/modals/BranchSelectorModal/SavingBranchSelectorError.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Alert", "Col", "Row"],
+      "importedNames": [
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/modals/BranchSelectorModal/branchSelectorHelpers.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Row"],
+      "importedNames": [
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Modal", "Row", "Table"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/modals/ConfirmationModal/index.tsx",
-      "specifier": "react-bootstrap/Modal",
-      "form": "static-import",
-      "importedNames": ["default"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/modals/ContentModal/index.tsx",
-      "specifier": "react-bootstrap/Modal",
-      "form": "static-import",
-      "importedNames": ["default"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/modals/RFQDeleteModal/index.tsx",
-      "specifier": "react-bootstrap",
-      "form": "static-import",
-      "importedNames": ["Modal"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/modals/TermsAndCondition/index.tsx",
-      "specifier": "react-bootstrap",
-      "form": "static-import",
-      "importedNames": ["Alert"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/modals/TermsAndCondition/index.tsx",
-      "specifier": "react-bootstrap/Modal",
-      "form": "static-import",
-      "importedNames": ["default"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/routes/acceptQuote/AcceptQuoteStepInfo.tsx",
-      "specifier": "react-bootstrap",
-      "form": "static-import",
-      "importedNames": ["Alert"],
+      "importedNames": [
+        "Col",
+        "Row",
+        "Table"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/acceptQuote/deliveryAndReturn.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Alert", "Col", "Row"],
+      "importedNames": [
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/acceptQuote/deliveryAndReturnFormFields.tsx",
       "specifier": "react-bootstrap/Row",
       "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "default"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/acceptQuote/paymentDetailsFormFields.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Form", "Row"],
+      "importedNames": [
+        "Col",
+        "Form",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/acceptQuote/quotationSummary.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col"],
+      "importedNames": [
+        "Col"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/acceptQuote/quotationSummary.tsx",
       "specifier": "react-bootstrap/Row",
       "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "default"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/acceptQuote/reportRecipientFormFields.tsx",
       "specifier": "react-bootstrap/Row",
       "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "default"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/acceptQuote/summary/DeliveryAndReturnSummary.tsx",
       "specifier": "react-bootstrap/Row",
       "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "default"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/acceptQuote/summary/PaymentDetailsSummary.tsx",
       "specifier": "react-bootstrap/Row",
       "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "default"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/acceptQuote/summary/ReportRecipientSummary.tsx",
       "specifier": "react-bootstrap/Row",
       "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "default"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Row"],
+      "importedNames": [
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/account/OrganisationDetailsFields.tsx",
       "specifier": "react-bootstrap/Row",
       "form": "static-import",
-      "importedNames": ["default"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/routes/common/ContactInfoAlert.tsx",
-      "specifier": "react-bootstrap",
-      "form": "static-import",
-      "importedNames": ["Alert"],
+      "importedNames": [
+        "default"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/common/NMIContactDetails.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Row"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/routes/common/NoDeliveryInfoPanel.tsx",
-      "specifier": "react-bootstrap",
-      "form": "static-import",
-      "importedNames": ["Alert"],
+      "importedNames": [
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/common/RequestDetailRow.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Row"],
+      "importedNames": [
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/contact/contactDetails.tsx",
       "specifier": "react-bootstrap/Row",
       "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "default"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Nav", "Row", "Tab"],
+      "importedNames": [
+        "Col",
+        "Nav",
+        "Row",
+        "Tab"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/dashboard/dashboard.sections.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Container", "Row"],
+      "importedNames": [
+        "Col",
+        "Container",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/dashboard/dashboardShared.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Container", "Row"],
+      "importedNames": [
+        "Col",
+        "Container",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/dashboard/index.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Nav", "Row", "Tab"],
+      "importedNames": [
+        "Col",
+        "Nav",
+        "Row",
+        "Tab"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/help-guide/faqs.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Container", "Row"],
+      "importedNames": [
+        "Col",
+        "Container",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/help-guide/how-to-setup-access.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Container", "Row"],
+      "importedNames": [
+        "Col",
+        "Container",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/help-guide/index.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Container", "Row"],
+      "importedNames": [
+        "Col",
+        "Container",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/measurementReport/index.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Container", "Row"],
+      "importedNames": [
+        "Col",
+        "Container",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/measurementReport/indexList.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Container", "Row"],
+      "importedNames": [
+        "Container",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/measurementReport/reportDetails.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Alert", "Col", "Row"],
+      "importedNames": [
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Alert", "Col", "Row", "Table"],
+      "importedNames": [
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/quotation/index.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Container", "Row"],
+      "importedNames": [
+        "Col",
+        "Container",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Alert", "Col", "Row"],
+      "importedNames": [
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/requestForQuote/instrumentAndRequest.tsx",
       "specifier": "react-bootstrap/Row",
       "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "default"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/requestForQuote/organisationAndContact.tsx",
       "specifier": "react-bootstrap/Row",
       "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "default"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/requestForQuote/requestForQuoteSummary.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Row"],
+      "importedNames": [
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/requestForQuote/summary/RfqInstrumentSummary.tsx",
       "specifier": "react-bootstrap/Row",
       "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "default"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/requestForQuote/summary/RfqOrganisationSummary.tsx",
       "specifier": "react-bootstrap/Row",
       "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "default"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/services-we-offer/index.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Alert", "Card", "Col", "Container", "Row"],
+      "importedNames": [
+        "Card",
+        "Col",
+        "Container",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/sign-out-helper/index.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Container", "Row"],
+      "importedNames": [
+        "Col",
+        "Container",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Alert", "Card", "Col", "Container"],
+      "importedNames": [
+        "Card",
+        "Col",
+        "Container"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
       "specifier": "react-bootstrap/Row",
       "form": "static-import",
-      "importedNames": ["default"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/routes/ta/created/index.tsx",
-      "specifier": "react-bootstrap",
-      "form": "static-import",
-      "importedNames": ["Alert"],
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/routes/ta/instrumentInfoPanel.tsx",
-      "specifier": "react-bootstrap",
-      "form": "static-import",
-      "importedNames": ["Alert"],
+      "importedNames": [
+        "default"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Container", "Nav", "Row", "Tab"],
+      "importedNames": [
+        "Col",
+        "Container",
+        "Nav",
+        "Row",
+        "Tab"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/ta/manage/appDocuments.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Row"],
+      "importedNames": [
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Card", "Col", "Form", "Row"],
+      "importedNames": [
+        "Card",
+        "Col",
+        "Form",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/ta/manage/appTimeline.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Col", "Collapse", "Row"],
+      "importedNames": [
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/ta/organisationAndContact.tsx",
       "specifier": "react-bootstrap/Row",
       "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "default"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/ta/preApplication.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Alert", "Col", "Container", "Row"],
+      "importedNames": [
+        "Col",
+        "Container",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/ta/rhfSupportingDocuments.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Alert", "Col", "Row"],
+      "importedNames": [
+        "Col",
+        "Row"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/ta/summary/ApplicationSummary.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Container"],
+      "importedNames": [
+        "Container"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/ta/summary/ApplicationSummary.tsx",
       "specifier": "react-bootstrap/Row",
       "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "default"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/ta/summary/OrganisationSummary.tsx",
       "specifier": "react-bootstrap/Row",
       "form": "static-import",
-      "importedNames": ["default"],
+      "importedNames": [
+        "default"
+      ],
       "count": 1
     },
     {
       "file": "ClientApp/src/routes/ta/summaryAndSubmit.tsx",
       "specifier": "react-bootstrap",
       "form": "static-import",
-      "importedNames": ["Row"],
+      "importedNames": [
+        "Row"
+      ],
       "count": 1
     },
     {
@@ -775,20 +804,6 @@
       "file": "package.json",
       "specifier": "react-bootstrap",
       "form": "package-dependency",
-      "importedNames": [],
-      "count": 1
-    },
-    {
-      "file": "tests/unit/components/modals/rfqDeleteModal.nullContext.test.tsx",
-      "specifier": "react-bootstrap",
-      "form": "dynamic-import",
-      "importedNames": [],
-      "count": 1
-    },
-    {
-      "file": "tests/unit/components/routeLeavingGuard.unblockedActions.test.tsx",
-      "specifier": "react-bootstrap/Modal",
-      "form": "dynamic-import",
       "importedNames": [],
       "count": 1
     },
@@ -817,16 +832,13 @@
       "file": "tests/unit/routes/ta/appDetails.test.tsx",
       "specifier": "react-bootstrap",
       "form": "type-import",
-      "importedNames": ["*"],
+      "importedNames": [
+        "*"
+      ],
       "count": 1
     }
   ],
   "classes": [
-    {
-      "file": "ClientApp/src/components/Accordion/index.tsx",
-      "token": "d-block",
-      "count": 5
-    },
     {
       "file": "ClientApp/src/components/Accordion/index.tsx",
       "token": "fw-normal",
@@ -895,11 +907,6 @@
     {
       "file": "ClientApp/src/components/Alert/NotificationMessage.tsx",
       "token": "me-3",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Alert/index.tsx",
-      "token": "d-flex",
       "count": 1
     },
     {
@@ -1459,11 +1466,6 @@
     },
     {
       "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
-      "token": "h-100",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
       "token": "h4",
       "count": 1
     },
@@ -1499,11 +1501,6 @@
     },
     {
       "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
-      "token": "mb-4",
-      "count": 3
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
       "token": "ms-1",
       "count": 1
     },
@@ -1529,17 +1526,7 @@
     },
     {
       "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
-      "token": "opacity-0",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
       "token": "p-4",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
-      "token": "position-absolute",
       "count": 1
     },
     {
@@ -1564,11 +1551,6 @@
     },
     {
       "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
-      "token": "start-0",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
       "token": "text-center",
       "count": 4
     },
@@ -1580,16 +1562,6 @@
     {
       "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
       "token": "text-primary",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
-      "token": "top-0",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
-      "token": "w-100",
       "count": 1
     },
     {
@@ -1654,22 +1626,12 @@
     },
     {
       "file": "ClientApp/src/components/Inputs/RhfCheckbox/index.tsx",
-      "token": "is-invalid",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfCheckbox/index.tsx",
       "token": "mt-2",
       "count": 1
     },
     {
       "file": "ClientApp/src/components/Inputs/RhfCheckbox/index.tsx",
       "token": "text-body",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfCheckboxGroup/index.tsx",
-      "token": "d-block",
       "count": 1
     },
     {
@@ -1680,26 +1642,6 @@
     {
       "file": "ClientApp/src/components/Inputs/RhfCheckboxGroup/index.tsx",
       "token": "flex-column",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfCheckboxGroup/index.tsx",
-      "token": "fw-normal",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfCheckboxGroup/index.tsx",
-      "token": "mb-0",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfCheckboxGroup/index.tsx",
-      "token": "mt-2",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfCheckboxGroup/index.tsx",
-      "token": "text-body",
       "count": 1
     },
     {
@@ -1728,78 +1670,8 @@
       "count": 1
     },
     {
-      "file": "ClientApp/src/components/Inputs/RhfRadioButton/index.tsx",
-      "token": "d-block",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfRadioButton/index.tsx",
-      "token": "flex-column",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfRadioButton/index.tsx",
-      "token": "fw-normal",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfRadioButton/index.tsx",
-      "token": "mt-3",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfRadioButton/index.tsx",
-      "token": "text-body",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfRadioButtonGroup/index.tsx",
-      "token": "d-block",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfRadioButtonGroup/index.tsx",
-      "token": "flex-column",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfRadioButtonGroup/index.tsx",
-      "token": "fw-normal",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfRadioButtonGroup/index.tsx",
-      "token": "mt-3",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfRadioButtonGroup/index.tsx",
-      "token": "text-body",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfSelectInput/index.tsx",
-      "token": "d-grid",
-      "count": 1
-    },
-    {
       "file": "ClientApp/src/components/Inputs/RhfSelectInput/index.tsx",
       "token": "form-select",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfSelectInput/index.tsx",
-      "token": "gap-2",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfSelectInput/index.tsx",
-      "token": "pb-0",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Inputs/RhfSelectInput/index.tsx",
-      "token": "text-muted",
       "count": 1
     },
     {
@@ -1845,11 +1717,6 @@
     {
       "file": "ClientApp/src/components/Pagination/index.tsx",
       "token": "text-center",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/Pagination/index.tsx",
-      "token": "visually-hidden",
       "count": 1
     },
     {
@@ -2784,11 +2651,6 @@
     },
     {
       "file": "ClientApp/src/components/SearchFilter/searchBox.tsx",
-      "token": "border-0",
-      "count": 3
-    },
-    {
-      "file": "ClientApp/src/components/SearchFilter/searchBox.tsx",
       "token": "me-1",
       "count": 1
     },
@@ -2799,23 +2661,8 @@
     },
     {
       "file": "ClientApp/src/components/SearchFilter/searchBox.tsx",
-      "token": "p-0",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/SearchFilter/searchBox.tsx",
-      "token": "px-0",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/SearchFilter/searchBox.tsx",
       "token": "text-primary",
       "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/SearchFilter/searchBox.tsx",
-      "token": "visually-hidden",
-      "count": 2
     },
     {
       "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
@@ -3344,11 +3191,6 @@
     },
     {
       "file": "ClientApp/src/components/forms/ErrorSummary/index.tsx",
-      "token": "d-flex",
-      "count": 2
-    },
-    {
-      "file": "ClientApp/src/components/forms/ErrorSummary/index.tsx",
       "token": "fw-bold",
       "count": 8
     },
@@ -3719,11 +3561,6 @@
     },
     {
       "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
-      "token": "d-inline",
-      "count": 1
-    },
-    {
-      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
       "token": "fs-2",
       "count": 1
     },
@@ -3873,11 +3710,6 @@
       "count": 1
     },
     {
-      "file": "ClientApp/src/components/modals/ContentModal/index.tsx",
-      "token": "justify-content-end",
-      "count": 1
-    },
-    {
       "file": "ClientApp/src/components/modals/RFQDeleteModal/index.tsx",
       "token": "d-inline",
       "count": 1
@@ -3911,11 +3743,6 @@
       "file": "ClientApp/src/components/modals/TermsAndCondition/index.tsx",
       "token": "d-flex",
       "count": 2
-    },
-    {
-      "file": "ClientApp/src/components/modals/TermsAndCondition/index.tsx",
-      "token": "d-inline",
-      "count": 1
     },
     {
       "file": "ClientApp/src/components/modals/TermsAndCondition/index.tsx",

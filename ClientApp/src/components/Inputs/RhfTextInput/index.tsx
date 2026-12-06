@@ -71,7 +71,7 @@ const RhfTextInput = (props: Readonly<RhfTextInputProps>) => {
       isInvalid={!!errorMessage}
       validationBehavior='aria'
     >
-      <Label className='form-label'>{label}</Label>
+      <Label className='nmi-form-label'>{label}</Label>
       {inlineHelp ? (
         <Text slot='description' className='contextual-help'>
           {inlineHelpTitle ? (
@@ -83,7 +83,7 @@ const RhfTextInput = (props: Readonly<RhfTextInputProps>) => {
       ) : null}
       <Input
         id={controlId}
-        className={`form-control form-field form-text-input ${className}`}
+        className={`nmi-form-control form-field form-text-input ${className}`}
         type='text'
         name={fieldName}
         ref={fieldRef}

@@ -48,7 +48,7 @@ const RhfRadioButton = <T,>(props: Readonly<RhfRadioButtonProps<T>>) => {
           aria-controls={subFormField ? `${id}-sub-field` : undefined}
           data-testid={id}
         >
-          <span className='d-flex flex-column'>
+          <span className='nmi-flex-column'>
             {label}
             {descriptor ? (
               <Text slot='description' className='radio-description'>

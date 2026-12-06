@@ -1,36 +1,51 @@
 ---
 name: storybook-setup
-description:
-  Use this skill when Storybook is already installed and the user wants it set
-  up for the project, with a working `preview` file and stories for its real
-  components. If Storybook is absent, use `/storybook-init`; to write or update
-  one component's stories, use `/write-stories` instead.
+description: >-
+  Use when Storybook is already installed and the user asks to configure it for
+  the project, including its preview and initial component stories. If absent,
+  use storybook-init; for one component's stories, use write-stories.
 ---
 
 # Set Up Storybook
 
-Prerequisites:
+Configure an existing Storybook installation so project components render with
+the right providers, styles, assets, mocks, and representative stories. Do not
+initialize a second Storybook.
 
-1. Storybook is present when the relevant package manifest lists a `storybook`
-   dependency or a `.storybook/` directory exists. Check hidden directories as
-   well. If neither exists, switch to `/storybook-init`. If a config exists but
-   its owning package is unclear, locate that package before running commands.
-2. Storybook must be 11.0 or later. An 11.0 prerelease (`11.0.0-alpha.x`,
-   `-beta.x` or `-rc.x`) or a canary build (`0.0.0-pr-*`) also counts. If it is
-   older, or upgrade/repair is needed first, switch to `/storybook-upgrade` and
-   come back here afterwards. A request to set up Storybook authorizes an
-   upgrade needed for setup. For another task, do not upgrade without explicit
-   approval. If setup's documented prerequisites or framework support are not
-   met, stop and report the blocker instead of inventing a configuration.
+## Check prerequisites
 
-Run `npx storybook skills setup` from the project root (or the Storybook package
-in a monorepo).
+1. Find the package that owns the Storybook dependency and configuration. Check
+   hidden `.storybook/` directories and the package manifest.
+2. This setup skill requires Storybook 11 or later, a Vite builder, and a
+   supported framework. If Storybook is missing, use storybook-init and then
+   return here. If it is older, explain that storybook-upgrade is needed and ask
+   for explicit approval before changing the version. Pause the upgrade until
+   approval arrives; after approval, use storybook-upgrade and return here. If
+   the framework or builder is unsupported, stop and report the limitation
+   instead of inventing configuration.
 
-Read its output in full, without `head` or `tail`: every step in it is required.
-**Follow the printed Markdown precisely.** Do not substitute your own plan.
+## Follow installed guidance
 
-Preserve existing user changes and follow repository policy if generated
-instructions conflict with it; surface the conflict rather than silently
-overriding either. Confirm the printed setup steps completed and verify the
-resulting configuration and stories using the checks the output specifies.
-Report files changed, checks and results, and any incomplete steps or blockers.
+From the owning package, run `npx storybook skills setup` in its own command and
+read the complete output. Follow the printed project-specific instructions; they
+are the current authority for framework, renderer, language, package manager,
+and supported setup steps. Preserve repository policy and existing user changes.
+Surface conflicts rather than silently overriding either.
+
+The setup should study the app entry, providers, global styles, data fetching,
+portals, and theme behavior, then configure preview decorators and assets
+accordingly. Add portal roots only when used, network mocks only when stories
+need requests, and date mocking only when a story depends on the current date.
+Add a theme switch only when the app has theme switching; map existing
+background variables without adding an unnecessary dependency.
+
+Keep existing components, configuration, and stories; add to them rather than
+deleting or rewriting them. Follow the generated guidance for initial story
+count and coverage, interaction play functions, and validation. Review any
+generated `ai-generated` and `needs-work` tags: remove `ai-generated` after
+review, and resolve or report `needs-work`. Ensure exactly one `CssCheck` story
+exists across the new stories and that it asserts a concrete computed style. Run
+the prescribed story tests as one initial batch, then run the type checker.
+
+Report files changed, setup steps completed, checks and observed results, and
+incomplete steps or blockers.

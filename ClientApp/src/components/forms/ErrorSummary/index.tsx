@@ -79,7 +79,7 @@ const keyToSentenceCase = (key: string, depth?: number, separator = '.') => {
 
 const ErrorSummaryAlert = ({ children }: { children: React.ReactNode }) => (
   <AlertError id='form-error-summary' testId='form-error-summary' tabIndex={-1}>
-    <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
+    <div className='error-summary-icon-group justify-content-center justify-content-md-start mb-3 mb-md-0'>
       <div className='bgCircle me-3'>
         <i className='icon-warning' aria-hidden='true' />
       </div>

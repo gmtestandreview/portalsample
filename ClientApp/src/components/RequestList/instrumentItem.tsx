@@ -32,7 +32,7 @@ const renderInstrumentReportsContent = (
       <table
         id='instReports-table'
         data-testid='instReports-table'
-        className='table table-sm table-striped table-responsive-stack small mb-4'
+        className='instrument-reports-table table-sm table-striped table-responsive-stack small mb-4'
         aria-live='off'
       >
         <caption id='caption-org-select-list' className='visually-hidden'>

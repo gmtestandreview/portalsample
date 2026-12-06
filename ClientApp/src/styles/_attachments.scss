@@ -76,9 +76,18 @@
     margin-bottom: 0.5rem;
   }
 }
+
+.attachment-status-spacing {
+  margin-bottom: 1.5rem;
+}
+
+.attachment-list-spacing {
+  margin-bottom: 1.5rem;
+}
+
 // PA manage view - Submitted
 .pa-application-manage {
-  .attachment-cat.small .mb-4 {
+  .attachment-cat.small .attachment-list-spacing {
     // Override the Component > isSummary .UI .margins; Bootstrap's .mb-4
     // utility is itself !important, so this override must be too.
     // stylelint-disable-next-line declaration-no-important

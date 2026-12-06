@@ -1,10 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
-import { cleanup, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import RequestItem from '@/components/RequestList/requestItem';
 import { DashboardItemStatus } from '@/routes/common/enums';
 import { trackGAEvent } from '@/analytics/GoogleAnalytics';
-import { defined } from '../helpers/defined';
 import {
   baseRequest,
   renderInDashboardList,
@@ -26,6 +25,14 @@ const expectRequestReportDetails = () => {
     screen.getByText(DashboardItemStatus.ReportIssued),
   ).toBeInTheDocument();
   expect(screen.getByText('INV-2023-009012')).toBeInTheDocument();
+};
+
+const expectRequestItemActionsTracked = () => {
+  expect(trackGAEvent).toHaveBeenCalledWith('Requestitem/requesttab');
+  expect(trackGAEvent).toHaveBeenCalledWith('Requestitem/quotationtab');
+  expect(trackGAEvent).toHaveBeenCalledWith('Requestitem/reporttab');
+  expect(trackGAEvent).toHaveBeenCalledWith('Viewrequest');
+  expect(trackGAEvent).toHaveBeenCalledWith('Requestrecalibration');
 };
 
 describe('requestList RequestItem report actions', () => {
@@ -128,6 +135,7 @@ describe('requestList RequestItem report actions', () => {
       name: 'Request recalibration',
     });
     await user.click(recalibration);
+
     expect(
       screen.getByRole('status', { name: 'Current route' }),
     ).toHaveTextContent('/request-for-quote-copy/RFQ-2023-009012');
@@ -137,15 +145,12 @@ describe('requestList RequestItem report actions', () => {
       name: 'View request',
     });
     await user.click(viewRequest);
+
     expect(
       screen.getByRole('status', { name: 'Current route' }),
     ).toHaveTextContent('/request-for-quote/RFQ-2023-009012/view-summary');
 
-    expect(trackGAEvent).toHaveBeenCalledWith('Requestitem/requesttab');
-    expect(trackGAEvent).toHaveBeenCalledWith('Requestitem/quotationtab');
-    expect(trackGAEvent).toHaveBeenCalledWith('Requestitem/reporttab');
-    expect(trackGAEvent).toHaveBeenCalledWith('Viewrequest');
-    expect(trackGAEvent).toHaveBeenCalledWith('Requestrecalibration');
+    expectRequestItemActionsTracked();
   });
 
   it('renders withdrawn RequestItem report content and runs every withdrawn action', async () => {

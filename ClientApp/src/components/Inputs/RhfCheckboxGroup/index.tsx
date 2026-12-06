@@ -86,7 +86,7 @@ const RhfCheckboxGroup = <T,>(props: Readonly<RhfCheckboxGroupProps<T>>) => {
         validationBehavior='aria'
         onChange={updateSelection}
       >
-        <Label className={`form-label ${legendClassName}`}>{legend}</Label>
+        <Label className={`nmi-form-label ${legendClassName}`}>{legend}</Label>
         {inlineHelp && !inlineHelpTitle ? (
           <Text slot='description' className='contextual-help'>
             {inlineHelp}

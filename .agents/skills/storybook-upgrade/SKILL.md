@@ -1,35 +1,44 @@
 ---
 name: storybook-upgrade
-description: Use this skill when Storybook exists but needs an upgrade.
+description: >-
+  Use when Storybook is already installed and the user asks to upgrade it, or
+  when storybook-setup determines an upgrade is required. Do not use to install
+  Storybook or to upgrade it during unrelated work.
 ---
 
 # Upgrade Storybook
 
-Use this only when Storybook is already present and the requested work requires
-an upgrade, or `/storybook-setup` routes here. Do not use it to install
-Storybook; `/storybook-init` owns that path. Run commands from the package that
-owns the Storybook dependency. An upgrade request authorizes the upgrade; a
-different task does not. In setup flow, an explicit request to set up Storybook
-also authorizes an upgrade needed to meet setup's supported version. Otherwise,
-pause and ask before changing dependency versions.
+Upgrade only when the user explicitly requests an upgrade or separately approves
+the version change. A setup request alone does not authorize changing Storybook
+versions. For installation use storybook-init. Run commands from the package
+that owns the Storybook dependency.
 
-Before changing files or dependencies, inspect the installed version, package
-manager, current Storybook config, and working-tree changes. Preserve unrelated
-user work. Read the current official upgrade guide completely:
-<https://storybook.js.org/docs/releases/upgrading.md>. Follow the guide and its
-version-specific migration notes as the command source of truth. If the live
-guide does not cover the required target, use that version's official guide;
-never rely on a summarized fetch as a complete procedure.
+## Establish the migration path
 
-Upgrade through each required major version in order. Do not skip migration
-steps or use `create storybook` for an existing installation. Check each
-intermediate upgrade's documented runtime and framework prerequisites before
-continuing. If prerequisites are unmet, stop and report the exact blocker rather
-than forcing the upgrade. Keep files required by Storybook, including generated
-agent skills and `skills-lock.json`, unless the official guide says otherwise.
+Before editing files or dependencies, inspect the installed version, package
+manager, current Storybook configuration, applicable repository rules, and
+working-tree changes. Preserve unrelated user work.
 
-After the final migration, verify the installed Storybook version and run the
-official doctor plus the checks required by the migration guide and project.
-Report the starting and ending versions, migrations run, files/dependencies
-changed, checks and results, and any remaining blockers. A command succeeding
-does not establish that the upgraded Storybook builds or runs correctly.
+Read the current official upgrade guide completely:
+<https://storybook.js.org/docs/releases/upgrading.md> Use its required
+major-version sequence, prerequisites, commands, and migration notes as the
+source of truth. If migrating to Storybook 11, also read the version 11
+migration guide and all linked notes relevant to the current framework:
+<https://storybook.js.org/docs/releases/migration-guide> If the official guide
+does not cover the target, stop and report the gap; do not guess migration
+steps.
+
+Upgrade through each required major version in order. Do not skip migrations or
+use `create storybook` for an existing installation. Check each intermediate
+version's documented runtime and framework prerequisites. If one is unmet, stop
+and report the exact blocker. Preserve Storybook's generated agent skills and
+`skills-lock.json` unless the official guide says otherwise.
+
+## Verify
+
+After migration, confirm the installed version and run the official doctor plus
+every check required by the migration guide and repository. A successful command
+alone does not prove the upgraded Storybook builds or runs.
+
+Report starting and ending versions, migrations run, changed files and
+dependencies, commands and observed results, and remaining blockers.

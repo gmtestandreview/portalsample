@@ -129,7 +129,7 @@ const RhfNumberInput = (props: Readonly<RhfNumberInputProps>) => {
       isInvalid={!!errorMessage}
       validationBehavior='aria'
     >
-      <Label className='form-label'>{label}</Label>
+      <Label className='nmi-form-label'>{label}</Label>
       {inlineHelp ? (
         <Text slot='description' className='contextual-help'>
           {inlineHelp}

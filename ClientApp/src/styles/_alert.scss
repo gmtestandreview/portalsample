@@ -35,6 +35,41 @@
     }
   }
 
+  &.alert-dismissible .alert-close-button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 2;
+    padding: 1rem;
+    color: currentColor;
+    background: transparent;
+    border: 0;
+    opacity: 0.5;
+    &:hover,
+    &:focus,
+    &:active {
+      color: currentColor;
+      background-color: transparent;
+      opacity: 0.75;
+    }
+    &:focus-visible {
+      outline: 2px solid $primary;
+      outline-offset: -4px;
+    }
+    .icon-close {
+      display: block;
+    }
+  }
+
+  &.alert-dismissible {
+    position: relative;
+    padding-right: 3rem;
+  }
+
+  &.alert-layout {
+    display: flex;
+  }
+
   &.alert-success {
     border-top-color: $alert-success-border;
     background-color: $alert-success-bg;

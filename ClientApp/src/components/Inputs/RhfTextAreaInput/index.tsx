@@ -82,7 +82,7 @@ const RhfTextAreaInput = (props: Readonly<RhfTextAreaInputProps>) => {
       isInvalid={!!errorMessage}
       validationBehavior='aria'
     >
-      {label ? <Label className='form-label'>{label}</Label> : null}
+      {label ? <Label className='nmi-form-label'>{label}</Label> : null}
       {inlineHelp ? (
         <Text slot='description' className='contextual-help'>
           {inlineHelp}
@@ -90,7 +90,7 @@ const RhfTextAreaInput = (props: Readonly<RhfTextAreaInputProps>) => {
       ) : null}
       <TextArea
         id={controlId}
-        className={`form-control form-field form-text-area ${className}`}
+        className={`nmi-form-control form-field form-text-area ${className}`}
         rows={rows ?? DEFAULT_ROWS}
         name={fieldName}
         ref={fieldRef}

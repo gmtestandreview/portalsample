@@ -42,7 +42,7 @@ export const CustomAccordion: FunctionComponent<CustomAccordionProps> = (
   return (
     <div id={id} className={containerClassName ?? ''}>
       <DisclosureGroup
-        className='accordion wizard-accordion'
+        className='wizard-accordion'
         defaultExpandedKeys={['0']}
         allowsMultipleExpanded={false}
       >
@@ -97,12 +97,14 @@ export const CustomAccordion: FunctionComponent<CustomAccordionProps> = (
 const AccordionTextLine = (
   props: Readonly<PropsWithChildren<{ className?: string }>>,
 ) => (
-  <span className={`d-block ${props.className ?? ''}`}>{props.children}</span>
+  <span className={`wizard-accordion__text-line ${props.className ?? ''}`}>
+    {props.children}
+  </span>
 );
 
 const AccordionHeaderText = (props: Readonly<CustomAccordionBodyProps>) => (
-  <span className='d-block me-3 w-100 lh-lg'>
-    <span className='d-block acd-title'>{props.name}</span>
+  <span className='wizard-accordion__header-text me-3 w-100 lh-lg'>
+    <span className='acd-title'>{props.name}</span>
     {props.namePartTwo ? (
       <AccordionTextLine className={props.namePartTwoClassName ?? ''}>
         {props.namePartTwo}
@@ -131,27 +133,21 @@ const AccordionHeaderContent = (props: Readonly<CustomAccordionBodyProps>) => (
   </>
 );
 
-const AccordionHeader = (
-  props: Readonly<CustomAccordionBodyProps>,
-  isExpanded: boolean,
-) => (
-  <h3 className='accordion-header'>
+const AccordionHeader = (props: Readonly<CustomAccordionBodyProps>) => (
+  <h3 className='wizard-accordion__heading'>
     <Button
       {...omitUndefined({ id: props.id })}
       slot='trigger'
-      className={`accordion-button${isExpanded ? '' : ' collapsed'}`}
+      className='wizard-accordion__trigger'
     >
       <AccordionHeaderContent {...props} />
     </Button>
   </h3>
 );
 
-const AccordionPanel = (
-  props: Readonly<CustomAccordionBodyProps>,
-  isExpanded: boolean,
-) => (
-  <DisclosurePanel className={`accordion-collapse${isExpanded ? ' show' : ''}`}>
-    <div className={`accordion-body ${props.className ?? ''}`}>
+const AccordionPanel = (props: Readonly<CustomAccordionBodyProps>) => (
+  <DisclosurePanel className='wizard-accordion__panel'>
+    <div className={`wizard-accordion__body ${props.className ?? ''}`}>
       {props.children}
     </div>
   </DisclosurePanel>
@@ -160,11 +156,11 @@ const AccordionPanel = (
 export const CustomAccordionBody: FunctionComponent<
   CustomAccordionBodyProps
 > = (props: Readonly<PropsWithChildren<CustomAccordionBodyProps>>) => (
-  <Disclosure id={props.eventKey} className='accordion-item open'>
-    {({ isExpanded }) => (
+  <Disclosure id={props.eventKey} className='wizard-accordion__item'>
+    {() => (
       <>
-        {AccordionHeader(props, isExpanded)}
-        {AccordionPanel(props, isExpanded)}
+        {AccordionHeader(props)}
+        {AccordionPanel(props)}
       </>
     )}
   </Disclosure>

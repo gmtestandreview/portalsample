@@ -66,7 +66,7 @@ const ReadOnlyView = <T extends string | number>({
   const selectedText = displayTextFor(options, field.fieldValue) ?? '';
   return (
     <TextField className='form-field-container' isReadOnly>
-      <Label className='form-label'>{label}</Label>
+      <Label className='nmi-form-label'>{label}</Label>
       {inlineHelp ? (
         <Text slot='description' className='contextual-help'>
           {inlineHelp}
@@ -74,7 +74,7 @@ const ReadOnlyView = <T extends string | number>({
       ) : null}
       <Input
         id={field.controlId}
-        className='form-control form-field form-text-input-read'
+        className='nmi-form-control form-field form-text-input-read'
         name={field.fieldName}
         readOnly
         value={
@@ -143,7 +143,7 @@ const SelectView = <T extends string | number>({
         onSelectChange(String(key ?? ''));
       }}
     >
-      <Label className='form-label'>{label}</Label>
+      <Label className='nmi-form-label'>{label}</Label>
       {inlineHelp ? (
         <Text slot='description' className='contextual-help'>
           {inlineHelp}
@@ -151,7 +151,7 @@ const SelectView = <T extends string | number>({
       ) : null}
       <Button
         id={field.controlId}
-        className={`form-control form-field form-select ${className}`}
+        className={`nmi-form-control form-field form-select ${className}`}
         ref={field.fieldRef}
       >
         <SelectValue className='form-select-value'>

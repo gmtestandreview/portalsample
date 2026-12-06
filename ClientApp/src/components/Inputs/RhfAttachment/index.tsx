@@ -246,7 +246,7 @@ const RhfAttachment = (props: Readonly<AttachmentProps>) => {
           </Text>
           <FieldError
             id={`${controlId}-validation-msg`}
-            className='invalid-feedback form-validation-message'
+            className='nmi-validation-message form-validation-message'
           >
             {showFieldError ? fieldState.error?.message : undefined}
           </FieldError>
@@ -342,7 +342,10 @@ const RhfAttachment = (props: Readonly<AttachmentProps>) => {
             percent={progress.percent ?? 0}
             status={progress.status ?? ''}
           />
-          <p className='mt-2 mb-4 ms-1 text-muted small' role='status'>
+          <p
+            className='mt-2 attachment-status-spacing ms-1 text-muted small'
+            role='status'
+          >
             {progress.completedFiles}
             {' / '}
             {progress.totalFiles}
@@ -355,7 +358,7 @@ const RhfAttachment = (props: Readonly<AttachmentProps>) => {
         </div>
       ) : (
         attachments.length > 0 && (
-          <div className='mb-4'>
+          <div className='attachment-list-spacing'>
             <h3 className='h4 mb-1'>
               {attachments.length}
               {' files uploaded'}

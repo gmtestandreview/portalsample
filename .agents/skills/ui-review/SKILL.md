@@ -1,33 +1,45 @@
 ---
 name: ui-review
 description: >-
-  Use when users want a rendered Storybook UI review, want to see or browse
-  components, stories, or their states, or want to find stories affected by a UI
-  change. This is for Storybook views, not code or pull-request reviews.
+  Use when a user asks to see, browse, or review rendered Storybook components,
+  stories, or states, or accepts the project's offer to review a visible UI
+  change. This is a rendered UI review, not a code or pull-request review.
 ---
 
 # Review UI in Storybook
 
-Storybook 11 or later must be installed. Run CLI commands from the package where
-Storybook is installed. If Storybook is missing or unsupported, report the
-blocker and stop; a request for a UI review does not authorize installation or
-upgrade. Use `/component-docs` to answer component API questions and code review
-tools for code or pull-request review.
+Create a rendered Storybook review only for a direct user request, an accepted
+review offer, or an explicit project instruction. Do not create one
+automatically after a visible change. For API questions use component-docs; for
+code or pull-request review use the relevant code-review workflow.
 
-Run `npx storybook skills ui-review` in its own command and read the complete
-output. Follow its project-specific instructions for finding stories, using the
-dev server, and creating a review. It is the source of current command syntax
-and server handling; do not guess story IDs or reconstruct command arguments.
+## Prepare the review
 
-Creating a review publishes a Storybook review. Do so when the user or project
-instructions ask for a review, or when the user asks to see or browse
-components, stories, or their states. For changes, follow the generated
-instructions for finding stories after the final edit. Inspect the rendered
-result and report what was reviewed, the stories or states included, and any
-visual or runtime issues observed. If rendering or server startup fails, report
-the failure and do not describe the UI as reviewed. Do not make code changes as
-part of a review unless the user separately requests a fix.
+1. Confirm Storybook 11 or later and an agent connection through Storybook
+   skills or its MCP server. If unavailable, report the blocker; do not install
+   or upgrade Storybook for a review.
+2. Run `npx storybook skills ui-review` from the package that owns Storybook in
+   its own command. Read the complete output and follow its current
+   instructions. Do not guess story IDs or command arguments.
+3. Run the generated story-discovery command after the last relevant edit and
+   before each review. Use only story IDs it returns. If a changed file has no
+   story in the results, follow the generated instructions for finding stories
+   by component. If no story exists, report that or create one only when
+   requested.
+4. Run review creation and follow its server instructions. Do not probe a URL
+   first: start the project server only if the command reports that none is
+   running, never start a second server, and leave it running when finished.
+5. For a change review, group relevant stories from the changed component toward
+   the forms or pages that use it. Use two to five collections when appropriate
+   (one is enough for a single affected component), include every story created
+   for the change, and list all changed files. A review is curated, not a
+   complete inventory of affected stories. For a request to see specific
+   components or states, review those without changing files.
+6. Inspect the rendered review. If server startup or rendering fails, report it
+   and do not claim the UI was reviewed. If files change after review creation,
+   treat it as stale and recreate it when requested.
 
-After creating a review, end the final answer with the three lines printed by
-`review create`, unchanged. Do not repeat the review link elsewhere in the
-answer.
+Do not change application files during a review unless the user separately asks
+for a fix. Report the reviewed groups/states and observed visual or runtime
+issues. End with the three lines printed by review creation, unchanged, and put
+nothing after them. Do not repeat the review link elsewhere.
