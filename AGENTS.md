@@ -132,12 +132,12 @@ to change behaviour. Report findings using these stable rule IDs.
   assess overlapping clone families together. Use `dry-refactoring` for existing
   duplication. Do not couple independent rules or introduce metric-only
   abstractions.
-- **ENG-009a — No duplicate code.** Before writing a function, component, hook
-  type, schema, fixture, or test helper, search for an existing one and reuse or
-  extend it. Extract stable, semantically equivalent logic instead of
-  copy-pasting it; do not abstract differences that are deliberate. Use the
-  `dry-refactoring` skill (jscpd-based detection) when removing existing
-  duplication.
+  - **ENG-009a — No duplicate code.** Before writing a function, component, hook
+    type, schema, fixture, or test helper, search for an existing one and reuse or
+    extend it. Extract stable, semantically equivalent logic instead of
+    copy-pasting it; do not abstract differences that are deliberate. Use the
+    `dry-refactoring` skill (jscpd-based detection) when removing existing
+    duplication.
 - **ENG-010 — Validation contracts:** preserve field paths, required/optional
   values, defaults, transformations, conditional rules, error messages,
   evaluation semantics and API compatibility. Characterise behaviour before
@@ -170,20 +170,37 @@ to change behaviour. Report findings using these stable rule IDs.
   introduced errors/warnings. Record commands, exit codes, actual results,
   pre-existing failures and NOT RUN checks. No COMPLETE/READY with mandatory
   failures or missing required evidence.
-
-- **ENG-016 — SCSS Module System**: All new authored SCSS files must use `@use`
-  / `@forward`, not `@import`. The `@import` rule is deprecated in Dart Sass and
-  will be removed in Sass 3; generated or vendored Sass follows its upstream
-  source and is not edited here.
-
-- **ENG-016a — Bootstrap shim**: `ClientApp/src/styles/_bootstrap-import.scss`
-  isolates the Bootstrap `@import` to a single file. `index.scss` imports the
-  shim (`@import './bootstrap-import'`) rather than Bootstrap directly. Do not
-  add `@import 'bootstrap/scss/bootstrap'` anywhere else.
-
-- **ENG-016b — Division**: In authored SCSS, all Sass division must use
-  `math.div()`. Any authored file using `math.div()` must declare
-  `@use 'sass:math';` as its first `@use` statement.
+  - **ENG-016 — SCSS Module System**: All new authored SCSS files must use `@use`
+    / `@forward`, not `@import`. The `@import` rule is deprecated in Dart Sass and
+    will be removed in Sass 3; generated or vendored Sass follows its upstream
+    source and is not edited here.
+  - **ENG-016a — Bootstrap shim**: `ClientApp/src/styles/_bootstrap-import.scss`
+    isolates the Bootstrap `@import` to a single file. `index.scss` imports the
+    shim (`@import './bootstrap-import'`) rather than Bootstrap directly. Do not
+    add `@import 'bootstrap/scss/bootstrap'` anywhere else.
+  - **ENG-016b — Division**: In authored SCSS, all Sass division must use
+    `math.div()`. Any authored file using `math.div()` must declare
+    `@use 'sass:math';` as its first `@use` statement.
+- **ENG-017 — Bounded test assertions (`vitest/max-expects`):** keep each test
+  focused on one behavior and within the configured expectation limit. Split
+  independently meaningful behaviors into separate tests; do not remove, weaken,
+  or hide assertions just to satisfy the limit.
+- **ENG-018 — No unused imports (`sonarjs/unused-import`):** remove imports that
+  are not used by the file. Consolidate or correct imports when needed; do not
+  retain dead imports through lint suppressions or configuration changes.
+- **ENG-019 — No unused variables (`@typescript-eslint/no-unused-vars`):**
+  remove unused declarations and parameters, or use them where the intended
+  behavior requires it. Do not prefix, rename, or suppress a value merely to
+  evade the configured rule; preserve required public and framework contracts.
+- **ENG-020 — No dead stores (`sonarjs/no-dead-store`):** avoid assigning a
+  value that is overwritten before it is read. Remove the redundant write or
+  restructure the logic so each assignment has a clear use, preserving
+  evaluation order and side effects.
+- **ENG-021 — Typed Vitest mocks (`vitest/require-mock-type-parameters`):**
+  supply the required explicit type parameters when creating Vitest mocks so
+  mocked functions retain the intended argument and return types. Derive types
+  from the real contract where possible; do not use `any` or unsafe casts to
+  bypass typing.
 
 ## Code Standards
 
@@ -212,26 +229,6 @@ to change behaviour. Report findings using these stable rule IDs.
   alternatives and regression risks. Escalate for an owner decision; retention
   alone does not authorise suppression, changed thresholds or a passing
   disposition.
-- **ENG-017 — Bounded test assertions (`vitest/max-expects`):** keep each test
-  focused on one behavior and within the configured expectation limit. Split
-  independently meaningful behaviors into separate tests; do not remove, weaken,
-  or hide assertions just to satisfy the limit.
-- **ENG-018 — No unused imports (`sonarjs/unused-import`):** remove imports that
-  are not used by the file. Consolidate or correct imports when needed; do not
-  retain dead imports through lint suppressions or configuration changes.
-- **ENG-019 — No unused variables (`@typescript-eslint/no-unused-vars`):**
-  remove unused declarations and parameters, or use them where the intended
-  behavior requires it. Do not prefix, rename, or suppress a value merely to
-  evade the configured rule; preserve required public and framework contracts.
-- **ENG-020 — No dead stores (`sonarjs/no-dead-store`):** avoid assigning a
-  value that is overwritten before it is read. Remove the redundant write or
-  restructure the logic so each assignment has a clear use, preserving
-  evaluation order and side effects.
-- **ENG-021 — Typed Vitest mocks (`vitest/require-mock-type-parameters`):**
-  supply the required explicit type parameters when creating Vitest mocks so
-  mocked functions retain the intended argument and return types. Derive types
-  from the real contract where possible; do not use `any` or unsafe casts to
-  bypass typing.
 
 ## Validation and completion
 
