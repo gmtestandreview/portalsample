@@ -10,6 +10,7 @@ import type { DashboardClient } from '../../../ClientApp/src/api/web-api-client'
 import { DashboardTab } from '../../../ClientApp/src/components/SearchFilter/types';
 import type { CustomPaginationProps } from '../../../ClientApp/src/components/Pagination/types';
 import { defined } from '../helpers/defined';
+import { triggerReactAriaTab } from '../helpers/reactAriaTabs';
 import { omitKeys } from '../../../ClientApp/src/utils/omitKeys';
 
 // ── Hoisted mock functions (available inside vi.mock factories) ────────────────
@@ -670,11 +671,11 @@ describe('dashboard', () => {
     const Dashboard = await importDashboard();
     renderDashboard(Dashboard);
 
-    // All 3 tab panes are rendered simultaneously; each shows NoRequests when empty
+    // React Aria renders only the selected tab panel, so only Drafts has a list.
     await waitFor(() => {
       const noRequestEls = screen.getAllByTestId('no-requests');
 
-      expect(noRequestEls).toHaveLength(3);
+      expect(noRequestEls).toHaveLength(1);
     });
   });
 
@@ -739,11 +740,9 @@ describe('dashboard', () => {
     renderDashboard(Dashboard);
 
     await waitFor(() => {
-      // The Dashboard renders one CustomPagination per tab pane; all share
-      // the same totalPages state, so every pagination element should show 3.
       const paginationEls = screen.getAllByTestId('pagination');
 
-      expect(paginationEls).toHaveLength(3);
+      expect(paginationEls).toHaveLength(1);
 
       for (const pagination of paginationEls) {
         expect(pagination).toHaveAttribute('data-total', '3');
@@ -788,7 +787,7 @@ describe('dashboard', () => {
       const Dashboard = await importDashboard();
       renderDashboard(Dashboard);
 
-      fireEvent.click(await screen.findByRole('tab', { name: accessibleName }));
+      await triggerReactAriaTab('Select your dashboard view', accessibleName);
 
       await waitFor(() => {
         expect(apiMock.mock.calls.length).toBeGreaterThan(0);
@@ -812,12 +811,12 @@ describe('dashboard', () => {
     const Dashboard = await importDashboard();
     renderDashboard(Dashboard);
 
-    fireEvent.click(await screen.findByRole('tab', { name: 'Requests' }));
+    await triggerReactAriaTab('Select your dashboard view', 'Requests');
     await waitFor(() => {
       expect(mockGetQuotes.mock.calls.length).toBeGreaterThan(0);
     });
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Drafts' }));
+    await triggerReactAriaTab('Select your dashboard view', 'Drafts');
 
     await waitFor(() => {
       expect(mockGetDrafts).toHaveBeenCalledTimes(2);
@@ -994,11 +993,14 @@ describe('dashboard', () => {
 
     expect(mockSetShowBranchSelector).toHaveBeenCalledWith(true);
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Instrument/artefacts' }));
+    await triggerReactAriaTab(
+      'Select your dashboard view',
+      'Instrument/artefacts',
+    );
     await waitFor(() => {
       expect(mockGetArtefacts.mock.calls.length).toBeGreaterThan(0);
     });
-    fireEvent.click(defined(screen.getAllByTestId('pagination')[2]));
+    fireEvent.click(screen.getByTestId('pagination'));
 
     expect(mockTrackGAEvent).toHaveBeenCalledWith('Instrument/pagechange');
     expect(scrollIntoView).toHaveBeenCalledWith({
@@ -1312,7 +1314,7 @@ describe('dashboard', () => {
     const Dashboard = await importDashboard();
     renderDashboard(Dashboard);
 
-    fireEvent.click(await screen.findByRole('tab', { name: 'Requests' }));
+    await triggerReactAriaTab('Select your dashboard view', 'Requests');
     fireEvent.click(defined(screen.getAllByTestId('pagination')[0]));
 
     expect(mockSetUserProfile).not.toHaveBeenCalled();
@@ -1525,6 +1527,30 @@ describe('dashboard', () => {
       );
     });
 
-    expect(document.querySelectorAll('[inert]')).toHaveLength(3);
+    expect(document.querySelector('[aria-busy="false"]')).toHaveAttribute(
+      'inert',
+    );
+  });
+
+  it('shows a loading spinner in the selected tab panel while its data is pending', async () => {
+    expect.hasAssertions();
+
+    resetDashboardMocks();
+
+    mockGetDrafts.mockReturnValue(new Promise<never>(() => undefined));
+    const Dashboard = await importDashboard();
+    renderDashboard(Dashboard);
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId('block-spinner')).toHaveLength(1);
+    });
+
+    expect(screen.getByTestId('block-spinner')).toHaveTextContent(
+      'Loading data...',
+    );
+    expect(screen.getByRole('tabpanel')).toBeVisible();
+
+    expect(screen.queryByTestId('no-requests')).not.toBeInTheDocument();
+    expect(document.querySelectorAll('[inert]')).toHaveLength(0);
   });
 });

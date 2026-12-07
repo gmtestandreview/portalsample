@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import type { DefaultValues, FieldValues } from 'react-hook-form';
@@ -22,12 +22,19 @@ class SubmitModeContext implements WizardYupResolverContext {
 }
 
 export interface RhfFormProps<T extends FormValues> {
+  /** Values used to initialise the form; a new object identity resets it. */
   initialValues: T;
+  /** Schema used for validation when saving a draft. */
   validateSoft?: ValidationSchema;
+  /** Schema used for validation when progressing or submitting. */
   validateHard?: ValidationSchema;
+  /** Rules identifying fields omitted from submitted values while hidden. */
   hidingFields?: Hideable;
+  /** Receives normalized form values after a next or submit action. */
   onSubmit: (values: T) => undefined | Promise<unknown>;
+  /** Receives normalized form values after save and exit. */
   onSaveAndExit?: (values: T) => undefined | Promise<unknown>;
+  /** Form content, or a render function receiving the form API. */
   children?: ReactNode | ((api: RhfFormApi) => ReactNode);
 }
 
@@ -73,7 +80,7 @@ const RhfForm = <T extends FormValues>(props: Readonly<RhfFormProps<T>>) => {
     defaultValues: initialValues as DefaultValues<T>,
     resolver,
     context: validationContext,
-    // Formik validates on every change and blur, before and after a submit; 'all'
+    // The shell validates on every change and blur, before and after a submit; 'all'
     // does the same ('onTouched' skips blur once the form has been submitted).
     // Errors only show once a field is touched or the form is submitted.
     mode: 'all',
@@ -87,12 +94,16 @@ const RhfForm = <T extends FormValues>(props: Readonly<RhfFormProps<T>>) => {
     reset(initialValues);
   }, [initialValues, reset]);
 
+  const submitBlockedRef = useRef(false);
+
   const submit = useCallback(
     async (mode: SubmitMode) => {
+      if (submitBlockedRef.current) return;
+
       validationContext.setSubmitMode(mode);
       try {
         await handleSubmit(async (values) => {
-          const payload = normalizeSubmitValues(values, hidden);
+          const payload = normalizeSubmitValues(values, hidden, initialValues);
           if (mode === 'saveAndExit' && onSaveAndExit) {
             await onSaveAndExit(payload);
           } else {
@@ -105,7 +116,14 @@ const RhfForm = <T extends FormValues>(props: Readonly<RhfFormProps<T>>) => {
         validationContext.setSubmitMode('next');
       }
     },
-    [handleSubmit, hidden, onSaveAndExit, onSubmit, validationContext],
+    [
+      handleSubmit,
+      hidden,
+      initialValues,
+      onSaveAndExit,
+      onSubmit,
+      validationContext,
+    ],
   );
 
   const api = useMemo<RhfFormApi>(
@@ -114,6 +132,9 @@ const RhfForm = <T extends FormValues>(props: Readonly<RhfFormProps<T>>) => {
       onFormSubmit: (event) => {
         event?.preventDefault();
         void submit('next');
+      },
+      setSubmitBlocked: (blocked) => {
+        submitBlockedRef.current = blocked;
       },
     }),
     [submit],
@@ -124,9 +145,9 @@ const RhfForm = <T extends FormValues>(props: Readonly<RhfFormProps<T>>) => {
       {...(methods as unknown as ReturnType<typeof useForm<FieldValues>>)}
     >
       <RhfHiddenRulesProvider rules={hidden}>
-        <RhfFormApiContext.Provider value={api}>
+        <RhfFormApiContext value={api}>
           {typeof children === 'function' ? children(api) : children}
-        </RhfFormApiContext.Provider>
+        </RhfFormApiContext>
       </RhfHiddenRulesProvider>
     </FormProvider>
   );

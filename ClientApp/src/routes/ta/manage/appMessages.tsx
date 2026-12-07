@@ -2,7 +2,6 @@ import { orIfEmpty } from '../../../utils/orIfEmpty';
 import { useMsal } from '@azure/msal-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useParams } from 'react-router';
-import { Card, Row, Col, Form } from 'react-bootstrap';
 import parse from 'html-react-parser';
 import {
   serializeToHtml,
@@ -32,6 +31,7 @@ const SlateEditor = lazy(
 
 const DEFAULT_DASHBOARD_PAGESIZE = 10;
 
+/** Displays the message history for a pattern approval application. */
 const ApplicationMessages = () => {
   const { accounts, instance } = useMsal();
   const { id } = useParams();
@@ -162,8 +162,8 @@ const ApplicationMessages = () => {
 
   const renderToolbar = () => (
     <>
-      <Col>
-        <Form.Select
+      <div className='col'>
+        <select
           aria-label='Select your view'
           className='form-select w-auto'
           value={messageView}
@@ -182,9 +182,9 @@ const ApplicationMessages = () => {
           <option value={FilterMessages.ShowPortalMessages}>
             Portal Messages
           </option>
-        </Form.Select>
-      </Col>
-      <Col className='text-end'>
+        </select>
+      </div>
+      <div className='col text-end'>
         <span>
           {!isDataLoading && messageCount !== undefined && messageCount > 0 && (
             <CustomPaginationHeader
@@ -194,7 +194,7 @@ const ApplicationMessages = () => {
             />
           )}
         </span>
-      </Col>
+      </div>
     </>
   );
 
@@ -238,13 +238,13 @@ const ApplicationMessages = () => {
 
   return (
     <>
-      <Row id='appl-messages-editor' className='mb-0'>
+      <div className='row mb-0' id='appl-messages-editor'>
         {renderEditor()}
-      </Row>
-      <Row id='appl-messages-toolbar' className='align-items-center mb-4'>
+      </div>
+      <div className='row align-items-center mb-4' id='appl-messages-toolbar'>
         {renderToolbar()}
-      </Row>
-      <Row id='application-messages' className='message-items mb-4'>
+      </div>
+      <div className='row message-items mb-4' id='application-messages'>
         {isDataLoading ? (
           <BlockUISpinner partial>
             <p>Loading...</p>
@@ -260,12 +260,9 @@ const ApplicationMessages = () => {
               message.requestForPatternApprovalMessageDetails?.items?.map(
                 (msg) => (
                   <li key={msg.id} id={msg.id}>
-                    <Card
-                      className='border-0 border-bottom mb-1 shadow-sm'
-                      tabIndex={0}
-                    >
-                      <Card.Body
-                        className={`p-3 ${msg.messageRead ? 'read' : 'unread'}`}
+                    <article className='card border-0 border-bottom mb-1 shadow-sm'>
+                      <div
+                        className={`card-body p-3 ${msg.messageRead ? 'read' : 'unread'}`}
                       >
                         <div className='d-flex flex-row mb-2'>
                           <div
@@ -298,16 +295,16 @@ const ApplicationMessages = () => {
                             )}
                           </div>
                         </div>
-                      </Card.Body>
-                    </Card>
+                      </div>
+                    </article>
                   </li>
                 ),
               )}
           </ol>
         )}
-      </Row>
-      <Row>
-        <Col>
+      </div>
+      <div className='row'>
+        <div className='col'>
           {!isDataLoading && (
             <CustomPagination
               currentPage={currentPage}
@@ -319,8 +316,8 @@ const ApplicationMessages = () => {
               containerClassName='d-flex justify-content-center'
             />
           )}
-        </Col>
-      </Row>
+        </div>
+      </div>
     </>
   );
 };

@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { Formik } from 'formik';
+import { render, screen } from '@testing-library/react';
 import RouteLeavingGuard from '@/components/RouteLeavingGuard';
 
 const resetBlocker = vi.fn<() => void>();
@@ -18,61 +17,19 @@ vi.mock(
     }) satisfies __ExactMockModule<__TestMockModule11>) as unknown as __DynamicPartialMockFactory<__TestMockModule11>,
 );
 
-vi.mock(import('react-bootstrap/Modal'), (() => {
-  const Modal = ({
-    children,
-    onHide,
-  }: {
-    children: React.ReactNode;
-    onHide: () => void;
-  }) => (
-    <div>
-      <button type='button' onClick={onHide}>
-        Hide modal
-      </button>
-      {children}
-    </div>
-  );
-  Modal.Header = function ModalHeader({
-    children,
-  }: {
-    children: React.ReactNode;
-  }) {
-    return <div>{children}</div>;
-  };
-  Modal.Title = function ModalTitle({
-    children,
-  }: {
-    children: React.ReactNode;
-  }) {
-    return <h3>{children}</h3>;
-  };
-  Modal.Body = function ModalBody({ children }: { children: React.ReactNode }) {
-    return <div>{children}</div>;
-  };
-  Modal.Footer = function ModalFooter({
-    children,
-  }: {
-    children: React.ReactNode;
-  }) {
-    return <div>{children}</div>;
-  };
-  return { default: Modal } satisfies __ExactMockModule<__TestMockModule51>;
-}) as unknown as __DynamicPartialMockFactory<__TestMockModule51>);
-
 describe('routeLeavingGuard unblocked actions', () => {
-  it('ignores close and confirm actions when navigation is not blocked', () => {
+  it('does not render close or confirm actions when navigation is unblocked', () => {
     expect.hasAssertions();
 
-    render(
-      <Formik initialValues={{}} onSubmit={vi.fn<() => void>()}>
-        <RouteLeavingGuard />
-      </Formik>,
-    );
+    render(<RouteLeavingGuard />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Hide modal' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
+    expect(screen.queryByTestId('prompt-save-modal')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Cancel' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Discard changes' }),
+    ).not.toBeInTheDocument();
 
     expect(resetBlocker).not.toHaveBeenCalled();
     expect(proceedBlocker).not.toHaveBeenCalled();

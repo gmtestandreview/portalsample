@@ -1,15 +1,16 @@
-import { Alert, Button, Col, Container, Row } from 'react-bootstrap';
+import { AlertInfo } from '../../components/Alert';
 import { Link, useNavigate } from 'react-router';
 import { useMsal } from '@azure/msal-react';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
 
-import CustomBreadcrumb, {
-  type CustomBreadcrumbItem,
-} from '../../components/Breadcrumb';
+import type { CustomBreadcrumbItem } from '../../components/Breadcrumb';
+import PageBanner from '../../components/PageBanner';
 import useBodyClass from '../../components/Utilities/useBodyClass';
 import InTextLink from '../../components/InTextLink';
+import PrimaryButton from '../../components/Buttons/PrimaryButton';
 import { downloadFileFromUrl } from '../common/helperFunctions';
 
+/** Presents information to review before starting a pattern approval application. */
 const PreApplication = () => {
   const { accounts, instance } = useMsal();
   const navigate = useNavigate();
@@ -24,30 +25,10 @@ const PreApplication = () => {
 
   return (
     <div aria-live='off'>
-      <Container fluid className='default-banner-background mb-5'>
-        <Container>
-          <Row>
-            <Col>
-              <CustomBreadcrumb breadcrumbs={breadcrumbs} />
-            </Col>
-          </Row>
-          <Row className='gs-wrapper'>
-            <Col md={12} lg={9}>
-              <h1 id='page-title' tabIndex={-1} className='banner-title mb-4'>
-                Pattern/type approval
-              </h1>
-              {/* <HeaderIntroText>
-                                    <strong>
-                                        New application
-                                    </strong>
-                                </HeaderIntroText> */}
-            </Col>
-          </Row>
-        </Container>
-      </Container>
-      <Container>
-        <Row className='mb-4'>
-          <Col>
+      <PageBanner title='Pattern/type approval' breadcrumbs={breadcrumbs} />
+      <div className='container'>
+        <div className='row mb-4'>
+          <div className='col'>
             <h2>Application for Pattern/type approval</h2>
             <h3 className='mb-3'>What you may need</h3>
             <p className='mb-2'>
@@ -97,17 +78,11 @@ const PreApplication = () => {
                                     XLSX 79KB
                                 </li> */}
             </ul>
-          </Col>
-        </Row>
-        <Row className='mb-4'>
-          <Col>
-            <Alert
-              variant='info'
-              data-testid='info-summary'
-              role='status'
-              aria-live='polite'
-              className='d-flex mb-4'
-            >
+          </div>
+        </div>
+        <div className='row mb-4'>
+          <div className='col'>
+            <AlertInfo testId='info-summary' className='d-flex mb-4'>
               <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
                 <div className='bgCircle mb-3 me-3'>
                   <i className='icon-info' aria-hidden='true' />
@@ -146,11 +121,11 @@ const PreApplication = () => {
                   </p>
                 </div>
               </div>
-            </Alert>
-          </Col>
-        </Row>
-        <Row className=''>
-          <Col>
+            </AlertInfo>
+          </div>
+        </div>
+        <div className='row'>
+          <div className='col'>
             <div className='mt-4 d-grid w-100 gap-3 d-md-flex justify-content-md-between'>
               <Link
                 data-testid='go-to-dashboard-ta'
@@ -159,20 +134,20 @@ const PreApplication = () => {
               >
                 <i className='icon-close me-1' aria-hidden='true' /> Cancel
               </Link>
-              <Button
+              <PrimaryButton
+                type='button'
                 data-testid='start-application-button'
-                variant='primary'
                 className='ms-md-auto'
                 onClick={() => {
                   void navigate('/ta/type-approval-create');
                 }}
               >
                 Start application
-              </Button>
+              </PrimaryButton>
             </div>
-          </Col>
-        </Row>
-      </Container>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

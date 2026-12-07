@@ -46,19 +46,21 @@ def to_prompt(skill_dirs: list[Path]) -> str:
         skill_md_path = find_skill_md(skill_dir)
         ensure_safe_unicode([props.name, props.description, str(skill_md_path)])
 
-        lines.extend([
-            '<skill>',
-            '<name>',
-            _escape_xml(props.name),
-            '</name>',
-            '<description>',
-            _escape_xml(props.description),
-            '</description>',
-            '<location>',
-            _escape_xml(str(skill_md_path)),
-            '</location>',
-            '</skill>',
-        ])
+        lines.extend(
+            [
+                '<skill>',
+                '<name>',
+                _escape_xml(props.name),
+                '</name>',
+                '<description>',
+                _escape_xml(props.description),
+                '</description>',
+                '<location>',
+                _escape_xml(str(skill_md_path)),
+                '</location>',
+                '</skill>',
+            ]
+        )
 
     lines.append('</available_skills>')
 

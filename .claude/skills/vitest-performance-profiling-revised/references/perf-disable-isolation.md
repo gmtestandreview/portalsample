@@ -1,5 +1,4 @@
 ---
-title: Disable Test Isolation When Safe
 impact: HIGH
 impactDescription:
   Can reduce environment/setup overhead when cross-file shared state is
@@ -11,6 +10,11 @@ tags: perf, isolation, no-isolate, speed, configuration
 
 Use this reference only when profiling shows material environment/setup or
 per-file isolation overhead.
+
+> **nmi-portal policy:** the unit lane sets `isolate: true` deliberately.
+> Changing it in committed config is a policy change that needs explicit
+> approval (see "Project guardrails" in `../SKILL.md`). Run this only as a
+> throwaway experiment and report the result as a proposal.
 
 Vitest 4 defaults `test.isolate` to `true`. Disabling isolation can improve
 performance, but files in a worker can then share module/global state.

@@ -33,6 +33,8 @@ export interface ScenarioState {
   completedAcceptQuoteSteps: Set<string>;
   lastAccountSubmission?: Record<string, unknown>;
   lastContactSubmission?: Record<string, unknown>;
+  abnLookupRecord?: AbnLookupRecord;
+  abnLookupUnavailable: boolean;
   rfqSummaries: Map<string, Record<string, unknown>>;
   rfqStepStatuses: Map<string, string[]>;
   typeApprovalApplications: Map<string, TypeApprovalApplicationState>;
@@ -43,6 +45,36 @@ export interface ScenarioState {
   nextTypeApprovalMessageNumber: number;
   failures: Map<string, MockFailure>;
 }
+
+export interface AbnLookupRecord {
+  abn: string;
+  entityName: string;
+  abnStatus: 'Active' | 'Cancelled';
+  retrievedAt: string;
+  postalAddress?: string;
+}
+
+export const TEST_ABN = '10000000000';
+
+export const buildAbnLookupRecord = (
+  entityName: string,
+  abnStatus: AbnLookupRecord['abnStatus'],
+): AbnLookupRecord => ({
+  abn: TEST_ABN,
+  entityName,
+  abnStatus,
+  retrievedAt: '2026-12-03T00:00:00+11:00',
+});
+
+export const requireAbnLookupRecord = (
+  state: ScenarioState,
+): AbnLookupRecord => {
+  if (!state.abnLookupRecord) {
+    throw new Error('This scenario has no configured ABR record.');
+  }
+
+  return state.abnLookupRecord;
+};
 
 export interface TypeApprovalApplicationState {
   referenceId: string;
@@ -185,6 +217,7 @@ export const createScenarioState = (): ScenarioState => {
     instrumentDrafts: new Map(),
     acceptedQuoteApplicationId: 'QA-RFQ-2024-000892',
     completedAcceptQuoteSteps: new Set(),
+    abnLookupUnavailable: false,
     rfqSummaries: new Map(),
     rfqStepStatuses: new Map(),
     typeApprovalApplications: new Map([

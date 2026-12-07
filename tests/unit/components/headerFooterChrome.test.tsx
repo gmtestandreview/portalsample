@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router';
 import Actions from '@/components/Actions';
 import BodyText from '@/components/BodyText';
-import Footer from '@/components/Footer';
 import Accessibility from '@/components/Footer/accessibility';
 import Privacy from '@/components/Footer/privacy';
 import TermsOfUse from '@/components/Footer/termsOfUse';
@@ -17,10 +16,8 @@ import HeaderIntroText from '@/components/HeaderIntroText';
 import ExternalLinkIcon from '@/components/Icons/ExternalLinkIcon';
 import { trackGAEvent } from '@/analytics/GoogleAnalytics';
 import { useAccountState } from '@/authentication/hooks';
-import {
-  useModalDispatch,
-  type ModalDispatch,
-} from '@/components/modals/ModalContext';
+import { useModalDispatch } from '@/components/modals/ModalContext';
+import { createModalDispatch } from '../helpers/requestListFixtures';
 import { getEnvironment } from '@/routes/common/helperFunctions';
 
 type ActionClick = NonNullable<ComponentProps<typeof Actions>['onItemClick']>;
@@ -72,41 +69,6 @@ vi.mock(
     }) satisfies __ExactMockModule<__TestMockModule9>) as unknown as __DynamicPartialMockFactory<__TestMockModule9>,
 );
 
-vi.mock(
-  import('@/assets/GovCrest.svg'),
-  (() =>
-    ({
-      default: 'gov-crest.svg',
-    }) satisfies __ExactMockModule<__TestMockModule19>) as unknown as __DynamicPartialMockFactory<__TestMockModule19>,
-);
-
-vi.mock(
-  import('@/components/modals/ContentModal'),
-  (() =>
-    ({
-      default: ({
-        showModal,
-        onCancelModal,
-        modalBody,
-        modalTitle,
-      }: {
-        showModal: boolean;
-        onCancelModal: () => void;
-        modalBody: React.ReactNode;
-        modalTitle: string;
-      }) =>
-        showModal ? (
-          <dialog open aria-label={modalTitle}>
-            <h2>{modalTitle}</h2>
-            <div>{modalBody}</div>
-            <button type='button' onClick={onCancelModal}>
-              Close modal
-            </button>
-          </dialog>
-        ) : null,
-    }) satisfies __ExactMockModule<__TestMockModule28>) as unknown as __DynamicPartialMockFactory<__TestMockModule28>,
-);
-
 const renderWithRouter = (ui: React.ReactNode) =>
   render(<MemoryRouter>{ui}</MemoryRouter>);
 
@@ -128,11 +90,7 @@ describe('header chrome', () => {
     vi.mocked(getEnvironment).mockReturnValue('');
     vi.mocked(trackGAEvent).mockClear();
     vi.mocked(useAccountState).mockReturnValue(null);
-    vi.mocked(useModalDispatch).mockReturnValue({
-      setShowBranchSelector: vi.fn<ModalDispatch['setShowBranchSelector']>(),
-      setShowRFQDeleteModal: vi.fn<ModalDispatch['setShowRFQDeleteModal']>(),
-      setShowRFQSelectModal: vi.fn<ModalDispatch['setShowRFQSelectModal']>(),
-    });
+    vi.mocked(useModalDispatch).mockReturnValue(createModalDispatch());
   };
 
   it('renders the public header brand, feedback message, and unauthenticated exit link', () => {
@@ -174,11 +132,7 @@ describe('header chrome', () => {
     resetHeaderState();
 
     const user = userEvent.setup();
-    const modalDispatch = {
-      setShowBranchSelector: vi.fn<ModalDispatch['setShowBranchSelector']>(),
-      setShowRFQDeleteModal: vi.fn<ModalDispatch['setShowRFQDeleteModal']>(),
-      setShowRFQSelectModal: vi.fn<ModalDispatch['setShowRFQSelectModal']>(),
-    };
+    const modalDispatch = createModalDispatch();
     msalState.authenticated = true;
     vi.mocked(getEnvironment).mockReturnValue('TEST');
     vi.mocked(useAccountState).mockReturnValue(
@@ -207,13 +161,13 @@ describe('header chrome', () => {
 
     expect({
       manageOrganisation: screen
-        .getByRole('link', { name: 'Manage organisation' })
+        .getByRole('menuitem', { name: 'Manage organisation' })
         .getAttribute('href'),
       contactDetails: screen
-        .getByRole('link', { name: 'My contact details' })
+        .getByRole('menuitem', { name: 'My contact details' })
         .getAttribute('href'),
       logOut: screen
-        .getByRole('link', { name: 'Log out' })
+        .getByRole('menuitem', { name: 'Log out' })
         .getAttribute('href'),
     }).toStrictEqual({
       manageOrganisation: '/update-organisation/org-123',
@@ -221,24 +175,28 @@ describe('header chrome', () => {
       logOut: '/sign-out',
     });
 
-    await user.click(screen.getByRole('link', { name: 'Manage organisation' }));
-
     await user.click(
-      screen.getByRole('button', { name: /Current user settings menu/i }),
-    );
-    await user.click(
-      screen.getByRole('link', { name: 'Add or manage branch/location' }),
+      screen.getByRole('menuitem', { name: 'Manage organisation' }),
     );
 
     await user.click(
       screen.getByRole('button', { name: /Current user settings menu/i }),
     );
-    await user.click(screen.getByRole('link', { name: 'My contact details' }));
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Add or manage branch/location' }),
+    );
 
     await user.click(
       screen.getByRole('button', { name: /Current user settings menu/i }),
     );
-    await user.click(screen.getByRole('link', { name: 'Log out' }));
+    await user.click(
+      screen.getByRole('menuitem', { name: 'My contact details' }),
+    );
+
+    await user.click(
+      screen.getByRole('button', { name: /Current user settings menu/i }),
+    );
+    await user.click(screen.getByRole('menuitem', { name: 'Log out' }));
 
     expect({
       trackEvents: vi.mocked(trackGAEvent).mock.calls,
@@ -270,7 +228,7 @@ describe('header chrome', () => {
     );
 
     expect(
-      screen.getByRole('link', { name: 'Manage organisation' }),
+      screen.getByRole('menuitem', { name: 'Manage organisation' }),
     ).toHaveAttribute('href', '/update-organisation/');
   });
 
@@ -314,63 +272,7 @@ describe('header chrome', () => {
   });
 });
 
-describe('footer chrome', () => {
-  it('renders static footer landmarks, links, and government crest', () => {
-    expect.hasAssertions();
-
-    renderWithRouter(<Footer />);
-
-    expect(screen.getByTestId('nmi-footer')).toHaveTextContent(
-      'Commonwealth of Australia',
-    );
-    expect(
-      screen.getByRole('img', { name: 'Australian Government Coat of Arms' }),
-    ).toHaveAttribute('src', 'gov-crest.svg');
-    expect(screen.getByRole('link', { name: 'Help guide' })).toHaveAttribute(
-      'href',
-      '/help-guide',
-    );
-  });
-
-  it('opens each footer content modal and closes it through the modal callback', async () => {
-    expect.hasAssertions();
-
-    const user = userEvent.setup();
-    renderWithRouter(<Footer />);
-
-    await user.click(screen.getByRole('button', { name: 'Terms of use' }));
-
-    expect(
-      screen.getByRole('dialog', { name: 'Portal Terms of Use' }),
-    ).toHaveTextContent('1. General');
-
-    await user.click(screen.getByRole('button', { name: 'Close modal' }));
-
-    expect(
-      screen.queryByRole('dialog', { name: 'Portal Terms of Use' }),
-    ).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Privacy' }));
-
-    expect(
-      screen.getByRole('dialog', { name: 'Privacy collection statement' }),
-    ).toHaveTextContent('The Privacy Act and your personal information');
-
-    await user.click(screen.getByRole('button', { name: 'Close modal' }));
-
-    await user.click(screen.getByRole('button', { name: 'Accessibility' }));
-
-    expect(
-      screen.getByRole('dialog', { name: 'Accessibility' }),
-    ).toHaveTextContent('Portable Document Format');
-
-    await user.click(screen.getByRole('button', { name: 'Close modal' }));
-
-    expect(
-      screen.queryByRole('dialog', { name: 'Accessibility' }),
-    ).not.toBeInTheDocument();
-  });
-
+describe('footer policy content', () => {
   it('renders footer static content with key headings and external links', () => {
     expect.hasAssertions();
 

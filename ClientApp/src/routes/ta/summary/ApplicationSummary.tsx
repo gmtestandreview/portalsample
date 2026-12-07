@@ -1,6 +1,4 @@
 import { orIfEmpty } from '../../../utils/orIfEmpty';
-import Row from 'react-bootstrap/Row';
-import { Container } from 'react-bootstrap';
 import {
   PatternApprovalRequiredValues,
   type LookupResponse,
@@ -99,9 +97,9 @@ const ApplicationSummary = (props: Readonly<TaSummarySectionProps>) => {
 
   return (
     <>
-      <Row>
-        <Container>
-          <Row className='mb-0'>
+      <div className='row'>
+        <div className='container'>
+          <div className='row mb-0'>
             <SummaryDisplay
               label='Application type'
               id='applicationType'
@@ -144,12 +142,12 @@ const ApplicationSummary = (props: Readonly<TaSummarySectionProps>) => {
                 )}
               />
             )}
-          </Row>
-        </Container>
-      </Row>
+          </div>
+        </div>
+      </div>
       {!hidden('isApplNewHide') && (
         <>
-          <Row>
+          <div className='row'>
             <h2 className='h5 my-3'>Instrument details</h2>
             {categoryLabel && (
               <SummaryDisplay
@@ -167,9 +165,9 @@ const ApplicationSummary = (props: Readonly<TaSummarySectionProps>) => {
                 value={typeLabel}
               />
             )}
-          </Row>
+          </div>
           {!hidden('isApplNewInstrumentHide') && (
-            <Row>
+            <div className='row'>
               <TextSummary
                 label='Instrument make (optional)'
                 id={`${ROOT}.make`}
@@ -181,12 +179,12 @@ const ApplicationSummary = (props: Readonly<TaSummarySectionProps>) => {
                 value={app?.model}
               />
               {summaryOfApplication}
-            </Row>
+            </div>
           )}
         </>
       )}
       {!hidden('isApplVariationHide') && (
-        <Row>
+        <div className='row'>
           <h2 className='h5 my-3'>Variation details</h2>
           <TextSummary
             label='Certificate number'
@@ -195,10 +193,10 @@ const ApplicationSummary = (props: Readonly<TaSummarySectionProps>) => {
             emptyValue='-'
           />
           {summaryOfApplication}
-        </Row>
+        </div>
       )}
       {!hidden('isApplOtherHide') && (
-        <Row>
+        <div className='row'>
           <h2 className='h5 my-3'>Other options detail</h2>
           <TextSummary
             label='Certificate number (optional)'
@@ -207,7 +205,7 @@ const ApplicationSummary = (props: Readonly<TaSummarySectionProps>) => {
             emptyValue='-'
           />
           {summaryOfApplication}
-        </Row>
+        </div>
       )}
     </>
   );

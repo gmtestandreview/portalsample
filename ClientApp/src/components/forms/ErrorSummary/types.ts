@@ -4,13 +4,22 @@ import type {
   ValidationProblemDetails,
 } from '../../../api/web-api-client';
 
-export interface FormikErrorsSummaryProps {
+export interface ErrorSummaryProps {
+  /** Renders field errors without links to their associated controls. */
   disableLinkedError?: boolean;
+  /** Server-provided problem details included in the summary. */
+  serverErrors?: ProblemDetails | ValidationProblemDetails;
+  /** Removes this leading text from field names shown in linked errors. */
+  prefixToRemove?: string;
+  /** Marks the response as a web application firewall violation. */
+  isWafViolation?: boolean;
+  /** Additional content rendered within the error summary. */
+  children?: ReactNode;
+  /** Omits the summary even when the form currently has validation errors. */
+  suppressErrorSummary?: boolean;
 }
 
-export interface ErrorSummaryProps extends FormikErrorsSummaryProps {
-  serverErrors?: ProblemDetails | ValidationProblemDetails;
-  prefixToRemove?: string;
-  isWafViolation?: boolean;
-  children?: ReactNode;
+export interface FormikErrorSummaryProps {
+  disableLinkedError?: boolean;
+  suppressErrorSummary?: boolean;
 }

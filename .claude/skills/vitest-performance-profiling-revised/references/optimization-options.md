@@ -5,9 +5,17 @@ scaling problem. It applies to Vitest 5.x; options marked **5.1+** require the
 installed release to be checked before use.
 
 Use the repository's package manager and installed Vitest for every comparison.
-Examples use `pnpm exec vitest`; replace that prefix with the repository's
-equivalent command without changing package managers or downloading another
-Vitest version.
+Examples use `pnpm exec vitest`; replace that prefix with this repository's
+command,
+`node --max-old-space-size=8192 ./node_modules/vitest/vitest.mjs run --configLoader bundle --config <leaf-config>`,
+without changing package managers or downloading another Vitest version.
+
+> **nmi-portal policy:** isolation, file parallelism and worker count, the DOM
+> environment, the worker pool, `bail`, sharding, and coverage inclusion,
+> exclusion, and thresholds are deliberate project settings. Changing any of
+> them in committed config or CI scripts is a policy change that needs explicit
+> approval (see "Project guardrails" in `../SKILL.md`). Run each as a throwaway
+> experiment and report the result as a proposal, not an applied optimization.
 
 ## Test isolation
 

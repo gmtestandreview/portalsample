@@ -15,9 +15,13 @@ import AppLogger from '../../instrumentation/AppLogger';
 import { omitUndefined } from '../../utils/omitUndefined';
 
 export interface ViewMeasurementReportProps {
+  /** Optional label used for the report link. */
   text?: string;
+  /** Quote request details that identify the measurement report to retrieve. */
   quotationData: RequestForQuoteDetails | undefined;
+  /** Receives whether report retrieval or opening failed. */
   setFileError(value: boolean): void;
+  /** Receives the report-loading state while the file is retrieved. */
   setIsLoading(value: boolean): void;
 }
 

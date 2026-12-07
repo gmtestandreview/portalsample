@@ -1,0 +1,10 @@
+import {
+  Modal,
+} from 'react-bootstrap';
+
+# Example
+
+```tsx
+export { Button } from 'react-bootstrap/Button';
+<div className='d-flex' />
+```

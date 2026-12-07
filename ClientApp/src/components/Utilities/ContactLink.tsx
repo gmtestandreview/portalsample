@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import '../../styles/media-print.scss';
+import '../../styles/_media-print.scss';
 import InTextLink from '../InTextLink';
 
 /**

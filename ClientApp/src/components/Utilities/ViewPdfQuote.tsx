@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useMsal } from '@azure/msal-react';
 import {
   getFileSize,
-  getFileUrlFromBase64,
   getQuotationFileDetails,
   openInNewTab,
 } from '../../routes/common/helperFunctions';
@@ -10,11 +9,16 @@ import type { RequestForQuoteDetails } from '../../api/web-api-client';
 import { silentRequestFor } from '../../authentication/silentRequest';
 import ViewPdfButton from './ViewPdfButton';
 import AppLogger from '../../instrumentation/AppLogger';
+import { getQuotationPdfUrl } from './getQuotationPdfUrl';
 
 export interface ViewPdfQuoteProps {
+  /** Label displayed on the quote PDF link. */
   text: string;
+  /** Quote request details that identify the offered quote PDF. */
   quotationData: RequestForQuoteDetails | undefined;
+  /** Receives whether quote retrieval or opening failed. */
   setFileError(value: boolean): void;
+  /** Receives the quote-loading state while the PDF is retrieved. */
   setIsLoading(value: boolean): void;
 }
 
@@ -40,17 +44,11 @@ const ViewPdfQuote = (props: Readonly<ViewPdfQuoteProps>) => {
       const tokenResult = await instance.acquireTokenSilent(
         silentRequestFor(accounts[0]),
       );
-      const fileResponse = await getQuotationFileDetails(
+      const fileUrl = await getQuotationPdfUrl(
         tokenResult.accessToken,
         quotationData,
-        true,
       );
-      if (
-        fileResponse?.fileData &&
-        fileResponse.mimeType &&
-        fileResponse.filename
-      ) {
-        const fileUrl = getFileUrlFromBase64(fileResponse.fileData);
+      if (fileUrl) {
         openInNewTab(fileUrl);
       }
       setFileError(false);

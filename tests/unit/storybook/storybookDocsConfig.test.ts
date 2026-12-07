@@ -158,12 +158,12 @@ describe('storybook documentation architecture', () => {
     expect.hasAssertions();
 
     const autoSuggestStory = readFileSync(
-      'ClientApp/src/components/Inputs/AutoSuggest/AutoSuggest.stories.tsx',
+      'ClientApp/src/components/Inputs/RhfAutoSuggest/AutoSuggest.stories.tsx',
       'utf8',
     );
 
     expect(autoSuggestStory).toMatch(
-      /subcomponents:\s*\{\s*AutoSuggestContainer\s*\}/,
+      /subcomponents:\s*\{\s*RhfAutoSuggestContainer\s*\}/,
     );
     expect(autoSuggestStory).toMatch(
       /name:\s*['"]Loading \(AutoSuggestContainer\)['"]/,
@@ -199,133 +199,35 @@ describe('storybook documentation architecture', () => {
     }
   });
 
-  it('validates the approved T4 contract packet before story execution', () => {
+  it('keeps the legacy StatusPill evidence boundary explicit', () => {
     expect.hasAssertions();
 
-    expect(existsSync('.storybook/undocumented-component-contracts.mdx')).toBe(
-      true,
-    );
-
-    const contracts = readFileSync(
-      '.storybook/undocumented-component-contracts.mdx',
+    const componentInventory = readFileSync(
+      'ClientApp/src/components/ComponentInventory.docs.mdx',
       'utf8',
     );
-    const requiredOwners = [
-      [
-        'AriaButton',
-        'ClientApp/src/components/AriaComponents/AriaButton/Button.tsx',
-      ],
-      ['Link', 'ClientApp/src/components/AriaComponents/Link/Link.tsx'],
-      [
-        'SegmentedControl',
-        'ClientApp/src/components/AriaComponents/SegmentControl/SegmentedControl.tsx',
-      ],
-      ['Sheet', 'ClientApp/src/components/AriaComponents/Sheet/Sheet.tsx'],
-      [
-        'AlertMessage',
-        'ClientApp/src/components/reactaria_components/AlertMessage.tsx',
-      ],
-      [
-        'PageHeader',
-        'ClientApp/src/components/reactaria_components/PageHeader.tsx',
-      ],
-      [
-        'React Aria StatusPill',
-        'ClientApp/src/components/reactaria_components/StatusPill.tsx',
-      ],
-    ];
-    const requiredStories = [
-      {
-        path: 'ClientApp/src/components/AriaComponents/AriaButton/AriaButton.stories.tsx',
-        exports: ['Primary', 'KeyboardActivation', 'Disabled', 'Pending'],
-      },
-      {
-        path: 'ClientApp/src/components/AriaComponents/Link/Link.stories.tsx',
-        exports: ['NavigatesWithHref', 'LinkRoleWithoutHref', 'Disabled'],
-      },
-      {
-        path: 'ClientApp/src/components/AriaComponents/SegmentControl/SegmentedControl.stories.tsx',
-        exports: ['SelectionChanges', 'KeyboardSelection', 'DisabledItem'],
-      },
-      {
-        path: 'ClientApp/src/components/AriaComponents/Sheet/Sheet.stories.tsx',
-        exports: ['ContextDrivenOpenAndDismiss'],
-      },
-      {
-        path: 'ClientApp/src/components/reactaria_components/AlertMessage.stories.tsx',
-        exports: ['Default', 'WarningTone', 'LongMessage'],
-      },
-      {
-        path: 'ClientApp/src/components/reactaria_components/PageHeader.stories.tsx',
-        exports: ['TitleOnly', 'WithContextAndActions', 'LongContent'],
-      },
-      {
-        path: 'ClientApp/src/components/reactaria_components/StatusPill.stories.tsx',
-        exports: ['Neutral', 'ToneVariants', 'LongLabel'],
-      },
-    ];
+    const evidenceBoundaryStart = componentInventory.indexOf(
+      '## Storybook evidence boundary',
+    );
+    const nextSectionStart = componentInventory.indexOf(
+      '\n## ',
+      evidenceBoundaryStart + 1,
+    );
+    const evidenceBoundary = componentInventory.slice(
+      evidenceBoundaryStart,
+      nextSectionStart === -1 ? componentInventory.length : nextSectionStart,
+    );
 
-    expect([
-      contracts.includes('T4a'),
-      contracts.includes('APPROVED FOR T4 STORY IMPLEMENTATION'),
-      contracts.includes('Approved API table'),
-      contracts.includes('Inherited-prop scope'),
-      contracts.includes('Approval provenance'),
-      /approved by the user in the 2026-10-18\s+conversation/.test(contracts),
-    ]).toStrictEqual([true, true, true, true, true, true]);
-
-    expect(
-      requiredStories.every(({ path, exports }) => {
-        if (!existsSync(path)) {
-          return false;
-        }
-
-        const storyContents = readFileSync(path, 'utf8');
-        return exports.every((storyExport) =>
-          storyContents.split(/\r?\n/).some((line) => {
-            if (!line.includes(`export const ${storyExport}`)) {
-              return false;
-            }
-
-            return line.includes(': Story') || line.includes('= meta.story(');
-          }),
-        );
-      }),
-    ).toBe(true);
-
-    expect(
-      requiredOwners.every(([owner, identity]) => {
-        if (identity === undefined) {
-          return false;
-        }
-
-        const sectionStart = contracts.indexOf(`## ${owner ?? ''}`);
-        const nextSection = contracts.indexOf('\n## ', sectionStart + 1);
-        const section = contracts.slice(
-          sectionStart,
-          nextSection === -1 ? contracts.length : nextSection,
-        );
-
-        return (
-          section.includes(`## ${owner ?? ''}`) &&
-          section.includes(identity) &&
-          section.includes('Approved API table') &&
-          section.includes('Inherited-prop scope') &&
-          section.includes('Approval provenance') &&
-          !section.includes('PENDING MAINTAINER APPROVAL')
-        );
-      }),
-    ).toBe(true);
-
-    expect([
-      contracts.includes('ClientApp/src/components/Pill/StatusPill.tsx'),
-      contracts.includes(
-        'ClientApp/src/components/reactaria_components/StatusPill.tsx',
-      ),
-      contracts.includes('not the same component'),
-      contracts.includes('components-pill--dashboard-statuses'),
-      contracts.includes('components-pill--quote-statuses'),
-    ]).toStrictEqual([true, true, true, true, true]);
+    expect({
+      evidenceBoundaryHeadingFound: evidenceBoundaryStart >= 0,
+      containsLegacyStatusPill: evidenceBoundary.includes('StatusPill'),
+      containsLegacyStorybookEntry:
+        evidenceBoundary.includes('components-pill'),
+    }).toStrictEqual({
+      evidenceBoundaryHeadingFound: true,
+      containsLegacyStatusPill: true,
+      containsLegacyStorybookEntry: true,
+    });
   });
 
   it('presents RouteLeavingGuard types and quoted defaults separately', () => {
@@ -345,19 +247,6 @@ describe('storybook documentation architecture', () => {
     expect(guardStory).toMatch(
       /confirmBtn:[\s\S]*defaultValue:\s*\{\s*summary:\s*['"]'Discard changes'['"]/,
     );
-  });
-
-  it('records Storybook 10.6.7 provenance and upstream wording ownership', () => {
-    expect.hasAssertions();
-
-    expect([
-      componentDocsGuide.includes('Storybook 10.6.7'),
-      componentDocsGuide.includes('Storybook 9 Essential Changes'),
-      componentDocsGuide.includes('upstream'),
-      /not a local\s+wording fix/.test(componentDocsGuide),
-      componentDocsGuide.includes('components-routeleavingguard'),
-      componentDocsGuide.includes('title?: ReactNode = Unsaved changes'),
-    ]).toStrictEqual([true, true, true, true, true, true]);
   });
 
   it('keeps main.ts syntactically valid', () => {
@@ -395,12 +284,12 @@ describe('storybook documentation architecture', () => {
     ];
 
     for (const packageName of storybookPackages) {
-      expect(declaredVersion(packageName)).toBe('10.6.7');
+      expect(declaredVersion(packageName)).toBe('11.0.2');
     }
 
-    expect(declaredVersion('@storybook/addon-mcp')).toBe('10.6.7');
-    expect(declaredVersion('eslint-plugin-storybook')).toBe('10.6.7');
-    expect(declaredVersion('@chromatic-com/storybook')).toBe('5.6.0');
+    expect(allDependencies).not.toHaveProperty('@storybook/addon-mcp');
+    expect(declaredVersion('eslint-plugin-storybook')).toBe('11.0.2');
+    expect(declaredVersion('@chromatic-com/storybook')).toBe('5.6.1');
     expect(declaredVersion('msw-storybook-addon')).toBe('3.0.3');
   });
 
@@ -416,11 +305,62 @@ describe('storybook documentation architecture', () => {
     expect(allDependencies).not.toHaveProperty('@storybook/addon-designs');
   });
 
-  it('enables agentic review for direct Storybook MCP clients', () => {
+  it('uses the default docgen server instead of deprecated builder docgen', () => {
     expect.hasAssertions();
 
-    expect(main).toMatch(/features:\s*\{[\s\S]*experimentalReview:\s*true/);
-    expect(main).toMatch(/features:\s*\{[\s\S]*changeDetection:\s*true/);
+    expect(main).not.toContain('reactDocgen');
+    expect(main).not.toContain('reactDocgenTypescriptOptions');
+  });
+
+  it('keeps accessibility interaction helpers out of Storybook presets', () => {
+    expect.hasAssertions();
+
+    expect(allDependencies).toHaveProperty(
+      '@etchteam/storybook-addon-a11y-interaction-tests',
+    );
+    expect(storybookConfig.addons).not.toContain(
+      '@etchteam/storybook-addon-a11y-interaction-tests',
+    );
+  });
+
+  it('keeps the components manifest on and drops the retired review flags', () => {
+    expect.hasAssertions();
+
+    expect(main).toMatch(/features:\s*\{[\s\S]*componentsManifest:\s*true/);
+    expect(main).not.toContain('experimentalReview');
+    expect(main).not.toContain('changeDetection');
+  });
+
+  it('removes the React Router framework plugins from Storybook Vite config', async () => {
+    expect.hasAssertions();
+
+    const viteFinal = requireViteFinal(storybookConfig.viteFinal);
+    const viteConfig: UserConfig = await viteFinal(
+      {
+        plugins: [
+          { name: 'react-router' },
+          { name: 'react-router:route-chunks-index' },
+          { name: 'prerender' },
+          { name: 'application-plugin' },
+        ],
+      },
+      {} as Parameters<typeof viteFinal>[1],
+    );
+    const pluginNames = (viteConfig.plugins ?? []).flatMap((plugin) => {
+      const pluginOptions = Array.isArray(plugin) ? plugin : [plugin];
+      return pluginOptions.flatMap((pluginOption) =>
+        typeof pluginOption === 'object' &&
+        pluginOption !== null &&
+        'name' in pluginOption
+          ? [pluginOption.name]
+          : [],
+      );
+    });
+
+    expect(pluginNames).not.toContain('react-router');
+    expect(pluginNames).not.toContain('react-router:route-chunks-index');
+    expect(pluginNames).not.toContain('prerender');
+    expect(pluginNames).toContain('application-plugin');
   });
 
   it('preserves Sass compatibility and the size budget while splitting the preview runtime', async () => {
@@ -568,14 +508,26 @@ describe('storybook documentation architecture', () => {
     expect(invalidStoryTags).toStrictEqual([]);
   });
 
-  it('enables Code Panel and shares static source configuration', () => {
+  it('enables Code Panel and shares automatic arg-aware source configuration', () => {
     expect.hasAssertions();
 
-    expect(preview).toMatch(/codePanel:\s*true/);
-    expect(preview).toMatch(/excludeDecorators:\s*true/);
-    expect(preview).toMatch(/type:\s*['"]code['"]/);
-    expect(preview).not.toMatch(/sourceState:\s*['"]shown['"]/);
-    expect(preview).not.toContain('hideNoControlsWarning');
+    expect({
+      enablesCodePanel: /codePanel:\s*true/.test(preview),
+      excludesDecorators: /excludeDecorators:\s*true/.test(preview),
+      usesAutomaticSource: /type:\s*['"]auto['"]/.test(preview),
+      usesNoStaticSource: !/type:\s*['"]code['"]/.test(preview),
+      showsNoSourcePanelByDefault: !/sourceState:\s*['"]shown['"]/.test(
+        preview,
+      ),
+      hasNoLegacyControlsWarning: !preview.includes('hideNoControlsWarning'),
+    }).toStrictEqual({
+      enablesCodePanel: true,
+      excludesDecorators: true,
+      usesAutomaticSource: true,
+      usesNoStaticSource: true,
+      showsNoSourcePanelByDefault: true,
+      hasNoLegacyControlsWarning: true,
+    });
   });
 
   it('uses the current MSW preview addon without legacy parameters', () => {
@@ -699,13 +651,22 @@ describe('storybook documentation architecture', () => {
   it('limits strict docgen verification to reusable component stories', () => {
     expect.hasAssertions();
 
-    expect(docsVerifier).toContain('./ClientApp/src/components/');
-    expect(docsVerifier).toContain('reusableComponents');
-    expect(docsVerifier).toContain('staleAcceptedDocgenExceptions');
-    expect(componentDocsGuide).toContain(
-      'Reusable components with public props',
-    );
-    expect(componentDocsGuide).toContain('Route and page stories');
+    const noSingleComponentApiGroupIds = ['routes-exportcoverage'];
+
+    expect([
+      docsVerifier.includes('./ClientApp/src/components/'),
+      docsVerifier.includes('reusableComponents'),
+      docsVerifier.includes('docgenFailures'),
+      docsVerifier.includes('acceptedRoutePageDocgenExceptions'),
+      componentDocsGuide.includes('Reusable components with public props'),
+      componentDocsGuide.includes('Route and page stories'),
+      noSingleComponentApiGroupIds.every((groupId) =>
+        docsVerifier.includes(groupId),
+      ),
+      noSingleComponentApiGroupIds.every((groupId) =>
+        componentDocsGuide.includes(groupId),
+      ),
+    ]).toStrictEqual([true, true, true, true, true, true, true, true]);
   });
 
   it('keeps status guidance independent of transient test totals', () => {

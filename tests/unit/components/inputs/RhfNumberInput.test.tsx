@@ -44,10 +44,7 @@ const expectNumberInputOptionalAttributes = (input: HTMLElement) => {
 
 const expectNumberInputSubmittedErrorState = (input: HTMLElement) => {
   expect(input).toHaveAttribute('aria-invalid', 'true');
-  expect(input).toHaveAttribute(
-    'aria-describedby',
-    'help-amount amount-validation-msg',
-  );
+  expect(input).toHaveAccessibleDescription('Include area Enter an amount');
   expect(input).toHaveFocus();
 };
 
@@ -209,13 +206,8 @@ describe('rhf number input behavior', () => {
       </Harness>,
     );
 
-    expect(screen.getByText('Include area')).toHaveAttribute(
-      'id',
-      'help-amount',
-    );
-    expect(screen.getByRole('textbox')).toHaveAttribute(
-      'aria-describedby',
-      'help-amount',
+    expect(screen.getByRole('textbox')).toHaveAccessibleDescription(
+      'Include area',
     );
   });
 
@@ -236,15 +228,12 @@ describe('rhf number input behavior', () => {
 
     expect(screen.queryByText('Enter an amount')).not.toBeInTheDocument();
     expect(input).not.toHaveAttribute('aria-invalid');
-    expect(input).not.toHaveClass('is-invalid');
 
     await form.submit();
 
-    expect(screen.getByText('Enter an amount')).toHaveAttribute(
-      'id',
-      'amount-validation-msg',
+    expect(screen.getByText('Enter an amount')).toHaveClass(
+      'form-validation-message',
     );
-    expect(input).toHaveClass('is-invalid');
 
     expectNumberInputSubmittedErrorState(input);
   });
@@ -281,7 +270,6 @@ describe('rhf number input behavior', () => {
     await form.submit();
 
     expect(screen.queryByText('Enter an amount')).not.toBeInTheDocument();
-    expect(screen.getByRole('textbox')).not.toHaveClass('is-invalid');
   });
 
   it('renders a formatted summary instead of an input', () => {

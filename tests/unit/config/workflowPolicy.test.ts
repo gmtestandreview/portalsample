@@ -555,13 +555,33 @@ describe('the lower-bound job proves the declared Node floor', () => {
     expect(block).toContain('ci --strict-peer-deps');
   });
 
-  it('runs the policy, lint, type-check, and build gates', () => {
+  it('runs the policy tests and app build at the Node floor', () => {
     expect.hasAssertions();
 
     expect(block).toContain('tests/unit/config/dependencySecurity.test.ts');
-    expect(block).toContain('npm run lint');
-    expect(block).toContain('npm run type-check');
+    expect(block).toContain('tests/unit/security/dompurify.regression.test.ts');
+    expect(block).toContain('tests/unit/runtime/trustedtypes.test.ts');
     expect(block).toContain('npm run build');
+  });
+
+  it('keeps shared static checks in quality-node24', () => {
+    expect.hasAssertions();
+
+    const quality = jobBlock(workflow, 'quality-node24');
+
+    expect(quality).toContain('npm run format:check');
+    expect(quality).toContain('npm run type-check');
+    expect(quality).toContain('npm run lint');
+    expect(quality).toContain('npm run lint:mdx');
+  });
+
+  it('omits shared static checks from the lower-bound job', () => {
+    expect.hasAssertions();
+
+    expect(block).not.toContain('npm run format:check');
+    expect(block).not.toContain('npm run type-check');
+    expect(block).not.toContain('npm run lint');
+    expect(block).not.toContain('npm run lint:mdx');
   });
 
   it('keeps browser suites out of the floor job', () => {

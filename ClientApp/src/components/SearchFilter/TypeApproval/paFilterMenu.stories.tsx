@@ -1,5 +1,5 @@
 import preview from '../../../../../.storybook/preview';
-import { within, expect, userEvent, fn } from 'storybook/test';
+import { within, expect, userEvent, fn, screen } from 'storybook/test';
 import type { PatternApprovalDashboardDto } from '../../../api/web-api-client';
 import { withPortalProviders } from '../../../storybook/storybookHarness';
 import PaFilterMenu from './paFilterMenu';
@@ -54,7 +54,53 @@ export const Opened = meta.story({
     await user.click(canvas.getByRole('button', { name: /filters/i }));
 
     await expect(
-      await canvas.findByText('In progress - with NMI'),
+      await screen.findByText('In progress - with NMI'),
     ).toBeVisible();
+  },
+});
+
+const setPatternApprovalProfile = fn().mockResolvedValue(true);
+
+export const ResetAppliedFilters = meta.story({
+  args: {
+    initialFilters: {
+      ...initialFilters,
+      filterStatusType: 'InProgress',
+      filterYearType: 'withintwoyears',
+      filterSortOrder: 'ascending',
+      filtersChanged: true,
+      filterCurrentPage: 4,
+      filterSearchText: 'Balance',
+    },
+    setInitialFilters: fn(),
+    setCurrentPage: fn(),
+  },
+  parameters: {
+    portal: { accountDispatch: { setUserProfile: setPatternApprovalProfile } },
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const toggle = canvas.getByRole('button', { name: /filters/i });
+    await expect(toggle).toHaveAccessibleName('Filters, 3 applied');
+    await expect(toggle).toHaveTextContent('3');
+    await userEvent.click(toggle);
+    await userEvent.click(await screen.findByRole('button', { name: 'Reset' }));
+
+    const reset = {
+      filterStatusType: 'allStatuses',
+      filterYearType: 'allYears',
+      filtersChanged: false,
+      filterCurrentPage: 1,
+      filterActiveTab: 'requests',
+      filterSearchText: 'Balance',
+    };
+    await expect(args.setCurrentPage).toHaveBeenCalledTimes(1);
+    await expect(args.setCurrentPage).toHaveBeenCalledWith(1);
+    await expect(args.setInitialFilters).toHaveBeenCalledTimes(1);
+    await expect(args.setInitialFilters).toHaveBeenCalledWith(reset);
+    await expect(setPatternApprovalProfile).toHaveBeenCalledTimes(1);
+    await expect(setPatternApprovalProfile).toHaveBeenCalledWith({
+      patternApprovalDashboard: reset,
+    });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   },
 });

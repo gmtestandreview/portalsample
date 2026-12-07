@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMsal } from '@azure/msal-react';
 import { CRMLookupTypes, LookupClient } from '../../../api/web-api-client';
 import type { LookupResponse } from '../../../api/web-api-client';
-import type { SelectInputOption } from '../../../components/Inputs/SelectInput/types';
+import type { SelectInputOption } from '../../../components/Inputs/RhfSelectInput/types';
 import { silentRequestFor } from '../../../authentication/silentRequest';
 import AppLogger from '../../../instrumentation/AppLogger';
 import { sortList } from '../../common/helperFunctions';
@@ -61,7 +61,7 @@ const fetchLookups = async (
 /**
  * Loads the CRM lookups the instrument summary resolves ids against. Returns
  * `undefined` while loading. A failed load is logged and leaves it
- * `undefined`, so the summary keeps its spinner, as the Formik summary does.
+ * `undefined`, so the summary keeps its spinner, as the earlier summary did.
  */
 export const useRfqInstrumentLookups = (): RfqInstrumentLookups | undefined => {
   const { accounts, instance } = useMsal();

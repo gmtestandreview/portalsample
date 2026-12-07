@@ -1,64 +1,104 @@
 // Interim changes - before SASS rewrite.accordion-button
 .wizard-accordion {
-  .accordion-header {
-    .accordion-button {
-      color: $primary;
-      padding: $accordion-padding-y-lg $accordion-padding-x-lg;
-      font-family: $headings-font-family;
-      font-weight: $headings-font-weight;
-      font-size: $h4-font-size;
-      border-bottom: 4px solid $nmi-gray-100;
-      line-height: inherit;
-      > span {
-        // For multi line accordion headers
-        line-height: rfs-value(21px); //1.3;
-        .text-truncate {
-          @include textTruncateBase;
-          max-width: 90vw;
-        }
-      }
-      &:after {
-        background: tint-color($disr-light-blue, 30%); //$nmi-coastline-bay-primary
-      }
-      &:focus,
-      &:hover {
-        border-bottom: 4px solid $disr-light-blue; //$nmi-secondary-green; //$link-focus;
-        .acd-title {
-          text-decoration: underline;
-        }
+  .wizard-accordion__item {
+    background-color: transparent;
+    border: $accordion-border-width solid $accordion-border-color;
+
+    & + & {
+      border-top: 0;
+    }
+  }
+
+  .wizard-accordion__heading {
+    margin: 0;
+  }
+
+  .wizard-accordion__trigger {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    color: $primary;
+    padding: $accordion-padding-y-lg $accordion-padding-x-lg;
+    background-color: $white;
+    font-family: $headings-font-family;
+    font-weight: $headings-font-weight;
+    font-size: $h4-font-size;
+    border: 0;
+    border-radius: 0;
+    border-bottom: 4px solid $nmi-gray-100;
+    line-height: inherit;
+    > span {
+      // For multi line accordion headers
+      line-height: rfs-value(21px); //1.3;
+      .text-truncate {
+        @include textTruncateBase;
+        max-width: 90vw;
       }
     }
-    .accordion-button:not(.collapsed) {
+    &:focus,
+    &:hover {
+      border-bottom: 4px solid $disr-light-blue; //$nmi-secondary-green; //$link-focus;
+      .acd-title {
+        text-decoration: underline;
+      }
+    }
+    &[aria-expanded='true'] {
       color: $body-color;
       background-color: $nmi-gray-100;
       border-bottom: 4px solid transparent; //$nmi-gray-100;
     }
+    &[aria-expanded='true']:focus,
+    &[aria-expanded='true']:hover {
+      border-bottom-color: $disr-light-blue;
+    }
+
+    &::after {
+      flex-shrink: 0;
+      width: $accordion-icon-width;
+      height: $accordion-icon-width;
+      margin-left: auto;
+      content: '';
+      background-image: escape-svg($accordion-button-icon);
+      background-repeat: no-repeat;
+      background-size: $accordion-icon-width;
+      transition: $accordion-icon-transition;
+    }
+    &[aria-expanded='true']::after {
+      transform: $accordion-icon-transform;
+    }
   }
 
-  .accordion-item {
-    &.open {
-      background-color: transparent; //$nmi-gray-100;
-      [aria-expanded='true'] {
-        .acd-title {
-          text-decoration: underline;
-        }
-      }
-    }
-  }
-  .accordion-collapse {
-    &.show {
-      background-color: $nmi-gray-100;
-      border-bottom: 4px solid $disr-light-blue; //$nmi-secondary-green; //$link-focus;
-    }
-    .accordion-body {
+  .wizard-accordion__panel[data-expanded] {
+    background-color: $nmi-gray-100;
+    border-bottom: 4px solid $disr-light-blue; //$nmi-secondary-green; //$link-focus;
+    .wizard-accordion__body {
       padding: $accordion-body-padding-y-lg $accordion-body-padding-x-lg;
     }
   }
+
+  .wizard-accordion__text-line {
+    display: block;
+    line-height: rfs-value(21px);
+  }
+
+  .wizard-accordion__header-text {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .wizard-accordion__text-line .text-truncate {
+    @include textTruncateBase;
+    max-width: 90vw;
+  }
   .acd-title {
+    display: block;
     font-size: $h4-font-size; // 19px;
     line-height: rfs-value(28px); //1.3;
   }
-  .summary .accordion-header {
+  .summary .wizard-accordion__heading {
     .acd-title {
       // Summary page have larger accordion titles
       font-size: $h3-font-size;
@@ -72,7 +112,7 @@
       font-size: $h3-font-size; //1.313rem;
       line-height: rfs-value(28px); //1.3;
     }
-    .summary .accordion-header {
+    .summary .wizard-accordion__heading {
       .acd-title {
         // Summary page have larger accordion titles
         font-size: $h2-font-size;
@@ -392,6 +432,29 @@
     /* Checklist HR line divider */
     .checklist-item-divider {
       margin: 0 0 0 5rem;
+    }
+  }
+}
+// .Messages .and . Timeline
+// PA
+#recent-timeline-toggle,
+#older-timeline-toggle {
+  [class^='icon-'],
+  [class*=' icon-'] {
+    -webkit-transform: rotate(0deg);
+    -moz-transform: rotate(0deg);
+    -o-transform: rotate(0deg);
+    transform: rotate(0deg);
+    transform-origin: center !important;
+    transition: transform 0.2s;
+  }
+  &[aria-expanded='true'] {
+    [class^='icon-'],
+    [class*='icon-'] {
+      -webkit-transform: rotate(90deg);
+      -moz-transform: rotate(90deg);
+      -o-transform: rotate(90deg);
+      transform: rotate(90deg);
     }
   }
 }

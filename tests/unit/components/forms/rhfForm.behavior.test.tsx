@@ -5,19 +5,16 @@ import * as Yup from 'yup';
 import RhfTextInput from '../../../../ClientApp/src/components/Inputs/RhfTextInput';
 import type { Hideable } from '../../../../ClientApp/src/components/forms/types';
 import type { RhfFormProps } from '../../../../ClientApp/src/components/forms/RhfForm';
-import type AppLogger from '../../../../ClientApp/src/instrumentation/AppLogger';
+import { useRhfFormApi } from '../../../../ClientApp/src/components/forms/RhfForm/rhfFormApiContext';
 import { renderRhfShell } from '../../helpers/rhfShell';
 
 vi.mock(
   import('../../../../ClientApp/src/instrumentation/AppLogger'),
-  (() =>
-    ({
-      default: {
-        verbose: vi.fn<typeof AppLogger.verbose>(),
-        error: vi.fn<typeof AppLogger.error>(),
-        trace: vi.fn<typeof AppLogger.trace>(),
-      },
-    }) satisfies __ExactMockModule<__TestMockModule5>) as unknown as __DynamicPartialMockFactory<__TestMockModule5>,
+  (async () => {
+    const { appLoggerModule } = await import('../../helpers/commonModuleMocks');
+    const moduleMock = appLoggerModule();
+    return moduleMock satisfies __ExactMockModule<__TestMockModule5>;
+  }) as unknown as __DynamicPartialMockFactory<__TestMockModule5>,
 );
 
 interface Values {
@@ -37,6 +34,33 @@ const fields = (
     <RhfTextInput name='other' label='Other' />
   </>
 );
+
+const SubmitBlockControls = () => {
+  const { setSubmitBlocked } = useRhfFormApi();
+
+  return (
+    <>
+      <button
+        type='button'
+        data-testid='block-submit'
+        onClick={() => {
+          setSubmitBlocked(true);
+        }}
+      >
+        Block submit
+      </button>
+      <button
+        type='button'
+        data-testid='unblock-submit'
+        onClick={() => {
+          setSubmitBlocked(false);
+        }}
+      >
+        Unblock submit
+      </button>
+    </>
+  );
+};
 
 interface SetupOptions {
   initialValues?: Values;
@@ -79,6 +103,20 @@ const setup = (options: SetupOptions = {}) => {
     onSaveAndExit,
     user: userEvent.setup(),
   };
+};
+
+const expectHiddenFieldSubmission = async (
+  user: ReturnType<typeof userEvent.setup>,
+  onSubmit: ReturnType<typeof setup>['onSubmit'],
+) => {
+  await user.type(screen.getByLabelText('Name'), 'abc');
+  await user.click(screen.getByTestId('next'));
+
+  await waitFor(() => {
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  expect(onSubmit).toHaveBeenCalledWith({ name: 'abc' });
 };
 
 // Let trailing async validation land inside act before the test moves on.
@@ -140,6 +178,37 @@ describe('rhfForm shell behavior', () => {
     expect(onSubmit).toHaveBeenCalledWith({ name: 'abc', other: 'xyz' });
   });
 
+  it('blocks submission until the form API unblocks it', async () => {
+    expect.hasAssertions();
+
+    const onSubmit = vi.fn<RhfFormProps<Values>['onSubmit']>(() => undefined);
+    renderRhfShell<Values>(
+      {
+        initialValues: { name: 'Ada', other: 'Lovelace' },
+        onSubmit,
+      },
+      <>
+        {fields}
+        <SubmitBlockControls />
+      </>,
+    );
+    const user = userEvent.setup();
+
+    await user.click(screen.getByTestId('block-submit'));
+    await user.click(screen.getByTestId('next'));
+
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    await user.click(screen.getByTestId('unblock-submit'));
+    await user.click(screen.getByTestId('next'));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+    });
+
+    expect(onSubmit).toHaveBeenCalledWith({ name: 'Ada', other: 'Lovelace' });
+  });
+
   it('strips hidden fields and drops their validation errors', async () => {
     expect.hasAssertions();
 
@@ -148,14 +217,7 @@ describe('rhfForm shell behavior', () => {
       initialValues: { name: '', other: 'hidden value' },
     });
 
-    await user.type(screen.getByLabelText('Name'), 'abc');
-    await user.click(screen.getByTestId('next'));
-
-    await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledTimes(1);
-    });
-
-    expect(onSubmit).toHaveBeenCalledWith({ name: 'abc' });
+    await expectHiddenFieldSubmission(user, onSubmit);
   });
 
   it('uses updated hidden rules after the form rerenders', async () => {
@@ -166,14 +228,7 @@ describe('rhfForm shell behavior', () => {
     });
 
     rerenderShell({ ...baseProps, hidingFields: { other: true } });
-    await user.type(screen.getByLabelText('Name'), 'abc');
-    await user.click(screen.getByTestId('next'));
-
-    await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledTimes(1);
-    });
-
-    expect(onSubmit).toHaveBeenCalledWith({ name: 'abc' });
+    await expectHiddenFieldSubmission(user, onSubmit);
   });
 
   it('save and exit validates softly and calls onSaveAndExit with the payload', async () => {
@@ -207,7 +262,7 @@ describe('rhfForm shell behavior', () => {
     });
     await settle();
 
-    // Formik kept the soft schema here (quirk Q1); the shell does not.
+    // The previous shell kept the soft schema here (quirk Q1); this shell does not.
     await user.click(screen.getByLabelText('Name'));
     await user.tab();
 
@@ -272,5 +327,70 @@ describe('rhfForm shell behavior', () => {
     });
 
     expect(onSubmit).toHaveBeenCalledWith({});
+  });
+});
+
+describe('rhf form payload for an absent nested object', () => {
+  it('omits the parent object when the user types then clears every nested field', async () => {
+    expect.hasAssertions();
+
+    interface Nested {
+      name: string;
+      contact?: { firstName?: string; lastName?: string };
+    }
+    const onSubmit = vi.fn<RhfFormProps<Nested>['onSubmit']>(() => undefined);
+
+    renderRhfShell<Nested>(
+      { initialValues: { name: 'Acme' }, onSubmit },
+      <>
+        <RhfTextInput name='contact.firstName' label='First name' />
+        <RhfTextInput name='contact.lastName' label='Last name' />
+      </>,
+    );
+
+    const user = userEvent.setup();
+    const first = screen.getByLabelText('First name');
+    const last = screen.getByLabelText('Last name');
+
+    await user.type(first, 'Ada');
+    await user.type(last, 'Lovelace');
+    await user.clear(first);
+    await user.clear(last);
+    await user.click(screen.getByTestId('next'));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+    });
+
+    expect(onSubmit).toHaveBeenCalledWith({ name: 'Acme' });
+  });
+
+  it('keeps the parent object once a nested field has a value', async () => {
+    expect.hasAssertions();
+
+    interface Nested {
+      name: string;
+      contact?: { firstName?: string };
+    }
+    const onSubmit = vi.fn<RhfFormProps<Nested>['onSubmit']>(() => undefined);
+
+    renderRhfShell<Nested>(
+      { initialValues: { name: 'Acme' }, onSubmit },
+      <RhfTextInput name='contact.firstName' label='First name' />,
+    );
+
+    const user = userEvent.setup();
+
+    await user.type(screen.getByLabelText('First name'), 'Ada');
+    await user.click(screen.getByTestId('next'));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+    });
+
+    expect(onSubmit).toHaveBeenCalledWith({
+      name: 'Acme',
+      contact: { firstName: 'Ada' },
+    });
   });
 });

@@ -50,7 +50,6 @@ const isIntendedApplicationSource = (
   return (
     path.startsWith(sourceRoot) &&
     !path.startsWith(`${sourceRoot}api/web-api-client.ts`) &&
-    !path.startsWith(`${sourceRoot}external/`) &&
     !path.startsWith(`${sourceRoot}storybook/`) &&
     !/\.(?:test|spec|stories)\.[cm]?[jt]sx?$/u.test(path)
   );

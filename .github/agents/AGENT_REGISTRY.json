@@ -142,11 +142,7 @@
         "qa-subagent"
       ],
       "quality": ["quality-playbook", "quality-playbook-claude", "code-tour"],
-      "security": [
-        "sast-sca-security-analyzer",
-        "se-security-reviewer",
-        "wg-code-sentinel"
-      ],
+      "security": ["wg-code-sentinel"],
       "devops": [
         "devops-expert",
         "se-gitops-ci-specialist",

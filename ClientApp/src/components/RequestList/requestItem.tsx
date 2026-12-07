@@ -1,22 +1,18 @@
-import type React from 'react';
-import { useMemo } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import type { NavigateFunction } from 'react-router';
-import { Row, Col, Tab, Card, Button } from 'react-bootstrap';
-import Nav from 'react-bootstrap/Nav';
+import { Row, Col, Card } from 'react-bootstrap';
+import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'react-aria-components';
 import type {
   DashboardItemDto,
   DashboardQuoteDto,
   ReportDto,
-  RequestForQuoteDto,
 } from '../../api/web-api-client';
 import Actions from '../Actions';
+import SecondaryButton from '../Buttons/SecondaryButton';
 import type { DropdownActionItem } from '../Actions';
-import { useModalDispatch } from '../modals/ModalContext';
 import { DashboardItemStatus } from '../../routes/common/enums';
 import {
   validQuoteIdStatus,
-  viewArtefactHeadingStatus,
   viewQuotationAcceptMenu,
 } from '../../routes/common/quoteStatus';
 import StatusPill from '../Pill/StatusPill';
@@ -24,6 +20,9 @@ import ContactDetails from '../Utilities/contactDetails';
 import { trackGAEvent } from '../../analytics/GoogleAnalytics';
 import { formatFullName } from '../../utils';
 import { toDashboardItemStatus } from '../../routes/common/helperFunctions';
+import RequestDetailsContent from './RequestDetailsContent';
+import DateColumn from './DateColumn';
+import { formattedDate, useDashboardRequestItem } from './requestListUtils';
 
 enum RequestAction {
   Delete = 'Delete',
@@ -38,20 +37,6 @@ const resolveDefaultTabKey = (
   if (report) return 'report';
   if (quote) return 'quotation';
   return 'request';
-};
-
-const formattedDate = (dateToFormat: Date | string | undefined) =>
-  dateToFormat
-    ? new Date(dateToFormat).toLocaleDateString('en-AU', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      })
-    : '';
-
-const DateColumn = (props: Readonly<{ date: Date | string | undefined }>) => {
-  const { date } = props;
-  return <Col className='small'>{formattedDate(date)}</Col>;
 };
 
 const renderMultiLinkTooltip = (
@@ -75,111 +60,6 @@ const renderMultiLinkTooltip = (
     ))}
   </>
 );
-
-const renderRequestContent = (
-  requestForQuote: RequestForQuoteDto,
-  sourceReferenceId: string | undefined,
-) => {
-  const {
-    serialNumber,
-    manufacturer,
-    model,
-    description,
-    measurementCategory,
-    artefactType,
-    requestSubmitted,
-    contactDetails,
-  } = requestForQuote;
-
-  // Request tab content placeholder (1 col pairs)
-  return (
-    <Row>
-      <Col lg={4} md={6}>
-        {/*  Column 1 */}
-        <Row>
-          <Col>
-            <h4 className='h6 mb-0'>Instrument/artefact</h4>
-          </Col>
-        </Row>
-        {!!serialNumber && (
-          <Row>
-            <Col className='fw-bold small'>Serial:</Col>
-            <Col className='small text-break'>{serialNumber}</Col>
-          </Row>
-        )}
-        <Row>
-          <Col className='fw-bold small'>Manufacturer:</Col>
-          <Col className='small text-break'>{manufacturer}</Col>
-        </Row>
-        <Row>
-          <Col className='fw-bold small'>Model:</Col>
-          <Col className='small text-break'>{model}</Col>
-        </Row>
-        {!!description && (
-          <Row>
-            <Col className='fw-bold small'>Description:</Col>
-            <Col className='small text-break text-truncate text-truncate-2'>
-              {description}
-            </Col>
-          </Row>
-        )}
-      </Col>
-      <Col lg={4} md={6}>
-        {/*  Column 2 */}
-        <Row>
-          <Col>
-            <h4 className='h6 mb-0'>
-              <span className='visually-hidden'>Measurement type</span>
-              <br />
-            </h4>
-          </Col>
-        </Row>
-        <Row>
-          <Col className='fw-bold small'>Measurement category:</Col>
-          <Col className='small'>{measurementCategory}</Col>
-        </Row>
-        <Row>
-          <Col className='fw-bold small'>Instrument/artefact type:</Col>
-          <Col className='small'>{artefactType}</Col>
-        </Row>
-        {!!requestSubmitted && (
-          <Row>
-            <Col className='fw-bold small'>Request submitted:</Col>
-            <DateColumn date={requestSubmitted} />
-          </Row>
-        )}
-      </Col>
-      <Col lg={4} md={6}>
-        {/*  Column 3 */}
-        {!!sourceReferenceId && (
-          <Row>
-            <Col xs={6} md={5} lg={5} className='fw-bold small'>
-              <span className='text-nowrap'>
-                <i
-                  className='icon-info bgCircle me-1'
-                  aria-label='Info note: This is the previous request Ref ID'
-                  title='Info note: This is the previous request Ref ID'
-                />{' '}
-                Previous
-              </span>{' '}
-              <span className='text-nowrap'>Ref ID:</span>
-            </Col>
-            <Col xs={6} md={7} lg={7} className='small text-nowrap'>
-              {sourceReferenceId}
-            </Col>
-          </Row>
-        )}
-        <ContactDetails
-          label='Request main contact'
-          name={formatFullName(contactDetails)}
-          businessPhone={contactDetails?.businessPhone}
-          mobilePhone={contactDetails?.mobilePhone}
-          email={contactDetails?.email}
-        />
-      </Col>
-    </Row>
-  );
-};
 
 const renderQuotationContent = (
   dashboardQuoteDto: DashboardQuoteDto,
@@ -254,8 +134,8 @@ const renderQuotationContent = (
       {quotationRouteId !== undefined && (
         <Row>
           <Col md className='text-center'>
-            <Button
-              variant='secondary'
+            <SecondaryButton
+              type='button'
               data-testid={`RefId-${quotationRouteId}-view-quotation-button`}
               className='ms-md-auto'
               onClick={() => {
@@ -265,7 +145,7 @@ const renderQuotationContent = (
               }}
             >
               View quotation
-            </Button>
+            </SecondaryButton>
           </Col>
         </Row>
       )}
@@ -360,8 +240,8 @@ const renderReportDtoContent = (
         <Col />
         <Col md className='text-center'>
           {requestForQuoteId !== undefined && (
-            <Button
-              variant='secondary'
+            <SecondaryButton
+              type='button'
               data-testid={
                 reportDto.reportId === undefined
                   ? undefined
@@ -374,7 +254,7 @@ const renderReportDtoContent = (
               }}
             >
               View report
-            </Button>
+            </SecondaryButton>
           )}
         </Col>
         <Col md>
@@ -406,7 +286,13 @@ const renderReportDtoContent = (
   </>
 );
 
-const RequestItem = (props: Readonly<{ request: DashboardItemDto }>) => {
+/** Renders a dashboard request with its status, details, and available actions. */
+const RequestItem = (
+  props: Readonly<{
+    /** Dashboard request data used to render its status, details, and actions. */
+    request: DashboardItemDto;
+  }>,
+) => {
   const { request } = props;
 
   const {
@@ -419,34 +305,16 @@ const RequestItem = (props: Readonly<{ request: DashboardItemDto }>) => {
     requestForQuote,
     sourceReferenceId,
   } = request;
-  const mappedStatus = toDashboardItemStatus(status);
-
-  const showArtefactHeading = useMemo(
-    () =>
-      mappedStatus !== undefined &&
-      viewArtefactHeadingStatus.includes(mappedStatus),
-    [mappedStatus],
-  );
-  const headingNoArtefact = requestForQuote?.manufacturer
-    ? `${requestForQuote.manufacturer} ${requestForQuote.model ?? ''}` // If Model null display empty string
-    : 'Draft Request For Quote';
-  const heading = showArtefactHeading ? quote?.artefactName : headingNoArtefact;
-  const requestForQuoteId = request.quote?.quotationId;
-  const modalDispatch = useModalDispatch();
-
-  const onDelete = () => (e: React.MouseEvent<HTMLElement>) => {
-    e.preventDefault();
-    onShowRFQDeleteModalClick();
-  };
-
-  const navigate = useNavigate();
+  const {
+    mappedStatus,
+    heading,
+    requestForQuoteId,
+    navigate,
+    onShowRFQDeleteModalClick,
+  } = useDashboardRequestItem(request, quote?.artefactName);
 
   // Every route, id and test-id below is built from the reference id.
   if (referenceId === undefined) return null;
-
-  const onShowRFQDeleteModalClick = () => {
-    modalDispatch?.setShowRFQDeleteModal(true, referenceId);
-  };
 
   const getActions = (): DropdownActionItem[] => {
     const actions: DropdownActionItem[] = [];
@@ -562,8 +430,6 @@ const RequestItem = (props: Readonly<{ request: DashboardItemDto }>) => {
 
   // Card aria-labelledby
   const cardSummaryId = `card-summary-${referenceId}`;
-  const cardTabContentId = `card-tab-content-${referenceId}`;
-
   return (
     <li>
       {requestForQuote?.hideFromDashboard !== true && (
@@ -643,7 +509,6 @@ const RequestItem = (props: Readonly<{ request: DashboardItemDto }>) => {
                   dropDownActions={getActions()}
                   align='start'
                   containerClassName='dash-item-actions align-self-center'
-                  onItemClick={onDelete()}
                   //     buttonAriaTitle={
                   //         ` menu for ${heading ? `${heading}` : 'Draft request for Quote'},
                   // Ref ID: ${referenceId}`
@@ -653,74 +518,68 @@ const RequestItem = (props: Readonly<{ request: DashboardItemDto }>) => {
             </Row>
             <Row>
               <Col>
-                <Tab.Container
+                <Tabs
                   id={`tabs-${referenceId}`}
-                  defaultActiveKey={resolveDefaultTabKey(report, quote)}
+                  defaultSelectedKey={resolveDefaultTabKey(report, quote)}
                 >
-                  <Nav
-                    as='ul'
-                    variant='underline'
+                  <TabList
+                    aria-label='Request information'
                     className='flex-nowrap overflow-x-auto no-scrollbars'
                   >
-                    <Nav.Item as='li' role='presentation'>
-                      <Nav.Link
-                        eventKey='request'
+                    <Tab
+                      id='request'
+                      className='px-3'
+                      onPress={() => {
+                        trackGAEvent('Requestitem/requesttab');
+                      }}
+                    >
+                      Request
+                    </Tab>
+                    {quote && (
+                      <Tab
+                        id='quotation'
                         className='px-3'
-                        onClick={() => {
-                          trackGAEvent('Requestitem/requesttab');
+                        onPress={() => {
+                          trackGAEvent('Requestitem/quotationtab');
                         }}
                       >
-                        Request
-                      </Nav.Link>
-                    </Nav.Item>
-                    {quote && (
-                      <Nav.Item as='li' role='presentation'>
-                        <Nav.Link
-                          eventKey='quotation'
-                          className='px-3'
-                          onClick={() => {
-                            trackGAEvent('Requestitem/quotationtab');
-                          }}
-                        >
-                          Quotation
-                        </Nav.Link>
-                      </Nav.Item>
+                        Quotation
+                      </Tab>
                     )}
                     {report && (
-                      <Nav.Item as='li' role='presentation'>
-                        <Nav.Link
-                          eventKey='report'
-                          className='px-3'
-                          onClick={() => {
-                            trackGAEvent('Requestitem/reporttab');
-                          }}
-                        >
-                          Report
-                        </Nav.Link>
-                      </Nav.Item>
+                      <Tab
+                        id='report'
+                        className='px-3'
+                        onPress={() => {
+                          trackGAEvent('Requestitem/reporttab');
+                        }}
+                      >
+                        Report
+                      </Tab>
                     )}
-                  </Nav>
-                  <Tab.Content id={cardTabContentId}>
+                  </TabList>
+                  <TabPanels>
                     {requestForQuote && (
-                      <Tab.Pane eventKey='request'>
-                        {renderRequestContent(
-                          requestForQuote,
-                          sourceReferenceId,
-                        )}
-                      </Tab.Pane>
+                      <TabPanel id='request' shouldForceMount>
+                        <RequestDetailsContent
+                          requestForQuote={requestForQuote}
+                          sourceReferenceId={sourceReferenceId}
+                          display='request'
+                        />
+                      </TabPanel>
                     )}
                     {quote && (
-                      <Tab.Pane eventKey='quotation'>
+                      <TabPanel id='quotation' shouldForceMount>
                         {renderQuotationContent(
                           quote,
                           status,
                           referenceId,
                           navigate,
                         )}
-                      </Tab.Pane>
+                      </TabPanel>
                     )}
                     {report && (
-                      <Tab.Pane eventKey='report'>
+                      <TabPanel id='report' shouldForceMount>
                         {renderReportDtoContent(
                           report,
                           requestForQuoteId,
@@ -728,10 +587,10 @@ const RequestItem = (props: Readonly<{ request: DashboardItemDto }>) => {
                           status,
                           referenceId,
                         )}
-                      </Tab.Pane>
+                      </TabPanel>
                     )}
-                  </Tab.Content>
-                </Tab.Container>
+                  </TabPanels>
+                </Tabs>
               </Col>
             </Row>
           </Card.Body>

@@ -7,13 +7,6 @@ const meta = preview.meta({
   title: 'Components/Forms/ErrorSummary',
   component: ErrorSummary,
   decorators: [withPortalProviders],
-  parameters: {
-    portal: {
-      formik: {
-        initialValues: {},
-      },
-    },
-  },
 });
 
 /**
@@ -104,6 +97,48 @@ export const ConflictError = meta.story({
     await expect(canvas.getByTestId('form-error-summary')).toBeInTheDocument();
     await expect(
       canvas.getByText(/another person has already saved this page/i),
+    ).toBeVisible();
+  },
+});
+
+export const ValidationKeyFormattingEdges = meta.story({
+  args: {
+    serverErrors: {
+      title: 'Validation errors',
+      status: 400,
+      errors: {
+        'Documents[0].FileName': ['File name is required.'],
+        '.Contact.FirstName': ['First name is required.'],
+        OptionalField: [],
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/file name is required/i)).toBeVisible();
+    await expect(canvas.getByText(/first name is required/i)).toBeVisible();
+    await expect(canvas.queryByText(/optional field/i)).not.toBeInTheDocument();
+  },
+});
+
+export const UnprocessableEntityError = meta.story({
+  args: {
+    serverErrors: { title: 'Already submitted', status: 422 },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByText(/already submitted this form/i),
+    ).toBeVisible();
+  },
+});
+
+export const ForbiddenError = meta.story({
+  args: {
+    serverErrors: { title: 'Forbidden', status: 403 },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByText(/please contact support/i),
     ).toBeVisible();
   },
 });

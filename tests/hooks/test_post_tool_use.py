@@ -31,10 +31,12 @@ def invoke(payload: object, *, raw_input: str | None = None) -> subprocess.Compl
 
 
 def test_successful_edit_is_acknowledged() -> None:
-    result = invoke({
-        'tool_name': 'Edit',
-        'tool_input': {'file_path': 'ClientApp/src/example.tsx'},
-    })
+    result = invoke(
+        {
+            'tool_name': 'Edit',
+            'tool_input': {'file_path': 'ClientApp/src/example.tsx'},
+        }
+    )
 
     assert result.returncode == 0
     assert json.loads(result.stdout) == {
@@ -46,26 +48,32 @@ def test_successful_edit_is_acknowledged() -> None:
 
 
 def test_camel_case_write_payload_is_supported() -> None:
-    result = invoke({
-        'toolName': 'Write',
-        'toolArgs': {'path': 'ClientApp/src/example.tsx'},
-        'toolResult': {'resultType': 'success'},
-    })
+    result = invoke(
+        {
+            'toolName': 'Write',
+            'toolArgs': {'path': 'ClientApp/src/example.tsx'},
+            'toolResult': {'resultType': 'success'},
+        }
+    )
 
     assert result.returncode == 0
     assert json.loads(result.stdout)['hookSpecificOutput']['additionalContext'] == REMINDER
 
 
 def test_failed_or_unrelated_tools_are_ignored() -> None:
-    failed_edit = invoke({
-        'tool_name': 'Edit',
-        'tool_input': {'file_path': 'ClientApp/src/example.tsx'},
-        'tool_result': {'resultType': 'error'},
-    })
-    read = invoke({
-        'tool_name': 'Read',
-        'tool_input': {'file_path': 'ClientApp/src/example.tsx'},
-    })
+    failed_edit = invoke(
+        {
+            'tool_name': 'Edit',
+            'tool_input': {'file_path': 'ClientApp/src/example.tsx'},
+            'tool_result': {'resultType': 'error'},
+        }
+    )
+    read = invoke(
+        {
+            'tool_name': 'Read',
+            'tool_input': {'file_path': 'ClientApp/src/example.tsx'},
+        }
+    )
 
     assert failed_edit.returncode == 0
     assert failed_edit.stdout == ''
@@ -74,23 +82,27 @@ def test_failed_or_unrelated_tools_are_ignored() -> None:
 
 
 def test_claude_code_failed_tool_response_is_ignored() -> None:
-    result = invoke({
-        'tool_name': 'Edit',
-        'tool_input': {'file_path': 'ClientApp/src/example.tsx'},
-        'tool_response': {'resultType': 'error'},
-    })
+    result = invoke(
+        {
+            'tool_name': 'Edit',
+            'tool_input': {'file_path': 'ClientApp/src/example.tsx'},
+            'tool_response': {'resultType': 'error'},
+        }
+    )
 
     assert result.returncode == 0
     assert result.stdout == ''
 
 
 def test_codex_apply_patch_is_acknowledged() -> None:
-    result = invoke({
-        'hook_event_name': 'PostToolUse',
-        'tool_name': 'apply_patch',
-        'tool_input': {'command': '*** Begin Patch'},
-        'tool_response': {'output': 'ok'},
-    })
+    result = invoke(
+        {
+            'hook_event_name': 'PostToolUse',
+            'tool_name': 'apply_patch',
+            'tool_input': {'command': '*** Begin Patch'},
+            'tool_response': {'output': 'ok'},
+        }
+    )
 
     assert result.returncode == 0
     assert json.loads(result.stdout) == {

@@ -15,8 +15,10 @@ import type { AccountDetails } from './accountContext';
 import { silentRequestFor } from './silentRequest';
 import termsData from '../terms-config.json';
 import AppLogger from '../instrumentation/AppLogger';
+import { BranchSelectionModalMode } from '../components/modals/BranchSelectorModal/enums';
 
 interface AccountProviderProps {
+  /** Application content rendered within the account state provider. */
   children: ReactNode;
 }
 
@@ -73,12 +75,16 @@ const AccountProvider = ({ children }: Readonly<AccountProviderProps>) => {
   const [accountDetails, setAccountDetails] = useState<AccountDetails | null>(
     null,
   );
-  const [userProfileDetails, setUserProfileDetails] =
-    useState<UserProfileDto>();
   const [errored, setErrored] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const accountLoadAttemptedForRef = useRef<string | null>(null);
   const { inProgress, accounts, instance } = useMsal();
+
+  // Clear the account while MSAL is logging out. Done during render (guarded so
+  // it settles after one pass) instead of from an effect.
+  if (inProgress === InteractionStatus.Logout && accountDetails !== null) {
+    setAccountDetails(null);
+  }
 
   const setAgree = useCallback(() => {
     setAccountDetails((prev) => {
@@ -88,23 +94,59 @@ const AccountProvider = ({ children }: Readonly<AccountProviderProps>) => {
   }, []);
 
   const setUserProfile = useCallback(
-    (profile: UserProfileDto | undefined): Promise<boolean> => {
-      if (profile !== undefined) {
-        setUserProfileDetails((prev) => ({ ...prev, ...profile }));
-        setAccountDetails((prev) => {
-          if (!prev) return prev;
-          return { ...prev, userProfile: { ...prev.userProfile, ...profile } };
-        });
+    async (profile: UserProfileDto | undefined): Promise<boolean> => {
+      if (!accountDetails || profile === undefined) return false;
+      setIsLoading(true);
+      setAccountDetails((prev) =>
+        prev
+          ? { ...prev, userProfile: { ...prev.userProfile, ...profile } }
+          : prev,
+      );
+      try {
+        const client = new UsersClient();
+        const tokenResult = await instance.acquireTokenSilent(
+          silentRequestFor(accounts[0]),
+        );
+        client.setAuthToken(tokenResult.accessToken);
+        await client.setUserProfile(
+          profile.firstName,
+          profile.lastName,
+          profile.email,
+          profile.services,
+          profile.testingCalibrationDashboard?.filterStatusType,
+          profile.testingCalibrationDashboard?.filterYearType,
+          profile.testingCalibrationDashboard?.filterSortOrder,
+          profile.testingCalibrationDashboard?.filtersChanged,
+          profile.testingCalibrationDashboard?.filterCurrentPage,
+          profile.testingCalibrationDashboard?.filterActiveTab,
+          profile.testingCalibrationDashboard?.filterSearchText,
+          profile.patternApprovalDashboard?.filterStatusType,
+          profile.patternApprovalDashboard?.filterYearType,
+          profile.patternApprovalDashboard?.filterSortOrder,
+          profile.patternApprovalDashboard?.filtersChanged,
+          profile.patternApprovalDashboard?.filterCurrentPage,
+          profile.patternApprovalDashboard?.filterActiveTab,
+          profile.patternApprovalDashboard?.filterSearchText,
+        );
+        return true;
+      } catch (error) {
+        AppLogger.error('Failed to save userprofile', error as Error);
+        return false;
+      } finally {
+        setIsLoading(false);
       }
-      return Promise.resolve(true);
     },
-    [],
+    [accountDetails, accounts, instance],
   );
 
   const setShowBranchSelector = useCallback((show: boolean) => {
     setAccountDetails((prev) => {
       if (!prev) return prev;
-      return { ...prev, showBranchSelector: show };
+      return {
+        ...prev,
+        showBranchSelector: show,
+        branchSelectionModalMode: BranchSelectionModalMode.SelectAndEditOrg,
+      };
     });
   }, []);
 
@@ -115,6 +157,7 @@ const AccountProvider = ({ children }: Readonly<AccountProviderProps>) => {
         return {
           ...prev,
           showBranchSelector: show,
+          branchSelectionModalMode: BranchSelectionModalMode.RFQSelectOrg,
           rfqId,
           callingPath,
         };
@@ -191,43 +234,6 @@ const AccountProvider = ({ children }: Readonly<AccountProviderProps>) => {
   );
 
   useEffect(() => {
-    const saveUserProfile = async () => {
-      if (accounts.length > 0 && userProfileDetails) {
-        try {
-          const client = new UsersClient();
-          const tokenResult = await instance.acquireTokenSilent(
-            silentRequestFor(accounts[0]),
-          );
-          client.setAuthToken(tokenResult.accessToken);
-          await client.setUserProfile(
-            userProfileDetails.firstName,
-            userProfileDetails.lastName,
-            userProfileDetails.email,
-            userProfileDetails.services,
-            userProfileDetails.testingCalibrationDashboard?.filterStatusType,
-            userProfileDetails.testingCalibrationDashboard?.filterYearType,
-            userProfileDetails.testingCalibrationDashboard?.filterSortOrder,
-            userProfileDetails.testingCalibrationDashboard?.filtersChanged,
-            userProfileDetails.testingCalibrationDashboard?.filterCurrentPage,
-            userProfileDetails.testingCalibrationDashboard?.filterActiveTab,
-            userProfileDetails.testingCalibrationDashboard?.filterSearchText,
-            userProfileDetails.patternApprovalDashboard?.filterStatusType,
-            userProfileDetails.patternApprovalDashboard?.filterYearType,
-            userProfileDetails.patternApprovalDashboard?.filterSortOrder,
-            userProfileDetails.patternApprovalDashboard?.filtersChanged,
-            userProfileDetails.patternApprovalDashboard?.filterCurrentPage,
-            userProfileDetails.patternApprovalDashboard?.filterActiveTab,
-            userProfileDetails.patternApprovalDashboard?.filterSearchText,
-          );
-        } catch (error) {
-          AppLogger.error('Failed to save userprofile', error as Error);
-        }
-      }
-    };
-    void saveUserProfile();
-  }, [accounts, instance, userProfileDetails]);
-
-  useEffect(() => {
     const loadAccountDetails = async (account: AccountInfo) => {
       setIsLoading(true);
       try {
@@ -289,7 +295,6 @@ const AccountProvider = ({ children }: Readonly<AccountProviderProps>) => {
     const [firstAccount] = accounts;
     if (inProgress === InteractionStatus.Logout) {
       accountLoadAttemptedForRef.current = null;
-      setAccountDetails(null);
     } else if (
       !errored &&
       inProgress === InteractionStatus.None &&

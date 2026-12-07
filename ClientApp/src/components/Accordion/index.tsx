@@ -1,12 +1,18 @@
 import type { FunctionComponent, PropsWithChildren } from 'react';
-import { Accordion } from 'react-bootstrap';
+import {
+  Button,
+  Disclosure,
+  DisclosureGroup,
+  DisclosurePanel,
+} from 'react-aria-components';
+import { omitUndefined } from '../../utils/omitUndefined';
 import type { CustomAccordionBodyProps, CustomAccordionProps } from './types';
 
 /**
  * CustomAccordion Component
  *
  * A collapsible accordion container that manages multiple collapsible sections.
- * Extends Bootstrap's Accordion with NMI-specific styling (wizard-accordion).
+ * Groups React Aria disclosures with NMI-specific styling (wizard-accordion).
  *
  * Use this as a wrapper for CustomAccordionBody items.
  *
@@ -35,9 +41,13 @@ export const CustomAccordion: FunctionComponent<CustomAccordionProps> = (
 
   return (
     <div id={id} className={containerClassName ?? ''}>
-      <Accordion defaultActiveKey='0' bsPrefix='wizard-accordion'>
+      <DisclosureGroup
+        className='wizard-accordion'
+        defaultExpandedKeys={['0']}
+        allowsMultipleExpanded={false}
+      >
         {children}
-      </Accordion>
+      </DisclosureGroup>
     </div>
   );
 };
@@ -84,41 +94,74 @@ export const CustomAccordion: FunctionComponent<CustomAccordionProps> = (
  * @returns {JSX.Element} Rendered accordion item with header and body
  */
 
+const AccordionTextLine = (
+  props: Readonly<PropsWithChildren<{ className?: string }>>,
+) => (
+  <span className={`wizard-accordion__text-line ${props.className ?? ''}`}>
+    {props.children}
+  </span>
+);
+
+const AccordionHeaderText = (props: Readonly<CustomAccordionBodyProps>) => (
+  <span className='wizard-accordion__header-text me-3 w-100 lh-lg'>
+    <span className='acd-title'>{props.name}</span>
+    {props.namePartTwo ? (
+      <AccordionTextLine className={props.namePartTwoClassName ?? ''}>
+        {props.namePartTwo}
+      </AccordionTextLine>
+    ) : null}
+    {props.namePartThree ? (
+      <AccordionTextLine
+        className={`fw-normal text-truncate pre-wrap ${props.namePartThreeClassName ?? ''}`}
+      >
+        {props.namePartThree}
+      </AccordionTextLine>
+    ) : null}
+  </span>
+);
+
+const AccordionHeaderContent = (props: Readonly<CustomAccordionBodyProps>) => (
+  <>
+    <AccordionHeaderText {...props} />
+    {props.nameRHS ? (
+      <AccordionTextLine
+        className={`ms-auto me-3 fw-normal ${props.nameRHSClassName ?? ''}`}
+      >
+        {props.nameRHS}
+      </AccordionTextLine>
+    ) : null}
+  </>
+);
+
+const AccordionHeader = (props: Readonly<CustomAccordionBodyProps>) => (
+  <h3 className='wizard-accordion__heading'>
+    <Button
+      {...omitUndefined({ id: props.id })}
+      slot='trigger'
+      className='wizard-accordion__trigger'
+    >
+      <AccordionHeaderContent {...props} />
+    </Button>
+  </h3>
+);
+
+const AccordionPanel = (props: Readonly<CustomAccordionBodyProps>) => (
+  <DisclosurePanel className='wizard-accordion__panel'>
+    <div className={`wizard-accordion__body ${props.className ?? ''}`}>
+      {props.children}
+    </div>
+  </DisclosurePanel>
+);
+
 export const CustomAccordionBody: FunctionComponent<
   CustomAccordionBodyProps
-> = (props: Readonly<PropsWithChildren<CustomAccordionBodyProps>>) => {
-  const {
-    id,
-    name,
-    namePartTwo,
-    namePartTwoClassName = '',
-    namePartThree,
-    namePartThreeClassName = '',
-    eventKey,
-    children,
-    className,
-  } = props;
-
-  return (
-    <Accordion.Item eventKey={eventKey} className='open'>
-      <Accordion.Header id={id}>
-        <span className='d-block lh-lg'>
-          <span className='d-block acd-title'>{name}</span>
-          {namePartTwo ? (
-            <span className={`d-block ${namePartTwoClassName}`}>
-              {namePartTwo}
-            </span>
-          ) : null}
-          {namePartThree ? (
-            <span
-              className={`d-block fw-normal text-truncate pre-wrap ${namePartThreeClassName}`}
-            >
-              {namePartThree}
-            </span>
-          ) : null}
-        </span>
-      </Accordion.Header>
-      <Accordion.Body className={className}>{children}</Accordion.Body>
-    </Accordion.Item>
-  );
-};
+> = (props: Readonly<PropsWithChildren<CustomAccordionBodyProps>>) => (
+  <Disclosure id={props.eventKey} className='wizard-accordion__item'>
+    {() => (
+      <>
+        {AccordionHeader(props)}
+        {AccordionPanel(props)}
+      </>
+    )}
+  </Disclosure>
+);

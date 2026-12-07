@@ -156,7 +156,7 @@ import {
 
 ```tsx
 'use client';
-import React, { useContext } from 'react';
+import React, { use } from 'react';
 import {
   Disclosure as AriaDisclosure,
   DisclosurePanel as AriaDisclosurePanel,
@@ -209,7 +209,7 @@ export interface DisclosureHeaderProps {
 }
 
 export function DisclosureHeader({ children }: DisclosureHeaderProps) {
-  let { isExpanded } = useContext(DisclosureStateContext)!;
+  let { isExpanded } = use(DisclosureStateContext)!;
   return (
     <Heading className='text-lg font-semibold m-0'>
       <Button

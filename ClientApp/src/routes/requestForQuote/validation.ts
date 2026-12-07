@@ -1,16 +1,14 @@
 import * as yup from 'yup';
-import {
-  contactSchema,
-  contactSchemaSoft,
-  whenAnswerIsNo,
-} from '../../validationSchemas/contactValidation';
 import '../../validationSchemas/yupExtensions';
 import {
   serialNumMatchRegEx,
   extAlphaNumMultiLineMatchRegex,
   nullableDate,
-  websiteUrlSchema,
 } from '../../validationSchemas/common';
+import {
+  organisationAndContactSaveFields,
+  organisationAndContactSubmitFields,
+} from '../../validationSchemas/organisationAndContact';
 import { YesNo } from '../../api/web-api-client';
 import type {
   InstrumentAndRequestStep,
@@ -25,13 +23,7 @@ import {
 export const organisationAndContactSubmitValidation = yup.object<
   Validation<OrganisationAndContact>
 >({
-  businessWebsiteAddress: websiteUrlSchema(
-    'Business website address is not a valid website address',
-  )
-    .label('Business website address')
-    .maxLength(100)
-    .optional(),
-  contact: whenAnswerIsNo('isPrincipalContact', contactSchema),
+  ...organisationAndContactSubmitFields(),
   isCorrectBranchOrLocation: yup.string().when('organisationCount', {
     is: (val: number) => val > 1,
     then: (schema) =>
@@ -48,13 +40,7 @@ export const organisationAndContactSubmitValidation = yup.object<
 export const organisationAndContactSaveValidation = yup.object<
   Validation<OrganisationAndContact>
 >({
-  businessWebsiteAddress: websiteUrlSchema(
-    'Business website address is not a valid website address',
-  )
-    .label('Business website address')
-    .nullable()
-    .maxLength(100),
-  contact: whenAnswerIsNo('isPrincipalContact', contactSchemaSoft),
+  ...organisationAndContactSaveFields(),
 });
 
 export const instrumentAndRequestSubmitValidation = yup.object<

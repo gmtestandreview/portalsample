@@ -16,12 +16,7 @@ const ignoredDirectories = new Set([
   'storybook-static',
 ]);
 const jsoncFiles = new Set(['tsconfig.json']);
-const ignoredPathParts = [
-  path.join('ClientApp', 'css'),
-  path.join('ClientApp', 'source-map-http-downloads'),
-  path.join('ClientApp', 'src', 'api'),
-  path.join('ClientApp', 'webpack'),
-];
+const ignoredPathParts = [path.join('ClientApp', 'src', 'api')];
 
 const jsonFiles = [];
 const failures = [];

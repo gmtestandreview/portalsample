@@ -27,9 +27,7 @@ Codex, Claude, or another coding assistant.
 | Application source | `ClientApp/src/**/*.ts`, `ClientApp/src/**/*.tsx` |
 | Styles             | `ClientApp/src/styles/**/*.scss`                  |
 
-**Never edit:** `ClientApp/src/api/web-api-client.ts`,
-`ClientApp/src/main.*.js`, `ClientApp/css/main.*.css`,
-`ClientApp/source-map-http-downloads/**`, `ClientApp/src/external/**`
+**Never edit:** `ClientApp/src/api/web-api-client.ts`
 
 ## Critical conventions
 

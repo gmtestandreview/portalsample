@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Button } from 'react-bootstrap';
+import SecondaryButton from '../components/Buttons/SecondaryButton';
 import ConfirmationModal from '../components/modals/ConfirmationModal';
 import BranchSelectorModal from '../components/modals/BranchSelectorModal';
 import RFQDeleteModal from '../components/modals/RFQDeleteModal';
@@ -49,13 +49,14 @@ const ModalHost = ({
   return (
     <ModalStateCtx.Provider value={state}>
       <ModalDispatchCtx.Provider value={dispatch}>
-        <Button
+        <SecondaryButton
+          type='button'
           onClick={() => {
             openModal(dispatch);
           }}
         >
           {triggerLabel}
-        </Button>
+        </SecondaryButton>
         {children(state)}
       </ModalDispatchCtx.Provider>
     </ModalStateCtx.Provider>
@@ -66,13 +67,14 @@ export const DeleteConfirmationDemo = () => {
   const [open, setOpen] = useState(true);
   return (
     <div>
-      <Button
+      <SecondaryButton
+        type='button'
         onClick={() => {
           setOpen(true);
         }}
       >
         Open confirmation
-      </Button>
+      </SecondaryButton>
       <ConfirmationModal
         isOpen={open}
         closeModal={() => {
@@ -98,13 +100,14 @@ export const SaveAndExitDemo = () => {
   const [outcome, setOutcome] = useState('No choice made');
   return (
     <div>
-      <Button
+      <SecondaryButton
+        type='button'
         onClick={() => {
           setOpen(true);
         }}
       >
         Open confirmation modal
-      </Button>
+      </SecondaryButton>
       <output>{outcome}</output>
       <ConfirmationModal
         isOpen={open}

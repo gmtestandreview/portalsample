@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Col, Row, Container } from 'react-bootstrap';
 import { InteractionStatus } from '@azure/msal-browser';
 import { useMsal } from '@azure/msal-react';
 import { Link, useParams } from 'react-router';
@@ -8,9 +7,8 @@ import BlockUISpinner from '../../components/BlockUISpinner';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
 import useBodyClass from '../../components/Utilities/useBodyClass';
 import { useAccountState } from '../../authentication/hooks';
-import CustomBreadcrumb from '../../components/Breadcrumb';
 import type { CustomBreadcrumbItem } from '../../components/Breadcrumb';
-import HeaderIntroText from '../../components/HeaderIntroText';
+import PageBanner from '../../components/PageBanner';
 import { DashboardClient } from '../../api/web-api-client';
 import type { PagedListOfInstrumentArtefactDto } from '../../api/web-api-client';
 import { silentRequestFor } from '../../authentication/silentRequest';
@@ -18,6 +16,7 @@ import { handleReportFileError } from '../common/helperFunctions';
 import AppLogger from '../../instrumentation/AppLogger';
 import ReportList from './reportList';
 
+/** Displays measurement report records for an instrument. */
 const InstrMeasurementReport = () => {
   const { id } = useParams<{ id?: string }>();
   const { inProgress, accounts, instance } = useMsal();
@@ -111,28 +110,12 @@ const InstrMeasurementReport = () => {
       )}
 
       <div aria-busy={isLoading} aria-live='polite'>
-        <Container fluid className='default-banner-background mb-5'>
-          <Container>
-            <Row>
-              <Col>
-                <CustomBreadcrumb breadcrumbs={breadcrumbs} />
-              </Col>
-            </Row>
-            <Row className='gs-wrapper-sm'>
-              <Col md={12} lg={9}>
-                <h1 id='page-title' tabIndex={-1} className='banner-title mb-2'>
-                  {id}
-                </h1>
-                <HeaderIntroText>
-                  <strong>Testing and calibration service</strong>
-                </HeaderIntroText>
-              </Col>
-            </Row>
-          </Container>
-        </Container>
-        <Container>{renderInstrMeasurementReport()}</Container>
-        <Container>
-          <Row className='mb-4'>
+        <PageBanner title={id} breadcrumbs={breadcrumbs} compact>
+          <strong>Testing and calibration service</strong>
+        </PageBanner>
+        <div className='container'>{renderInstrMeasurementReport()}</div>
+        <div className='container'>
+          <div className='mb-4'>
             <div className='mt-5 d-grid w-100 gap-3 d-md-flex justify-content-md-between'>
               <Link
                 data-testid='go-to-dashboard-button'
@@ -151,8 +134,8 @@ const InstrMeasurementReport = () => {
                                 Request recalibration
                             </Link> */}
             </div>
-          </Row>
-        </Container>
+          </div>
+        </div>
       </div>
     </>
   );

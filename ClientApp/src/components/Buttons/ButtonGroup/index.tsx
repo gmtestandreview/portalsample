@@ -14,10 +14,13 @@
 import type React from 'react';
 
 export interface ButtonGroupProps {
+  /** Renders the button positioned on the left side of the group. */
   left: () => React.JSX.Element;
+  /** Renders the button positioned on the right side of the group. */
   right: () => React.JSX.Element;
 }
 
+/** Groups related buttons into a shared layout. */
 const ButtonGroup = (props: Readonly<ButtonGroupProps>) => {
   const { left, right } = props;
   return (

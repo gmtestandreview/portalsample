@@ -1,16 +1,26 @@
 import type { ReactElement, ReactNode } from 'react';
-import type { FormikValues } from 'formik';
 import type { InitialValue } from '../../../types';
-import type { DiscardProps, Hideable, ModalProps, Validation } from '../types';
+import type {
+  DiscardProps,
+  FormValues,
+  Hideable,
+  ModalProps,
+  ValidationSchema,
+} from '../types';
 import type {
   FormStepStatusDto,
   ProblemDetails,
   ValidationProblemDetails,
 } from '../../../api/web-api-client';
 
-export interface WizardFormStepValues<T extends FormikValues> {
+export interface WizardFormStepValues<T extends FormValues> {
   stepValues: InitialValue<T>;
 }
+
+export type WizardStepElement = ReactElement<{
+  title: string;
+  location: string;
+}>;
 
 /**
  * Full prop surface of WizardRoutedStep: the union of WizardStepProps (step-level),
@@ -29,9 +39,9 @@ export interface WizardFormStepValues<T extends FormikValues> {
  *                             useResolvedPath in WizardForm). Prepended to each
  *                             step's location when building navigation paths.
  */
-export type WizardRoutedStepProps<T extends FormikValues> = WizardStepProps<T> &
+export type WizardRoutedStepProps<T extends FormValues> = WizardStepProps<T> &
   WizardFormProps & {
-    allSteps: React.ReactElement<WizardStepProps<T>>[];
+    allSteps: readonly WizardStepElement[];
     currentStepIndex: number;
     url: string;
   };
@@ -59,7 +69,7 @@ export type WizardStepError =
  * @property title          - <h1> heading displayed in the step's content body.
  * @property children       - Step content rendered inside the form.
  * @property location       - Route path segment for this step (e.g. '/step-1').
- * @property initialValues  - Formik initial values for this step's form fields.
+ * @property initialValues  - Initial values for this step's form fields.
  * @property isSummaryPage  - When true, suppresses the "required" hint text and disables
  *                            linked errors in ErrorSummary.
  * @property getRedirectionLocationOnError - Optional callback: given an HTTP status code
@@ -93,7 +103,7 @@ export type WizardStepError =
  * @property showGoToDashboardButton - Whether a Go-to-Dashboard shortcut is shown.
  * @property showBanner     - Whether the page banner is rendered.
  */
-export interface WizardStepProps<T extends FormikValues> {
+export interface WizardStepProps<T extends FormValues> {
   title: string;
   children?: ReactNode;
   location: string;
@@ -118,8 +128,8 @@ export interface WizardStepProps<T extends FormikValues> {
   loadStepValues: (
     abortSignal?: AbortSignal,
   ) => WizardFormStepValues<T> | Promise<WizardFormStepValues<T>>;
-  validateHard?: Validation<T> | undefined;
-  validateSoft?: Validation<T> | undefined;
+  validateHard?: ValidationSchema | undefined;
+  validateSoft?: ValidationSchema | undefined;
   hidingFields?: Hideable<Partial<T>, Partial<T>> | undefined;
   bannerTitle?: string;
   bannerRefTitle?: string;
@@ -158,17 +168,29 @@ export interface SubmitFormResult {
  *                                    all steps from the form level.
  */
 export interface WizardFormProps {
+  /** Wizard steps rendered by the form container. */
   children?: ReactElement | ReactElement[];
+  /** Label shown on the control that returns to the previous step. */
   previousButtonTitle?: string;
+  /** Label shown on the control that saves and advances to the next step. */
   nextButtonTitle?: string;
+  /** Label shown on the final step's submit control. */
   lastStepNextButtonTitle?: string;
+  /** Route opened after the user saves a draft and exits. */
   locationAfterExit?: string;
+  /** Route opened after the final step submits successfully. */
   locationOnCompletion: string;
+  /** Enables save-and-exit for the wizard steps. */
   canSaveDraft?: boolean;
+  /** Shows the save-and-next or final submit control. */
   showSaveAndNextButton?: boolean;
+  /** Shows a shortcut that returns the user to the dashboard. */
   showGoToDashboardButton?: boolean;
+  /** Shows the form banner above the current step. */
   showBanner?: boolean;
+  /** Optional confirmation modal shown before final submission. */
   confirmationOnSubmission?: ModalProps;
+  /** Chooses an alternate route for a given server error code and type. */
   getRedirectionLocationOnError?: (
     errorCode: number,
     errorType: ErrorType,
@@ -177,7 +199,7 @@ export interface WizardFormProps {
 }
 
 export interface PreviousStepButtonProps {
-  steps: React.ReactElement[];
+  steps: readonly WizardStepElement[];
   currentStepIndex: number;
   title?: string;
   url: string;

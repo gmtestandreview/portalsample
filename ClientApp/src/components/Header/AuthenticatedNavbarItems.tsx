@@ -1,5 +1,12 @@
-import { Dropdown } from 'react-bootstrap';
-import { Link } from 'react-router';
+import {
+  Button,
+  Menu,
+  MenuItem,
+  MenuTrigger,
+  Popover,
+  RouterProvider,
+} from 'react-aria-components';
+import { useNavigate } from 'react-router';
 import { trackGAEvent } from '../../analytics/GoogleAnalytics';
 import { useAccountState } from '../../authentication/hooks';
 import { useModalDispatch } from '../modals/ModalContext';
@@ -28,6 +35,7 @@ const DisplayUserAndOrgName = () => {
 const AuthenticatedNavbarItems = () => {
   const accountState = useAccountState();
   const modalDispatch = useModalDispatch();
+  const navigate = useNavigate();
 
   if (!accountState?.details?.email) {
     return null;
@@ -38,62 +46,71 @@ const AuthenticatedNavbarItems = () => {
   };
 
   return (
-    <Dropdown
-      align='end'
-      id='user-menu-dropdown'
-      data-testid='user-menu-dropdown'
-    >
-      <Dropdown.Toggle id='user-menu' variant='dark'>
-        <h2 className='visually-hidden text-white'>
-          Current user settings menu
-        </h2>
-        <div className='d-none d-md-block text-end me-2'>
-          <DisplayUserAndOrgName />
-        </div>
-      </Dropdown.Toggle>
-      <Dropdown.Menu variant='dark'>
-        <Dropdown.ItemText className='d-block d-md-none'>
-          <DisplayUserAndOrgName />
-        </Dropdown.ItemText>
-        <Dropdown.Item
-          as={Link}
-          to={`/update-organisation/${accountState.details.defaultOrganisationId ?? ''}`}
-          onClick={() => {
-            trackGAEvent('Manage organisation');
-          }}
-        >
-          Manage organisation
-        </Dropdown.Item>
-        <Dropdown.Item
-          as={Link}
-          onClick={() => {
-            onShowBranchSelectorClick();
-            trackGAEvent('Manage branch/location');
-          }}
-          to='/dashboard#0'
-        >
-          Add or manage branch/location
-        </Dropdown.Item>
-        <Dropdown.Item
-          as={Link}
-          to='/update-contact'
-          onClick={() => {
-            trackGAEvent('Manage contact');
-          }}
-        >
-          My contact details
-        </Dropdown.Item>
-        <Dropdown.Item
-          as={Link}
-          to='/sign-out'
-          onClick={() => {
-            trackGAEvent('sign out');
-          }}
-        >
-          Log out
-        </Dropdown.Item>
-      </Dropdown.Menu>
-    </Dropdown>
+    <div className='dropdown user-menu-container'>
+      <RouterProvider navigate={(path) => void navigate(path)}>
+        <MenuTrigger>
+          <Button
+            id='user-menu'
+            className='dropdown-toggle'
+            aria-label='Current user settings menu'
+          >
+            <span className='d-none d-md-block text-end me-2'>
+              <DisplayUserAndOrgName />
+            </span>
+          </Button>
+          <Popover
+            data-testid='user-menu-dropdown'
+            placement='bottom end'
+            className='dropdown-menu show dropdown-menu-dark user-menu-popover'
+          >
+            <>
+              <div className='d-block d-md-none dropdown-item-text'>
+                <DisplayUserAndOrgName />
+              </div>
+              <Menu aria-label='Current user settings menu'>
+                <MenuItem
+                  className='dropdown-item'
+                  href={`/update-organisation/${accountState.details.defaultOrganisationId ?? ''}`}
+                  onAction={() => {
+                    trackGAEvent('Manage organisation');
+                  }}
+                >
+                  Manage organisation
+                </MenuItem>
+                <MenuItem
+                  className='dropdown-item'
+                  href='/dashboard#0'
+                  onAction={() => {
+                    onShowBranchSelectorClick();
+                    trackGAEvent('Manage branch/location');
+                  }}
+                >
+                  Add or manage branch/location
+                </MenuItem>
+                <MenuItem
+                  className='dropdown-item'
+                  href='/update-contact'
+                  onAction={() => {
+                    trackGAEvent('Manage contact');
+                  }}
+                >
+                  My contact details
+                </MenuItem>
+                <MenuItem
+                  className='dropdown-item'
+                  href='/sign-out'
+                  onAction={() => {
+                    trackGAEvent('sign out');
+                  }}
+                >
+                  Log out
+                </MenuItem>
+              </Menu>
+            </>
+          </Popover>
+        </MenuTrigger>
+      </RouterProvider>
+    </div>
   );
 };
 

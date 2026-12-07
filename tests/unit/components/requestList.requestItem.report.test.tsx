@@ -1,22 +1,17 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import RequestItem from '@/components/RequestList/requestItem';
 import { DashboardItemStatus } from '@/routes/common/enums';
 import { trackGAEvent } from '@/analytics/GoogleAnalytics';
-import { defined } from '../helpers/defined';
 import {
   baseRequest,
   renderInDashboardList,
   resetRequestListMocks,
 } from '../helpers/requestListFixtures';
 
-vi.mock(
-  import('@/analytics/GoogleAnalytics'),
-  () =>
-    ({
-      trackGAEvent: vi.fn<() => void>(),
-    }) satisfies __ExactMockModule<__TestMockModule22>,
+vi.mock(import('@/analytics/GoogleAnalytics'), async () =>
+  (await import('../helpers/commonModuleMocks')).googleAnalyticsModule(),
 );
 
 const expectRequestReportDetails = () => {
@@ -30,6 +25,14 @@ const expectRequestReportDetails = () => {
     screen.getByText(DashboardItemStatus.ReportIssued),
   ).toBeInTheDocument();
   expect(screen.getByText('INV-2023-009012')).toBeInTheDocument();
+};
+
+const expectRequestItemActionsTracked = () => {
+  expect(trackGAEvent).toHaveBeenCalledWith('Requestitem/requesttab');
+  expect(trackGAEvent).toHaveBeenCalledWith('Requestitem/quotationtab');
+  expect(trackGAEvent).toHaveBeenCalledWith('Requestitem/reporttab');
+  expect(trackGAEvent).toHaveBeenCalledWith('Viewrequest');
+  expect(trackGAEvent).toHaveBeenCalledWith('Requestrecalibration');
 };
 
 describe('requestList RequestItem report actions', () => {
@@ -128,20 +131,26 @@ describe('requestList RequestItem report actions', () => {
     await user.click(screen.getByRole('tab', { name: 'Report' }));
 
     await user.click(screen.getByRole('button', { name: 'Actions' }));
+    const recalibration = await screen.findByRole('menuitem', {
+      name: 'Request recalibration',
+    });
+    await user.click(recalibration);
+
+    expect(
+      screen.getByRole('status', { name: 'Current route' }),
+    ).toHaveTextContent('/request-for-quote-copy/RFQ-2023-009012');
+
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
     const viewRequest = await screen.findByRole('menuitem', {
       name: 'View request',
     });
-    const recalibration = screen.getAllByRole('menuitem', {
-      name: 'Request recalibration',
-    })[0];
     await user.click(viewRequest);
-    await user.click(defined(recalibration, 'recalibration link'));
 
-    expect(trackGAEvent).toHaveBeenCalledWith('Requestitem/requesttab');
-    expect(trackGAEvent).toHaveBeenCalledWith('Requestitem/quotationtab');
-    expect(trackGAEvent).toHaveBeenCalledWith('Requestitem/reporttab');
-    expect(trackGAEvent).toHaveBeenCalledWith('Viewrequest');
-    expect(trackGAEvent).toHaveBeenCalledWith('Requestrecalibration');
+    expect(
+      screen.getByRole('status', { name: 'Current route' }),
+    ).toHaveTextContent('/request-for-quote/RFQ-2023-009012/view-summary');
+
+    expectRequestItemActionsTracked();
   });
 
   it('renders withdrawn RequestItem report content and runs every withdrawn action', async () => {

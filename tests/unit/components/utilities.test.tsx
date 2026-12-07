@@ -7,6 +7,7 @@ import ContactLink from '@/components/Utilities/ContactLink';
 import DeliveryInstructions from '@/components/Utilities/deliveryInstructions';
 import useBodyClass from '@/components/Utilities/useBodyClass';
 import useDebounce from '@/components/Utilities/useDebounce';
+import { expectContactRecoveryLinks } from '../helpers/contactRecoveryLinks';
 
 const BodyClassHarness = ({ className }: { className: string | string[] }) => {
   useBodyClass(className);
@@ -29,6 +30,28 @@ const resetUtilityTestState = () => {
   document.body.className = '';
 };
 
+const bodyClassCases: {
+  scenario: string;
+  className: string | string[];
+  expectedClasses: string[];
+}[] = [
+  {
+    scenario: 'a single class',
+    className: 'print-mode',
+    expectedClasses: ['print-mode'],
+  },
+  {
+    scenario: 'multiple classes',
+    className: ['wizard', 'compact'],
+    expectedClasses: ['wizard', 'compact'],
+  },
+  {
+    scenario: 'an array from another DOM realm',
+    className: vm.runInNewContext('["wizard", "compact"]') as string[],
+    expectedClasses: ['wizard', 'compact'],
+  },
+];
+
 describe('utility runtime components and hooks', () => {
   it('renders contact recovery actions', () => {
     expect.hasAssertions();
@@ -41,15 +64,7 @@ describe('utility runtime components and hooks', () => {
       </MemoryRouter>,
     );
 
-    expect(
-      screen.getByRole('link', { name: 'Go to dashboard' }),
-    ).toHaveAttribute('href', '/');
-    expect(
-      screen.getByRole('link', { name: 'infotm@measurement.gov.au' }),
-    ).toHaveAttribute(
-      'href',
-      'mailto:infotm@measurement.gov.au?Subject=Error on NMI Services portal',
-    );
+    expectContactRecoveryLinks();
   });
 
   it('scrolls and focuses the configured target from the back to top button', async () => {
@@ -121,55 +136,24 @@ describe('utility runtime components and hooks', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('adds and removes a single body class', () => {
-    expect.hasAssertions();
+  it.each(bodyClassCases)(
+    'adds and removes $scenario',
+    ({ className, expectedClasses }) => {
+      expect.hasAssertions();
 
-    resetUtilityTestState();
+      resetUtilityTestState();
 
-    const { unmount } = render(<BodyClassHarness className='print-mode' />);
+      const { unmount } = render(<BodyClassHarness className={className} />);
 
-    expect(document.body).toHaveClass('print-mode');
+      expect(document.body).toHaveClass(...expectedClasses);
 
-    unmount();
+      unmount();
 
-    expect(document.body).not.toHaveClass('print-mode');
-  });
-
-  it('adds and removes multiple body classes', () => {
-    expect.hasAssertions();
-
-    resetUtilityTestState();
-
-    const { unmount } = render(
-      <BodyClassHarness className={['wizard', 'compact']} />,
-    );
-
-    expect(document.body).toHaveClass('wizard', 'compact');
-
-    unmount();
-
-    expect(document.body).not.toHaveClass('wizard');
-    expect(document.body).not.toHaveClass('compact');
-  });
-
-  it('accepts arrays created in another DOM realm', () => {
-    expect.hasAssertions();
-
-    resetUtilityTestState();
-
-    const foreignClasses = vm.runInNewContext(
-      '["wizard", "compact"]',
-    ) as string[];
-
-    const { unmount } = render(<BodyClassHarness className={foreignClasses} />);
-
-    expect(document.body).toHaveClass('wizard', 'compact');
-
-    unmount();
-
-    expect(document.body).not.toHaveClass('wizard');
-    expect(document.body).not.toHaveClass('compact');
-  });
+      for (const expectedClass of expectedClasses) {
+        expect(document.body).not.toHaveClass(expectedClass);
+      }
+    },
+  );
 
   it('returns the latest value after the debounce delay and cancels stale timers', async () => {
     expect.hasAssertions();

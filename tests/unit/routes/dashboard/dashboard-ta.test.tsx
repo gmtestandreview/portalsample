@@ -1,9 +1,12 @@
 import type React from 'react';
+import { StrictMode } from 'react';
+import { renderToString } from 'react-dom/server';
 import {
   act,
   fireEvent,
   render,
   screen,
+  within,
   waitFor,
 } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
@@ -20,6 +23,7 @@ import type { CustomPaginationProps } from '../../../../ClientApp/src/components
 import type { PaSearchFilterProps } from '../../../../ClientApp/src/components/SearchFilter/types';
 import type { DashboardTab } from '../../../../ClientApp/src/components/SearchFilter/types';
 import { defined } from '../../helpers/defined';
+import { triggerReactAriaTab } from '../../helpers/reactAriaTabs';
 import { omitKeys } from '../../../../ClientApp/src/utils/omitKeys';
 
 interface PaRequestItemMockProps {
@@ -54,7 +58,11 @@ const {
   mockSetUserProfile,
   mockTrackGAEvent,
   mockMsalContext,
+  renderPhase,
 } = vi.hoisted(() => ({
+  // `active` is true from the first hook DashboardTA calls until its first child
+  // renders, so a side effect recorded while it is true ran in the render body.
+  renderPhase: { active: false },
   mockAcquireTokenSilent: vi
     .fn<(...args: unknown[]) => unknown>()
     .mockResolvedValue({ accessToken: 'mock-token' }),
@@ -165,7 +173,10 @@ vi.mock(
   import('../../../../ClientApp/src/hooks/useUserServices'),
   () =>
     ({
-      default: () => mockServicesState.value,
+      default: () => {
+        renderPhase.active = true;
+        return mockServicesState.value;
+      },
     }) satisfies __ExactMockModule<__TestMockModule92>,
 );
 
@@ -181,7 +192,10 @@ vi.mock(
   import('../../../../ClientApp/src/components/Welcome'),
   () =>
     ({
-      default: () => <div data-testid='welcome' />,
+      default: () => {
+        renderPhase.active = false;
+        return <div data-testid='welcome' />;
+      },
     }) satisfies __ExactMockModule<__TestMockModule93>,
 );
 
@@ -515,6 +529,12 @@ function renderDashboard(Dashboard: React.ComponentType) {
 
 const resetPatternApprovalDashboardMocks = () => {
   vi.clearAllMocks();
+  // clearAllMocks keeps implementations, so drop the ones a test installed to
+  // record side-effect timing.
+  mockSetDashboardNotification.mockReset();
+  mockSetTargetOrganisation.mockReset();
+  mockClearDashboardInfoNotification.mockReset();
+  renderPhase.active = false;
   mockAcquireTokenSilent.mockResolvedValue({ accessToken: 'mock-token' });
   mockMsalContext.instance.acquireTokenSilent = mockAcquireTokenSilent;
   mockMsalContext.accounts = [{ homeAccountId: 'account-id' }];
@@ -603,7 +623,11 @@ describe('pattern/type approval dashboard', () => {
       expect(mockGetDrafts.mock.calls.length).toBeGreaterThan(0);
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
+    fireEvent.click(
+      within(screen.getByTestId('pa-search-filter')).getByRole('button', {
+        name: 'Apply filters',
+      }),
+    );
 
     await waitFor(() => {
       expect(mockGetDrafts).toHaveBeenLastCalledWith(
@@ -630,7 +654,7 @@ describe('pattern/type approval dashboard', () => {
       expect(mockGetDrafts.mock.calls.length).toBeGreaterThan(0);
     });
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Applications' }));
+    await triggerReactAriaTab('Select your dashboard view', 'Applications');
 
     await waitFor(() => {
       expect(mockGetApplications.mock.calls.length).toBeGreaterThan(0);
@@ -662,16 +686,17 @@ describe('pattern/type approval dashboard', () => {
       expect(mockGetApplications.mock.calls.length).toBeGreaterThan(0);
     });
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Drafts' }));
+    await triggerReactAriaTab('Select your dashboard view', 'Drafts');
 
     await waitFor(() => {
       expect(mockGetDrafts.mock.calls.length).toBeGreaterThan(0);
     });
 
-    expect(screen.getByRole('tab', { name: 'Drafts' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    expect(
+      within(
+        screen.getByRole('tablist', { name: 'Select your dashboard view' }),
+      ).getByRole('tab', { name: 'Drafts' }),
+    ).toHaveAttribute('aria-selected', 'true');
     expect(mockTrackGAEvent).toHaveBeenCalledWith('drafts');
   });
 
@@ -688,10 +713,11 @@ describe('pattern/type approval dashboard', () => {
       expect(mockGetApplications.mock.calls.length).toBeGreaterThan(0);
     });
 
-    expect(screen.getByRole('tab', { name: 'Applications' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    expect(
+      within(
+        screen.getByRole('tablist', { name: 'Select your dashboard view' }),
+      ).getByRole('tab', { name: 'Applications' }),
+    ).toHaveAttribute('aria-selected', 'true');
     expect(mockSessionRemoveItem).toHaveBeenCalledWith('set-tabop-after-save');
   });
 
@@ -1068,7 +1094,11 @@ describe('pattern/type approval dashboard', () => {
       await Promise.resolve();
     });
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Applications' }));
+    fireEvent.click(
+      within(
+        screen.getByRole('tablist', { name: 'Select your dashboard view' }),
+      ).getByRole('tab', { name: 'Applications' }),
+    );
     view.unmount();
     act(() => {
       vi.advanceTimersByTime(301);
@@ -1210,6 +1240,37 @@ describe('pattern/type approval dashboard', () => {
     expect(pagination).toHaveAttribute('data-total', '0');
   });
 
+  it('lists requests on the active tab when the saved profile has no tab', async () => {
+    expect.hasAssertions();
+
+    resetPatternApprovalDashboardMocks();
+
+    mockAccountDetails = {
+      ...BASE_ACCOUNT,
+      userProfile: {
+        ...BASE_ACCOUNT.userProfile,
+        patternApprovalDashboard: omitKeys(BASE_FILTERS, 'filterActiveTab'),
+      },
+    };
+    mockAccountContextState.value = {
+      details: mockAccountDetails,
+      ...mockAccountDispatchState.value,
+    };
+    mockGetDrafts.mockResolvedValue({
+      ...EMPTY_RESPONSE,
+      items: [{ referenceId: 'TA-NOTAB' }],
+    });
+
+    const Dashboard = await importDashboard();
+    renderDashboard(Dashboard);
+    await screen.findAllByText('TA-NOTAB');
+
+    expect(screen.getAllByTestId('request-item')[0]).toHaveAttribute(
+      'data-tab',
+      'drafts',
+    );
+  });
+
   it('classifies a load failure that carries no status', async () => {
     expect.hasAssertions();
 
@@ -1231,5 +1292,308 @@ describe('pattern/type approval dashboard', () => {
         title: 'Mystery failure',
       },
     );
+  });
+});
+
+describe('pattern/type approval dashboard side-effect placement', () => {
+  const FORBIDDEN = { status: 403, title: 'Forbidden' };
+  const THIRD_PARTY = {
+    status: 403,
+    title: 'No third-party access for organisation',
+  };
+
+  // Records, for every side effect the dashboard performs, whether it ran in the
+  // render body (`renderPhase.active`) or after the commit.
+  const trackSideEffectPhases = () => {
+    const phases: boolean[] = [];
+    const record = () => {
+      phases.push(renderPhase.active);
+    };
+    mockSetDashboardNotification.mockImplementation(record);
+    mockSetTargetOrganisation.mockImplementation(record);
+    mockClearDashboardInfoNotification.mockImplementation(record);
+    return phases;
+  };
+
+  const withTargetOrganisation = (targetOrganisationName: string) => {
+    mockAccountDetails = {
+      ...BASE_ACCOUNT,
+      targetOrganisation: {
+        targetOrganisationAbn: '98765432109',
+        targetOrganisationName,
+      },
+    };
+    mockAccountContextState.value = {
+      details: mockAccountDetails,
+      ...mockAccountDispatchState.value,
+    };
+  };
+
+  const dashboardRoute = (Dashboard: React.ComponentType) => (
+    <MemoryRouter initialEntries={['/']}>
+      <Routes>
+        <Route path='/' element={<Dashboard />} />
+      </Routes>
+    </MemoryRouter>
+  );
+
+  // DASH-TEST-01
+  it('performs no side effects while rendering the initial state', async () => {
+    expect.hasAssertions();
+
+    resetPatternApprovalDashboardMocks();
+
+    const Dashboard = await importDashboard();
+    // A server render runs component bodies but never effects, so anything
+    // observed here was done during render.
+    renderToString(dashboardRoute(Dashboard));
+
+    expect(mockClearDashboardInfoNotification).not.toHaveBeenCalled();
+    expect(mockSetDashboardNotification).not.toHaveBeenCalled();
+    expect(mockSetTargetOrganisation).not.toHaveBeenCalled();
+  });
+
+  // DASH-TEST-02, DASH-TEST-13
+  it('publishes the forbidden notification after commit rather than while rendering', async () => {
+    expect.hasAssertions();
+
+    resetPatternApprovalDashboardMocks();
+
+    const phases = trackSideEffectPhases();
+    mockGetDrafts.mockRejectedValueOnce(FORBIDDEN);
+    const Dashboard = await importDashboard();
+    renderDashboard(Dashboard);
+
+    await waitFor(() => {
+      expect(mockSetDashboardNotification).toHaveBeenCalledWith({
+        message: 'forbidden',
+        severity: 'error',
+      });
+    });
+
+    expect(phases.length).toBeGreaterThan(0);
+    expect(phases).not.toContain(true);
+  });
+
+  // DASH-TEST-03
+  it('creates no notification and leaves the target organisation alone when nothing failed', async () => {
+    expect.hasAssertions();
+
+    resetPatternApprovalDashboardMocks();
+
+    const Dashboard = await importDashboard();
+    renderDashboard(Dashboard);
+    await waitFor(() => {
+      expect(mockGetDrafts.mock.calls.length).toBeGreaterThan(0);
+    });
+    await screen.findByTestId('welcome');
+
+    expect(mockSetDashboardNotification).not.toHaveBeenCalled();
+    expect(mockSetTargetOrganisation).not.toHaveBeenCalled();
+  });
+
+  // DASH-TEST-05, DASH-TEST-06, DASH-TEST-09
+  it('handles a third-party access failure once and ignores later unrelated re-renders', async () => {
+    expect.hasAssertions();
+
+    resetPatternApprovalDashboardMocks();
+
+    const phases = trackSideEffectPhases();
+    mockGetDrafts.mockRejectedValueOnce(THIRD_PARTY);
+    const Dashboard = await importDashboard();
+    renderDashboard(Dashboard);
+    await waitFor(() => {
+      expect(mockSetTargetOrganisation).toHaveBeenCalledWith(
+        '12345678901',
+        'Acme Metrology',
+      );
+    });
+
+    // The failure has been handled, so a successful reload and a tab change must
+    // not repeat it.
+    fireEvent.click(screen.getByRole('tab', { name: 'Applications' }));
+    await waitFor(() => {
+      expect(mockGetApplications.mock.calls.length).toBeGreaterThan(0);
+    });
+    await screen.findByTestId('welcome');
+
+    expect(mockSetTargetOrganisation).toHaveBeenCalledTimes(1);
+    expect(mockSetDashboardNotification.mock.calls).toStrictEqual([
+      [{ message: 'no-third-party:Target Labs', severity: 'error' }],
+    ]);
+    expect(phases).not.toContain(true);
+  });
+
+  // DASH-TEST-04
+  it('does not react to a target organisation change when there is no error', async () => {
+    expect.hasAssertions();
+
+    resetPatternApprovalDashboardMocks();
+
+    const Dashboard = await importDashboard();
+    const view = renderDashboard(Dashboard);
+    await waitFor(() => {
+      expect(mockGetDrafts.mock.calls.length).toBeGreaterThan(0);
+    });
+
+    withTargetOrganisation('Another Lab');
+    view.rerender(dashboardRoute(Dashboard));
+    await screen.findByTestId('welcome');
+
+    expect(mockSetDashboardNotification).not.toHaveBeenCalled();
+    expect(mockSetTargetOrganisation).not.toHaveBeenCalled();
+  });
+
+  // DASH-TEST-08
+  it('re-applies the forbidden notification when the target organisation changes', async () => {
+    expect.hasAssertions();
+
+    resetPatternApprovalDashboardMocks();
+
+    mockGetDrafts.mockRejectedValueOnce(FORBIDDEN);
+    const Dashboard = await importDashboard();
+    const view = renderDashboard(Dashboard);
+    await waitFor(() => {
+      expect(mockSetDashboardNotification).toHaveBeenCalledTimes(1);
+    });
+
+    withTargetOrganisation('Another Lab');
+    view.rerender(dashboardRoute(Dashboard));
+
+    await waitFor(() => {
+      expect(mockSetDashboardNotification).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  // DASH-TEST-07, DASH-TEST-09
+  it('clears the information notification once after mounting, not while rendering', async () => {
+    expect.hasAssertions();
+
+    resetPatternApprovalDashboardMocks();
+
+    const phases = trackSideEffectPhases();
+    const Dashboard = await importDashboard();
+    renderDashboard(Dashboard);
+    await waitFor(() => {
+      expect(mockGetDrafts.mock.calls.length).toBeGreaterThan(0);
+    });
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Applications' }));
+    await waitFor(() => {
+      expect(mockGetApplications.mock.calls.length).toBeGreaterThan(0);
+    });
+
+    expect(mockClearDashboardInfoNotification).toHaveBeenCalledTimes(1);
+    expect(phases).toStrictEqual([false]);
+  });
+
+  // DASH-TEST-10
+  it('keeps every side effect out of the render body under StrictMode', async () => {
+    expect.hasAssertions();
+
+    resetPatternApprovalDashboardMocks();
+
+    const phases = trackSideEffectPhases();
+    mockGetDrafts.mockRejectedValue(THIRD_PARTY);
+    const Dashboard = await importDashboard();
+    render(<StrictMode>{dashboardRoute(Dashboard)}</StrictMode>);
+
+    await waitFor(() => {
+      expect(mockSetTargetOrganisation).toHaveBeenCalledWith(
+        '12345678901',
+        'Acme Metrology',
+      );
+    });
+
+    expect(mockSetDashboardNotification).toHaveBeenCalledWith({
+      message: 'no-third-party:Target Labs',
+      severity: 'error',
+    });
+    expect(phases).not.toContain(true);
+  });
+
+  // DASH-TEST-11
+  it('clears again when the dashboard is mounted anew and does nothing after unmounting', async () => {
+    expect.hasAssertions();
+
+    resetPatternApprovalDashboardMocks();
+
+    const Dashboard = await importDashboard();
+    const first = renderDashboard(Dashboard);
+    await waitFor(() => {
+      expect(mockClearDashboardInfoNotification).toHaveBeenCalledTimes(1);
+    });
+    first.unmount();
+    mockSetDashboardNotification.mockClear();
+
+    renderDashboard(Dashboard);
+    await waitFor(() => {
+      expect(mockClearDashboardInfoNotification).toHaveBeenCalledTimes(2);
+    });
+
+    expect(mockSetDashboardNotification).not.toHaveBeenCalled();
+  });
+
+  // DASH-TEST-12
+  it('raises the same notification and target organisation as the main dashboard helper', async () => {
+    expect.hasAssertions();
+
+    resetPatternApprovalDashboardMocks();
+
+    const { applyErrorNotifications } =
+      await import('../../../../ClientApp/src/routes/dashboard/dashboard.helpers');
+    applyErrorNotifications(
+      false,
+      true,
+      'Target Labs',
+      BASE_ACCOUNT.abn,
+      BASE_ACCOUNT.organisation,
+      { setTargetOrganisation: mockSetTargetOrganisation } as never,
+      vi.fn<(...args: unknown[]) => unknown>(),
+    );
+    const expectedNotifications = [...mockSetDashboardNotification.mock.calls];
+    const expectedTargets = [...mockSetTargetOrganisation.mock.calls];
+    mockSetDashboardNotification.mockClear();
+    mockSetTargetOrganisation.mockClear();
+
+    mockGetDrafts.mockRejectedValueOnce(THIRD_PARTY);
+    const Dashboard = await importDashboard();
+    renderDashboard(Dashboard);
+    await waitFor(() => {
+      expect(mockSetTargetOrganisation).toHaveBeenCalledWith(
+        '12345678901',
+        'Acme Metrology',
+      );
+    });
+
+    expect(mockSetDashboardNotification.mock.calls).toStrictEqual(
+      expectedNotifications,
+    );
+    expect(mockSetTargetOrganisation.mock.calls).toStrictEqual(expectedTargets);
+  });
+
+  // DASH-TEST-14, DASH-TEST-15
+  it('raises no React render-phase or act warning while handling a failure', async () => {
+    expect.hasAssertions();
+
+    resetPatternApprovalDashboardMocks();
+
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    mockGetDrafts.mockRejectedValueOnce(THIRD_PARTY);
+    const Dashboard = await importDashboard();
+    renderDashboard(Dashboard);
+    await waitFor(() => {
+      expect(mockSetTargetOrganisation).toHaveBeenCalledWith(
+        '12345678901',
+        'Acme Metrology',
+      );
+    });
+    await screen.findByTestId('welcome');
+
+    expect(consoleError).not.toHaveBeenCalled();
+
+    consoleError.mockRestore();
   });
 });

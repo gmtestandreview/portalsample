@@ -1,4 +1,4 @@
-import { describe, expect } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
@@ -7,33 +7,13 @@ import InstrumentItem from '@/components/RequestList/instrumentItem';
 import RequestItem from '@/components/RequestList/requestItem';
 import { ModalDispatchCtx } from '@/components/modals/ModalContext';
 import { DashboardItemStatus } from '@/routes/common/enums';
-import type { ModalDispatch } from '@/components/modals/ModalContext';
+import { createModalDispatch } from '../helpers/requestListFixtures';
 
-vi.mock(
-  import('@/components/Actions'),
-  () =>
-    ({
-      default: ({
-        onItemClick,
-      }: {
-        onItemClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
-      }) => (
-        <button type='button' onClick={onItemClick}>
-          Invoke fallback action
-        </button>
-      ),
-    }) satisfies __ExactMockModule<__TestMockModule50>,
-);
-
-const modalDispatch = {
-  setShowBranchSelector: vi.fn<ModalDispatch['setShowBranchSelector']>(),
-  setShowRFQDeleteModal: vi.fn<ModalDispatch['setShowRFQDeleteModal']>(),
-  setShowRFQSelectModal: vi.fn<ModalDispatch['setShowRFQSelectModal']>(),
-};
+const modalDispatch = createModalDispatch();
 
 const request: DashboardItemDto = {
   referenceId: 'RFQ-FALLBACK',
-  status: DashboardItemStatus.QuoteSubmitted,
+  status: DashboardItemStatus.QuoteDrafted,
   requestedFor: 'Fallback Organisation',
   requestForQuote: {
     manufacturer: 'NMI',
@@ -55,7 +35,7 @@ const resetRequestListMocks = () => {
   vi.clearAllMocks();
 };
 
-describe('requestList fallback action wiring', () => {
+describe('request list delete actions', () => {
   it.each([
     ['RequestItem', <RequestItem key='request-item' request={request} />],
     [
@@ -63,7 +43,7 @@ describe('requestList fallback action wiring', () => {
       <InstrumentItem key='instrument-item' request={request} />,
     ],
   ])(
-    'opens the delete modal from %s when Actions invokes its fallback callback',
+    'opens the delete modal from %s when the delete action is selected',
     async (_name, item) => {
       expect.hasAssertions();
 
@@ -72,8 +52,9 @@ describe('requestList fallback action wiring', () => {
       const user = userEvent.setup();
       renderItem(item);
 
+      await user.click(screen.getByRole('button', { name: 'Actions' }));
       await user.click(
-        screen.getByRole('button', { name: 'Invoke fallback action' }),
+        screen.getByRole('menuitem', { name: 'Delete request' }),
       );
 
       expect(modalDispatch.setShowRFQDeleteModal).toHaveBeenCalledWith(

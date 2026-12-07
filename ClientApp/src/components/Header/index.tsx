@@ -2,37 +2,35 @@ import {
   AuthenticatedTemplate,
   UnauthenticatedTemplate,
 } from '@azure/msal-react';
-import { Container, Nav, Navbar } from 'react-bootstrap';
 import NavbarBrand from './NavbarBrand';
 import UnauthenticatedNavbarItems from './UnauthenticatedNavbarItems';
 import AuthenticatedNavbarItems from './AuthenticatedNavbarItems';
 import NavbarEnvironment from './NavbarEnvironment';
 import NavbarMessage from './NavbarMessage';
 
+/** Renders the portal header with navigation adapted to the user's authentication state. */
 const Header = () => (
   <header id='header' data-testid='nmi-header'>
     <NavbarMessage />
-    <Navbar
+    <nav
       id='nmi-nav-menu'
       data-testid='nmi-nav-menu'
-      variant='dark'
-      bg='nmi-navbar'
+      className='navbar navbar-dark bg-nmi-navbar'
       aria-label='Site header'
-      collapseOnSelect
     >
-      <Container fluid className='container-lg align-items-stretch p-0'>
+      <div className='container-lg d-flex align-items-stretch p-0'>
         <NavbarBrand />
         <NavbarEnvironment />
-        <Nav navbar>
+        <div className='navbar-nav nav'>
           <UnauthenticatedTemplate>
             <UnauthenticatedNavbarItems />
           </UnauthenticatedTemplate>
           <AuthenticatedTemplate>
             <AuthenticatedNavbarItems />
           </AuthenticatedTemplate>
-        </Nav>
-      </Container>
-    </Navbar>
+        </div>
+      </div>
+    </nav>
   </header>
 );
 

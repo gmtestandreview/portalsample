@@ -1,14 +1,14 @@
-# Vitest 5.0.5 compatibility guard
+# Vitest 5.1.1 compatibility guard
 
 **Load when:** a request is about Vitest 5 (including the supplied `nmi-portal`
 project), migration, concurrency, Browser Mode, coverage, or any possibly
 obsolete API in an older reference. Check the actual installed version where
-available; the package manifest pins `5.0.5` but cannot prove installation. This
+available; the package manifest pins `5.1.1` but cannot prove installation. This
 file records version-specific _constraints_, not current project policy.
 
 ## Reject known removed constructs
 
-| Do not recommend for Vitest 5.0.5                                                                                                     | Supported replacement / decision                                                                                                                        |
+| Do not recommend for Vitest 5.1.1                                                                                                     | Supported replacement / decision                                                                                                                        |
 | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `test.sequential(...)`, `describe.sequential(...)`, or `sequential: true`                                                             | `test(name, { concurrent: false }, fn)` or `describe(name, { concurrent: false }, fn)` to opt out of inherited concurrency                              |
 | `test.poolOptions` / `poolOptions.threads.maxThreads`, `poolOptions.forks.maxForks`                                                   | Top-level `test.maxWorkers` and `test.pool`; use `test.isolate` when needed                                                                             |
@@ -48,10 +48,10 @@ evidence that it works in the supplied November 2026 dependency set.
   in Vitest 5.
 - **Config discovery:** Vitest 5 does not search parent directories for config
   files when launched from a subdirectory; select the intended config.
-- **Version fallback:** when a detail is not established by the 5.0.5 API or
+- **Version fallback:** when a detail is not established by the 5.1.1 API or
   installed typings, consult official version-appropriate docs and report an
   unresolved gap if unavailable. Current _latest_ docs may include APIs
-  introduced after 5.0.5 (for example pages marked `5.1.0+`).
+  introduced after 5.1.1 (for example pages marked `5.1.0+`).
 
 ## Minimal verified configuration shapes
 
@@ -109,5 +109,5 @@ Generic examples above are **not** replacements for project configurations.
 
 The linked live guide and migration pages were reviewed on 2026-11-06. Any
 source documented as newer than the target version must be gated. The installed
-Vitest 5.0.5 package and typings were not available for executable confirmation;
+Vitest 5.1.1 package and typings were not available for executable confirmation;
 API examples remain subject to runtime validation.

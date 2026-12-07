@@ -1,23 +1,19 @@
 import { describe, it, expect } from 'vitest';
-import { screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import InstrumentItem from '@/components/RequestList/instrumentItem';
 import { DashboardItemStatus, ReportStatus } from '@/routes/common/enums';
 import { trackGAEvent } from '@/analytics/GoogleAnalytics';
 import { defined } from '../helpers/defined';
 import {
+  clickDeleteRequestActionAndAssertModal,
   instrumentRequest,
-  modalDispatch,
   renderInDashboardList,
   resetRequestListMocks,
 } from '../helpers/requestListFixtures';
 
-vi.mock(
-  import('@/analytics/GoogleAnalytics'),
-  () =>
-    ({
-      trackGAEvent: vi.fn<() => void>(),
-    }) satisfies __ExactMockModule<__TestMockModule22>,
+vi.mock(import('@/analytics/GoogleAnalytics'), async () =>
+  (await import('../helpers/commonModuleMocks')).googleAnalyticsModule(),
 );
 
 const renderInstrumentQuoteAvailableAndAssert = async (
@@ -168,11 +164,19 @@ describe('requestList InstrumentItem', () => {
     const latestReport = (
       await screen.findAllByRole('menuitem', { name: 'View latest report' })
     )[0];
-    const recalibration = screen.getAllByRole('menuitem', {
+    await user.click(defined(latestReport, 'latest report link'));
+
+    expect(
+      screen.getByRole('status', { name: 'Current route' }),
+    ).toHaveTextContent('/report/Q-2023-007777');
+
+    cleanup();
+    renderInDashboardList(<InstrumentItem request={instrumentRequest} />);
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    const recalibrationAction = screen.getAllByRole('menuitem', {
       name: 'Request recalibration',
     })[0];
-    await user.click(defined(latestReport, 'latest report link'));
-    await user.click(defined(recalibration, 'recalibration link'));
+    await user.click(defined(recalibrationAction, 'recalibration link'));
 
     expect(trackGAEvent).toHaveBeenCalledWith('View latest report');
     expect(trackGAEvent).toHaveBeenCalledWith('Request recalibration');
@@ -227,15 +231,8 @@ describe('requestList InstrumentItem', () => {
 
     expect(trackGAEvent).toHaveBeenCalledWith('Edit request');
 
-    await user.click(screen.getByRole('button', { name: 'Actions' }));
-    await user.click(
-      await screen.findByRole('menuitem', { name: 'Delete request' }),
-    );
+    await clickDeleteRequestActionAndAssertModal(user);
 
-    expect(modalDispatch.setShowRFQDeleteModal).toHaveBeenCalledWith(
-      true,
-      'RFQ-2023-009012',
-    );
     expect(trackGAEvent).toHaveBeenCalledWith('Delete request');
 
     unmount();

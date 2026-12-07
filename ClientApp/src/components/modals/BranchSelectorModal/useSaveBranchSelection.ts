@@ -35,6 +35,7 @@ interface BranchSelectionValues {
 export const useSaveBranchSelection = (
   selection: BranchSelectionValues,
   setSavingBranchSelectorError: (value: boolean) => void,
+  pageLocation: Pick<Location, 'reload'> = globalThis.location,
 ) => {
   const [isSaving, setIsSaving] = useState(false);
   const { inProgress, accounts, instance } = useMsal();
@@ -107,7 +108,7 @@ export const useSaveBranchSelection = (
         modalDispatch?.setShowBranchSelector(false);
         clearBranchModalNotification();
         if (reloadAfterSave) {
-          globalThis.location.reload();
+          pageLocation.reload();
         } else {
           void navigate('/');
         }

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import RFQDeleteModal from '@/components/modals/RFQDeleteModal';
+import { expectMissingRfqIdDeleteEffects } from '../../helpers/rfqDeleteAssertions';
 
 const mocks = vi.hoisted(() => ({
   acquireTokenSilent: vi
@@ -35,7 +36,7 @@ vi.mock(
   import('@/components/modals/ModalContext'),
   (() =>
     ({
-      useModalState: () => null,
+      useModalState: () => ({ showRFQDeleteModal: true }),
       useModalDispatch: () => ({
         setShowRFQDeleteModal: mocks.setShowRFQDeleteModal,
       }),
@@ -72,55 +73,9 @@ vi.mock(
     }) satisfies __ExactMockModule<__TestMockModule5>) as unknown as __DynamicPartialMockFactory<__TestMockModule5>,
 );
 
-vi.mock(
-  import('@/analytics/GoogleAnalytics'),
-  () =>
-    ({
-      trackGAEvent: vi.fn<() => void>(),
-    }) satisfies __ExactMockModule<__TestMockModule22>,
+vi.mock(import('@/analytics/GoogleAnalytics'), async () =>
+  (await import('../../helpers/commonModuleMocks')).googleAnalyticsModule(),
 );
-
-vi.mock(import('react-bootstrap'), (() => {
-  const Modal = ({ children }: { children: React.ReactNode }) => (
-    <div>{children}</div>
-  );
-  Modal.Header = function ModalHeader({
-    children,
-  }: {
-    children: React.ReactNode;
-  }) {
-    return <div>{children}</div>;
-  };
-  Modal.Title = function ModalTitle({
-    children,
-  }: {
-    children: React.ReactNode;
-  }) {
-    return <h3>{children}</h3>;
-  };
-  Modal.Body = function ModalBody({ children }: { children: React.ReactNode }) {
-    return <div>{children}</div>;
-  };
-  Modal.Footer = function ModalFooter({
-    children,
-  }: {
-    children: React.ReactNode;
-  }) {
-    return <div>{children}</div>;
-  };
-  return {
-    Button: ({
-      children,
-      onClick,
-      ...props
-    }: React.ButtonHTMLAttributes<HTMLButtonElement>) => (
-      <button type='button' onClick={onClick} {...props}>
-        {children}
-      </button>
-    ),
-    Modal,
-  } satisfies __ExactMockModule<__TestMockModule49>;
-}) as unknown as __DynamicPartialMockFactory<__TestMockModule49>);
 
 describe('rFQDeleteModal null context', () => {
   it('skips deletion and still closes and navigates', async () => {
@@ -130,12 +85,7 @@ describe('rFQDeleteModal null context', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /yes, delete/i }));
 
-    await waitFor(() => {
-      expect(mocks.navigate).toHaveBeenCalledWith('/');
-    });
-
-    expect(mocks.deleteApplication).not.toHaveBeenCalled();
-    expect(mocks.setShowRFQDeleteModal).toHaveBeenCalledWith(false, '');
+    await expectMissingRfqIdDeleteEffects(mocks);
   });
 
   it('logs a failed deletion with an empty id when there is no modal state', async () => {

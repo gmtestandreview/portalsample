@@ -1,4 +1,5 @@
 import preview from '../../../../.storybook/preview';
+import { http, HttpResponse } from 'msw/http';
 import { within, expect } from 'storybook/test';
 import { withPortalProviders } from '../../storybook/storybookHarness';
 import ViewRequestForQuoteSummary from './viewRequestForQuoteSummary';
@@ -18,6 +19,7 @@ const meta = preview.meta({
     layout: 'fullscreen',
     portal: {
       authenticated: true,
+      routePath: '/request-for-quote/:id/view-summary/*',
       initialEntries: ['/request-for-quote/QR-1/view-summary'],
     },
   },
@@ -31,5 +33,23 @@ export const Loading = meta.story({
     const canvas = within(canvasElement);
 
     await expect(canvas.getByText('Loading...')).toBeVisible();
+  },
+});
+
+export const LoadedSummaryShowsDashboardNavigation = meta.story({
+  beforeEach({ msw }) {
+    msw.use(
+      http.get('/api/request-for-quote/:id/step-statuses', () =>
+        HttpResponse.json([{ status: 'Completed' }]),
+      ),
+      http.get('/api/request-for-quote/:id/view-summary', () =>
+        HttpResponse.json({}),
+      ),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('link', { name: 'Back to dashboard' }),
+    ).toBeVisible();
   },
 });

@@ -158,42 +158,13 @@ async function getPrDetails(item) {
       /* ignore */
     }
 
-    // Render first paragraph to HTML via GitHub Markdown API
-    try {
-      if (pr.body && String(pr.body).trim()) {
-        let firstPara = String(pr.body).split(/\r?\n\r?\n/)[0] || '';
-        firstPara = firstPara
-          .replace(/\s*\*{1,2}\s*([^*]+?)\s*\*{1,2}\s*:\s*$/, '')
-          .trim();
-        if (firstPara) {
-          const { stdout } = await execFileP('gh', [
-            'api',
-            '-X',
-            'POST',
-            '/markdown',
-            '-f',
-            `text=${firstPara}`,
-            '-f',
-            'mode=gfm',
-            '-f',
-            `context=${owner}/${repo}`,
-          ]).catch((err) => ({ stdout: err?.stdout || '' }));
-          if (stdout && String(stdout).trim()) out.bodyHtml = stdout;
-          out.bodyMarkdown = firstPara;
-          out.summary = firstPara.replace(/\n+/g, ' ').trim();
-        } else {
-          out.bodyHtml = null;
-          out.bodyMarkdown = '';
-          out.summary = '';
-        }
-      } else {
-        out.bodyHtml = null;
-        out.bodyMarkdown = '';
-        out.summary = '';
-      }
-    } catch (e) {
-      out.bodyHtml = null;
-    }
+    const firstParagraph = String(pr.body || '')
+      .split(/\r?\n\r?\n/)[0]
+      .replace(/\s*\*{1,2}\s*([^*]+?)\s*\*{1,2}\s*:\s*$/, '')
+      .trim();
+    out.bodyHtml = null;
+    out.bodyMarkdown = firstParagraph;
+    out.summary = firstParagraph.replace(/\n+/g, ' ').trim();
 
     return out;
   } catch (e) {
@@ -294,12 +265,10 @@ async function renderHtml(md, label = 'PR Dashboard', prs = []) {
 
   const rows = prs
     .map((pr) => {
-      const previewHtml =
-        pr.bodyHtml && String(pr.bodyHtml).trim()
-          ? pr.bodyHtml
-          : pr.summary
-            ? `<div style="margin-top:6px;white-space:pre-wrap;font-size:.95em;color:var(--text);">${escapeHtml(pr.summary)}</div>`
-            : `<div style="margin-top:6px;color:var(--muted);font-size:.9em">No description</div>`;
+      const previewText = pr.bodyMarkdown || pr.summary;
+      const previewHtml = previewText
+        ? `<div style="margin-top:6px;white-space:pre-wrap;font-size:.95em;color:var(--text);">${escapeHtml(previewText)}</div>`
+        : `<div style="margin-top:6px;color:var(--muted);font-size:.9em">No description</div>`;
 
       return `<tr>
   <td><a href="https://github.com/${escapeHtml(pr.repo)}" target="_blank" rel="noopener noreferrer">${escapeHtml(pr.repo)}</a></td>
@@ -382,8 +351,17 @@ async function renderHtml(md, label = 'PR Dashboard', prs = []) {
     );
   } catch (e) {}
 
-  const outPath = path.join(os.tmpdir(), 'pr-dashboard.html');
-  fs.writeFileSync(outPath, replaced, 'utf8');
+  return writeDashboardFile(replaced);
+}
+
+function writeDashboardFile(contents) {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'pr-dashboard-'));
+  const outPath = path.join(directory, 'dashboard.html');
+  fs.writeFileSync(outPath, contents, {
+    encoding: 'utf8',
+    flag: 'wx',
+    mode: 0o600,
+  });
   return outPath;
 }
 
@@ -430,15 +408,8 @@ function openInBrowser(filePath) {
     console.log(`[pr-dashboard] Found ${items.length} PR(s)`);
 
     if (!items.length) {
-      const extDir = path.dirname(fileURLToPath(import.meta.url));
-      const noResultsPath = path.join(
-        os.tmpdir(),
-        'pr-dashboard-no-results.html',
-      );
-      fs.writeFileSync(
-        noResultsPath,
-        `<html><head><title>PR Dashboard — ${labelWithRange}</title></head><body><h1>No PRs found</h1><p>No pull requests matched your query for ${labelWithRange}.</p></body></html>`,
-        'utf8',
+      const noResultsPath = writeDashboardFile(
+        `<html><head><title>PR Dashboard — ${escapeHtml(labelWithRange)}</title></head><body><h1>No PRs found</h1><p>No pull requests matched your query for ${escapeHtml(labelWithRange)}.</p></body></html>`,
       );
       openInBrowser(noResultsPath);
       console.log('[pr-dashboard] No results — opened placeholder page.');

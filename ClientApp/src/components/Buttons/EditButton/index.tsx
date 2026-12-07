@@ -1,4 +1,4 @@
-import { Button } from 'react-bootstrap';
+import SecondaryButton from '../SecondaryButton';
 import { useNavigate } from 'react-router';
 
 /**
@@ -29,14 +29,15 @@ const EditButton = (props: Readonly<EditButtonProps>) => {
 
   return (
     <div className='d-grid gap-2 d-flex justify-content-end mt-4'>
-      <Button
-        variant='btn btn-tertiary'
+      <SecondaryButton
+        type='button'
+        className='btn-tertiary'
         onClick={editClick}
         aria-label='Edit this section'
       >
         <i className='icon-edit me-1' aria-hidden='true' />
         <span>Edit</span>
-      </Button>
+      </SecondaryButton>
     </div>
   );
 };

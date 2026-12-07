@@ -39,19 +39,16 @@ const coverageConfig: CoverageOptions = {
     // not source, and can never be covered.
     '**/.remember/**',
     'ClientApp/src/api/web-api-client.ts',
-    'ClientApp/src/external/**',
-    'ClientApp/src/parent/**',
     'ClientApp/src/{storybook,testing}/**',
     'ClientApp/src/components/{App/**,AriaComponents/main.tsx,reactaria_components/**}',
-    'ClientApp/source-map-http-downloads/**',
     'ClientApp/src/**/*.{test,spec,stories}.{ts,tsx}',
     'ClientApp/src/**/*.docs.mdx',
     'ClientApp/src/{analytics,authentication}/types.ts',
     'ClientApp/src/routes/{requestForQuote,quotation,acceptQuote}/types.ts',
     'ClientApp/src/components/{Accordion,Alert,Pagination,RouteLeavingGuard,SteppedNavigation,SummaryDisplay}/types.ts',
-    'ClientApp/src/components/Inputs/{AddressLookup,AutoSuggest,Checkbox,DatePicker,RadioButton,RadioButtonGroup,SelectInput,TextAreaInput}/types.ts',
+    'ClientApp/src/components/Inputs/{RhfAddressLookup,RhfAutoSuggest,RhfDatePicker,RhfRadioButton,RhfSelectInput}/types.ts',
     'ClientApp/src/components/SearchFilter/{filterMenuProps,searchBoxProps}.ts',
-    'ClientApp/src/components/forms/{types.ts,Details/types.ts,ErrorSummary/types.ts,FormBanner/types.ts,FormikForm/types.ts,HidableField/types.ts}',
+    'ClientApp/src/components/forms/{types.ts,Details/types.ts,ErrorSummary/types.ts,FormBanner/types.ts,RhfHidableField/types.ts}',
     'ClientApp/src/components/tiles/StandardPathway/types.ts',
   ],
   thresholds: {
@@ -98,7 +95,7 @@ export default defineConfig({
       printBasicPrototype: false,
       printFunctionName: false,
     },
-    // Heavy route tests render full Formik/RHF trees under V8 coverage with
+    // Heavy route tests render full RHF trees under V8 coverage with
     // two workers; hosted runners exceed Vitest's 5s default on them.
     testTimeout: UNIT_TEST_TIMEOUT_MS,
     include: ['tests/unit/**/*.test.{ts,tsx}'],

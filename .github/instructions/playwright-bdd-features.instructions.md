@@ -2,12 +2,18 @@
 description:
   'Guidance for writing Playwright-BDD feature files. Use when editing .feature
   files in the BDD suite.'
-applyTo: 'e2e/bdd/features/**/*.feature'
+applyTo: 'tests/e2e/features/**/*.feature'
 ---
 
 # Playwright BDD feature rules
 
 Use these rules when creating or editing Playwright-BDD feature files.
+
+For product-behavior scenarios, follow the canonical
+[requirements and Gherkin policy](../../docs/requirements/README.md). Add the
+approved requirement ID as a `@REQ-...` tag and link the scenario from its
+requirement record. Storybook-only coverage features do not need a requirement
+ID unless they specify required product behavior.
 
 ## Scope
 
@@ -72,9 +78,9 @@ Use these rules when creating or editing Playwright-BDD feature files.
 
 - If a feature file is drafted from a user story, keep the scenarios limited to
   the steps already supported by the project.
-- Use `pnpm exec bddgen export` output as the source of truth for available
+- Use `npm exec -- bddgen export` output as the source of truth for available
   steps.
-- If `pnpm exec bddgen export` fails, report the exact failure and do not invent
-  unsupported step text.
+- If `npm exec -- bddgen export` fails, report the exact failure and do not
+  invent unsupported step text.
 - If a behavior cannot be expressed with existing steps, record that gap instead
   of inventing unsupported step text.

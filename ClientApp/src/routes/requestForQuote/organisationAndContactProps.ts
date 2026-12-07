@@ -2,83 +2,45 @@ import type {
   AccountInfo,
   IPublicClientApplication,
 } from '@azure/msal-browser';
-import { RequestForQuoteClient, Title, YesNo } from '../../api/web-api-client';
+import { Title, YesNo } from '../../api/web-api-client';
 import type {
   FormStepStatusDto,
   OrganisationAndContact,
 } from '../../api/web-api-client';
-import { silentRequestFor } from '../../authentication/silentRequest';
-import type {
-  ErrorType,
-  WizardFormStepValues,
-  WizardStepProps,
-} from '../../components/forms/WizardForm/types';
-import { discardChanges } from '../common/constants';
+import type { WizardStepProps } from '../../components/forms/WizardForm/types';
+import { createOrganisationAndContactCommonProps } from '../common/organisationAndContactCommonProps';
 import {
   organisationAndContactSaveValidation,
   organisationAndContactSubmitValidation,
 } from './validation';
 import type { AccountDetails } from '../../authentication/accountContext';
-import { formatBannerTitle } from '../common/helperFunctions';
+import {
+  loadRequestForQuoteStep,
+  saveRequestForQuoteStep,
+} from './stepPropsHelpers';
 
-const loadOrganisationAndContact =
-  (id: string, accounts: AccountInfo[], instance: IPublicClientApplication) =>
-  async (abortSignal?: AbortSignal) => {
-    if (accounts.length > 0) {
-      const client = new RequestForQuoteClient();
-      const tokenResult = await instance.acquireTokenSilent(
-        silentRequestFor(accounts[0]),
-      );
-      client.setAuthToken(tokenResult.accessToken);
-      const organisationAndContact = await client.getOrganisationAndContact(
-        id,
-        abortSignal,
-      );
-      const wizardStepValues: WizardFormStepValues<OrganisationAndContact> = {
-        stepValues: { ...organisationAndContact },
-      };
-
-      return wizardStepValues;
-    }
-
-    throw new Error('There was an error retrieving your details.');
-  };
-
-const saveStep =
-  (
-    id: string,
-    accounts: AccountInfo[],
-    instance: IPublicClientApplication,
-    isComplete: boolean,
-  ) =>
-  async (
-    values: OrganisationAndContact,
-    _isDirty: boolean,
-    abortSignal?: AbortSignal,
-  ) => {
-    if (accounts.length > 0) {
-      const client = new RequestForQuoteClient();
-      const tokenResult = await instance.acquireTokenSilent(
-        silentRequestFor(accounts[0]),
-      );
-      client.setAuthToken(tokenResult.accessToken);
-      await client.saveOrganisationAndContact(
-        id,
+const saveStep = (
+  id: string,
+  accounts: AccountInfo[],
+  instance: IPublicClientApplication,
+  isComplete: boolean,
+) =>
+  saveRequestForQuoteStep(
+    id,
+    accounts,
+    instance,
+    isComplete,
+    (client, quoteId, values, completesStep, abortSignal) =>
+      client.saveOrganisationAndContact(
+        quoteId,
         {
-          applicationId: id,
+          applicationId: quoteId,
           formStep: values,
-          isCompletingStep: isComplete,
+          isCompletingStep: completesStep,
         },
         abortSignal,
-      );
-    } else {
-      throw new Error('error');
-    }
-  };
-
-const getRedirectionLocationOnError =
-  (_id: string) => (_errorCode: number, _errorType: ErrorType) =>
-    '/not-found';
+      ),
+  );
 
 const organisationAndContactProps = (
   id: string,
@@ -90,7 +52,13 @@ const organisationAndContactProps = (
 ): WizardStepProps<OrganisationAndContact> => ({
   initialValues: {},
   stepStatuses: statuses,
-  loadStepValues: loadOrganisationAndContact(id, accounts, instance),
+  loadStepValues: loadRequestForQuoteStep(
+    id,
+    accounts,
+    instance,
+    (client, quoteId, abortSignal) =>
+      client.getOrganisationAndContact(quoteId, abortSignal),
+  ),
   location: '/organisation-and-contact',
   title: 'Organisation and contact',
   hidingFields: {
@@ -104,14 +72,15 @@ const organisationAndContactProps = (
     },
   },
   validateHard: organisationAndContactSubmitValidation,
-  validateSoft: organisationAndContactSaveValidation,
-  onSaveAndExit: saveStep(id, accounts, instance, false),
-  onSaveAndNext: saveStep(id, accounts, instance, true),
-  bannerTitle,
-  bannerRefTitle: `Ref ID: ${id}`,
-  bannerSubTitle: formatBannerTitle(accountDetails),
-  getRedirectionLocationOnError: getRedirectionLocationOnError(id),
-  discard: discardChanges,
+  ...createOrganisationAndContactCommonProps({
+    id,
+    accounts,
+    instance,
+    accountDetails,
+    bannerTitle,
+    validateSoft: organisationAndContactSaveValidation,
+    saveStep,
+  }),
 });
 
 export default organisationAndContactProps;

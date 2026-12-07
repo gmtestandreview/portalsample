@@ -1,82 +1,71 @@
-import { Button, Form, InputGroup } from 'react-bootstrap';
 import { useRef, useState } from 'react';
+import {
+  Button,
+  Input,
+  SearchField as AriaSearchField,
+} from 'react-aria-components';
 import type { SearchBoxProps } from './searchBoxProps';
 
+/** Renders the dashboard search field and submits its current keyword. */
 const SearchBox = (props: Readonly<SearchBoxProps>) => {
   const {
-    containerClassName = '', // default props
-    className = '', // default props
+    containerClassName = '',
+    className = '',
     onSearchSubmit,
     initialSearchValue = '',
     placeholder = '',
   } = props;
-
   const [searchValue, setSearchValue] = useState(initialSearchValue);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  function handleSearchClear(_e?: React.MouseEvent<HTMLButtonElement>): void {
+  const clearSearch = () => {
     setSearchValue('');
-    inputRef.current?.focus();
     onSearchSubmit(undefined);
-  }
-
-  const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.value.length === 0) {
-      handleSearchClear();
-      return;
-    }
-    setSearchValue(e.target.value);
+    inputRef.current?.focus();
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      onSearchSubmit(searchValue);
+  const updateSearchValue = (value: string) => {
+    if (value.length === 0) {
+      clearSearch();
+      return;
     }
+    setSearchValue(value);
   };
 
   return (
-    <Form.Group
+    <AriaSearchField
       id='dash-search'
       className={`form-field-container ${containerClassName} ${searchValue ? 'active' : ''}`}
+      value={searchValue}
+      onChange={updateSearchValue}
+      onSubmit={onSearchSubmit}
+      aria-label='Type keyword and press Enter key to search.'
+      autoComplete='off'
+      data-pii='SearchBox'
     >
-      <Form.Label htmlFor='dash-search-input' className='visually-hidden'>
-        Search manufacturer, model, serial
-      </Form.Label>
-      <InputGroup className={className}>
-        <InputGroup.Text id='search-icon' className='border-0'>
+      <div className={`search-input-group ${className}`}>
+        <span id='search-icon' className='search-icon' aria-hidden='true'>
           <i className='icon-search text-primary' aria-hidden='true' />
-        </InputGroup.Text>
-        <Form.Control
+        </span>
+        <Input
           ref={inputRef}
           id='dash-search-input'
-          type='text'
-          className='-mb-0 px-0 outline-0 border-0'
+          className='search-keyword-input'
           placeholder={placeholder}
           aria-label='Type keyword and press Enter key to search.'
-          value={searchValue || ''}
-          onChange={handleSearchInputChange}
-          onKeyDown={handleKeyDown}
-          autoComplete='off'
-          data-pii='SearchBox'
         />
         {searchValue && (
-          <InputGroup.Text className='p-0 border-0'>
-            <Button
-              data-testid='clear-search-button'
-              onClick={(e) => {
-                handleSearchClear(e);
-              }}
-              variant='tertiary'
-              className='ms-md-auto'
-            >
-              <i className='icon-close me-1' aria-hidden='true' />
-              <span className='visually-hidden'>Clear keyword</span>
-            </Button>
-          </InputGroup.Text>
+          <Button
+            type='button'
+            aria-label='Clear keyword'
+            data-testid='clear-search-button'
+            className='search-clear-button btn-tertiary ms-md-auto'
+          >
+            <i className='icon-close me-1' aria-hidden='true' />
+          </Button>
         )}
-      </InputGroup>
-    </Form.Group>
+      </div>
+    </AriaSearchField>
   );
 };
 

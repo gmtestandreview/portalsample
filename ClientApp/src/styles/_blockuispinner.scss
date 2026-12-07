@@ -1,0 +1,41 @@
+.block-ui {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 99999;
+  background-color: rgb(255 255 255 / 85%);
+  text-align: center;
+
+  .spinner {
+    display: inline-block;
+    width: 2rem;
+    height: 2rem;
+    border: 0.25rem solid currentcolor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    color: #285576;
+    animation: nmi-spinner-rotation 0.75s linear infinite;
+  }
+}
+
+@keyframes nmi-spinner-rotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block-ui .spinner {
+    animation: none;
+  }
+}
+
+.block-ui .children {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}

@@ -1,6 +1,5 @@
-import { Row } from 'react-bootstrap';
 import { Link, useParams } from 'react-router';
-import { useFormikContext } from 'formik';
+import { useWatch } from 'react-hook-form';
 import {
   CustomAccordion,
   CustomAccordionBody,
@@ -16,24 +15,15 @@ import type {
   RfqSummarySectionProps,
 } from './summary/types';
 import { useAccountState } from '../../authentication/hooks';
+import { useHiddenRules } from '../../components/forms/RhfHidableField/hiddenRulesContext';
 
-interface RfqFormikStatus {
-  hidden?: RfqSummarySectionProps['hidden'];
-}
-
-const isRfqFormikStatus = (status: unknown): status is RfqFormikStatus =>
-  typeof status === 'object' && status !== null && 'hidden' in status;
-
+/** Summarizes request-for-quote details for review or submission. */
 const RequestForQuoteSummary = ({ isSubmitted }: Readonly<SummaryProps>) => {
   const { id } = useParams<{ id?: string }>();
   const isEditable = !isSubmitted;
-  const formikContext = useFormikContext<RfqSummarySectionProps['values']>();
-  const { values } = formikContext;
-  const status: unknown = formikContext.status as unknown;
-  // The wizard keeps its hiding rules in Formik's status (see `FormikForm`).
-  const hidden: RfqSummarySectionProps['hidden'] = isRfqFormikStatus(status)
-    ? (status.hidden ?? {})
-    : {};
+  const values = useWatch<RfqSummarySectionProps['values']>();
+  // The wizard keeps its hiding rules in the RHF hidden-rules context.
+  const hidden = useHiddenRules() as RfqSummarySectionProps['hidden'];
   const details = useAccountState()?.details;
   const accountName = [details?.givenName, details?.familyName]
     .filter(Boolean)
@@ -45,7 +35,7 @@ const RequestForQuoteSummary = ({ isSubmitted }: Readonly<SummaryProps>) => {
   useBodyClass('summary');
   return (
     <>
-      <Row className='mb-4'>
+      <div className='mb-4'>
         {isEditable && (
           <HeaderIntroText>
             {
@@ -87,9 +77,9 @@ const RequestForQuoteSummary = ({ isSubmitted }: Readonly<SummaryProps>) => {
             ) : null}
           </CustomAccordionBody>
         </CustomAccordion>
-      </Row>
+      </div>
       {isSubmitted && (
-        <Row className='mb-4'>
+        <div className='mb-4'>
           <div className='d-grid d-md-block'>
             <Link
               data-testid='back-button'
@@ -103,7 +93,7 @@ const RequestForQuoteSummary = ({ isSubmitted }: Readonly<SummaryProps>) => {
               </span>
             </Link>
           </div>
-        </Row>
+        </div>
       )}
     </>
   );

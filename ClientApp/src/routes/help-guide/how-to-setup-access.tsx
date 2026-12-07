@@ -1,12 +1,11 @@
-import { Col, Container, Row } from 'react-bootstrap';
 import { Link } from 'react-router';
-import HashLink from '../../components/Utilities/hashLink';
-import CustomBreadcrumb from '../../components/Breadcrumb';
+import HelpGuideTableOfContents from './HelpGuideTableOfContents';
 import type { CustomBreadcrumbItem } from '../../components/Breadcrumb';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
 import useBodyClass from '../../components/Utilities/useBodyClass';
-import HeaderIntroText from '../../components/HeaderIntroText';
+import PageBanner from '../../components/PageBanner';
 
+/** Explains how to set up access to the portal. */
 const HelpHowToSetupAccess = () => {
   const breadcrumbs: CustomBreadcrumbItem[] = [
     { to: '/', text: 'Home' },
@@ -18,65 +17,49 @@ const HelpHowToSetupAccess = () => {
 
   return (
     <div aria-live='off'>
-      <Container fluid className='default-banner-background mb-5'>
-        <Container>
-          <Row>
-            <Col>
-              <CustomBreadcrumb breadcrumbs={breadcrumbs} />
-            </Col>
-          </Row>
-          <Row className='gs-wrapper'>
-            <Col md={12} lg={9}>
-              <h1 id='page-title' tabIndex={-1} className='banner-title mb-2'>
-                {'How to set up access to the '}
-                <span className='text-nowrap'>NMI Services portal</span>
-              </h1>
-              <HeaderIntroText>
-                <strong>Help guide</strong>
-              </HeaderIntroText>
-            </Col>
-          </Row>
-        </Container>
-      </Container>
-      <Container>
-        <Row className='mb-4'>
-          <Col md={4} lg={3}>
-            <nav
-              id='navigate-page'
-              className='mb-4 sticky-top'
-              style={{ top: '90px', zIndex: 2 }}
-              aria-label='On this page'
-            >
-              <h2 className='h4'>On this page</h2>
-              <div className='menu-wrapper'>
-                <ol>
-                  <li>
-                    <HashLink to='#use-your-digital-id'>
+      <PageBanner
+        title={
+          <>
+            {'How to set up access to the '}
+            <span className='text-nowrap'>NMI Services portal</span>
+          </>
+        }
+        breadcrumbs={breadcrumbs}
+      >
+        <strong>Help guide</strong>
+      </PageBanner>
+      <div className='nmi-content-container'>
+        <div className='row mb-4'>
+          <div className='col col-md-4 col-lg-3'>
+            <HelpGuideTableOfContents
+              items={[
+                {
+                  to: '#use-your-digital-id',
+                  label: (
+                    <>
                       {'Use myID to create your '}
                       <span className='text-nowrap'>Digital ID</span>
-                    </HashLink>
-                  </li>
-                  <li>
-                    <HashLink to='#portal-access-for-yourself-as-principal-authority'>
-                      Set up your business
-                    </HashLink>
-                  </li>
-                  <li>
-                    <HashLink to='#authorising-portal-access-for-your-staff'>
-                      Authorise others
-                    </HashLink>
-                  </li>
-                </ol>
-              </div>
-            </nav>
-          </Col>
-          <Col md={8} lg={9}>
+                    </>
+                  ),
+                },
+                {
+                  to: '#portal-access-for-yourself-as-principal-authority',
+                  label: 'Set up your business',
+                },
+                {
+                  to: '#authorising-portal-access-for-your-staff',
+                  label: 'Authorise others',
+                },
+              ]}
+            />
+          </div>
+          <div className='col col-md-8 col-lg-9'>
             <h2>
               {'Step by step guide on setting up access to the '}
               <span className='text-nowrap'>NMI Services portal</span>
             </h2>
-            <Row className='mb-4'>
-              <Col>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div
                   className='anchor-section'
                   id='use-your-digital-id'
@@ -138,10 +121,10 @@ const HelpHowToSetupAccess = () => {
                                             </Alert> */}
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div
                   className='anchor-section'
                   id='portal-access-for-yourself-as-principal-authority'
@@ -231,10 +214,10 @@ const HelpHowToSetupAccess = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div
                   className='anchor-section '
                   id='authorising-portal-access-for-your-staff'
@@ -361,10 +344,10 @@ const HelpHowToSetupAccess = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div
                   className='anchor-section '
                   id='need-more-help'
@@ -389,13 +372,13 @@ const HelpHowToSetupAccess = () => {
                     </ul>
                   </div>
                 </div>
-              </Col>
-            </Row>
-          </Col>
-        </Row>
-        <Row>
-          <Col md={4} lg={3} />
-          <Col md={8} lg={9}>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className='row'>
+          <div className='col col-md-4 col-lg-3' />
+          <div className='col col-md-8 col-lg-9'>
             <div className='mt-5 d-grid w-100 gap-3 d-md-flex justify-content-md-between'>
               <Link
                 data-testid='back-to-help-guide'
@@ -416,9 +399,9 @@ const HelpHowToSetupAccess = () => {
                 <abbr title='Frequently Asked Questions'>FAQs</abbr>
               </Link>
             </div>
-          </Col>
-        </Row>
-      </Container>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

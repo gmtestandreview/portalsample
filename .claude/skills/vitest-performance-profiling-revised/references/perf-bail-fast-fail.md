@@ -1,5 +1,4 @@
 ---
-title: Use Bail for Fast Failure in CI
 impact: MEDIUM
 impactDescription:
   Can reduce time-to-feedback by stopping after a configured number of failures.
@@ -10,6 +9,13 @@ tags: perf, bail, ci, fail-fast, early-exit
 
 Use this reference when CI time is being spent continuing a run after enough
 failures are already known to make the job unsuccessful.
+
+> **nmi-portal policy:** `bail` truncates the run, so the coverage and JUnit
+> artifacts that `npm run test:ci` produces would describe a partial run, and
+> the unit lane's 100% coverage thresholds would be judged against it. Adding
+> `bail` to committed config or CI scripts is a policy change that needs
+> explicit approval (see "Project guardrails" in `../SKILL.md`). Run this only
+> as a throwaway experiment and report the result as a proposal.
 
 ## Experiment
 

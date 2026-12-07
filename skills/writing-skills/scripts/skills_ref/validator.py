@@ -145,7 +145,7 @@ def _validate_metadata_fields(metadata: Mapping[str, object]) -> list[str]:
     extra_fields = set(metadata.keys()) - ALLOWED_FIELDS
     if extra_fields:
         errors.append(
-            f'Unexpected fields in frontmatter: {', '.join(sorted(extra_fields))}. '
+            f'Unexpected fields in frontmatter: {", ".join(sorted(extra_fields))}. '
             f'Only {sorted(ALLOWED_FIELDS)} are allowed.'
         )
 

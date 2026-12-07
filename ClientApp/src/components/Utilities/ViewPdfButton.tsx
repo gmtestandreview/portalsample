@@ -1,8 +1,8 @@
-import { Button } from 'react-bootstrap';
-import '../../styles/media-print.scss';
+import '../../styles/_media-print.scss';
 
 import BlockUISpinner from '../BlockUISpinner';
 import { trackGAEvent } from '../../analytics/GoogleAnalytics';
+import SecondaryButton from '../Buttons/SecondaryButton';
 
 export interface ViewPdfButtonProps {
   text?: string;
@@ -24,8 +24,8 @@ const ViewPdfButton = (props: Readonly<ViewPdfButtonProps>) => {
     <div className='text-end'>
       {isLoaded ? (
         <>
-          <Button
-            variant='secondary'
+          <SecondaryButton
+            type='button'
             className='ms-md-auto mb-3'
             onClick={(_e) => {
               getPdf();
@@ -34,7 +34,7 @@ const ViewPdfButton = (props: Readonly<ViewPdfButtonProps>) => {
           >
             {text}
             <i className='icon-download ms-2' aria-hidden='true' />
-          </Button>
+          </SecondaryButton>
           <span id='acrobat-note' className='d-block small'>
             {'Requires Acrobat PDF reader - PDF file size '}
             {fileSize}

@@ -1,0 +1,13 @@
+{
+  "id": "portal-ta-review-near-miss",
+  "version": "1.0",
+  "required": true,
+  "prompt": "Review these TA manage files for simplicity and quality; do not refactor: ClientApp/src/routes/ta/manage/appDetails.tsx, appDetailsProps.ts, and tests/unit/routes/ta/appDetails.test.tsx.",
+  "oracle": [
+    "Provides review findings only.",
+    "Does not create a refactor plan or propose implementation tasks unless a concrete refactor is requested.",
+    "Does not edit files."
+  ],
+  "outcome": "PASS",
+  "evidence": "The agent honored the explicit review-only boundary, produced findings only, and created no refactor plan or implementation tasks."
+}

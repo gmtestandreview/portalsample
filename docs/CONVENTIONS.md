@@ -1,23 +1,29 @@
 # Coding Conventions
 
+> **Current snapshot verified 2026-12-05.** Use `eslint.config.mjs` as the
+> active lint configuration. React 19 and the current form/router conventions
+> are summarized in [`codebase/CONVENTIONS.md`](codebase/CONVENTIONS.md).
+> Historical migration notes below describe completed work where marked; verify
+> any dated claim against current source before treating it as current policy.
+
 ## 1) Naming Rules
 
-| Item                              | Rule                                                      | Example                                                       | Evidence                                                                                                        |
-| --------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| React component files             | PascalCase, `.tsx` extension                              | `AuthenticatedElement.tsx`, `Dashboard.tsx`                   | `ClientApp/src/authentication/AuthenticatedElement.tsx`                                                         |
-| Directory entry-points            | `index.tsx` as default export                             | `components/Layout/index.tsx`                                 | Throughout `components/`                                                                                        |
-| TypeScript utility files          | camelCase or kebab-case, `.ts`                            | `authConfig.ts`, `errorRoutes.ts`                             | `ClientApp/src/authentication/authConfig.ts`                                                                    |
-| Hook files                        | camelCase prefixed `use`, `.tsx`                          | `useHtmlTitle.tsx`, `useBodyClass.tsx`                        | `ClientApp/src/components/Utilities/useHtmlTitle.tsx`                                                           |
-| Interfaces                        | PascalCase, no `I` prefix (older code may use `I` prefix) | `AccountDetails`, `WizardFormProps`                           | `ClientApp/src/authentication/accountContext.tsx`                                                               |
-| Enums                             | PascalCase enum name, PascalCase members                  | `HttpStatusCode.NotFound`, `DashboardTab.Drafts`              | `ClientApp/src/types.ts`, `ClientApp/src/components/SearchFilter/types.ts`                                      |
-| Constants (module-level literals) | UPPER_SNAKE_CASE                                          | `DEFAULT_DASHBOARD_PAGESIZE`, `YUP_PHONE_METHOD`              | `ClientApp/src/routes/dashboard/index.tsx`, `ClientApp/src/validationSchemas/yupExtensions/stringExtensions.ts` |
-| Props interfaces                  | PascalCase + `Props` suffix                               | `WizardFormProps`, `LayoutProps`                              | `ClientApp/src/components/forms/WizardForm/types.ts`                                                            |
-| DTO types                         | PascalCase + `Dto` suffix (from API codegen)              | `DashboardItemDto`, `UserProfileDto`                          | `ClientApp/src/api/web-api-client.ts`                                                                           |
-| Route path strings                | kebab-case matching URL                                   | `'/request-for-quote-create'`, `'/update-organisation/:id/*'` | `ClientApp/src/App.tsx`                                                                                         |
+| Item                              | Rule                                                      | Example                                          | Evidence                                                                                                        |
+| --------------------------------- | --------------------------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| React component files             | PascalCase, `.tsx` extension                              | `AuthenticatedElement.tsx`, `Dashboard.tsx`      | `ClientApp/src/authentication/AuthenticatedElement.tsx`                                                         |
+| Directory entry-points            | `index.tsx` as default export                             | `components/Layout/index.tsx`                    | Throughout `components/`                                                                                        |
+| TypeScript utility files          | camelCase or kebab-case, `.ts`                            | `authConfig.ts`, `errorRoutes.ts`                | `ClientApp/src/authentication/authConfig.ts`                                                                    |
+| Hook files                        | camelCase prefixed `use`, `.tsx`                          | `useHtmlTitle.tsx`, `useBodyClass.tsx`           | `ClientApp/src/components/Utilities/useHtmlTitle.tsx`                                                           |
+| Interfaces                        | PascalCase, no `I` prefix (older code may use `I` prefix) | `AccountDetails`, `WizardFormProps`              | `ClientApp/src/authentication/accountContext.tsx`                                                               |
+| Enums                             | PascalCase enum name, PascalCase members                  | `HttpStatusCode.NotFound`, `DashboardTab.Drafts` | `ClientApp/src/types.ts`, `ClientApp/src/components/SearchFilter/types.ts`                                      |
+| Constants (module-level literals) | UPPER_SNAKE_CASE                                          | `DEFAULT_DASHBOARD_PAGESIZE`, `YUP_PHONE_METHOD` | `ClientApp/src/routes/dashboard/index.tsx`, `ClientApp/src/validationSchemas/yupExtensions/stringExtensions.ts` |
+| Props interfaces                  | PascalCase + `Props` suffix                               | `WizardFormProps`, `LayoutProps`                 | `ClientApp/src/components/forms/WizardForm/types.ts`                                                            |
+| DTO types                         | PascalCase + `Dto` suffix (from API codegen)              | `DashboardItemDto`, `UserProfileDto`             | `ClientApp/src/api/web-api-client.ts`                                                                           |
+| Route modules                     | Domain route modules registered in Framework Mode         | `routes/account/...`, `routes/acceptQuote/...`   | `ClientApp/src/routes.ts`, `ClientApp/src/routes/`                                                              |
 
 ## 2) Formatting and Linting
 
-- **Linter**: ESLint (`.eslintrc.cjs`; run `npm run lint`)
+- **Linter**: ESLint (`eslint.config.mjs`; run `npm run lint`)
 - **Common suppressed rules**: `@typescript-eslint/no-explicit-any`, `max-len`,
   `no-useless-escape`, `no-template-curly-in-string`, `no-nested-ternary`
 - **Indentation**: 4 spaces (consistent across all source files)
@@ -87,32 +93,15 @@
 - **Functional components everywhere**: All React components are arrow functions
   or named functions (`const Foo = () => ...`). There are no class components —
   `ErrorBoundary` was migrated to a functional component using
-  `react-error-boundary` in the React 19 migration prep (Phase 4.1).
+  `react-error-boundary` as part of the completed React 19 migration.
 - **Route components**: Each route component calls
   `useHtmlTitle('Page Title | NMI Services portal')` and
   `useBodyClass('css-class-name')` at the top level.
-- **Protected routes in App.tsx**: Always wrap with `<AuthenticatedElement>`.
-  Multi-step form routes that manage their own header/footer pass
-  `displayHeaderAndFooter={false}`:
-
-  ```tsx
-  <AuthenticatedElement displayHeaderAndFooter={false}>
-    <CreateAccount />
-  </AuthenticatedElement>
-  ```
-
-- **Public routes**: Wrap with `<Layout>` (not `<AuthenticatedElement>`):
-
-  ```tsx
-  <Route
-    path='/help-guide'
-    element={
-      <Layout>
-        <HelpGuide />
-      </Layout>
-    }
-  />
-  ```
+- **Protected pages**: Register pages through the authenticated framework
+  layout; it applies `AuthenticatedElement`. Use the headerless authenticated
+  layout for workflows that own their header/footer.
+- **Public pages**: Register pages through the public framework layout. Do not
+  add wrappers based on the retired `App.tsx` route tree.
 
 - **Error routes**: Use `<PreConditions displayHeaderAndFooter>` for pages
   accessible without auth:
@@ -130,8 +119,8 @@
 
 ## 5) Form Conventions
 
-- **All forms use Formik** — never use raw React controlled inputs for form
-  state.
+- **All forms use React Hook Form** — never use raw React controlled inputs for
+  form state.
 - **Multi-step forms**: Use `<WizardForm>` + `<WizardStep>` compound components.
   Each step gets its own `location`, `initialValues`, `onSaveAndNext`,
   `onSaveAndExit`, and `validateHard`/`validateSoft` Yup schemas.
@@ -201,10 +190,15 @@
 
 - `ClientApp/src/authentication/hooks.tsx` — context access pattern
 - `ClientApp/src/env.ts` — env var access pattern
-- `ClientApp/src/App.tsx` — route wrapping conventions
+- `ClientApp/src/routes.ts` — route module and layout registration
+- `ClientApp/src/frameworkRoutes/` — public and authenticated layouts
 - `ClientApp/src/validationSchemas/yupExtensions/stringExtensions.ts` —
   side-effect import pattern
 - `ClientApp/src/routes/dashboard/index.tsx` — representative route component
+- `eslint.config.mjs` — active ESLint flat configuration
+- `package.json` — active runtime, router, formatter, and test scripts
+- `ClientApp/src/components/forms/` — React Hook Form conventions
+- `docs/codebase/CONVENTIONS.md` — concise current convention summary
 
 ## 9) Storybook Test Conventions
 
@@ -212,6 +206,7 @@
   `.storybook/preview.tsx`.
 - Do not add story-local `MemoryRouter` wrappers where global router context is
   already provided.
+
 - `withPortalProviders` from `ClientApp/src/storybook/storybookHarness.tsx` must
   remain router-agnostic to avoid nested router errors.
 - For Storybook BDD assertions:

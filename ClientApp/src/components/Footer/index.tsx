@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Button, Container } from 'react-bootstrap';
 import CoatOfArms from '../../assets/GovCrest.svg';
 import LinkButton from '../Buttons/LinkButton';
+import SecondaryButton from '../Buttons/SecondaryButton';
 import ContentModal from '../modals/ContentModal';
 import TermsOfUse from './termsOfUse';
 import Privacy from './privacy';
 import Accessibility from './accessibility';
 
+/** Renders site navigation for terms, privacy, and accessibility information. */
 const Footer = () => {
   const [termsDialogOpen, setTermsDialogOpen] = useState(false);
   const [privacyDialogOpen, setPrivacyDialogOpen] = useState(false);
@@ -47,7 +48,7 @@ const Footer = () => {
         className='footer py-5 nmi-footer'
       >
         <h2 className='visually-hidden text-white'>Site footer</h2>
-        <Container>
+        <div className='nmi-content-container'>
           <img src={CoatOfArms} alt='Australian Government Coat of Arms' />
           <div className='my-5'>
             <p className='mb-4 text-white'>
@@ -64,37 +65,34 @@ const Footer = () => {
             <div className='links-block-row'>
               <ul className='text-left'>
                 <li>
-                  <Button
+                  <SecondaryButton
                     data-testid='open-termsofuse-button'
-                    onClick={onTermsDialog}
-                    variant='link'
-                    className='link-text'
                     type='button'
+                    onClick={onTermsDialog}
+                    className='btn-link link-text'
                   >
                     Terms of use
-                  </Button>
+                  </SecondaryButton>
                 </li>
                 <li>
-                  <Button
+                  <SecondaryButton
                     data-testid='open-privacy-button'
-                    onClick={onPrivacyDialog}
-                    variant='link'
-                    className='link-text'
                     type='button'
+                    onClick={onPrivacyDialog}
+                    className='btn-link link-text'
                   >
                     Privacy
-                  </Button>
+                  </SecondaryButton>
                 </li>
                 <li>
-                  <Button
+                  <SecondaryButton
                     data-testid='open-accessibility-button'
-                    onClick={onAccessibilityDialog}
-                    variant='link'
-                    className='link-text'
                     type='button'
+                    onClick={onAccessibilityDialog}
+                    className='btn-link link-text'
                   >
                     Accessibility
-                  </Button>
+                  </SecondaryButton>
                 </li>
                 <li>
                   <LinkButton
@@ -124,7 +122,7 @@ const Footer = () => {
               </ul>
             </div>
           </div>
-        </Container>
+        </div>
       </footer>
       <ContentModal
         showModal={termsDialogOpen}

@@ -59,7 +59,7 @@ retired rather than merged.
 
 - Static: directory structure (governance refs = 4, evals = 5, snapshot refs =
   16), removed-API regression grep, internal link check — see the session audit.
-- `NHR` (unchanged from both sources): Vitest 5.0.5 runtime, TypeScript
+- `NHR` (unchanged from both sources): Vitest 5.1.1 runtime, TypeScript
   type-check, Storybook Test-panel, CI, and agent RED/GREEN activation. These
   require the live online repo + installed dependencies.
 

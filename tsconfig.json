@@ -18,6 +18,7 @@
     "noUnusedParameters": true,
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
+    "declaration": true,
 
     "noEmit": true,
     "isolatedModules": true,
@@ -32,15 +33,19 @@
     "resolvePackageJsonImports": true,
     "customConditions": ["module", "browser"],
     "esModuleInterop": true,
+    "stableTypeOrdering": true,
 
+    "strictNullChecks": true,
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
     "incremental": true,
     "tsBuildInfoFile": "./node_modules/.cache/typescript/tsconfig.tsbuildinfo",
-
+    "rootDir": ".",
+    "outDir": "./dist/client",
+    "rootDirs": [".", "./.react-router/types"],
     "paths": {
       "@/*": ["./ClientApp/src/*"],
-      "@tests/*": ["./tests/*"]
+      "#.storybook/*": ["./.storybook/*"]
     },
 
     "types": [
@@ -56,15 +61,15 @@
     "*.tsx",
     "*.mts",
     "*.mjs",
+    ".storybook/**/*.ts",
+    ".react-router/types/**/*",
     "ClientApp/src/**/*.ts",
     "ClientApp/src/**/*.tsx",
     "ClientApp/packages/**/*.ts",
     "ClientApp/packages/**/*.tsx",
     "scripts/**/*",
     "scripts/**/*.tsx",
-    "scripts/**/*.ts",
     "quality/**/*",
-    ".storybook/**/*",
     ".github/migration-verifier/tests/**/*.ts",
     ".github/migration-verifier/tests/**/*.tsx",
     ".github/migration-verifier/*.config.ts",
@@ -72,13 +77,9 @@
   ],
   "exclude": [
     "ClientApp/src/api/web-api-client.ts",
-    "ClientApp/src/parent/node_modules",
-    "ClientApp/src/parent/packages",
-    "ClientApp/src/external",
-    "ClientApp/source-map-http-downloads",
-    "ClientApp/webpack",
     "node_modules",
     "dist",
+    "dist/client",
     "storybook-static"
   ]
 }

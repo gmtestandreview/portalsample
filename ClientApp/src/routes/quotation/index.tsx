@@ -1,25 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
-import type React from 'react';
-import { Col, Row, Container, Button } from 'react-bootstrap';
-import { InteractionStatus } from '@azure/msal-browser';
 import { useMsal } from '@azure/msal-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import BlockUISpinner from '../../components/BlockUISpinner';
+import SecondaryButton from '../../components/Buttons/SecondaryButton';
 import {
-  getDashboardNotification,
   clearDashboardNotification,
-  setDashboardNotification,
-  getDashboardInfoNotification,
   clearDashboardInfoNotification,
+  setDashboardNotification,
 } from '../../storage/notification';
-import NotificationMessage from '../../components/Alert/NotificationMessage';
+import {
+  setNotification,
+  setInfoNotification,
+  showDashboardMessage,
+} from '../dashboard/dashboardShared';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
 import useBodyClass from '../../components/Utilities/useBodyClass';
 import { useAccountState } from '../../authentication/hooks';
 import { NotificationSeverity } from '../../storage/types';
-import CustomBreadcrumb from '../../components/Breadcrumb';
 import type { CustomBreadcrumbItem } from '../../components/Breadcrumb';
-import HeaderIntroText from '../../components/HeaderIntroText';
+import PageBanner from '../../components/PageBanner';
 import type { QuotationtProps } from './types';
 import { ApplicationType, QuoteClient } from '../../api/web-api-client';
 import type { RequestForQuoteDetails } from '../../api/web-api-client';
@@ -32,62 +31,16 @@ import { QuoteStatus } from '../common/enums';
 import ViewPdfQuoteTerms from '../../components/Utilities/ViewPdfQuoteTerms';
 import ViewPdfQuote from '../../components/Utilities/ViewPdfQuote';
 import { proceedDeclineValidStatuses } from '../common/quoteStatus';
-import { toQuoteStatus } from '../common/helperFunctions';
+import { handleAlertScroll, toQuoteStatus } from '../common/helperFunctions';
 import AppLogger from '../../instrumentation/AppLogger';
 import SessionStorageCache from '../../storage/sessionStorageCache';
 
-const showDashboardMessage = (message: React.JSX.Element | null) => (
-  <>
-    {message && (
-      <Container>
-        <Row>
-          <Col>{message}</Col>
-        </Row>
-      </Container>
-    )}
-  </>
-);
-
-const setNotification = () => {
-  const dashboardNotification = getDashboardNotification();
-  return dashboardNotification ? (
-    <NotificationMessage
-      id='notif-message-1'
-      canClose
-      onClose={clearDashboardNotification}
-      {...dashboardNotification}
-    />
-  ) : null;
-};
-
-const setInfoNotification = () => {
-  const dashboardInfoNotification = getDashboardInfoNotification();
-  return dashboardInfoNotification ? (
-    <NotificationMessage
-      id='notif-info-message-2'
-      canClose
-      onClose={clearDashboardInfoNotification}
-      {...dashboardInfoNotification}
-    />
-  ) : null;
-};
-
-const handleAlertScroll = () => {
-  window.scrollTo(0, 0);
-  setTimeout(() => {
-    const el = document.querySelector<HTMLElement>('[id^="#notif-"]');
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    el?.focus();
-  }, 100);
-};
-
+/** Shows a quotation and handles its available review actions. */
 const Quotation = (props: Readonly<QuotationtProps>) => {
   const { id } = useParams<{ id?: string }>();
   const { isSummary } = props;
-  const { inProgress, accounts, instance } = useMsal();
+  const { accounts, instance } = useMsal();
   const [isLoading, setIsLoading] = useState(false);
-  const [reload, setReload] = useState(false);
-  const [scrollToTop, setScrollToTop] = useState(false);
   const [quotationData, setQuotationData] = useState<
     RequestForQuoteDetails | undefined
   >();
@@ -142,27 +95,6 @@ const Quotation = (props: Readonly<QuotationtProps>) => {
       setIsLoading(false);
     }
   };
-
-  useEffect(() => {
-    if (
-      accountState?.details?.targetOrganisation?.targetOrganisationAbn &&
-      inProgress === InteractionStatus.None &&
-      accounts.length > 0
-    ) {
-      setReload(false);
-    }
-
-    if (scrollToTop) {
-      handleAlertScroll();
-    }
-  }, [
-    accountState,
-    accountState?.details?.targetOrganisation?.targetOrganisationAbn,
-    accounts.length,
-    inProgress,
-    reload,
-    scrollToTop,
-  ]);
 
   useEffect(() => {
     let isActive = true;
@@ -223,7 +155,7 @@ const Quotation = (props: Readonly<QuotationtProps>) => {
 
   useEffect(() => {
     if (fileError) {
-      setScrollToTop(true);
+      handleAlertScroll();
       setDashboardNotification({
         message:
           'Oops - An unexpected error has occurred with downloading the PDF quote.' +
@@ -231,7 +163,6 @@ const Quotation = (props: Readonly<QuotationtProps>) => {
         severity: NotificationSeverity.Error,
       });
     } else {
-      setScrollToTop(false);
       clearDashboardNotification();
     }
   }, [fileError]);
@@ -254,8 +185,8 @@ const Quotation = (props: Readonly<QuotationtProps>) => {
       />
       {quotationData?.quoteRequestStatus !== undefined &&
         quoteStatus !== QuoteStatus.QuoteExpired && (
-          <Row className='mb-3'>
-            <Col md={12}>
+          <div className='row mb-3'>
+            <div className='col col-md-12'>
               <div>
                 <ViewPdfQuoteTerms
                   quotationData={quotationData}
@@ -275,8 +206,8 @@ const Quotation = (props: Readonly<QuotationtProps>) => {
                   text='View detailed PDF quote'
                 />
               </div>
-            </Col>
-          </Row>
+            </div>
+          </div>
         )}
       <NMIContactDetails
         heading='Contact your NMI test officer if any of the details are not correct before proceeding.'
@@ -295,32 +226,16 @@ const Quotation = (props: Readonly<QuotationtProps>) => {
       {!fileError && showDashboardMessage(dashboardMessage)}
       {!fileError && showDashboardMessage(dashboardInfoMessage)}
       <div aria-busy={isLoading} aria-live='polite'>
-        <Container fluid className='default-banner-background mb-5'>
-          <Container>
-            <Row>
-              <Col>
-                <CustomBreadcrumb breadcrumbs={breadcrumbs} />
-              </Col>
-            </Row>
-            <Row className='gs-wrapper-sm'>
-              <Col md={12} lg={9}>
-                <h1 id='page-title' tabIndex={-1} className='banner-title mb-2'>
-                  Quotation
-                </h1>
-                <HeaderIntroText>
-                  <strong>Testing and calibration service</strong>
-                </HeaderIntroText>
-              </Col>
-            </Row>
-          </Container>
-        </Container>
-        <Container>{renderQuotationSummary()}</Container>
-        <Container>
-          <Row className='mb-4'>
-            <Col>
+        <PageBanner title='Quotation' breadcrumbs={breadcrumbs} compact>
+          <strong>Testing and calibration service</strong>
+        </PageBanner>
+        <div className='nmi-content-container'>{renderQuotationSummary()}</div>
+        <div className='nmi-content-container'>
+          <div className='row mb-4'>
+            <div className='col'>
               <div className='mt-5 d-grid w-100 gap-3 d-md-flex justify-content-md-between'>
                 {backButtonVisible ? (
-                  <Row className='mb-4'>
+                  <div className='row mb-4'>
                     <div className='d-grid d-md-block'>
                       <Link
                         data-testid='back-button'
@@ -332,7 +247,7 @@ const Quotation = (props: Readonly<QuotationtProps>) => {
                         {' Back to dashboard'}
                       </Link>
                     </div>
-                  </Row>
+                  </div>
                 ) : (
                   <>
                     <Link
@@ -343,14 +258,14 @@ const Quotation = (props: Readonly<QuotationtProps>) => {
                       <i className='icon-close me-1' aria-hidden='true' />
                       {' Cancel'}
                     </Link>
-                    <Button
-                      variant='secondary'
+                    <SecondaryButton
+                      type='button'
                       data-testid='decline-button'
                       className='ms-md-auto'
                       onClick={showDeclineQuoteModal}
                     >
                       Decline quote
-                    </Button>
+                    </SecondaryButton>
                     <Link
                       data-testid='new-request-button'
                       to={`/accept-quote-create/${id ?? ''}`}
@@ -361,9 +276,9 @@ const Quotation = (props: Readonly<QuotationtProps>) => {
                   </>
                 )}
               </div>
-            </Col>
-          </Row>
-        </Container>
+            </div>
+          </div>
+        </div>
       </div>
       <ConfirmationModal
         closeModal={closeDeclineQuoteModal}

@@ -1,7 +1,5 @@
 import { useMsal } from '@azure/msal-react';
 import { useEffect, useState } from 'react';
-import Row from 'react-bootstrap/Row';
-import { Col } from 'react-bootstrap';
 import { QuoteClient } from '../../api/web-api-client';
 import type { RequestForQuoteDetails } from '../../api/web-api-client';
 import type { QuotationSummaryProps } from './types';
@@ -59,8 +57,8 @@ const QuotationSummary = (props: Readonly<QuotationSummaryProps>) => {
         isSummary={isSummary}
         fileError={fileError}
       />
-      <Row className='mb-3'>
-        <Col md={12}>
+      <div className='row mb-3'>
+        <div className='col col-md-12'>
           <div>
             <ViewPdfQuoteTerms
               quotationData={quotationData}
@@ -80,8 +78,8 @@ const QuotationSummary = (props: Readonly<QuotationSummaryProps>) => {
               text='View detailed PDF quote'
             />
           </div>
-        </Col>
-      </Row>
+        </div>
+      </div>
       <NMIContactDetails
         heading='Contact your NMI test officer if any of the details are not correct before proceeding.'
         quotationData={quotationData}

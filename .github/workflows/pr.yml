@@ -50,7 +50,10 @@ jobs:
         id: scope
         run: |
           CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD)
-          match() { grep -qE "$1" <<< "$CHANGED"; }
+          match() {
+            local pattern="$1"
+            grep -qE "$pattern" <<< "$CHANGED"
+          }
 
           # Agent-orchestration tooling, disjoint from the React app.
           if match '^(scripts|templates|tests/hooks)/'; then
@@ -98,6 +101,8 @@ jobs:
       STORYBOOK_CLOSURE_OWNED_CHECKOUT: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
@@ -112,7 +117,7 @@ jobs:
 
       - name: Install dependencies with declared npm
         id: install
-        run: npm ci 2>&1 | tee reports/ci/quality/install.log
+        run: npm ci 2>&1 | tee reports/ci/quality/install.log # NOSONAR: required root postinstall and permitted native builds
 
       - name:
           Verify optional native bindings installed (npm/cli#4828 workaround)
@@ -185,9 +190,9 @@ jobs:
         if:
           ${{ !cancelled() && needs.detect-changes.outputs.agent-tooling ==
           'true' }}
-        run:
-          python3 -m pip install --disable-pip-version-check
-          --break-system-packages pytest==9.1.1
+        run: |
+          python3 -m pip install --disable-pip-version-check \
+            --break-system-packages --only-binary=:all: pytest==9.1.1
 
       - name: Python tooling syntax
         if:
@@ -332,7 +337,7 @@ jobs:
         run: corepack enable
 
       - name: Install dependencies with declared npm
-        run: npm ci
+        run: npm ci # NOSONAR: required root postinstall and permitted native builds
 
       - name:
           Verify optional native bindings installed (npm/cli#4828 workaround)
@@ -409,7 +414,7 @@ jobs:
         run: corepack enable
 
       - name: Install dependencies with declared npm
-        run: npm ci
+        run: npm ci # NOSONAR: required root postinstall and permitted native builds
 
       - name:
           Verify optional native bindings installed (npm/cli#4828 workaround)
@@ -486,14 +491,11 @@ jobs:
       - name: Install on the exact floor with strict peers
         run:
           npm ci --strict-peer-deps 2>&1 | tee
-          reports/ci/lower-bound/install.log
+          reports/ci/lower-bound/install.log # NOSONAR: required root postinstall and permitted native builds
 
       - name:
           Verify optional native bindings installed (npm/cli#4828 workaround)
         uses: ./.github/actions/verify-rolldown-binding
-
-      - name: Check Oxfmt formatting
-        run: npm run format:check 2>&1 | tee reports/ci/lower-bound/format.log
 
       - name: Run dependency security policy tests
         run: >-
@@ -501,12 +503,6 @@ jobs:
           tests/unit/security/dompurify.regression.test.ts
           tests/unit/runtime/trustedtypes.test.ts 2>&1 | tee
           reports/ci/lower-bound/policy.log
-
-      - name: Lint
-        run: npm run lint 2>&1 | tee reports/ci/lower-bound/lint.log
-
-      - name: Type-check
-        run: npm run type-check 2>&1 | tee reports/ci/lower-bound/type-check.log
 
       - name: Build app
         run: npm run build 2>&1 | tee reports/ci/lower-bound/build.log

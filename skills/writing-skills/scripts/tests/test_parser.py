@@ -98,7 +98,7 @@ Body
 
 
 def test_missing_skill_md(tmp_path: Path):
-    with pytest.raises(ParseError, match='SKILL.md not found'):
+    with pytest.raises(ParseError, match=r'SKILL\.md not found'):
         read_properties(tmp_path)
 
 
@@ -110,7 +110,7 @@ description: A test skill
 ---
 Body
 """)
-    with pytest.raises(ValidationError, match='Missing required field.*name'):
+    with pytest.raises(ValidationError, match=r'Missing required field.*name'):
         read_properties(skill_dir)
 
 
@@ -122,7 +122,7 @@ name: my-skill
 ---
 Body
 """)
-    with pytest.raises(ValidationError, match='Missing required field.*description'):
+    with pytest.raises(ValidationError, match=r'Missing required field.*description'):
         read_properties(skill_dir)
 
 
@@ -162,7 +162,7 @@ description: A test skill
 # My Skill
 """)
 
-    with pytest.raises(ParseError, match='SKILL.md not found'):
+    with pytest.raises(ParseError, match=r'SKILL\.md not found'):
         read_properties(skill_dir)
 
 
@@ -248,7 +248,7 @@ def test_read_properties_rejects_malformed_optional_fields(tmp_path: Path, field
         f'---\nname: my-skill\ndescription: Test\n{field}\n---\nBody',
         encoding='utf-8',
     )
-    with pytest.raises(ValidationError, match='metadata|license|compatibility|allowed-tools'):
+    with pytest.raises(ValidationError, match=r'metadata|license|compatibility|allowed-tools'):
         read_properties(skill_dir)
 
 
@@ -260,7 +260,7 @@ def test_raw_control_yaml_is_a_controlled_parse_error(control: str):
 
 @pytest.mark.parametrize('escape', [r'\x01', r'\uD800', r'\uFFFE'])
 def test_escaped_forbidden_unicode_is_a_controlled_parse_error(escape: str):
-    with pytest.raises(ParseError, match='Unicode|character'):
+    with pytest.raises(ParseError, match=r'Unicode|character'):
         parse_frontmatter(f'---\nname: my-skill\ndescription: "{escape}"\n---\nBody')
 
 

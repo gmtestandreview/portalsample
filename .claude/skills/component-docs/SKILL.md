@@ -1,0 +1,1 @@
+../../../.agents/skills/component-docs/SKILL.md

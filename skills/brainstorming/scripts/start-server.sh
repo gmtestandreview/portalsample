@@ -63,6 +63,11 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+if [[ "$BIND_HOST" != "127.0.0.1" && "$BIND_HOST" != "localhost" ]]; then
+  echo '{"error": "The companion server only supports loopback binding. Use an authenticated TLS proxy for remote access."}'
+  exit 1
+fi
+
 if [[ -z "$URL_HOST" ]]; then
   if [[ "$BIND_HOST" == "127.0.0.1" || "$BIND_HOST" == "localhost" ]]; then
     URL_HOST="localhost"

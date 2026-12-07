@@ -1,9 +1,15 @@
-import Form from 'react-bootstrap/Form';
+import {
+  FieldError,
+  Label,
+  Text,
+  TextArea,
+  TextField,
+} from 'react-aria-components';
 import SummaryDisplay from '../../SummaryDisplay';
-import { omitUndefined } from '../../../utils/omitUndefined';
 import { useRhfFieldA11y } from '../useRhfFieldA11y';
 import type { RhfTextAreaInputProps } from './types';
 import { removeSupplementaryPlaneCharacters } from '../../../utils/removeSupplementaryPlaneCharacters';
+import { omitUndefined } from '../../../utils/omitUndefined';
 
 const DEFAULT_ROWS = 3;
 /**
@@ -37,10 +43,7 @@ const RhfTextAreaInput = (props: Readonly<RhfTextAreaInputProps>) => {
     onFieldChange,
     onFieldBlur,
     controlId,
-    helpId,
-    validationMessageId,
     errorMessage,
-    describedBy,
   } = useRhfFieldA11y({ name, id, inlineHelp, supressFieldLevelMessages });
   const textValue = typeof fieldValue === 'string' ? fieldValue : '';
 
@@ -73,29 +76,25 @@ const RhfTextAreaInput = (props: Readonly<RhfTextAreaInputProps>) => {
   const hasExceededMaximum = showCounter && usedCharacters > maxCharacters;
 
   return (
-    <Form.Group
+    <TextField
       className={`form-field-container ${containerClassName}`}
-      controlId={controlId}
+      {...omitUndefined({ isDisabled: disabled })}
+      isInvalid={!!errorMessage}
+      validationBehavior='aria'
     >
-      {label ? <Form.Label>{label}</Form.Label> : null}
+      {label ? <Label className='nmi-form-label'>{label}</Label> : null}
       {inlineHelp ? (
-        <Form.Text as='p' id={helpId} className='contextual-help'>
+        <Text slot='description' className='contextual-help'>
           {inlineHelp}
-        </Form.Text>
+        </Text>
       ) : null}
-      <Form.Control
-        className={`form-field form-text-area ${className}`}
-        as='textarea'
+      <TextArea
+        id={controlId}
+        className={`nmi-form-control form-field form-text-area ${className}`}
         rows={rows ?? DEFAULT_ROWS}
         name={fieldName}
         ref={fieldRef}
-        isInvalid={!!errorMessage}
-        {...omitUndefined({
-          disabled,
-          'aria-describedby': describedBy,
-          'aria-invalid': errorMessage ? true : undefined,
-          placeholder,
-        })}
+        placeholder={placeholder}
         value={textValue}
         onBlur={handleBlur}
         onChange={(event) => {
@@ -109,22 +108,13 @@ const RhfTextAreaInput = (props: Readonly<RhfTextAreaInputProps>) => {
           <span className='small'>{counterText}</span>
         </div>
       )}
-      {errorMessage ? (
-        <Form.Control.Feedback
-          type='invalid'
-          id={validationMessageId}
-          className='form-validation-message'
-        >
-          {errorMessage}
-          {hasExceededMaximum && (
-            <span className='visually-hidden'>
-              {', '}
-              {counterText}
-            </span>
-          )}
-        </Form.Control.Feedback>
-      ) : null}
-    </Form.Group>
+      <FieldError className='form-validation-message'>
+        {errorMessage}
+        {hasExceededMaximum ? (
+          <span className='visually-hidden'>, {counterText}</span>
+        ) : null}
+      </FieldError>
+    </TextField>
   );
 };
 

@@ -2,7 +2,7 @@ import type { FieldErrors, FieldValues, Resolver } from 'react-hook-form';
 import type { ValidationError } from 'yup';
 import { getIn, setIn } from './formPath';
 import type { ValidationSchema } from './types';
-import { getInnerErrors } from './utils';
+import { getInnerErrors, validateYupSchema } from './utils';
 
 type SaveAwareFieldValues = FieldValues & { saveAndExit?: boolean };
 
@@ -35,7 +35,7 @@ function yupErrorToFieldErrors<TFieldValues extends FieldValues>(
 }
 
 /**
- * Builds an RHF resolver that preserves FormikForm's save-aware Yup behavior:
+ * Builds an RHF resolver that keeps the shell's save-aware Yup behavior:
  * soft validation for save-and-exit and hard validation for normal submit.
  */
 export function createSaveAwareYupResolver<
@@ -47,21 +47,14 @@ export function createSaveAwareYupResolver<
   return async (values) => {
     const schema = values.saveAndExit === true ? softSchema : hardSchema;
 
-    if (!schema) {
+    const validationError = await validateYupSchema(schema, values);
+    if (!validationError) {
       return { values, errors: {} };
     }
 
-    try {
-      await schema.validate(values, { abortEarly: false, context: values });
-      return { values, errors: {} };
-    } catch (error) {
-      if ((error as Error).name !== 'ValidationError') {
-        throw error;
-      }
-      return {
-        values: {},
-        errors: yupErrorToFieldErrors<TFieldValues>(error as ValidationError),
-      };
-    }
+    return {
+      values: {},
+      errors: yupErrorToFieldErrors<TFieldValues>(validationError),
+    };
   };
 }

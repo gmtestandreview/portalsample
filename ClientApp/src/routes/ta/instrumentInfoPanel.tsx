@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Alert } from 'react-bootstrap';
+import { AlertInfo } from '../../components/Alert';
 import { useMsal } from '@azure/msal-react';
 import InTextLink from '../../components/InTextLink';
 import { LookupClient } from '../../api/web-api-client';
@@ -7,13 +7,18 @@ import { silentRequestFor } from '../../authentication/silentRequest';
 import { isEmptyGuid, isValidGUID } from '../common/helperFunctions';
 import BlockUISpinner from '../../components/BlockUISpinner';
 
-interface InstrumentInfoPanelProps {
+export interface InstrumentInfoPanelProps {
+  /** Base identifier used to name the rendered information panel. */
   name: string;
+  /** Selected instrument category used to load matching reference content. */
   selectedInstrumentCategoryId?: string | undefined;
+  /** Selected instrument type used to load matching reference content. */
   selectedInstrumentTypeId?: string | undefined;
+  /** Shows the credit-check application link for a new customer. */
   isNewCustomer?: boolean | undefined;
 }
 
+/** Loads and displays information for the selected instrument type. */
 const InstrumentInfoPanel: React.FC<InstrumentInfoPanelProps> = ({
   name,
   selectedInstrumentCategoryId,
@@ -111,12 +116,11 @@ const InstrumentInfoPanel: React.FC<InstrumentInfoPanelProps> = ({
   // so it could never change the outcome and its branch was unreachable.
   if (selectedInstrumentCategoryId) {
     return (
-      <Alert
+      <AlertInfo
         id={`${name}-panel`}
-        variant='info'
         className='d-flex'
         role='alert'
-        aria-live='polite'
+        ariaLive='polite'
       >
         <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
           <div className='bgCircle me-3'>
@@ -146,7 +150,7 @@ const InstrumentInfoPanel: React.FC<InstrumentInfoPanelProps> = ({
           </ul>
           {isNewCustomer && newCustomerContent}
         </div>
-      </Alert>
+      </AlertInfo>
     );
   }
   return (

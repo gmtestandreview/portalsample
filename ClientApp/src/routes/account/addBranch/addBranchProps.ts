@@ -2,11 +2,7 @@ import type {
   AccountInfo,
   IPublicClientApplication,
 } from '@azure/msal-browser';
-import {
-  AccountsClient,
-  Title,
-  UsersClient,
-} from '../../../api/web-api-client';
+import { UsersClient } from '../../../api/web-api-client';
 import type {
   AccountDto,
   GetAccountValuesDto,
@@ -14,41 +10,33 @@ import type {
   ValidationProblemDetails,
   UserDto,
 } from '../../../api/web-api-client';
-import { silentRequestFor } from '../../../authentication/silentRequest';
-import type {
-  ErrorType,
-  WizardFormStepValues,
-  WizardStepProps,
-} from '../../../components/forms/WizardForm/types';
-import type { DiscardProps } from '../../../components/forms/types';
+import type { WizardStepProps } from '../../../components/forms/WizardForm/types';
 import type { AccountContextState } from '../../../authentication/accountContext';
 import { NotificationSeverity } from '../../../storage/types';
 import { setBranchModalNotification } from '../../../storage/notification';
 import { HttpStatusCode } from '../../../types';
 import branchSubmitValidation from './validation';
+import {
+  createAccountDetailsHidingFields,
+  createAuthenticatedAccountsClient,
+  createEmptyAccountValues,
+  loadAccountWizardStepValues,
+} from '../accountWizardProps';
+import {
+  discardToHome,
+  redirectHomeOnPreconditionFailed,
+} from '../../common/accountContactWizardProps';
 
-const loadAccountDetails =
-  (accounts: AccountInfo[], instance: IPublicClientApplication) =>
-  async (abortSignal?: AbortSignal) => {
-    if (accounts.length > 0) {
-      const client = new AccountsClient();
-      const tokenResult = await instance.acquireTokenSilent(
-        silentRequestFor(accounts[0]),
-      );
-      client.setAuthToken(tokenResult.accessToken);
-
-      const businessDetailsStep = await client.getBranchDetails(abortSignal);
-
-      const wizardStepValues: WizardFormStepValues<GetAccountValuesDto> = {
-        stepValues: { ...businessDetailsStep.stepValues },
-      };
-      return wizardStepValues;
-    }
-
-    throw new Error(
-      'There was an error retrieving your organisation and contact details.',
-    );
-  };
+const loadAccountDetails = (
+  accounts: AccountInfo[],
+  instance: IPublicClientApplication,
+) =>
+  loadAccountWizardStepValues(
+    accounts,
+    instance,
+    (client, abortSignal) => client.getBranchDetails(abortSignal),
+    'There was an error retrieving your organisation and contact details.',
+  );
 
 const handleOrganisationUpdate = (
   values: AccountDto,
@@ -72,7 +60,7 @@ const handleOrganisationUpdate = (
   }
 };
 
-const handleBranchSaveError = (
+export const handleBranchSaveError = (
   error: unknown,
   onShowBranchSelector: () => void,
 ) => {
@@ -92,7 +80,7 @@ const handleBranchSaveError = (
   onShowBranchSelector();
 };
 
-const completeAccountDetails =
+export const completeAccountDetails =
   (
     accounts: AccountInfo[],
     instance: IPublicClientApplication,
@@ -102,11 +90,10 @@ const completeAccountDetails =
   async (values: AccountDto, _isDirty: boolean, abortSignal?: AbortSignal) => {
     if (accounts.length > 0) {
       try {
-        const client = new AccountsClient();
-        const tokenResult = await instance.acquireTokenSilent(
-          silentRequestFor(accounts[0]),
+        const { client, accessToken } = await createAuthenticatedAccountsClient(
+          accounts,
+          instance,
         );
-        client.setAuthToken(tokenResult.accessToken);
         await client.completeBranchAdd(
           {
             // formId: 0,
@@ -115,13 +102,13 @@ const completeAccountDetails =
             },
             // interim fix for address lookup update,
             // as using touched/setFieldTouched/setFieldValue doesn't seem to trigger
-            // formik isDirty for the autosuggest unless you blur another control after selection before submission
+            // form isDirty for the autosuggest unless you blur another control after selection before submission
             // isDirty: true,
           },
           abortSignal,
         );
         const userClient = new UsersClient();
-        userClient.setAuthToken(tokenResult.accessToken);
+        userClient.setAuthToken(accessToken);
         const user = await userClient.signIn({});
 
         handleOrganisationUpdate(values, accountContext, user);
@@ -141,24 +128,6 @@ const completeAccountDetails =
     }
   };
 
-const discardChanges: DiscardProps = {
-  cancelButtonTitle: 'Cancel',
-  discardButtonTitle: 'Cancel',
-  showCancelButton: true,
-  locationOnDiscard: '/',
-};
-
-const getRedirectionLocationOnError = (
-  errorCode: number,
-  _errorType: ErrorType,
-) => {
-  if (errorCode === 412) {
-    return '/';
-  }
-
-  return undefined;
-};
-
 const addBranchProps = (
   accounts: AccountInfo[],
   instance: IPublicClientApplication,
@@ -166,31 +135,12 @@ const addBranchProps = (
   accountContext: AccountContextState | null,
   onShowBranchSelector: () => void,
 ): WizardStepProps<GetAccountValuesDto> => ({
-  initialValues: {
-    id: '',
-    abn: '',
-    branchOrLocationName: '',
-    isDefaultOrganisation: undefined,
-    businessWebsiteAddress: '',
-    businessEmailAddress: '',
-    contact: {},
-    streetAddress: {},
-    postalAddressSameAsStreetAddress: undefined,
-    postalAddress: {},
-    timestamp: '',
-  },
+  initialValues: createEmptyAccountValues(),
   stepStatuses: statuses,
   loadStepValues: loadAccountDetails(accounts, instance),
   location: '/',
   title: 'Organisation',
-  hidingFields: {
-    isDefaultOrganisation: (_x: GetAccountValuesDto) => false,
-    postalAddress: (x: GetAccountValuesDto) =>
-      x.postalAddressSameAsStreetAddress === true,
-    contact: {
-      titleOther: (x: GetAccountValuesDto) => x.contact?.title !== Title.Other,
-    },
-  },
+  hidingFields: createAccountDetailsHidingFields(() => false),
   validateHard: branchSubmitValidation,
   onSaveAndNext: completeAccountDetails(
     accounts,
@@ -199,8 +149,8 @@ const addBranchProps = (
     onShowBranchSelector,
   ),
   bannerTitle: 'Add branch or location',
-  discard: discardChanges,
-  getRedirectionLocationOnError,
+  discard: discardToHome,
+  getRedirectionLocationOnError: redirectHomeOnPreconditionFailed,
 });
 
 export default addBranchProps;

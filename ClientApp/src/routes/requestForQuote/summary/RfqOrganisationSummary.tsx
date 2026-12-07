@@ -1,20 +1,17 @@
-import Row from 'react-bootstrap/Row';
-import { PatternFormat } from 'react-number-format';
 import SummaryDisplay from '../../../components/SummaryDisplay';
 import ContactSummary from '../../ta/summary/ContactSummary';
 import { formatTradingBranchFromStrings } from '../../common/helperFunctions';
 import { YesNo } from '../../../api/web-api-client';
 import { isSummaryFieldHidden } from './types';
 import type { RfqCurrentContact, RfqSummarySectionProps } from './types';
+import FormattedAbn from '../../common/FormattedAbn';
 
-interface RfqOrganisationSummaryProps extends RfqSummarySectionProps {
+export interface RfqOrganisationSummaryProps extends RfqSummarySectionProps {
   /** Omit to leave the account holder out, as the editable summary always did. */
   currentContact?: RfqCurrentContact;
 }
 
 const ROOT = 'organisationAndContact';
-const ABN_FORMAT = '## ### ### ###';
-
 const PRINCIPAL_CONTACT_OPTIONS = [
   { value: 'Yes', label: 'Use my contact details' },
   { value: 'No', label: 'A different contact person' },
@@ -37,12 +34,12 @@ const OrganisationHeader = ({
 
   return (
     <>
-      <Row className='mb-4'>
+      <div className='mb-4'>
         <h2 id='orgDetails' className='h3 my-3'>
           Organisation
         </h2>
-      </Row>
-      <Row className='mb-4'>
+      </div>
+      <div className='mb-4'>
         <h2 className='h3 mb-0' aria-describedby='orgABN'>
           <span className='d-block text-break'>
             {formatTradingBranchFromStrings(
@@ -51,21 +48,10 @@ const OrganisationHeader = ({
             )}
           </span>
           <span className='d-block text-break'>{organisation?.name}</span>
-          <span id='orgABN' className='d-inline-block me-3 fs-5 fw-normal'>
-            {'ABN: '}
-            <PatternFormat
-              // exactOptionalPropertyTypes rejects undefined; PatternFormat accepts null.
-              value={abn ?? null}
-              displayType='text'
-              format={ABN_FORMAT}
-              aria-hidden='true'
-              role='presentation'
-              valueIsNumericString={false}
-            />
-          </span>
+          <FormattedAbn value={abn} />
           <span className='visually-hidden'>{abn?.split('').join(' ')}</span>
         </h2>
-      </Row>
+      </div>
     </>
   );
 };
@@ -147,7 +133,7 @@ const RfqOrganisationSummary = (
         organisation={org}
         branchOrLocationName={branchOrLocationName}
       />
-      <Row className='mb-4'>
+      <div className='mb-4'>
         <h2 className='h3 my-3'>Contact</h2>
         <PrincipalContactSummary
           principal={principal}
@@ -158,7 +144,7 @@ const RfqOrganisationSummary = (
           contact={org?.contact}
           hideTitleOther={hideTitleOther}
         />
-      </Row>
+      </div>
     </>
   );
 };

@@ -1,0 +1,7 @@
+const fixture = () => (
+  <>
+    <div className='d-flex gap-2' />
+    <div className={`mt-2 ${wide ? 'd-md-flex' : 'd-none'}`} />
+    <div className={classNames({ 'text-body': enabled }, 'bootstrap-icons')} />
+  </>
+);

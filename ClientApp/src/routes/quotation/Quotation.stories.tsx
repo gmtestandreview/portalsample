@@ -36,11 +36,10 @@ export const QuoteSummary = meta.story({
 
 export const ExpiredNoDelivery = meta.story({
   args: {
-    quotationData: {
-      ...requestForQuoteDetailsFixture,
-      quoteRequestStatus: 'Quote - Expired',
+    quotationData: Object.assign({}, requestForQuoteDetailsFixture, {
+      quoteRequestStatus: 'Quote - Expired' as const,
       receiptandDispatchNA: true,
-    },
+    }),
     isSummary: false,
     fileError: false,
   },

@@ -50,7 +50,7 @@ function FormHarness({
   readonly initialValues: Record<string, unknown>;
   readonly resolver?: Resolver<Record<string, unknown>>;
 }) {
-  // `values` re-syncs on rerender, like Formik's enableReinitialize.
+  // `values` re-syncs on rerender, like enableReinitialize.
   const methods = useForm<Record<string, unknown>>({
     values: initialValues,
     ...(resolver === undefined ? {} : { resolver }),
@@ -135,6 +135,18 @@ const renderAttachment = (
     />,
   );
 
+const getCategoryButton = (container: HTMLElement = document.body) =>
+  within(container).getByRole('button', { name: /Category/ });
+
+const selectCategory = async (
+  user: ReturnType<typeof userEvent.setup>,
+  category: string,
+  container: HTMLElement = document.body,
+) => {
+  await user.click(getCategoryButton(container));
+  await user.click(screen.getByRole('option', { name: category }));
+};
+
 describe('rhfAttachment', () => {
   it('renders upload controls with help text and disabled state', () => {
     expect.hasAssertions();
@@ -146,16 +158,22 @@ describe('rhfAttachment', () => {
     });
 
     expect(
-      screen.getByLabelText('Upload supporting documents'),
+      screen.getByRole('button', {
+        name: /Upload supporting documents/,
+        hidden: true,
+      }),
     ).toBeInTheDocument();
+    expect(screen.getByTestId('drop-zone-supporting-documents')).toHaveClass(
+      'react-aria-DropZone',
+    );
     expect(screen.getByText('Upload files for assessment')).toHaveAttribute(
       'id',
       'help-supporting-documents',
     );
-    expect(
-      screen.getByTestId('drag-upload-supporting-documents'),
-    ).toBeDisabled();
     expect(screen.getByTestId('supporting-documents')).toBeDisabled();
+    expect(
+      screen.getByTestId('drop-zone-supporting-documents'),
+    ).toHaveAttribute('data-disabled', 'true');
   });
 
   it('renders upload file constraints', () => {
@@ -186,10 +204,7 @@ describe('rhfAttachment', () => {
     const inputClick = vi.spyOn(HTMLInputElement.prototype, 'click');
     renderAttachment([], undefined, true);
 
-    expect(screen.getByTestId('drag-upload-attachments')).toHaveAttribute(
-      'title',
-      'Drag files here',
-    );
+    expect(screen.getByRole('button', { name: 'Browse files' })).toBeVisible();
 
     await user.click(screen.getByTestId('attachments'));
 
@@ -198,21 +213,15 @@ describe('rhfAttachment', () => {
     inputClick.mockRestore();
   });
 
-  it('prevents default browser handling when the file label is clicked', () => {
+  it('connects the browse control to its React Aria description', () => {
     expect.hasAssertions();
 
     renderAttachment([]);
-    const clickEvent = new MouseEvent('click', {
-      bubbles: true,
-      cancelable: true,
-    });
-    const preventDefault = vi.spyOn(clickEvent, 'preventDefault');
 
-    screen
-      .getByLabelText('Upload supporting documents')
-      .dispatchEvent(clickEvent);
-
-    expect(preventDefault).toHaveBeenCalledWith();
+    expect(screen.getByTestId('supporting-documents')).toHaveAttribute(
+      'aria-describedby',
+      'help-supporting-documents',
+    );
   });
 
   it('ignores a change event that carries no file list', () => {
@@ -347,6 +356,45 @@ describe('rhfAttachment', () => {
         '"attachments":[{"id":"doc-1"',
       );
     });
+  });
+
+  it('marks the upload region busy until the upload settles', async () => {
+    expect.hasAssertions();
+
+    const user = userEvent.setup();
+    let finishUpload!: (attachments: AttachmentDto[]) => void;
+    const onUploadFiles = vi.fn<UploadFiles>(
+      () =>
+        new Promise((resolve) => {
+          finishUpload = resolve;
+        }),
+    );
+    renderAttachment([], { onUploadFiles });
+
+    await user.upload(
+      screen.getByTestId('drag-upload-supporting-documents'),
+      file('manual.pdf', 10),
+    );
+
+    const uploadRegion = screen.getByTestId(
+      'drop-zone-supporting-documents',
+    ).parentElement;
+
+    expect(onUploadFiles).toHaveBeenCalledExactlyOnceWith(expect.any(Array));
+
+    expect(uploadRegion).toHaveAttribute('aria-busy', 'true');
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading...');
+
+    act(() => {
+      finishUpload([uploadedAttachment]);
+    });
+
+    await waitFor(() => {
+      expect(uploadRegion).toHaveAttribute('aria-busy', 'false');
+    });
+
+    expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
   });
 
   it('normalizes a single uploaded attachment object into a list', async () => {
@@ -493,10 +541,10 @@ describe('rhfAttachment', () => {
       },
     });
 
-    expect(screen.getByRole('progressbar')).toHaveAttribute(
-      'aria-valuenow',
-      '0',
-    );
+    const progress = screen.getByRole('progressbar');
+
+    expect(progress).toHaveAttribute('value', '0');
+    expect(progress).toHaveAttribute('aria-valuetext', '0%');
   });
 
   it('points the control at its validation message once the form is submitted', async () => {
@@ -645,9 +693,10 @@ describe('rhfAttachment', () => {
       },
     });
 
-    expect(
-      screen.getByRole('progressbar', { name: 'Uploading' }),
-    ).toHaveAttribute('aria-valuenow', '25');
+    const progress = screen.getByRole('progressbar', { name: 'Uploading' });
+
+    expect(progress).toHaveAttribute('value', '25');
+    expect(progress).toHaveAttribute('aria-valuetext', '25%');
     expect(screen.getByText('1 / 4 files processed')).toBeInTheDocument();
 
     await user.click(
@@ -873,19 +922,14 @@ describe('rhfAttachment', () => {
       .mockRejectedValue(new Error('offline'));
     renderAttachment([uploadedAttachment], { onCategoryUpdate });
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Category' }),
-      'Certificate',
-    );
+    await selectCategory(user, 'Certificate');
 
     await expect(
       within(screen.getByRole('list', { name: 'upload errors' })).findByText(
         'Could not save the category for manual.pdf.',
       ),
     ).resolves.toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: 'Category' })).toHaveValue(
-      'Manuals',
-    );
+    expect(getCategoryButton()).toHaveTextContent('Manuals');
   });
 
   it('keeps the remaining category when an earlier attachment is deleted', async () => {
@@ -907,9 +951,7 @@ describe('rhfAttachment', () => {
       expect(screen.queryByText('manual.pdf')).not.toBeInTheDocument();
     });
 
-    expect(screen.getByRole('combobox', { name: 'Category' })).toHaveValue(
-      'Certificate',
-    );
+    expect(getCategoryButton()).toHaveTextContent('Certificate');
   });
 
   describe('category errors follow the document, not the row position', () => {
@@ -931,9 +973,8 @@ describe('rhfAttachment', () => {
       user: ReturnType<typeof userEvent.setup>,
       fileName: string,
     ) => {
-      await user.click(
-        within(rowOf(fileName)).getByRole('combobox', { name: 'Category' }),
-      );
+      await user.click(getCategoryButton(rowOf(fileName)));
+      await user.click(screen.getByRole('option', { name: 'Select' }));
       await user.tab();
     };
     const deleteDocument = async (
@@ -1066,12 +1107,7 @@ describe('rhfAttachment', () => {
       screen.getByText('second.pdf').closest<HTMLElement>('.attachment'),
       'attachment row for second.pdf',
     );
-    await user.selectOptions(
-      within(secondRow).getByRole('combobox', {
-        name: 'Category',
-      }),
-      'Other',
-    );
+    await selectCategory(user, 'Other', secondRow);
     await user.click(screen.getByTestId('cancel-button-doc-1'));
     await user.click(screen.getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => {
@@ -1083,9 +1119,7 @@ describe('rhfAttachment', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByRole('combobox', { name: 'Category' })).toHaveValue(
-        'Certificate',
-      );
+      expect(getCategoryButton()).toHaveTextContent('Certificate');
     });
     const values = JSON.parse(screen.getByTestId('values').textContent) as {
       attachments: AttachmentDto[];
@@ -1106,10 +1140,8 @@ describe('rhfAttachment', () => {
       .fn<CategoryUpdate>()
       .mockRejectedValue(new Error('offline'));
     renderAttachment([uploadedAttachment], { onCategoryUpdate });
-    const select = screen.getByRole('combobox', { name: 'Category' });
-
-    await user.selectOptions(select, 'Certificate');
-    await user.selectOptions(select, 'Other');
+    await selectCategory(user, 'Certificate');
+    await selectCategory(user, 'Other');
 
     await waitFor(() => {
       expect(onCategoryUpdate).toHaveBeenCalledTimes(2);

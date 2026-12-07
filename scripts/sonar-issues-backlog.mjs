@@ -244,6 +244,7 @@ async function requestSonarPage(url, token, timeoutMs) {
   try {
     const response = await fetch(url, {
       headers: { Authorization: `Bearer ${token}` },
+      redirect: 'error',
       signal: controller.signal,
     });
     const responseBody = await response.text();
@@ -312,6 +313,38 @@ async function fetchSonarPage(url, token) {
   throw lastError ?? new Error('Sonar API request failed without an error.');
 }
 
+function validateSonarHost(host) {
+  const baseUrl = new URL(host);
+  const allowedOrigins = (process.env.SONAR_ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+    .map((origin) => new URL(origin).origin);
+  const hostname = baseUrl.hostname.toLowerCase();
+  const isLoopback = ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
+
+  if (!allowedOrigins.includes(baseUrl.origin)) {
+    throw new Error(
+      'SONAR_HOST_URL origin must be listed in SONAR_ALLOWED_ORIGINS.',
+    );
+  }
+  if (
+    baseUrl.protocol !== 'https:' &&
+    !(isLoopback && baseUrl.protocol === 'http:')
+  ) {
+    throw new Error(
+      'SONAR_HOST_URL must use HTTPS except for an explicitly allowed loopback host.',
+    );
+  }
+  if (baseUrl.username || baseUrl.password || baseUrl.search || baseUrl.hash) {
+    throw new Error(
+      'SONAR_HOST_URL must not include credentials, query parameters, or a fragment.',
+    );
+  }
+
+  return baseUrl;
+}
+
 async function fetchLiveIssues() {
   const host = process.env.SONAR_HOST_URL;
   const token = process.env.SONAR_TOKEN;
@@ -319,16 +352,17 @@ async function fetchLiveIssues() {
 
   if (!(host && token && projectKey)) {
     throw new Error(
-      'Set SONAR_HOST_URL, SONAR_TOKEN, and SONAR_PROJECT_KEY, or run with --fixture <dir>.',
+      'Set SONAR_HOST_URL, SONAR_ALLOWED_ORIGINS, SONAR_TOKEN, and SONAR_PROJECT_KEY, or run with --fixture <dir>.',
     );
   }
 
+  const baseUrl = validateSonarHost(host);
   const issues = [];
   let page = 1;
   let total = Number.POSITIVE_INFINITY;
 
   while (issues.length < total) {
-    const url = new URL('/api/issues/search', host);
+    const url = new URL('/api/issues/search', baseUrl);
     url.searchParams.set('componentKeys', projectKey);
     url.searchParams.set('p', String(page));
     url.searchParams.set('ps', String(PAGE_SIZE));

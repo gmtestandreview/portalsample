@@ -7,11 +7,16 @@ import { Slate, Editable, withReact } from 'slate-react';
 import PrimaryButton from '../Buttons/PrimaryButton';
 import { serializeToHtml, type CustomElement } from './slateHtml';
 
-interface SlateEditorProps {
+export interface SlateEditorProps {
+  /** Slate document nodes currently displayed in the editor. */
   value: CustomElement[];
+  /** Receives the updated Slate document after editing. */
   setValue: (value: CustomElement[]) => void;
+  /** Prompt shown in the editor while it contains no text. */
   placeholder?: string;
+  /** Called when the editor's submit action is activated. */
   onSubmit?: () => void;
+  /** Maximum number of characters allowed in the editor. */
   maxCharacters?: number;
 }
 
@@ -86,6 +91,7 @@ function getCharCount(v: CustomElement[]): number {
   return serializeToHtml(v).length;
 }
 
+/** Provides a rich text editor with formatting controls and submission support. */
 const SlateEditor: React.FC<SlateEditorProps> = ({
   value,
   setValue,
@@ -117,7 +123,7 @@ const SlateEditor: React.FC<SlateEditorProps> = ({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrors([]);
 

@@ -1,4 +1,3 @@
-import Row from 'react-bootstrap/Row';
 import {
   ReportAddressTypeValues,
   type AddressDetailsDto,
@@ -8,10 +7,11 @@ import RhfAddressLookup from '../../components/Inputs/RhfAddressLookup';
 import RhfRadioButtonGroup from '../../components/Inputs/RhfRadioButtonGroup';
 import RhfTextInput from '../../components/Inputs/RhfTextInput';
 import RhfHidableField from '../../components/forms/RhfHidableField';
-import type { BridgedValues } from '../../components/forms/useFormikRhfBridge';
 import { getFormattedAddress } from '../common/helperFunctions';
 
-export type ReportRecipientFormValues = ReportRecipientStep & BridgedValues;
+export type ReportRecipientFormValues = ReportRecipientStep & {
+  saveAndExit?: boolean;
+};
 
 interface ReportRecipientFormFieldsProps {
   streetAddress?: AddressDetailsDto | undefined;
@@ -22,7 +22,7 @@ const ReportRecipientFormFields = ({
   streetAddress,
   postalAddress,
 }: Readonly<ReportRecipientFormFieldsProps>) => (
-  <Row className='mb-4'>
+  <div className='row mb-4'>
     <h2>Report recipient organisation</h2>
     <RhfTextInput
       label='Organisation name for report'
@@ -63,7 +63,7 @@ const ReportRecipientFormFields = ({
         />
       </div>
     </RhfHidableField>
-  </Row>
+  </div>
 );
 
 export default ReportRecipientFormFields;

@@ -1,22 +1,18 @@
-import { useFormikContext } from 'formik';
-import type { FormikValues, FormikErrors } from 'formik';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type React from 'react';
-import { Alert } from 'react-bootstrap';
 import { useFormState } from 'react-hook-form';
 import { Link } from 'react-router';
 import type {
   ProblemDetails,
   ValidationProblemDetails,
 } from '../../../api/web-api-client';
-import type { ErrorSummaryProps, FormikErrorsSummaryProps } from './types';
+import type { ErrorSummaryProps } from './types';
 import HashLink from '../../Utilities/hashLink';
 import { HttpStatusCode } from '../../../types';
 import { omitUndefined } from '../../../utils/omitUndefined';
-import { useIsRhfShell } from '../RhfForm/rhfFormApiContext';
 import { flattenRhfErrors } from './rhfErrors';
+import { AlertError } from '../../Alert';
 
-type ErrorData = Record<string, unknown> | readonly unknown[];
 type FlatErrorData = Record<string, string>;
 
 const isValidationProblemDetails = (
@@ -82,29 +78,21 @@ const keyToSentenceCase = (key: string, depth?: number, separator = '.') => {
 };
 
 const ErrorSummaryAlert = ({ children }: { children: React.ReactNode }) => (
-  <Alert
-    variant='danger'
-    role='alert'
-    aria-live='assertive'
-    id='form-error-summary'
-    data-testid='form-error-summary'
-    className='d-flex'
-    tabIndex={-1}
-  >
-    <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
+  <AlertError id='form-error-summary' testId='form-error-summary' tabIndex={-1}>
+    <div className='error-summary-icon-group justify-content-center justify-content-md-start mb-3 mb-md-0'>
       <div className='bgCircle me-3'>
         <i className='icon-warning' aria-hidden='true' />
       </div>
     </div>
     <div>{children}</div>
-  </Alert>
+  </AlertError>
 );
 
 const renderErrors = (errors: FlatErrorData, disableLinkedError?: boolean) => (
   <ErrorSummaryAlert>
-    <Alert.Heading as='h2' className='h5 fw-normal'>
+    <h2 className='h5 fw-normal'>
       The following issue(s) must be corrected before you can continue:
-    </Alert.Heading>
+    </h2>
     <ul>
       {Object.entries(errors).map(([key, value]) =>
         renderErrorListItem(
@@ -122,25 +110,6 @@ const renderServerError = (error: string | React.JSX.Element) => (
     <span className='text-danger fw-bold'>{error}</span>
   </ErrorSummaryAlert>
 );
-
-const sanitizeErrorData = (
-  errorData: ErrorData,
-  prefixToAdd: false | string = false,
-  resultBuilder: FlatErrorData | null = null,
-): FlatErrorData => {
-  const result: FlatErrorData = resultBuilder ?? {};
-
-  const prefix = prefixToAdd === false ? '' : `${prefixToAdd}.`;
-
-  Object.entries(errorData).forEach(([key, value]) => {
-    if (typeof value === 'object' && value !== null) {
-      sanitizeErrorData(value as ErrorData, prefix + key, result);
-    } else if (typeof value === 'string') {
-      result[prefix + key] = value;
-    }
-  });
-  return result;
-};
 
 const formatServerErrorKeys = (
   validationErrors: Record<string, string[]>,
@@ -183,8 +152,8 @@ const useFocusSummaryOnFailedSubmit = ({
   isValidating,
   submitCount,
 }: SummaryFocusState) => {
-  const focusedSubmitCount = useRef(0);
-  const focusTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(
+  const focusedSubmitCountRef = useRef(0);
+  const focusTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
 
@@ -193,60 +162,32 @@ const useFocusSummaryOnFailedSubmit = ({
       isSubmitting ||
       isValidating ||
       !hasErrors ||
-      submitCount === focusedSubmitCount.current
+      submitCount === focusedSubmitCountRef.current
     ) {
       return;
     }
-    focusedSubmitCount.current = submitCount;
-    focusTimeout.current = handleAlertScroll();
+    focusedSubmitCountRef.current = submitCount;
+    focusTimeoutRef.current = handleAlertScroll();
   }, [hasErrors, isSubmitting, isValidating, submitCount]);
 
   useEffect(
     () => () => {
-      clearTimeout(focusTimeout.current);
+      clearTimeout(focusTimeoutRef.current);
     },
     [],
   );
 };
 
-const FormikErrorsSummary = ({
-  disableLinkedError,
-}: FormikErrorsSummaryProps) => {
-  const { errors, submitCount, isValidating, isSubmitting } =
-    useFormikContext<FormikValues>();
-  const [errorSummary, setErrorSummary] = useState<FormikErrors<FormikValues>>(
-    {},
-  );
-  const sanitizedErrorSummary = sanitizeErrorData(errorSummary);
-  const hasErrors = Object.keys(sanitizedErrorSummary).length > 0;
-
-  useEffect(() => {
-    if (submitCount > 0) {
-      setErrorSummary(errors);
-    }
-  }, [errors, submitCount]);
-
-  useFocusSummaryOnFailedSubmit({
-    hasErrors,
-    isSubmitting,
-    isValidating,
-    submitCount,
-  });
-
-  if (!hasErrors) {
-    return null;
-  }
-  return renderErrors(sanitizedErrorSummary, disableLinkedError);
-};
-
 /**
- * RHF counterpart of `FormikErrorsSummary`. Errors are shown once the form has
- * been submitted; before that they only mark their fields. The messages are
+ * Summarises the form's errors. They are shown once the form has been
+ * submitted; before that they only mark their fields. The messages are
  * read through `flattenRhfErrors`, which never touches the DOM `ref` RHF keeps
  * on each error. Focus is not moved to a field (`shouldFocusError: false`), so
  * the summary alone takes it.
  */
-const RhfErrorsSummary = ({ disableLinkedError }: FormikErrorsSummaryProps) => {
+const RhfErrorsSummary = ({
+  disableLinkedError,
+}: Pick<ErrorSummaryProps, 'disableLinkedError'>) => {
   const { errors, submitCount, isValidating, isSubmitting } = useFormState();
   const flatErrors = submitCount > 0 ? flattenRhfErrors(errors) : {};
   const hasErrors = Object.keys(flatErrors).length > 0;
@@ -264,13 +205,13 @@ const RhfErrorsSummary = ({ disableLinkedError }: FormikErrorsSummaryProps) => {
   return renderErrors(flatErrors, disableLinkedError);
 };
 
+/** Summarizes form errors and provides links to fields that need attention. */
 const ErrorSummary = ({
   serverErrors,
   prefixToRemove,
   disableLinkedError,
   isWafViolation,
 }: Readonly<ErrorSummaryProps>) => {
-  const isRhfShell = useIsRhfShell();
   useEffect(() => {
     if (serverErrors) {
       const timeoutId = handleAlertScroll();
@@ -284,9 +225,7 @@ const ErrorSummary = ({
     const { errors: validationErrors } = serverErrors;
     if (validationErrors) {
       return renderErrors(
-        sanitizeErrorData(
-          formatServerErrorKeys(validationErrors, prefixToRemove),
-        ),
+        formatServerErrorKeys(validationErrors, prefixToRemove),
         disableLinkedError,
       );
     }
@@ -344,8 +283,7 @@ const ErrorSummary = ({
     return renderServerError(error);
   }
 
-  const Summary = isRhfShell ? RhfErrorsSummary : FormikErrorsSummary;
-  return <Summary {...omitUndefined({ disableLinkedError })} />;
+  return <RhfErrorsSummary {...omitUndefined({ disableLinkedError })} />;
 };
 
 export default ErrorSummary;

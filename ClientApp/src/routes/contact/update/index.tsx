@@ -1,21 +1,9 @@
-import { useMsal } from '@azure/msal-react';
-import { useParams } from 'react-router';
-import WizardForm from '../../../components/forms/WizardForm';
-import type { WizardFormProps } from '../../../components/forms/WizardForm/types';
-import WizardStep from '../../../components/forms/WizardForm/WizardStep';
-import useHtmlTitle from '../../../components/Utilities/useHtmlTitle';
-import useBodyClass from '../../../components/Utilities/useBodyClass';
-import { FormStepStatus } from '../../../api/web-api-client';
-import type { FormStepStatusDto } from '../../../api/web-api-client';
-import {
-  useAccountState,
-  useAccountDispatch,
-} from '../../../authentication/hooks';
-import type { AccountContextState } from '../../../authentication/accountContext';
-import ContactDetails from '../contactDetails';
+import type { RhfWizardRoutedStepProps } from '../../../components/forms/WizardForm/RhfWizardRoutedStep';
+import type { FormValues } from '../../../components/forms/types';
+import ContactWizard from '../ContactWizard';
 import updateContactProps from './updateContactProps';
 
-const updateContactWizardProps: WizardFormProps = {
+const updateContactWizardProps = {
   locationOnCompletion: '/',
   lastStepNextButtonTitle: 'Save and close',
   canSaveDraft: false,
@@ -25,38 +13,21 @@ const updateContactWizardProps: WizardFormProps = {
     yesButtonTitle: 'Yes, submit',
     noButtonTitle: 'No, cancel',
   },
-};
+} satisfies Pick<
+  RhfWizardRoutedStepProps<FormValues>,
+  | 'locationOnCompletion'
+  | 'lastStepNextButtonTitle'
+  | 'canSaveDraft'
+  | 'confirmationOnSubmission'
+>;
 
-const statuses: FormStepStatusDto[] = [{ status: FormStepStatus.NotStarted }];
-
-const UpdateContact = () => {
-  const { accounts, instance } = useMsal();
-  const { id } = useParams();
-  const accountState = useAccountState();
-  const accountDispatch = useAccountDispatch();
-  const account: AccountContextState | null =
-    accountState && accountDispatch
-      ? { ...accountState, ...accountDispatch }
-      : null;
-
-  const contactId = Number(id ?? 0);
-  useHtmlTitle('Update contact | NMI Services portal');
-  useBodyClass('wizard');
-  return (
-    <WizardForm {...updateContactWizardProps}>
-      <WizardStep
-        {...updateContactProps(
-          accounts,
-          instance,
-          statuses,
-          account,
-          contactId,
-        )}
-      >
-        <ContactDetails />
-      </WizardStep>
-    </WizardForm>
-  );
-};
+/** Provides the workflow for editing an existing contact. */
+const UpdateContact = () => (
+  <ContactWizard
+    pageTitle='Update contact | NMI Services portal'
+    wizard={updateContactWizardProps}
+    getStepProps={updateContactProps}
+  />
+);
 
 export default UpdateContact;

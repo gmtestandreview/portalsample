@@ -3,6 +3,39 @@ import { NotificationSeverity } from '../../storage/types';
 import { AlertSuccess, AlertInfo, AlertWarning, AlertError } from '.';
 import type { NotificationMessageProps } from './types';
 
+interface AlertConfiguration {
+  component: typeof AlertError;
+  id: string;
+  icon: string;
+}
+
+const errorAlert: AlertConfiguration = {
+  component: AlertError,
+  id: 'notif-error-message',
+  icon: 'icon-warning',
+};
+
+const alertBySeverity: Partial<
+  Record<NotificationSeverity, AlertConfiguration>
+> = {
+  [NotificationSeverity.Success]: {
+    component: AlertSuccess,
+    id: 'notif-success-message',
+    icon: 'icon-tick',
+  },
+  [NotificationSeverity.Information]: {
+    component: AlertInfo,
+    id: 'notif-info-message',
+    icon: 'icon-info',
+  },
+  [NotificationSeverity.Warning]: {
+    component: AlertWarning,
+    id: 'notif-warning-message',
+    icon: 'icon-warning',
+  },
+  [NotificationSeverity.Error]: errorAlert,
+};
+
 /**
  * NotificationMessage Component
  *
@@ -29,77 +62,26 @@ const NotificationMessage = (props: Readonly<NotificationMessageProps>) => {
       : 'assertive',
   } = props;
 
-  switch (severity) {
-    case NotificationSeverity.Success:
-      return (
-        <AlertSuccess
-          id={orIfEmpty(id, 'notif-success-message')}
-          role={role}
-          ariaLive={ariaLive}
-          canClose={canClose}
-          onClose={onClose}
-        >
-          <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
-            <div className='bgCircle mb-3 mb-sm-0 me-3'>
-              <i className='icon-tick' aria-hidden='true' />
-            </div>
-          </div>
-          <div>{message}</div>
-        </AlertSuccess>
-      );
-    case NotificationSeverity.Information:
-      return (
-        <AlertInfo
-          id={orIfEmpty(id, 'notif-info-message')}
-          role={role}
-          ariaLive={ariaLive}
-          canClose={canClose}
-          onClose={onClose}
-        >
-          <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
-            <div className='bgCircle mb-3 mb-sm-0 me-3'>
-              <i className='icon-info' aria-hidden='true' />
-            </div>
-          </div>
-          <div>{message}</div>
-        </AlertInfo>
-      );
-    case NotificationSeverity.Warning:
-      return (
-        <AlertWarning
-          id={orIfEmpty(id, 'notif-warning-message')}
-          role={role}
-          ariaLive={ariaLive}
-          canClose={canClose}
-          onClose={onClose}
-        >
-          <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
-            <div className='bgCircle mb-3 mb-sm-0 me-3'>
-              <i className='icon-warning' aria-hidden='true' />
-            </div>
-          </div>
-          <div>{message}</div>
-        </AlertWarning>
-      );
-    case NotificationSeverity.Error:
-    default:
-      return (
-        <AlertError
-          id={orIfEmpty(id, 'notif-error-message')}
-          role={role}
-          ariaLive={ariaLive}
-          canClose={canClose}
-          onClose={onClose}
-        >
-          <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
-            <div className='bgCircle mb-3 mb-sm-0 me-3'>
-              <i className='icon-warning' aria-hidden='true' />
-            </div>
-          </div>
-          <div>{message}</div>
-        </AlertError>
-      );
-  }
+  const severityConfig =
+    alertBySeverity[severity ?? NotificationSeverity.Error] ?? errorAlert;
+  const { component: AlertComponent, id: defaultId, icon } = severityConfig;
+
+  return (
+    <AlertComponent
+      id={orIfEmpty(id, defaultId)}
+      role={role}
+      ariaLive={ariaLive}
+      canClose={canClose}
+      onClose={onClose}
+    >
+      <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
+        <div className='bgCircle mb-3 mb-sm-0 me-3'>
+          <i className={icon} aria-hidden='true' />
+        </div>
+      </div>
+      <div>{message}</div>
+    </AlertComponent>
+  );
 };
 
 export default NotificationMessage;

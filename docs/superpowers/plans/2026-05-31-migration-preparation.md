@@ -88,7 +88,7 @@ styling decisions; pre-flight setup (Phase 4) confirms the target environment is
 safe; and migration execution (Phase 5) moves components in confidence-ordered
 batches drawn directly from Section 9 of the readiness assessment.
 
-**Tech Stack:** React 18.3.1 · TypeScript 5.9.3 · React Router v6.30.3 · MSAL
+**Tech Stack:** React 18.3.1 · TypeScript 6.0.3 · React Router v6.30.3 · MSAL
 Browser v3.30 / MSAL React v2.2 · Formik 2.4.9 + Yup 1.7.1 · Bootstrap 5.3.8 ·
 NSwag-generated API client · Azure App Insights v3.4.1 · Google Analytics
 (react-ga4) · DOMPurify 3.4.4 · Storybook 10 (Vite adapter) · Vitest ·
@@ -840,7 +840,7 @@ design-platform dependency and may proceed in parallel as Phase 5 Batches A–D.
   | 7   | Modal/dialog components                              | Whether react-bootstrap Modal usages are replaced                                 | OPEN   | Design Lead  |        |
   | 8   | Icon system                                          | Whether NMI icon font and _replace-svgicons-csp.scss can be retired               | OPEN   | Design Lead  |        |
   | 9   | Accessibility requirements                           | Whether skipLinks, routeAccessibleNavigation, useHtmlTitle, useBodyClass are kept | OPEN   | Design Lead  |        |
-  | 10  | Print requirements                                   | media-print.scss migration approach                                               | OPEN   | Design Lead  |        |
+  | 10  | Print requirements                                   | _media-print.scss migration approach                                              | OPEN   | Design Lead  |        |
   | 11  | Backend OpenAPI spec availability                    | Required to regenerate web-api-client.ts in target repo                           | OPEN   | Backend Team |        |
   | 12  | Target CI configuration                              | Whether Playwright + Vitest + bddgen pipeline can be reproduced                   | OPEN   | DevOps       |        |
   | 13  | Storybook in target: keep Vite or switch to webpack? | Whether Storybook harness and BDD tests migrate as-is                             | OPEN   | Architect    |        |

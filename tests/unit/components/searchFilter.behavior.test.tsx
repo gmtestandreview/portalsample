@@ -58,6 +58,15 @@ describe('searchFilter behavior', () => {
     vi.clearAllMocks();
   };
 
+  const renderFilterMenuWithState = (initialFilters: UserProfile) =>
+    render(
+      <FilterMenu
+        initialFilters={initialFilters}
+        setInitialFilters={vi.fn<FilterStateSetter>()}
+        setCurrentPage={vi.fn<PageStateSetter>()}
+      />,
+    );
+
   it('submits and clears SearchBox keywords through the public callback', async () => {
     expect.hasAssertions();
 
@@ -73,7 +82,7 @@ describe('searchFilter behavior', () => {
       />,
     );
 
-    const input = screen.getByRole('textbox', {
+    const input = screen.getByRole('searchbox', {
       name: 'Type keyword and press Enter key to search.',
     });
 
@@ -231,23 +240,17 @@ describe('searchFilter behavior', () => {
     resetSearchFilterMocks();
 
     const user = userEvent.setup();
-    render(
-      <FilterMenu
-        initialFilters={{
-          ...defaultFilters,
-          filterYearType: '2024',
-          filterStatusType: StatusEnumDto.ReportIssued,
-          filterSortOrder: 'ascending',
-          filtersChanged: true,
-        }}
-        setInitialFilters={vi.fn<FilterStateSetter>()}
-        setCurrentPage={vi.fn<PageStateSetter>()}
-      />,
-    );
+    renderFilterMenuWithState({
+      ...defaultFilters,
+      filterYearType: '2024',
+      filterStatusType: StatusEnumDto.ReportIssued,
+      filterSortOrder: 'ascending',
+      filtersChanged: true,
+    });
 
     const toggle = screen.getByRole('button', { name: /filters/i });
 
-    expect(toggle).toHaveAttribute('title', '3 filters have been applied');
+    expect(toggle).toHaveAccessibleName('Filters, 3 applied');
 
     await user.click(toggle);
     await user.click(screen.getByTestId('close-filter-button'));
@@ -261,21 +264,15 @@ describe('searchFilter behavior', () => {
     resetSearchFilterMocks();
 
     const user = userEvent.setup();
-    render(
-      <FilterMenu
-        initialFilters={{
-          ...defaultFilters,
-          filterSortOrder: 'ascending',
-          filtersChanged: true,
-        }}
-        setInitialFilters={vi.fn<FilterStateSetter>()}
-        setCurrentPage={vi.fn<PageStateSetter>()}
-      />,
-    );
+    renderFilterMenuWithState({
+      ...defaultFilters,
+      filterSortOrder: 'ascending',
+      filtersChanged: true,
+    });
 
     const toggle = screen.getByRole('button', { name: /filters/i });
 
-    expect(toggle).toHaveAttribute('title', '1 filters have been applied');
+    expect(toggle).toHaveAccessibleName('Filters, 1 applied');
 
     await user.click(toggle);
     await user.click(toggle);
@@ -352,7 +349,7 @@ describe('searchFilter behavior', () => {
     );
 
     await user.type(
-      screen.getByRole('textbox', {
+      screen.getByRole('searchbox', {
         name: 'Type keyword and press Enter key to search.',
       }),
       'caliper{Enter}',

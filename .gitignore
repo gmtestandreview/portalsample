@@ -2,16 +2,11 @@
 node_modules/
 .npm-cache/
 .worktrees/
+.react-router/
 
 # Build output
 dist/
 storybook-static/
-
-# Compiled artifacts (webpack outputs to dist/, not ClientApp/)
-ClientApp/css/main.*.css
-ClientApp/css/main.*.css.map
-ClientApp/src/main.*.js
-ClientApp/src/main.*.js.map
 /example-codeql-db/
 /report/
 /esprint.json
@@ -62,6 +57,7 @@ reports/stabilisation/*
 # pass in CI. Ignore the contents rather than the directory, because git will not
 # descend into an excluded directory and a negation inside one has no effect.
 quality/*
+!quality/bootstrap-ratchet-baseline.json
 !quality/vitest.regression.config.ts
 !quality/test_regression.ts
 .features-gen/
@@ -139,3 +135,5 @@ __pycache__/
 
 # lsmcp cache
 .lsmcp/cache
+
+*storybook.log

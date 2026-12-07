@@ -1,8 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { ComponentProps, ReactNode } from 'react';
-import type * as ReactBootstrap from 'react-bootstrap';
+import type { ReactNode } from 'react';
 import type * as WebApiClient from '../../../../ClientApp/src/api/web-api-client';
 
 import {
@@ -30,7 +29,6 @@ const captured = vi.hoisted(() => ({
     onUploadAttachment: () => Promise<unknown>;
     attachment: { onUploadFiles: () => Promise<unknown> };
   },
-  selectTab: undefined as unknown as (key: string | null) => void,
 }));
 
 vi.mock(import('@azure/msal-react'), (async () => {
@@ -102,7 +100,7 @@ vi.mock(
       }) => (
         <section aria-label={name}>
           <h3>{name}</h3>
-          {nameRHS}
+          <div data-testid='accordion-header-extra'>{nameRHS}</div>
           {children}
         </section>
       ),
@@ -123,12 +121,10 @@ vi.mock(
 
 vi.mock(
   import('../../../../ClientApp/src/components/Pill/StatusPill'),
-  (() =>
+  async () =>
     ({
-      default: ({ status }: { status: string }) => (
-        <span data-testid='status-pill'>{status}</span>
-      ),
-    }) satisfies __ExactMockModule<__TestMockModule122>) as unknown as __DynamicPartialMockFactory<__TestMockModule122>,
+      default: (await import('../sharedMocks')).StatusPillMock,
+    }) satisfies __ExactMockModule<__TestMockModule122>,
 );
 
 vi.mock(
@@ -166,29 +162,6 @@ vi.mock(
       },
     }) satisfies __ExactMockModule<__TestMockModule130>) as unknown as __DynamicPartialMockFactory<__TestMockModule130>,
 );
-
-// Everything real except a hook onto Tab.Container's onSelect, so the guard that rejects an unknown
-// tab key can be exercised. React-Bootstrap only ever hands it the keys its own Nav.Links carry.
-vi.mock(import('react-bootstrap'), (async (
-  importOriginal: Parameters<
-    __DynamicPartialMockFactory<__TestMockModule49>
-  >[0],
-) => {
-  const actual = await importOriginal<typeof ReactBootstrap>();
-  const RealContainer = actual.Tab.Container;
-
-  const Container = (props: ComponentProps<typeof RealContainer>) => {
-    captured.selectTab = props.onSelect as (key: string | null) => void;
-
-    return <RealContainer {...props} />;
-  };
-
-  // Tab is a component with statics, so its members are copied rather than spread.
-  return {
-    ...actual,
-    Tab: Object.assign({}, actual.Tab, { Container }),
-  } satisfies __ExactMockModule<__TestMockModule49>;
-}) as unknown as __DynamicPartialMockFactory<__TestMockModule49>);
 
 vi.mock(
   import('../../../../ClientApp/src/routes/ta/manage/appDocuments'),
@@ -229,6 +202,17 @@ const applicationDetails = (overrides: Record<string, unknown> = {}) => ({
 const stepValues = (details: Record<string, unknown> = {}) => ({
   formValues: { applicationDetails: applicationDetails(details) },
 });
+
+/** Lets the poll's pending promise continuations settle inside `act`. */
+const flushPromises = (rounds = 3) =>
+  act(async () => {
+    for (let round = 0; round < rounds; round += 1) {
+      await Promise.resolve();
+    }
+  });
+
+const messageCountMock = () =>
+  clients.patternApproval.methods.getAppMessageCount;
 
 /**
  * The tab is read from `globalThis.location.search`, not from the router, so the query has to be on
@@ -272,6 +256,19 @@ describe('application details', () => {
     globalThis.history.pushState({}, '', '/ta/manage/APP-1');
   };
 
+  /** Resets state, renders with the default application, and waits for its details to appear. */
+  const renderLoadedDetails = async (search = '') => {
+    await resetApplicationDetailsState();
+
+    const result = await renderDetails(search);
+
+    await waitFor(() => {
+      expect(screen.getByText('With the assessor')).toBeInTheDocument();
+    });
+
+    return result;
+  };
+
   describe('loading the application', () => {
     it('renders the application title and breadcrumb once loaded', async () => {
       expect.hasAssertions();
@@ -288,6 +285,22 @@ describe('application details', () => {
 
       expect(screen.getByTestId('breadcrumb')).toHaveTextContent(
         'New certificate (APP-1)',
+      );
+    });
+
+    it('separates the hidden context words from the title in the heading name', async () => {
+      expect.hasAssertions();
+
+      await resetApplicationDetailsState();
+
+      await renderDetails();
+
+      // jsdom trims whitespace per inline element when it computes the
+      // accessible name, so assert the text content that browsers concatenate.
+      const heading = await screen.findByRole('heading', { level: 1 });
+
+      expect(heading.textContent).toBe(
+        'Pattern/type approval: Balance pattern approval manage',
       );
     });
 
@@ -310,13 +323,7 @@ describe('application details', () => {
     it('shows the status, dates and assessment on the details tab', async () => {
       expect.hasAssertions();
 
-      await resetApplicationDetailsState();
-
-      await renderDetails();
-
-      await waitFor(() => {
-        expect(screen.getByText('With the assessor')).toBeInTheDocument();
-      });
+      await renderLoadedDetails();
 
       expect(
         screen.getByText('Non-automatic weighing instrument'),
@@ -423,16 +430,9 @@ describe('application details', () => {
       try {
         await resetApplicationDetailsState();
         await renderDetails();
+        await flushPromises();
 
-        await act(async () => {
-          await Promise.resolve();
-          await Promise.resolve();
-          await Promise.resolve();
-        });
-
-        expect(
-          clients.patternApproval.methods.getAppMessageCount,
-        ).toHaveBeenCalledTimes(1);
+        expect(messageCountMock()).toHaveBeenCalledTimes(1);
 
         await act(async () => {
           vi.advanceTimersByTime(5000);
@@ -441,9 +441,7 @@ describe('application details', () => {
           await Promise.resolve();
         });
 
-        expect(
-          clients.patternApproval.methods.getAppMessageCount,
-        ).toHaveBeenCalledTimes(2);
+        expect(messageCountMock()).toHaveBeenCalledTimes(2);
       } finally {
         vi.useRealTimers();
       }
@@ -456,16 +454,9 @@ describe('application details', () => {
       try {
         await resetApplicationDetailsState();
         const { unmount } = await renderDetails();
+        await flushPromises();
 
-        await act(async () => {
-          await Promise.resolve();
-          await Promise.resolve();
-          await Promise.resolve();
-        });
-
-        expect(
-          clients.patternApproval.methods.getAppMessageCount,
-        ).toHaveBeenCalledTimes(1);
+        expect(messageCountMock()).toHaveBeenCalledTimes(1);
 
         unmount();
 
@@ -475,9 +466,7 @@ describe('application details', () => {
           await Promise.resolve();
         });
 
-        expect(
-          clients.patternApproval.methods.getAppMessageCount,
-        ).toHaveBeenCalledTimes(1);
+        expect(messageCountMock()).toHaveBeenCalledTimes(1);
       } finally {
         vi.useRealTimers();
       }
@@ -503,16 +492,9 @@ describe('application details', () => {
         );
 
         const { router } = await renderDetails();
+        await flushPromises();
 
-        await act(async () => {
-          await Promise.resolve();
-          await Promise.resolve();
-          await Promise.resolve();
-        });
-
-        expect(
-          clients.patternApproval.methods.getAppMessageCount,
-        ).toHaveBeenCalledWith('APP-1', 'APP-1');
+        expect(messageCountMock()).toHaveBeenCalledWith('APP-1', 'APP-1');
 
         await act(async () => {
           await router.navigate('/ta/manage/APP-2');
@@ -655,13 +637,7 @@ describe('application details', () => {
     it('opens on the details tab by default', async () => {
       expect.hasAssertions();
 
-      await resetApplicationDetailsState();
-
-      await renderDetails();
-
-      await waitFor(() => {
-        expect(screen.getByText('With the assessor')).toBeInTheDocument();
-      });
+      await renderLoadedDetails();
 
       // Messages mount lazily, so nothing is there until the tab is opened.
       expect(
@@ -684,13 +660,7 @@ describe('application details', () => {
     it('ignores a tab the page does not have', async () => {
       expect.hasAssertions();
 
-      await resetApplicationDetailsState();
-
-      await renderDetails('?tab=nonsense');
-
-      await waitFor(() => {
-        expect(screen.getByText('With the assessor')).toBeInTheDocument();
-      });
+      await renderLoadedDetails('?tab=nonsense');
 
       expect(
         screen.queryByTestId('application-messages'),
@@ -700,13 +670,8 @@ describe('application details', () => {
     it('mounts messages and records the tab in the url when selected', async () => {
       expect.hasAssertions();
 
-      await resetApplicationDetailsState();
-
       const user = userEvent.setup();
-      await renderDetails();
-      await waitFor(() => {
-        expect(screen.getByText('With the assessor')).toBeInTheDocument();
-      });
+      await renderLoadedDetails();
 
       await user.click(screen.getByRole('tab', { name: 'Messages' }));
 
@@ -720,13 +685,8 @@ describe('application details', () => {
     it('follows the messages shortcut on the status panel', async () => {
       expect.hasAssertions();
 
-      await resetApplicationDetailsState();
-
       const user = userEvent.setup();
-      await renderDetails();
-      await waitFor(() => {
-        expect(screen.getByText('With the assessor')).toBeInTheDocument();
-      });
+      await renderLoadedDetails();
 
       await user.click(screen.getByRole('button', { name: /Messages/ }));
 
@@ -738,13 +698,8 @@ describe('application details', () => {
     it('jumps to the documents tab from the supporting documents shortcut', async () => {
       expect.hasAssertions();
 
-      await resetApplicationDetailsState();
-
       const user = userEvent.setup();
-      await renderDetails();
-      await waitFor(() => {
-        expect(screen.getByText('With the assessor')).toBeInTheDocument();
-      });
+      await renderLoadedDetails();
 
       await user.click(screen.getByRole('button', { name: 'View documents' }));
 
@@ -755,40 +710,36 @@ describe('application details', () => {
       expect(globalThis.scrollTo).toHaveBeenCalledWith(0, 0);
     });
 
-    it('jumps to the documents tab from the keyboard', async () => {
+    it('keeps the documents shortcut out of the accordion header button', async () => {
       expect.hasAssertions();
 
-      await resetApplicationDetailsState();
-
-      const user = userEvent.setup();
-      await renderDetails();
-      await waitFor(() => {
-        expect(screen.getByText('With the assessor')).toBeInTheDocument();
-      });
+      await renderLoadedDetails();
 
       const shortcut = screen.getByRole('button', { name: 'View documents' });
-      shortcut.focus();
-      await user.keyboard('{Enter}');
 
-      await waitFor(() => {
-        expect(globalThis.location.search).toContain('tab=documents');
-      });
+      expect(
+        shortcut.closest('[data-testid="accordion-header-extra"]'),
+      ).toBeNull();
     });
 
-    it('also takes the space bar on the documents shortcut', async () => {
+    it.each([
+      {
+        name: 'jumps to the documents tab from the keyboard',
+        key: '{Enter}',
+      },
+      {
+        name: 'also takes the space bar on the documents shortcut',
+        key: ' ',
+      },
+    ])('$name', async ({ key }) => {
       expect.hasAssertions();
 
-      await resetApplicationDetailsState();
-
       const user = userEvent.setup();
-      await renderDetails();
-      await waitFor(() => {
-        expect(screen.getByText('With the assessor')).toBeInTheDocument();
-      });
+      await renderLoadedDetails();
 
       const shortcut = screen.getByRole('button', { name: 'View documents' });
       shortcut.focus();
-      await user.keyboard(' ');
+      await user.keyboard(key);
 
       await waitFor(() => {
         expect(globalThis.location.search).toContain('tab=documents');
@@ -798,13 +749,8 @@ describe('application details', () => {
     it('ignores other keys on the documents shortcut', async () => {
       expect.hasAssertions();
 
-      await resetApplicationDetailsState();
-
       const user = userEvent.setup();
-      await renderDetails();
-      await waitFor(() => {
-        expect(screen.getByText('With the assessor')).toBeInTheDocument();
-      });
+      await renderLoadedDetails();
 
       const shortcut = screen.getByRole('button', { name: 'View documents' });
       shortcut.focus();
@@ -816,13 +762,8 @@ describe('application details', () => {
     it('follows the browser back button between tabs', async () => {
       expect.hasAssertions();
 
-      await resetApplicationDetailsState();
-
       const user = userEvent.setup();
-      await renderDetails();
-      await waitFor(() => {
-        expect(screen.getByText('With the assessor')).toBeInTheDocument();
-      });
+      await renderLoadedDetails();
 
       await user.click(screen.getByRole('tab', { name: 'Messages' }));
       await waitFor(() => {
@@ -883,12 +824,7 @@ describe('application details', () => {
     it('shows the details spinner while switching to another application', async () => {
       expect.hasAssertions();
 
-      await resetApplicationDetailsState();
-
-      const { router } = await renderDetails();
-      await waitFor(() => {
-        expect(screen.getByText('With the assessor')).toBeInTheDocument();
-      });
+      const { router } = await renderLoadedDetails();
 
       let release: (value: unknown) => void = (_value) => undefined;
       mocks.loadStepValues.mockReturnValue(
@@ -918,39 +854,12 @@ describe('application details', () => {
     });
   });
 
-  describe('guards and inert wiring', () => {
-    it('ignores a tab key the page does not know', async () => {
-      expect.hasAssertions();
-
-      await resetApplicationDetailsState();
-
-      await renderDetails();
-      await waitFor(() => {
-        expect(screen.getByText('With the assessor')).toBeInTheDocument();
-      });
-
-      act(() => {
-        captured.selectTab('not-a-tab');
-      });
-      act(() => {
-        captured.selectTab(null);
-      });
-
-      // Still on details, and nothing written to the url.
-      expect(screen.getByText('With the assessor')).toBeInTheDocument();
-      expect(globalThis.location.search).not.toContain('not-a-tab');
-    });
-
+  describe('tab refresh and lazy loading', () => {
     it('forces a refresh when the messages tab is chosen again', async () => {
       expect.hasAssertions();
 
-      await resetApplicationDetailsState();
-
       const user = userEvent.setup();
-      await renderDetails();
-      await waitFor(() => {
-        expect(screen.getByText('With the assessor')).toBeInTheDocument();
-      });
+      await renderLoadedDetails();
 
       const messagesTab = screen.getByRole('tab', { name: 'Messages' });
       await user.click(messagesTab);
@@ -969,13 +878,8 @@ describe('application details', () => {
     it('leaves messages unmounted when another tab is chosen', async () => {
       expect.hasAssertions();
 
-      await resetApplicationDetailsState();
-
       const user = userEvent.setup();
-      await renderDetails();
-      await waitFor(() => {
-        expect(screen.getByText('With the assessor')).toBeInTheDocument();
-      });
+      await renderLoadedDetails();
 
       await user.click(screen.getByRole('tab', { name: 'Documents' }));
 

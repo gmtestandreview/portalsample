@@ -1,9 +1,8 @@
 import preview from '../../../../.storybook/preview';
 import { expect } from 'storybook/test';
-import { useParams } from 'react-router';
+import { Link as RouterLink, useParams } from 'react-router';
 import { createElement, Fragment } from 'react';
 import ButtonGroup from './ButtonGroup';
-import LinkButton from './LinkButton';
 import EditButton from './EditButton';
 import { withPortalProviders } from '../../storybook/storybookHarness';
 
@@ -34,25 +33,23 @@ const EditDestination = () => {
   return <p>Editing request {requestId} organisation and contact</p>;
 };
 
-const getRouterLinkAs = (): 'Link' => 'Link';
 const renderNothing = () => createElement(Fragment);
 
 const groupedActionsArgs = {
   left: () => (
-    <LinkButton as={getRouterLinkAs()} to='/dashboard' variant='tertiary'>
+    <RouterLink className='btn btn-tertiary' to='/dashboard'>
       Cancel
-    </LinkButton>
+    </RouterLink>
   ),
   right: () => (
-    <LinkButton
-      as='a'
+    <a
+      className='btn btn-secondary'
       href='https://measurement.gov.au'
       target='_blank'
       rel='noreferrer'
-      variant='secondary'
     >
       External reference
-    </LinkButton>
+    </a>
   ),
 };
 

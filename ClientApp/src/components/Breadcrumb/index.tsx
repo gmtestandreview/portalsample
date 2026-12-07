@@ -1,10 +1,45 @@
+import type { ComponentProps } from 'react';
 import { Link as RouterLink } from 'react-router';
 import {
   Breadcrumb as AriaBreadcrumb,
   Breadcrumbs as AriaBreadcrumbs,
 } from 'react-aria-components/Breadcrumbs';
 import { Link as AriaLink } from 'react-aria-components/Link';
-import { omitUndefined } from '../../utils/omitUndefined';
+
+export interface CustomBreadcrumbItem {
+  to?: string;
+  text: string;
+}
+
+export interface CustomBreadcrumbProps {
+  /** Ordered breadcrumb items; the current page is the final item without `to`. */
+  breadcrumbs: CustomBreadcrumbItem[];
+  /** Additional CSS classes applied to the breadcrumb navigation container. */
+  containerClassName?: string;
+  /** Accessible label announced for the breadcrumb navigation landmark. */
+  ariaLabel?: string;
+}
+
+/** Every item before the current page must be a link, so it needs a destination. */
+const renderLink = ({ to, text }: CustomBreadcrumbItem) => {
+  if (!to) {
+    throw new Error(
+      `Breadcrumb item "${text}" must include "to" because it is not the current page.`,
+    );
+  }
+
+  return (
+    <AriaLink
+      href={to}
+      render={(props) => (
+        // `href` is always supplied above, so React Aria renders the anchor variant.
+        <RouterLink {...(props as ComponentProps<'a'>)} to={to} />
+      )}
+    >
+      {text}
+    </AriaLink>
+  );
+};
 
 /**
  * CustomBreadcrumb Component
@@ -17,18 +52,6 @@ import { omitUndefined } from '../../utils/omitUndefined';
  * @returns {JSX.Element | null} Rendered breadcrumb navigation or null if no breadcrumbs are provided
  *
  */
-
-export interface CustomBreadcrumbItem {
-  to?: string;
-  text: string;
-}
-
-export interface CustomBreadcrumbProps {
-  breadcrumbs: CustomBreadcrumbItem[];
-  containerClassName?: string;
-  ariaLabel?: string;
-}
-
 const CustomBreadcrumb = ({
   breadcrumbs,
   containerClassName = '',
@@ -45,12 +68,6 @@ const CustomBreadcrumb = ({
           const isLastItem = index === breadcrumbs.length - 1;
           const key = `${breadcrumbItem.to ?? 'current'}-${breadcrumbItem.text}-${index}`;
 
-          if (!isLastItem && !breadcrumbItem.to) {
-            throw new Error(
-              `Breadcrumb item "${breadcrumbItem.text}" must include "to" because it is not the current page.`,
-            );
-          }
-
           return (
             <AriaBreadcrumb
               key={key}
@@ -65,18 +82,7 @@ const CustomBreadcrumb = ({
               {isLastItem ? (
                 <span aria-current='page'>{breadcrumbItem.text}</span>
               ) : (
-                <AriaLink
-                  {...omitUndefined({ href: breadcrumbItem.to })}
-                  render={(props) => {
-                    if (!('href' in props) || props.href === undefined) {
-                      return <span {...props} />;
-                    }
-
-                    return <RouterLink {...props} to={props.href} />;
-                  }}
-                >
-                  {breadcrumbItem.text}
-                </AriaLink>
+                renderLink(breadcrumbItem)
               )}
             </AriaBreadcrumb>
           );

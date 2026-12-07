@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw/http';
 import { expect } from 'storybook/test';
 import preview from '../../../../.storybook/preview';
 import ApplicationForTypeApproval from '.';
+import { AccountStateContext } from '../../authentication/accountContexts';
 import { withPortalProviders } from '../../storybook/storybookHarness';
 
 const APPLICATION_ID = 'TA-2024-000321';
@@ -118,5 +119,66 @@ export const UnknownApplicationIsNotFound = meta.story({
       await canvas.findByRole('heading', { name: 'Not found destination' }),
     ).toBeVisible();
     await expect(state.observed.statusRequestIds).toEqual(['TA-UNKNOWN']);
+  },
+});
+
+export const RouteWithoutIdLoadsWithEmptyReference = meta.story({
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: {
+      routePath: '/ta/*',
+      initialEntries: ['/ta/organisation-details'],
+    },
+  },
+  beforeEach({ msw }) {
+    msw.use(
+      http.get(/\/api\/request-for-pattern-approval\/\/step-statuses$/u, () => {
+        state.observed.statusRequestIds.push('');
+        return HttpResponse.json([
+          { status: 'NotStarted' },
+          { status: 'NotStarted' },
+          { status: 'NotStarted' },
+          { status: 'NotStarted' },
+        ]);
+      }),
+      http.get(
+        /\/api\/request-for-pattern-approval\/\/organisation-and-contact$/u,
+        () => HttpResponse.json({ name: 'Storybook Organisation' }),
+      ),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByText('Pattern/type approval - Application'),
+    ).toBeVisible();
+    await expect(state.observed.statusRequestIds).toEqual(['']);
+  },
+});
+
+export const MissingAccountDetailsRendersNothing = meta.story({
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: { msalContext: { accounts: [] } },
+  },
+  render: () => (
+    <AccountStateContext value={null}>
+      <ApplicationForTypeApproval />
+    </AccountStateContext>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByText('Loading...')).toBeNull();
+    await expect(
+      canvas.queryByRole('heading', { name: /pattern\/type approval/i }),
+    ).toBeNull();
+  },
+});
+
+export const MissingMsalAccountsStayLoading = meta.story({
+  parameters: {
+    docs: { story: { inline: false } },
+    portal: { msalContext: { accounts: [] } },
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Loading...')).toBeVisible();
   },
 });

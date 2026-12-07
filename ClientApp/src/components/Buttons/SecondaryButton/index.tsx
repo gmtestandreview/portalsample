@@ -1,5 +1,5 @@
 import { Button as AriaButton } from 'react-aria-components/Button';
-import type { ButtonHTMLAttributes, ComponentProps } from 'react';
+import type { ButtonHTMLAttributes, ComponentProps, Ref } from 'react';
 import { getButtonClassName } from '../buttonClassName';
 import { omitUndefined } from '../../../utils/omitUndefined';
 
@@ -21,9 +21,13 @@ type SecondaryButtonProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
   'className'
 > & {
+  /** Additional CSS classes applied to the secondary button. */
   className?: string;
+  /** Ref to the rendered native button element. */
+  ref?: Ref<HTMLButtonElement>;
 };
 
+/** Renders a secondary action button for supporting actions. */
 const SecondaryButton = ({
   className,
   disabled,

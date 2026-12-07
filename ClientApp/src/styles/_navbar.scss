@@ -44,6 +44,8 @@
       min-height: 65px;
       padding: 0.5rem 0.75rem;
       color: $white;
+      background-color: transparent;
+      border: 0;
       line-height: rfs-value(28px);
       white-space: unset;
       &[aria-expanded='true'],
@@ -76,6 +78,19 @@
       min-width: 300px;
     }
   }
+}
+
+.user-menu-container {
+  position: inherit;
+
+  @include media-breakpoint-up(md) {
+    position: relative;
+  }
+}
+
+.user-menu-popover {
+  @include dropdownMenuDark;
+  min-width: 300px;
 }
 
 .bg-nmi-form-navbar,
@@ -113,10 +128,13 @@
       }
     }
   }
-  .navbar-toggler {
+  .form-banner-toggle {
     background: $nmi-blue-20;
     min-height: 96px;
-    &.collapsed {
+    border: 0;
+    color: $nmi-primary;
+    padding: 0.75rem 1rem;
+    @include media-breakpoint-down(lg) {
       background: transparent;
     }
     &:focus,
@@ -126,12 +144,36 @@
       box-shadow: none;
     }
   }
-  .navbar-collapse {
-    &.show {
-      @include media-breakpoint-down(lg) {
-        background: $nmi-blue-20;
-      }
-    }
+}
+
+.form-banner-disclosure {
+  margin-left: auto;
+}
+
+.form-banner-disclosure-heading {
+  margin: 0;
+}
+
+.form-banner-actions {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+
+.form-banner-panel[data-expanded] {
+  background: $nmi-blue-20;
+}
+
+@include media-breakpoint-up(lg) {
+  .form-banner-toggle {
+    display: none;
+  }
+
+  .form-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0;
   }
 }
 

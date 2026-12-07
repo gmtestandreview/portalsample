@@ -2,17 +2,17 @@
   position: fixed;
   left: 0;
   top: 0;
+  z-index: 99999;
   width: 100%;
   height: 100%;
-  z-index: 99999;
-  background-color: rgba(255, 255, 255, 0.85);
+  justify-content: center;
+  background-color: rgb(255 255 255 / 0.85);
   text-align: center;
-
-  .spinner {
-    color: #285576;
-  }
 }
 
+.block-ui .spinner {
+  color: #285576;
+}
 .block-ui .children {
   position: absolute;
   top: 50%;

@@ -1,34 +1,25 @@
-import { Col, Row, Container, Alert } from 'react-bootstrap';
+import { AlertInfo } from '../../components/Alert';
 import InTextLink from '../../components/InTextLink';
 import type { RequestForQuoteDetails } from '../../api/web-api-client';
-import {
-  getDashboardNotification,
-  clearDashboardNotification,
-} from '../../storage/notification';
-import NotificationMessage from '../../components/Alert/NotificationMessage';
 import ExternalLinkIcon from '../../components/Icons/ExternalLinkIcon';
 import { formatDateToString } from '../../utils';
+import RequestDetailRow from '../common/RequestDetailRow';
 import { openInternalRouteInNewTab } from '../common/openWindow';
+import {
+  setNotification,
+  showDashboardMessage,
+} from '../dashboard/dashboardShared';
 
+/** Displays the details and actions for a measurement report. */
 const ReportDetails = (
   props: Readonly<{
+    /** Report and request details displayed for the selected measurement report. */
     reportData: RequestForQuoteDetails | undefined;
+    /** Indicates that a report-file operation failed and a dashboard notice is needed. */
     fileError: boolean | undefined;
   }>,
 ) => {
   const { reportData, fileError } = props;
-  const setNotification = () => {
-    const dashboardNotification = getDashboardNotification();
-    return dashboardNotification ? (
-      <NotificationMessage
-        id='notif-message-1'
-        canClose
-        onClose={clearDashboardNotification}
-        {...dashboardNotification}
-      />
-    ) : null;
-  };
-
   const showQuoteRequest = () => {
     if (reportData?.quoteRequestIdNum) {
       openInternalRouteInNewTab(
@@ -36,18 +27,6 @@ const ReportDetails = (
       );
     }
   };
-  const showDashboardMessage = (message: React.JSX.Element | null) => (
-    <>
-      {message && (
-        <Container>
-          <Row>
-            <Col>{message}</Col>
-          </Row>
-        </Container>
-      )}
-    </>
-  );
-
   const dashMessage = () => {
     const dashboardMessage = setNotification();
     return showDashboardMessage(dashboardMessage);
@@ -56,21 +35,15 @@ const ReportDetails = (
   return (
     <>
       <>
-        <Row className='mb-3'>
-          <Col>
+        <div className='row mb-3'>
+          <div className='col'>
             <h2 className='h2 my-3'>Measurement report</h2>
-          </Col>
-        </Row>
-        <Row className='mb-3'>
+          </div>
+        </div>
+        <div className='row mb-3'>
           {fileError && dashMessage()}
-          <Col>
-            <Alert
-              variant='info'
-              data-testid='info-summary'
-              role='status'
-              aria-live='polite'
-              className='d-flex mb-4'
-            >
+          <div className='col'>
+            <AlertInfo testId='info-summary' className='d-flex mb-4'>
               <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
                 <div className='bgCircle mb-3 me-3'>
                   <i className='icon-info' aria-hidden='true' />
@@ -84,27 +57,27 @@ const ReportDetails = (
                   examination.
                 </p>
               </div>
-            </Alert>
-          </Col>
-        </Row>
+            </AlertInfo>
+          </div>
+        </div>
       </>
-      <Row className='mb-3'>
-        <Col md={6}>
+      <div className='row mb-3'>
+        <div className='col col-md-6'>
           <div className='form-label mb-0'>Report ID</div>
           <p className='mb-0 text-break'>
             {!!reportData?.report?.reportId && reportData.report.reportId}
           </p>
-        </Col>
-      </Row>
-      <Row className='mb-3'>
-        <Col xs={6}>
+        </div>
+      </div>
+      <div className='row mb-3'>
+        <div className='col col-6'>
           <div className='form-label mb-0'>Report date</div>
           <p className='mb-0 text-break'>
             {!!reportData?.report?.dateIssued &&
               formatDateToString(new Date(reportData.report.dateIssued))}
           </p>
-        </Col>
-        <Col xs={6} className='text-end'>
+        </div>
+        <div className='col col-6 text-end'>
           {!!reportData?.report?.invoiceNumber && (
             <>
               <div className='form-label mb-0'>Invoice number</div>
@@ -113,42 +86,42 @@ const ReportDetails = (
               </p>
             </>
           )}
-        </Col>
-      </Row>
-      <Row className='mb-3'>
-        <Col md={12} lg={6}>
+        </div>
+      </div>
+      <div className='row mb-3'>
+        <div className='col col-md-12 col-lg-6'>
           <h3 className='h5 mb-0'>Requested instrument/artefact details</h3>
           <p>
             These are the details you provided us when requesting the
             calibration
           </p>
-          <Row className='mb-3'>
-            <Col xs={4} lg={3}>
+          <div className='row mb-3'>
+            <div className='col col-4 col-lg-3'>
               <div className='text-nowrap mb-0'>Serial:</div>
-            </Col>
-            <Col xs={8} lg={9}>
+            </div>
+            <div className='col col-8 col-lg-9'>
               <p className='mb-0 text-break'>
                 {!!reportData?.serialNumber && reportData.serialNumber}
               </p>
-            </Col>
-            <Col xs={4} lg={3}>
+            </div>
+            <div className='col col-4 col-lg-3'>
               <div className='mb-0'>Manufacturer:</div>
-            </Col>
-            <Col xs={8} lg={9}>
+            </div>
+            <div className='col col-8 col-lg-9'>
               <p className='mb-0 text-break'>
                 {!!reportData?.manufacturer && reportData.manufacturer}
               </p>
-            </Col>
-            <Col xs={4} lg={3}>
+            </div>
+            <div className='col col-4 col-lg-3'>
               <div className='mb-0'>Model:</div>
-            </Col>
-            <Col xs={8} lg={9}>
+            </div>
+            <div className='col col-8 col-lg-9'>
               <p className='mb-0 text-break'>
                 {!!reportData?.model && reportData.model}
               </p>
-            </Col>
-            <Col xs={4} lg={3} />
-            <Col xs={8} lg={9}>
+            </div>
+            <div className='col col-4 col-lg-3'></div>
+            <div className='col col-8 col-lg-9'>
               <p className='mb-0'>
                 <InTextLink
                   onClick={(_e) => {
@@ -160,13 +133,13 @@ const ReportDetails = (
                   <span className='visually-hidden'> Opens in a new tab</span>
                 </InTextLink>
               </p>
-            </Col>
-          </Row>
-        </Col>
-        <Col md={12} lg={6} />
-      </Row>
-      <Row className='mb-3'>
-        <Col md={12}>
+            </div>
+          </div>
+        </div>
+        <div className='col col-md-12 col-lg-6'></div>
+      </div>
+      <div className='row mb-3'>
+        <div className='col col-md-12'>
           <h3 className='h5 mb-0'>Report instrument/artefact details</h3>
           <p>
             The instrument/artefact for this report may have been updated by NMI
@@ -174,76 +147,59 @@ const ReportDetails = (
             are accurate, if any discrepancies are found, the NMI test officer
             listed below can be contacted for assistance.
           </p>
-          <Row>
-            <Col xs={12} md={5} lg={4} xl={3}>
-              <div className='mb-0'>Instrument/artefact examined:</div>
-            </Col>
-            <Col xs={12} md={7} lg={8} xl={9}>
-              <p className='mb-0 text-break'>
-                {!!reportData?.instrumentArtefactToBeCalibrated &&
-                  reportData.instrumentArtefactToBeCalibrated}
-              </p>
-            </Col>
-          </Row>
-          <Row>
-            <Col xs={12} md={5} lg={4} xl={3}>
-              <div className='text-nowrap mb-0'>Services offered:</div>
-            </Col>
-            <Col xs={12} md={7} lg={8} xl={9}>
-              <p className='mb-0 text-break'>
-                {!!reportData?.servicesOffered && reportData.servicesOffered}
-              </p>
-            </Col>
-          </Row>
-          <Row>
-            <Col xs={12} md={5} lg={4} xl={3}>
-              <div className='text-nowrap mb-0'>
-                Measurement report offered:
-              </div>
-            </Col>
-            <Col xs={12} md={7} lg={8} xl={9}>
-              <p className='mb-0 text-break'>
-                {!!reportData?.measurementReportCertificateRequired &&
-                  reportData.measurementReportCertificateRequired}
-              </p>
-            </Col>
-          </Row>
-          <Row className='mb-3'>
-            <Col xs={12} md={5} lg={4} xl={3}>
-              <div className='text-nowrap mb-0'>Special conditions:</div>
-            </Col>
-            <Col xs={12} md={7} lg={8} xl={9}>
-              <p className='mb-0 text-break'>
-                {!!reportData?.specialConditions &&
-                  reportData.specialConditions}
-              </p>
-            </Col>
-          </Row>
-        </Col>
-      </Row>
-      <Row className='mb-3'>
-        <Col md={12}>
+          <RequestDetailRow
+            label='Instrument/artefact examined:'
+            value={
+              !!reportData?.instrumentArtefactToBeCalibrated &&
+              reportData.instrumentArtefactToBeCalibrated
+            }
+          />
+          <RequestDetailRow
+            label='Services offered:'
+            labelClassName='text-nowrap mb-0'
+            value={!!reportData?.servicesOffered && reportData.servicesOffered}
+          />
+          <RequestDetailRow
+            label='Measurement report offered:'
+            labelClassName='text-nowrap mb-0'
+            value={
+              reportData?.measurementReportCertificateRequired &&
+              reportData.measurementReportCertificateRequired
+            }
+          />
+          <RequestDetailRow
+            label='Special conditions:'
+            labelClassName='text-nowrap mb-0'
+            rowClassName='mb-3'
+            value={
+              !!reportData?.specialConditions && reportData.specialConditions
+            }
+          />
+        </div>
+      </div>
+      <div className='row mb-3'>
+        <div className='col col-md-12'>
           <h3 className='h5 mb-0'>Instrument/artefact return</h3>
-        </Col>
-        <Col md={12} lg={6}>
-          <Row className='mb-3'>
-            <Col xs={5} lg={4}>
+        </div>
+        <div className='col col-md-12 col-lg-6'>
+          <div className='row mb-3'>
+            <div className='col col-5 col-lg-4'>
               <div className='text-nowrap mb-0'>Date dispatched:</div>
-            </Col>
-            <Col xs={7} lg={8}>
+            </div>
+            <div className='col col-7 col-lg-8'>
               <p className='mb-0 text-break'>
                 {!!reportData?.report?.dateDispatched &&
                   formatDateToString(
                     new Date(reportData.report.dateDispatched),
                   )}
               </p>
-            </Col>
-          </Row>
-          <Row className='mb-3'>
-            <Col xs={5} lg={4}>
+            </div>
+          </div>
+          <div className='row mb-3'>
+            <div className='col col-5 col-lg-4'>
               <div className='text-nowrap mb-0'>Return contact:</div>
-            </Col>
-            <Col xs={7} lg={8}>
+            </div>
+            <div className='col col-7 col-lg-8'>
               <p className='mb-0 text-break'>
                 {!!reportData?.returnContactName &&
                   reportData.returnContactName}
@@ -255,28 +211,28 @@ const ReportDetails = (
                   </a>
                 </p>
               )}
-            </Col>
-          </Row>
-          <Row className='mb-3'>
-            <Col xs={5} lg={4}>
+            </div>
+          </div>
+          <div className='row mb-3'>
+            <div className='col col-5 col-lg-4'>
               <div className='text-nowrap mb-0'>Return organisation:</div>
-            </Col>
-            <Col xs={7} lg={8}>
+            </div>
+            <div className='col col-7 col-lg-8'>
               <p className='mb-0 text-break'>
                 {!!reportData?.returnOrganisationName &&
                   reportData.returnOrganisationName}
               </p>
-            </Col>
-          </Row>
-          <Row className='mb-3'>
+            </div>
+          </div>
+          <div className='row mb-3'>
             {(!!reportData?.returnAddressLine1 ||
               !!reportData?.returnAddressLine2 ||
               !!reportData?.returnAddressLine3) && (
               <>
-                <Col xs={5} lg={4}>
+                <div className='col col-5 col-lg-4'>
                   <div className='text-nowrap mb-0'>Return address:</div>
-                </Col>
-                <Col xs={7} lg={8}>
+                </div>
+                <div className='col col-7 col-lg-8'>
                   <p className='mb-0 text-break'>
                     {!!reportData.returnAddressLine1 && (
                       <>
@@ -303,45 +259,45 @@ const ReportDetails = (
                     {!!reportData.returnAddressPostcode &&
                       reportData.returnAddressPostcode}
                   </p>
-                </Col>
+                </div>
               </>
             )}
-            <Col xs={5} lg={4}>
+            <div className='col col-5 col-lg-4'>
               <div className='text-nowrap mb-0'>Return method:</div>
-            </Col>
-            <Col xs={7} lg={8}>
+            </div>
+            <div className='col col-7 col-lg-8'>
               <p className='mb-0 text-break'>
                 {!!reportData?.returnMethod && reportData.returnMethod}
               </p>
-            </Col>
-          </Row>
-        </Col>
-        <Col md={12} lg={6}>
+            </div>
+          </div>
+        </div>
+        <div className='col col-md-12 col-lg-6'>
           {(!!reportData?.carrierName || !!reportData?.carrierShipRef) && (
-            <Row className='mb-3'>
-              <Col xs={4} lg={3}>
+            <div className='row mb-3'>
+              <div className='col col-4 col-lg-3'>
                 <div className='text-nowrap mb-0'>Carrier:</div>
-              </Col>
-              <Col xs={8} lg={9}>
+              </div>
+              <div className='col col-8 col-lg-9'>
                 <p className='mb-0 text-break'>
                   {!!reportData.carrierName && reportData.carrierName}
                 </p>
-              </Col>
-              <Col xs={12} md={12}>
+              </div>
+              <div className='col col-12 col-md-12'>
                 <div className='mb-0'>
                   Carrier account number / pre-paid shipment reference:
                 </div>
-              </Col>
-              <Col xs={4} lg={3} />
-              <Col xs={8} lg={9}>
+              </div>
+              <div className='col col-4 col-lg-3'></div>
+              <div className='col col-8 col-lg-9'>
                 <p className='mb-0 text-break'>
                   {!!reportData.carrierShipRef && reportData.carrierShipRef}
                 </p>
-              </Col>
-              <Col xs={4} lg={3}>
+              </div>
+              <div className='col col-4 col-lg-3'>
                 <div className='text-nowrap mb-0'>Carrier contact:</div>
-              </Col>
-              <Col xs={8} lg={9}>
+              </div>
+              <div className='col col-8 col-lg-9'>
                 <p className='mb-0 text-break'>
                   {!!reportData.carrierContactName &&
                     reportData.carrierContactName}
@@ -353,23 +309,23 @@ const ReportDetails = (
                     </a>
                   </p>
                 )}
-              </Col>
+              </div>
               {!!reportData.report?.consignmentNote && (
                 <>
-                  <Col xs={4} lg={3}>
+                  <div className='col col-4 col-lg-3'>
                     <div className='mb-0'>Consignment note:</div>
-                  </Col>
-                  <Col xs={8} lg={9}>
+                  </div>
+                  <div className='col col-8 col-lg-9'>
                     <p className='mb-0 text-break'>
                       {reportData.report.consignmentNote}
                     </p>
-                  </Col>
+                  </div>
                 </>
               )}
-            </Row>
+            </div>
           )}
-        </Col>
-      </Row>
+        </div>
+      </div>
     </>
   );
 };

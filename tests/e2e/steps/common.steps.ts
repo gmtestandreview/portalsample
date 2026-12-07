@@ -6,6 +6,7 @@ import {
   installMockAuthentication,
 } from '../support/mock-authentication';
 import { installMockApi } from '../support/mock-api';
+import { selectReactAriaOption } from '../support/reactAriaSelect';
 
 const rfqStepLocations = [
   'organisation-and-contact',
@@ -35,9 +36,11 @@ const waitForRfqStep = async (page: Page, step: number, title?: string) => {
     );
   });
   await expect(page.getByTestId('form')).toBeVisible();
-  await expect(page.locator('.stepped-navigation .current-step')).toContainText(
-    `${step}`,
-  );
+  const stepNavigation = page.getByRole('list', { name: 'Form progress' });
+  const currentStep = stepNavigation
+    .getByRole('listitem')
+    .filter({ has: page.getByText(`${step}`, { exact: true }) });
+  await expect(currentStep).toHaveAttribute('aria-current', 'true');
 
   if (title) {
     const heading =
@@ -84,7 +87,9 @@ When('the page finishes loading', async ({ page }) => {
 
 When('the user clicks {string}', async ({ page }, accessibleName: string) => {
   if (accessibleName === 'Sign out') {
-    await page.locator('#user-menu').click();
+    await page
+      .getByRole('button', { name: 'Current user settings menu' })
+      .click();
     await disableMockAuthenticationReseed(page);
     await page.getByRole('link', { name: 'Log out', exact: true }).click();
     return;
@@ -131,12 +136,12 @@ When(
     await page.getByRole('radio', { name: /Yes$/ }).check();
     await page.getByLabel('Serial number', { exact: true }).fill('SN123456');
     await page.getByLabel('Number of items', { exact: true }).fill('1');
-    await page
-      .getByLabel('Measurement category', { exact: true })
-      .selectOption({ label: 'Mass' });
-    await page
-      .getByLabel('Instrument/artefact type', { exact: true })
-      .selectOption({ label: 'Analytical balance' });
+    await selectReactAriaOption(page, 'Measurement category', 'Mass');
+    await selectReactAriaOption(
+      page,
+      'Instrument/artefact type',
+      'Analytical balance',
+    );
     await page
       .getByLabel('Testing/calibration requirements', { exact: true })
       .fill('Calibrate across the operating range.');
@@ -189,7 +194,7 @@ Then('the user should see the dashboard heading', async ({ page }) => {
 Then('the user should see their organisation name', async ({ page }) => {
   await expect(
     page
-      .locator('#main')
+      .getByRole('main')
       .getByText('Test Organisation', { exact: true })
       .first(),
   ).toBeVisible();
@@ -206,7 +211,9 @@ Then('the user should be redirected to the home page', async ({ page }) => {
 Then(
   'the stepped navigation should show {int} steps',
   async ({ page }, count: number) => {
-    await expect(page.locator('.stepped-navigation li')).toHaveCount(count);
+    await expect(
+      page.getByRole('list', { name: 'Form progress' }).getByRole('listitem'),
+    ).toHaveCount(count);
   },
 );
 
@@ -229,7 +236,7 @@ Then('the user should be redirected to the dashboard', async ({ page }) => {
 });
 
 Then('the dashboard should show a success notification', async ({ page }) => {
-  await expect(page.locator('[role="alert"], .alert').first()).toBeVisible();
+  await expect(page.getByRole('alert').first()).toBeVisible();
 });
 
 Then(

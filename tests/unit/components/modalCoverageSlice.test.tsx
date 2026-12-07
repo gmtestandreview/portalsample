@@ -15,6 +15,8 @@ import { trackGAEvent } from '../../../ClientApp/src/analytics/GoogleAnalytics';
 import { setDashboardNotification } from '../../../ClientApp/src/storage/notification';
 import type { DeleteApplicationCommand } from '../../../ClientApp/src/api/web-api-client';
 import type { SilentRequest } from '@azure/msal-browser';
+import { createModalDispatch } from '../helpers/requestListFixtures';
+import { expectMissingRfqIdDeleteEffects } from '../helpers/rfqDeleteAssertions';
 
 const mocks = vi.hoisted(() => ({
   acquireTokenSilent:
@@ -117,12 +119,8 @@ vi.mock(
     }) satisfies __ExactMockModule<__TestMockModule5>) as unknown as __DynamicPartialMockFactory<__TestMockModule5>,
 );
 
-vi.mock(
-  import('../../../ClientApp/src/analytics/GoogleAnalytics'),
-  () =>
-    ({
-      trackGAEvent: vi.fn<() => void>(),
-    }) satisfies __ExactMockModule<__TestMockModule22>,
+vi.mock(import('../../../ClientApp/src/analytics/GoogleAnalytics'), async () =>
+  (await import('../helpers/commonModuleMocks')).googleAnalyticsModule(),
 );
 
 const ModalConsumer = () => {
@@ -148,11 +146,7 @@ const defaultModalState: ModalState = {
   rfqId: 'RFQ-123',
 };
 
-const defaultModalDispatch: ModalDispatch = {
-  setShowBranchSelector: vi.fn<ModalDispatch['setShowBranchSelector']>(),
-  setShowRFQDeleteModal: vi.fn<ModalDispatch['setShowRFQDeleteModal']>(),
-  setShowRFQSelectModal: vi.fn<ModalDispatch['setShowRFQSelectModal']>(),
-};
+const defaultModalDispatch = createModalDispatch();
 
 const renderRFQDeleteModal = (
   state: ModalState = defaultModalState,
@@ -180,11 +174,7 @@ describe('modal coverage slice', () => {
 
     resetModalCoverageMocks();
 
-    const dispatch = {
-      setShowBranchSelector: vi.fn<() => void>(),
-      setShowRFQDeleteModal: vi.fn<() => void>(),
-      setShowRFQSelectModal: vi.fn<() => void>(),
-    };
+    const dispatch = createModalDispatch();
 
     render(
       <ModalStateCtx.Provider
@@ -257,11 +247,7 @@ describe('modal coverage slice', () => {
 
     resetModalCoverageMocks();
 
-    const dispatch = {
-      setShowBranchSelector: vi.fn<() => void>(),
-      setShowRFQDeleteModal: vi.fn<() => void>(),
-      setShowRFQSelectModal: vi.fn<() => void>(),
-    };
+    const dispatch = createModalDispatch();
     renderRFQDeleteModal(undefined, dispatch);
 
     fireEvent.click(screen.getByRole('button', { name: /cancel/i }));
@@ -276,11 +262,7 @@ describe('modal coverage slice', () => {
 
     resetModalCoverageMocks();
 
-    const dispatch = {
-      setShowBranchSelector: vi.fn<() => void>(),
-      setShowRFQDeleteModal: vi.fn<() => void>(),
-      setShowRFQSelectModal: vi.fn<() => void>(),
-    };
+    const dispatch = createModalDispatch();
     renderRFQDeleteModal(undefined, dispatch);
 
     fireEvent.click(screen.getByRole('button', { name: /yes, delete/i }));
@@ -302,11 +284,7 @@ describe('modal coverage slice', () => {
     resetModalCoverageMocks();
 
     mocks.deleteApplication.mockRejectedValueOnce(new Error('delete failed'));
-    const dispatch = {
-      setShowBranchSelector: vi.fn<() => void>(),
-      setShowRFQDeleteModal: vi.fn<() => void>(),
-      setShowRFQSelectModal: vi.fn<() => void>(),
-    };
+    const dispatch = createModalDispatch();
     renderRFQDeleteModal(undefined, dispatch);
 
     fireEvent.click(screen.getByRole('button', { name: /yes, delete/i }));
@@ -324,11 +302,7 @@ describe('modal coverage slice', () => {
 
     resetModalCoverageMocks();
 
-    const dispatch = {
-      setShowBranchSelector: vi.fn<() => void>(),
-      setShowRFQDeleteModal: vi.fn<() => void>(),
-      setShowRFQSelectModal: vi.fn<() => void>(),
-    };
+    const dispatch = createModalDispatch();
     renderRFQDeleteModal(
       { showBranchSelector: false, showRFQDeleteModal: true },
       dispatch,
@@ -336,11 +310,9 @@ describe('modal coverage slice', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /yes, delete/i }));
 
-    await waitFor(() => {
-      expect(mocks.navigate).toHaveBeenCalledWith('/');
+    await expectMissingRfqIdDeleteEffects({
+      ...mocks,
+      setShowRFQDeleteModal: dispatch.setShowRFQDeleteModal,
     });
-
-    expect(mocks.deleteApplication).not.toHaveBeenCalled();
-    expect(dispatch.setShowRFQDeleteModal).toHaveBeenCalledWith(false, '');
   });
 });

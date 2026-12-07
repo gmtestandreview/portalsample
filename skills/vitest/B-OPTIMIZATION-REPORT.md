@@ -19,7 +19,7 @@
 | -------------------------------- | ------: | -----: | ------------------------------------------------------------------------------ |
 | Purpose clarity                  |      15 |     15 | Distinguishes repository governance from generic Vitest                        |
 | Objective specificity            |      15 |     15 | Concrete request-level goal and ownership                                      |
-| Goal / completion state          |      15 |     15 | Minimal, correct, 5.0.5, repository-consistent                                 |
+| Goal / completion state          |      15 |     15 | Minimal, correct, 5.1.1, repository-consistent                                 |
 | Expected outcome / acceptance    |      15 |     15 | Explicit observable outcomes and NHR                                           |
 | Activation / scope               |      10 |     10 | Vitest positives, Playwright-only and generic near-misses                      |
 | Project context                  |      10 |      9 | Snapshots captured; unavailable repo support files need confirmation           |
@@ -55,7 +55,7 @@
 - PASS: compare new governance text against supplied scripts, version, API port,
   coverage threshold and Storybook addon switch.
 - PASS: 10 eval _case definitions_ parse as JSON.
-- NHR: no invocation of Vitest 5.0.5, Node tests, TS compiler, browser/Storybook
+- NHR: no invocation of Vitest 5.1.1, Node tests, TS compiler, browser/Storybook
   addon startup, CI/coverage, or real skill activation / agent comparisons. Eval
   definitions do not constitute executed behavior.
 
@@ -63,7 +63,7 @@
 
 1. **NHR, behavior-critical**: activation, near-miss and mixed-runner QAQ/RMI
    cases need representative agent runs with and without skill.
-2. **NHR, behavior-critical**: actual Vitest 5.0.5 project runtime and Storybook
+2. **NHR, behavior-critical**: actual Vitest 5.1.1 project runtime and Storybook
    Test-panel compatibility require complete repository and installed
    dependencies; supplied snapshots alone cannot prove them.
 3. **NHR, contextual**: `runtime-env-fixtures`, `.storybook`, quality config,

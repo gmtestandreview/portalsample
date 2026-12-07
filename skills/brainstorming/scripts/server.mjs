@@ -115,6 +115,9 @@ function preferredPort() {
 }
 let PORT = preferredPort();
 const HOST = process.env.BRAINSTORM_HOST || '127.0.0.1';
+if (HOST !== '127.0.0.1' && HOST !== 'localhost') {
+  throw new Error('The companion server only supports loopback binding.');
+}
 const URL_HOST =
   process.env.BRAINSTORM_URL_HOST ||
   (HOST === '127.0.0.1' ? 'localhost' : HOST);

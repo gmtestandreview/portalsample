@@ -19,15 +19,24 @@ describe('package formatting scripts', () => {
   });
 
   it('runs ESLint before formatting in the quality scripts', () => {
-    expect.assertions(3);
+    expect.assertions(4);
 
     expect(scripts['lint:eslint']).toContain('eslint ');
     expect(scripts['lint']).toBe(
-      'npm run lint:eslint && npm run format:check && npm run lint:mdx && npm run lint:rules && npm run type-check && npm run validate:json',
+      'npm run lint:eslint && npm run format:check && npm run lint:mdx && npm run lint:rules && npm run type-check && npm run validate:json && npm run lint:bootstrap-ratchet',
+    );
+    expect(scripts['lint:bootstrap-ratchet']).toBe(
+      'node scripts/bootstrap-ratchet.mjs',
     );
     expect(scripts['lint:fix']).toBe(
       'npm run lint:eslint -- --fix && npm run format && npm run lint:rules:fix && npm run lint:mdx',
     );
+  });
+
+  it('runs the Bootstrap ratchet in test:ci', () => {
+    expect.assertions(1);
+
+    expect(scripts['test:ci']).toContain('npm run lint:bootstrap-ratchet');
   });
 
   it('defines scoped formatting and reproducible lint and TypeScript diagnostics', () => {

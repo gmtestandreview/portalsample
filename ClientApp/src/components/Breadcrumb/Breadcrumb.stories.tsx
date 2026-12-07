@@ -1,6 +1,29 @@
 import preview from '../../../../.storybook/preview';
+import { Component } from 'react';
+import type { ReactNode } from 'react';
 import { expect } from 'storybook/test';
 import CustomBreadcrumb from './index';
+
+class RenderErrorBoundary extends Component<
+  { children: ReactNode },
+  { message: string | null }
+> {
+  override state = { message: null as string | null };
+
+  static getDerivedStateFromError(error: unknown) {
+    return {
+      message: error instanceof Error ? error.message : 'Unknown error',
+    };
+  }
+
+  override render() {
+    return this.state.message ? (
+      <p role='alert'>{this.state.message}</p>
+    ) : (
+      this.props.children
+    );
+  }
+}
 
 /**
  * CustomBreadcrumb Component Storybook Configuration
@@ -52,5 +75,28 @@ export const TwoLevels = meta.story({
     await expect(navigation).toBeInTheDocument();
     await expect(homeLink).toHaveAttribute('href', '/');
     await expect(lastBreadcrumb).toHaveAttribute('aria-current', 'page');
+  },
+});
+
+export const Empty = meta.story({
+  args: { breadcrumbs: [] },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('navigation')).not.toBeInTheDocument();
+  },
+});
+
+export const PreviousPageRequiresDestination = meta.story({
+  args: {
+    breadcrumbs: [{ text: 'Home' }, { text: 'Current page' }],
+  },
+  render: (args) => (
+    <RenderErrorBoundary>
+      <CustomBreadcrumb {...args} />
+    </RenderErrorBoundary>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('alert')).toHaveTextContent(
+      'must include "to" because it is not the current page',
+    );
   },
 });

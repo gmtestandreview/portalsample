@@ -343,7 +343,7 @@ function App() {
 }
 
 function Toolbar() {
-  const theme = useContext(ThemeContext);
+  const theme = use(ThemeContext);
   return <div className={theme}>...</div>;
 }
 ```

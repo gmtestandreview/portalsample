@@ -381,7 +381,7 @@ export function UserList({ userPromises }: Props) {
 
 ### use() with Context
 
-Alternative to useContext — can be called conditionally.
+Alternative to use — can be called conditionally.
 
 ```typescript
 import { createContext, use } from 'react';

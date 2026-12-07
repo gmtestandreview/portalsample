@@ -79,8 +79,29 @@
     }
   }
 
-  .card-title {
+  .standard-pathway-title {
     min-height: 70px;
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+  }
+
+  .standard-pathway-description {
+    margin-bottom: 1rem;
+  }
+
+  .standard-pathway-icon-spacer {
+    margin-inline-end: 1rem;
+  }
+
+  &:focus-visible {
+    outline: 3px solid $nmi-primary;
+    outline-offset: 3px;
+  }
+
+  @media (forced-colors: active) {
+    &:focus-visible {
+      outline-color: Highlight;
+    }
   }
 }
 

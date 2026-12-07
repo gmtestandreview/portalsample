@@ -1,14 +1,34 @@
-import { vi } from 'vitest';
-import { render } from '@testing-library/react';
+import { expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import type userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router';
-import { ModalDispatchCtx } from '@/components/modals/ModalContext';
+import {
+  ModalDispatchCtx,
+  type ModalDispatch,
+} from '@/components/modals/ModalContext';
 import type { DashboardItemDto } from '@/api/web-api-client';
 import { DashboardItemStatus, ReportStatus } from '@/routes/common/enums';
 
-export const modalDispatch = {
-  setShowBranchSelector: vi.fn<() => void>(),
-  setShowRFQDeleteModal: vi.fn<() => void>(),
-  setShowRFQSelectModal: vi.fn<() => void>(),
+export const createModalDispatch = () => ({
+  setShowBranchSelector: vi.fn<ModalDispatch['setShowBranchSelector']>(),
+  setShowRFQDeleteModal: vi.fn<ModalDispatch['setShowRFQDeleteModal']>(),
+  setShowRFQSelectModal: vi.fn<ModalDispatch['setShowRFQSelectModal']>(),
+});
+
+export const modalDispatch = createModalDispatch();
+
+export const clickDeleteRequestActionAndAssertModal = async (
+  user: ReturnType<typeof userEvent.setup>,
+) => {
+  await user.click(screen.getByRole('button', { name: 'Actions' }));
+  await user.click(
+    await screen.findByRole('menuitem', { name: 'Delete request' }),
+  );
+
+  expect(modalDispatch.setShowRFQDeleteModal).toHaveBeenCalledWith(
+    true,
+    'RFQ-2023-009012',
+  );
 };
 
 export const resetRequestListMocks = () => {

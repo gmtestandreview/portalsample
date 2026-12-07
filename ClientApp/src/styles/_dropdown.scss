@@ -1,37 +1,83 @@
-.actions-menu {
-  .dropdown-toggle {
-    font-weight: bold;
-    padding: 0;
-    &.dropdown-toggle-none {
-      &:after {
-        content: '';
-      }
-    }
-    &.actions-icon {
-      padding: 0 14px;
-      border-radius: 12px;
-      color: $primary;
-      [class^='icon-'],
-      [class*=' icon-'] {
-        font-size: 2.5rem;
-        vertical-align: text-bottom;
-      }
-      &:focus,
-      &:hover {
-        background: $disr-light-blue; //tint-color($nmi-coastline-bay-primary, 30%);
-      }
-      &:after {
-        display: none;
-      }
+.actions-menu__trigger {
+  display: inline-block;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: bold;
+  line-height: inherit;
+  color: inherit;
+  padding: 0;
+  text-align: center;
+  vertical-align: middle;
+  cursor: pointer;
+  user-select: none;
+  background-color: transparent;
+  border: 1px solid transparent;
+
+  &:focus-visible {
+    outline: 3px solid $link-focus;
+    outline-offset: 2px;
+  }
+
+  &.dropdown-toggle-none {
+    &:after {
+      content: '';
     }
   }
-  .dropdown-menu-dark {
-    @include dropdownMenuDark;
+  &.actions-icon {
+    padding: 0 14px;
+    border-radius: 12px;
+    color: $primary;
+    [class^='icon-'],
+    [class*=' icon-'] {
+      font-size: 2.5rem;
+      vertical-align: text-bottom;
+    }
+    &:focus,
+    &:hover {
+      background: $disr-light-blue; //tint-color($nmi-coastline-bay-primary, 30%);
+    }
+    &:after {
+      display: none;
+    }
   }
+}
+
+.actions-menu__popover {
+  z-index: $zindex-dropdown;
+  min-width: $dropdown-min-width;
+  padding: $dropdown-padding-y 0;
+  color: $dropdown-color;
+  background-color: $dropdown-bg;
+  border: $dropdown-border-width solid $dropdown-border-color;
+  @include border-radius($dropdown-border-radius);
+  @include box-shadow($dropdown-box-shadow);
+
+  .actions-menu__item {
+    display: block;
+    width: 100%;
+    padding: $dropdown-item-padding-y $dropdown-item-padding-x;
+    clear: both;
+    color: $dropdown-link-color;
+    text-align: inherit;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: inherit;
+    white-space: nowrap;
+    background-color: transparent;
+    border: 0;
+    cursor: pointer;
+
+    &:hover,
+    &:focus,
+    &[data-focused] {
+      color: $dropdown-link-hover-color;
+      background-color: $dropdown-link-hover-bg;
+    }
+  }
+
   &.dash-item-actions {
-    .dropdown-menu-dark {
-      @include dropdownMenuBlue;
-    }
+    @include dropdownMenuDark;
+    @include dropdownMenuBlue;
   }
 }
 

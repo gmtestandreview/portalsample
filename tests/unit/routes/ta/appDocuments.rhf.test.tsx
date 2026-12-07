@@ -219,10 +219,8 @@ describe('application documents with the real RHF form', () => {
     const user = userEvent.setup();
     await renderLoaded([document1({ attachmentCategory: '' })]);
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Category' }),
-      'Certificate',
-    );
+    await user.click(screen.getByRole('button', { name: 'Select Category' }));
+    await user.click(screen.getByRole('option', { name: 'Certificate' }));
 
     expect(clients.patternApproval.methods.updateCategory).toHaveBeenCalledWith(
       'APP-1',
@@ -261,7 +259,9 @@ describe('application documents with the real RHF form', () => {
 
     expect(row).not.toBeNull();
     expect(
-      within(row as HTMLElement).getByRole('combobox', { name: 'Category' }),
-    ).toHaveValue('Certificate');
+      within(row as HTMLElement).getByRole('button', {
+        name: 'Certificate Category',
+      }),
+    ).toHaveTextContent('Certificate');
   });
 });

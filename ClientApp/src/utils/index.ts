@@ -13,11 +13,6 @@ export const sleep = (milliseconds: number) =>
 const trimIfString = (value: unknown) =>
   typeof value === 'string' ? value.trim() : value;
 
-export const removeAllWhitespaces = (value: string) => {
-  const noSpaceString = value.replace(/\s+/g, '');
-  return noSpaceString.replace(/\t+/g, '');
-};
-
 export const containsWhitespace = (value: string) => /\s/.test(value);
 
 export const removeEmptyKeys = <T extends Record<string, unknown>>(
@@ -159,17 +154,16 @@ export const isDateValid = (value: DateInput): boolean => {
 };
 
 export const formatDateToUTC = (value: Date | string | null): string | null => {
-  if (value === null || !isDateValid(value)) {
+  if (value === null) {
     return null;
   }
 
   const parsedDate = parseDate(value);
-
-  if (parsedDate) {
-    return format(parsedDate, DATE_TIME_LOCALE_FORMAT, { locale: enAU });
+  if (!parsedDate) {
+    return null;
   }
 
-  return null;
+  return format(parsedDate, DATE_TIME_LOCALE_FORMAT, { locale: enAU });
 };
 
 export const formatDateStringToUTC = (dateStr?: string | Date) => {
@@ -209,30 +203,32 @@ export const formatDateToString = (
   value: Date | string | null | undefined,
   formatter = 'd MMM yyyy',
 ): string | null => {
-  if (value === null || !isDateValid(value) || value === undefined) {
+  if (value === null || value === undefined) {
     return null;
   }
 
   const parsedDate = parseDate(value);
-
-  if (parsedDate) {
-    return format(parsedDate, formatter, { locale: enAU });
+  if (!parsedDate) {
+    return null;
   }
 
-  return null;
+  return format(parsedDate, formatter, { locale: enAU });
 };
 
 export const formatDateTimeToString = (
   value: Date | string | null | undefined,
   formatter = 'd MMM yyyy h:mm a',
 ): string | null => {
-  if (value === null || value === undefined || !isDateValid(value)) {
+  if (value === null || value === undefined) {
     return null;
   }
 
   const parsedDate = parseDateWithTime(value);
+  if (!parsedDate) {
+    return null;
+  }
 
-  return parsedDate ? format(parsedDate, formatter, { locale: enAU }) : null;
+  return format(parsedDate, formatter, { locale: enAU });
 };
 
 /**
@@ -286,7 +282,7 @@ export const base64toBlob = (
     const slice = byteCharacters.slice(offset, offset + sliceSize);
     const byteNumbers: number[] = [];
     for (let i = 0; i < slice.length; i += 1) {
-      byteNumbers.push(slice.codePointAt(i) ?? 0);
+      byteNumbers.push(slice.charCodeAt(i));
     }
     const byteArray = new Uint8Array(byteNumbers);
     byteArrays.push(byteArray);

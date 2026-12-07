@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Form, Formik } from 'formik';
+import RhfForm from '@/components/forms/RhfForm';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import type * as WebApiClientModule from '@/api/web-api-client';
@@ -11,7 +11,6 @@ import {
   summaryAndAcceptSubmitValidation,
 } from '@/routes/acceptQuote/validation';
 import { summaryAndAcceptOwnHidingFields } from '@/routes/acceptQuote/summaryAndAcceptProps';
-import { removeHidden, validateForm } from '@/components/forms/utils';
 import SaveAndExitButton from '@/components/forms/SaveAndExitButton';
 import ErrorSummary from '@/components/forms/ErrorSummary';
 import { defined } from '../../helpers/defined';
@@ -109,56 +108,52 @@ vi.mock(
     }) satisfies __ExactMockModule<__TestMockModule73>,
 );
 
-type Values = SummaryAndAcceptStep & { saveAndExit?: boolean };
+type Values = SummaryAndAcceptStep &
+  Record<string, any> & {
+    saveAndExit?: boolean;
+  };
 
 interface StepHarnessProps {
   values?: Values;
   onSubmit?: (values: SummaryAndAcceptStep) => void;
 }
 
-// Like FormikForm, the schema follows saveAndExit: soft for a save, else hard.
 function StepHarness({
   values = {},
   onSubmit = vi.fn<(...args: unknown[]) => unknown>(),
 }: Readonly<StepHarnessProps>) {
+  const handleSubmit = async (submitted: Values) => {
+    onSubmit(submitted);
+    return Promise.resolve();
+  };
+
   return (
     <MemoryRouter initialEntries={['/summary/quote-1']}>
       <Routes>
         <Route
           path='/summary/:id'
           element={
-            <Formik<Values>
+            <RhfForm<Values>
               initialValues={values}
-              initialStatus={{ hidden: summaryAndAcceptOwnHidingFields }}
-              enableReinitialize
-              validate={(formValues) =>
-                validateForm(
-                  formValues.saveAndExit
-                    ? summaryAndAcceptSaveValidation
-                    : summaryAndAcceptSubmitValidation,
-                  summaryAndAcceptOwnHidingFields,
-                )(formValues)
-              }
-              onSubmit={(submitted) => {
-                onSubmit(
-                  removeHidden(
-                    submitted,
-                    submitted,
-                    summaryAndAcceptOwnHidingFields,
-                  ),
-                );
-              }}
+              hidingFields={summaryAndAcceptOwnHidingFields}
+              validateHard={summaryAndAcceptSubmitValidation}
+              validateSoft={summaryAndAcceptSaveValidation}
+              onSubmit={handleSubmit}
+              onSaveAndExit={handleSubmit}
             >
-              <Form noValidate>
-                <ErrorSummary />
-                <SummaryAndAccept
-                  cRMQuoteRequestId='CRM-1'
-                  isSubmitted={false}
-                />
-                <button type='submit'>Continue</button>
-                <SaveAndExitButton />
-              </Form>
-            </Formik>
+              {({ onFormSubmit }) => (
+                <form noValidate onSubmit={onFormSubmit}>
+                  <ErrorSummary />
+                  <SummaryAndAccept
+                    cRMQuoteRequestId='CRM-1'
+                    isSubmitted={false}
+                    summaryHidden={summaryAndAcceptOwnHidingFields}
+                  />
+                  <button type='submit'>Continue</button>
+                  <SaveAndExitButton />
+                </form>
+              )}
+            </RhfForm>
           }
         />
       </Routes>
@@ -193,7 +188,6 @@ describe('summaryAndAccept behavior', () => {
 
   it('renders the read-only summaries and the parties to the contract', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
 
@@ -221,7 +215,6 @@ describe('summaryAndAccept behavior', () => {
 
   it('hides the dispute details only once No is selected', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
 
@@ -243,7 +236,6 @@ describe('summaryAndAccept behavior', () => {
   });
 
   it('submits the typed dispute and the acceptance', async () => {
-    expect.hasAssertions();
     expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
@@ -274,7 +266,6 @@ describe('summaryAndAccept behavior', () => {
 
   it('strips the hidden dispute details when there is no dispute', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
 
@@ -303,7 +294,6 @@ describe('summaryAndAccept behavior', () => {
   });
 
   it('links the error summary to the dispute and acceptance fields', async () => {
-    expect.hasAssertions();
     expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
@@ -341,7 +331,6 @@ describe('summaryAndAccept behavior', () => {
 
   it('strips dispute details typed before switching to No', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
 
@@ -370,7 +359,6 @@ describe('summaryAndAccept behavior', () => {
   });
 
   it('requires the acceptance and the dispute details after a failed submit', async () => {
-    expect.hasAssertions();
     expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
@@ -402,7 +390,6 @@ describe('summaryAndAccept behavior', () => {
 
   it('shows the acceptance message after the checkbox is cleared', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
 
@@ -423,7 +410,6 @@ describe('summaryAndAccept behavior', () => {
 
   it('submits an untouched acceptance (the schema only rejects an explicit false)', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
 
@@ -443,7 +429,6 @@ describe('summaryAndAccept behavior', () => {
 
   it('rejects dispute details longer than 300 characters', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
 
@@ -462,13 +447,12 @@ describe('summaryAndAccept behavior', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }));
 
     await expect(
-      screen.findByText(/300/, { selector: '.invalid-feedback' }),
+      screen.findByText(/300/, { selector: '.form-validation-message' }),
     ).resolves.toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it('does not require the acceptance on save and exit', async () => {
-    expect.hasAssertions();
     expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
@@ -489,7 +473,6 @@ describe('summaryAndAccept behavior', () => {
 
   it('still enforces the dispute length on save and exit', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
 
@@ -507,13 +490,12 @@ describe('summaryAndAccept behavior', () => {
     await user.click(screen.getByRole('button', { name: 'Save and exit' }));
 
     await expect(
-      screen.findByText(/300/, { selector: '.invalid-feedback' }),
+      screen.findByText(/300/, { selector: '.form-validation-message' }),
     ).resolves.toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it('reinitializes the fields when the wizard loads new step data', async () => {
-    expect.hasAssertions();
     expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();

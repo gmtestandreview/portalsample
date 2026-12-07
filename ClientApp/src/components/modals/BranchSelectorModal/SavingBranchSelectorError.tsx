@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
-import { Alert, Row, Col } from 'react-bootstrap';
+import { Row, Col } from 'react-bootstrap';
+import { AlertError } from '../../Alert';
 
 interface SavingBranchSelectorErrorProps {
   showError: boolean;
@@ -13,12 +14,7 @@ const SavingBranchSelectorError = (
     return (
       <Row className='mb-4'>
         <Col>
-          <Alert
-            variant='danger'
-            className='d-flex'
-            role='alert'
-            aria-live='assertive'
-          >
+          <AlertError className='d-flex'>
             <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
               <div className='bgCircle me-3'>
                 <i className='icon-warning' aria-hidden='true' />
@@ -29,7 +25,7 @@ const SavingBranchSelectorError = (
                 Error trying to save default branch/location. Try again later!
               </p>
             </div>
-          </Alert>
+          </AlertError>
         </Col>
       </Row>
     );

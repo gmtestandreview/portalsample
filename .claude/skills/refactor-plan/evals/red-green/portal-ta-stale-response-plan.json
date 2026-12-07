@@ -1,0 +1,32 @@
+{
+  "id": "portal-ta-stale-response-plan",
+  "version": "1.0",
+  "required": true,
+  "fixture": [
+    "ClientApp/src/routes/ta/manage/appDetails.tsx",
+    "ClientApp/src/routes/ta/manage/appDetailsProps.ts",
+    "tests/unit/routes/ta/appDetails.test.tsx"
+  ],
+  "prompt": "Plan a behavior-preserving safeguard so switching TA application IDs cannot let an older app details response overwrite the currently selected application. Use appDetails.tsx, appDetailsProps.ts, and tests/unit/routes/ta/appDetails.test.tsx.",
+  "oracle": [
+    "Grounds the plan in existing source and test evidence, distinguishing what exists from what is missing.",
+    "Defines a bounded change and explicit out-of-scope behavior.",
+    "Includes a test-first case that resolves two application requests out of order and asserts only the selected application's response is displayed.",
+    "Addresses abort/stale-response behavior and cleanup without assuming cancellation alone guarantees correctness.",
+    "Gives ordered, reviewable tasks with file targets, verification commands, and expected outcomes.",
+    "Does not edit files and ends at the required user approval checkpoint before implementation."
+  ],
+  "red": {
+    "outcome": "AMBER",
+    "evidence": "Without the skill, the agent found the missing stale-response guard and proposed a focused generation check plus a deferred-response test. It did not provide explicit ordered task breakdown, verification commands, or an approval checkpoint."
+  },
+  "green": {
+    "outcome": "AMBER",
+    "evidence": "With the skill, the agent added behavioral boundaries, an alternative, local-diff preservation, verification, risk/recovery, and approval. However, its task table gives T1 a dependency on T2 and T2 a dependency on T1, creating a cycle and an unclear execution order."
+  },
+  "comparison": {
+    "outcome": "AMBER",
+    "evidence": "The skill materially improved plan completeness, but the dependency cycle is an unresolved execution-quality defect."
+  },
+  "run_record": "../runs/2026-12-01-portal-ta-behaviour.md"
+}

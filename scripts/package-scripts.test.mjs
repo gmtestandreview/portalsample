@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import packageJson from '../package.json' with { type: 'json' };
-
 const { scripts } = packageJson;
+const scriptsByName = new Map(Object.entries(scripts));
+
+const TEST_E2E_SCRIPT =
+  'npm run test:e2e:browser && npm run test:storybook:coverage';
+
+const EXPECTED_TEST_ALL_SCRIPT = `npm run check && npm run test:unit:coverage && npm run test:storybook && npm run build && npm run verify:vite && npm run test:quality:regression && npm run test:e2e && npm run test:api-contract`;
 
 test('canonical validation workflows are present', () => {
   for (const scriptName of [
@@ -14,22 +19,15 @@ test('canonical validation workflows are present', () => {
   ]) {
     assert.ok(Object.hasOwn(scripts, scriptName), `${scriptName} must exist`);
   }
-});
 
-test('canonical commands do not retain redundant aliases', () => {
-  assert.equal(
-    scripts['test:all'],
-    'npm run check && npm run test:unit:coverage && npm run test:storybook && npm run build && npm run verify:vite && npm run test:quality:regression && npm run test:e2e && npm run test:api-contract',
-  );
+  assert.equal(scripts['test:all'], EXPECTED_TEST_ALL_SCRIPT);
+
   for (const removedAlias of [
     'start',
     'format:source',
     'format:source:check',
     'test:unit-and-storybook',
     'build-storybook-docs',
-    'storybook-docs',
-    'test:bdd',
-    'test:bdd:ui',
   ]) {
     assert.equal(
       Object.hasOwn(scripts, removedAlias),
@@ -40,16 +38,31 @@ test('canonical commands do not retain redundant aliases', () => {
 });
 
 test('full E2E retains the release closure contract', () => {
-  assert.equal(
-    scripts['test:e2e'],
-    'npm run test:e2e:browser && npm run test:storybook:coverage',
-  );
-  assert.match(scripts['test:e2e:browser'], /test:e2e:app/);
-  assert.match(scripts['test:e2e:browser'], /build-storybook/);
-  assert.match(scripts['test:e2e:browser'], /test:e2e:storybook/);
+  assert.equal(scripts['test:e2e'], TEST_E2E_SCRIPT);
+  for (const pattern of [
+    /test:e2e:app/,
+    /build-storybook/,
+    /test:e2e:storybook/,
+  ]) {
+    assert.match(scripts['test:e2e:browser'], pattern);
+  }
 });
 
 test('aggregate checks include the repository quality gates', () => {
+  const includedScripts = new Set();
+  const visitScript = (scriptName) => {
+    if (includedScripts.has(scriptName)) return;
+    includedScripts.add(scriptName);
+
+    const scriptBody = scriptsByName.get(scriptName);
+    if (typeof scriptBody !== 'string') return;
+    for (const [, dependency] of scriptBody.matchAll(/npm run ([\w:-]+)/g)) {
+      if (scriptsByName.has(dependency)) visitScript(dependency);
+    }
+  };
+
+  visitScript('check');
+
   for (const scriptName of [
     'type-check',
     'lint',
@@ -58,8 +71,8 @@ test('aggregate checks include the repository quality gates', () => {
     'validate:json',
   ]) {
     assert.ok(
-      scripts.check.includes(`npm run ${scriptName}`),
-      `check must include npm run ${scriptName}`,
+      includedScripts.has(scriptName),
+      `check must include npm run ${scriptName}, directly or through another script`,
     );
   }
 });

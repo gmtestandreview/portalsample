@@ -1,11 +1,10 @@
 import { useMsal } from '@azure/msal-react';
 import type React from 'react';
-import { Button, Modal } from 'react-bootstrap';
 import { useNavigate } from 'react-router';
 import { useModalState, useModalDispatch } from '../ModalContext';
 import PrimaryButton from '../../Buttons/PrimaryButton';
-import ButtonGroup from '../../Buttons/ButtonGroup';
-import type { ButtonGroupProps } from '../../Buttons/ButtonGroup';
+import SecondaryButton from '../../Buttons/SecondaryButton';
+import ButtonGroup, { type ButtonGroupProps } from '../../Buttons/ButtonGroup';
 import {
   ApplicationClient,
   ApplicationType,
@@ -15,7 +14,7 @@ import { setDashboardNotification } from '../../../storage/notification';
 import { NotificationSeverity } from '../../../storage/types';
 import AppLogger from '../../../instrumentation/AppLogger';
 import { trackGAEvent } from '../../../analytics/GoogleAnalytics';
-import { omitUndefined } from '../../../utils/omitUndefined';
+import AriaModal from '../AriaModal';
 
 interface SaveButtonProps {
   onClick: () => void;
@@ -90,55 +89,45 @@ const RFQDeleteModal = () => {
   );
 
   const closeButton = () => (
-    <Button
+    <SecondaryButton
+      type='button'
       data-testid='exit-portal-button'
       onClick={() => {
         handleClose();
         trackGAEvent('Close RFQ Delete Modal');
       }}
-      variant='tertiary'
-      className='me-md-auto order-2 order-md-0'
+      className='btn-tertiary me-md-auto order-2 order-md-0'
     >
       <i className='icon-close me-1' aria-hidden='true' />
       {' Cancel'}
-    </Button>
+    </SecondaryButton>
   );
 
   return (
-    <Modal
+    <AriaModal
+      isOpen={modalState?.showRFQDeleteModal ?? false}
+      onClose={handleClose}
+      title='Confirm deletion'
       size='lg'
-      {...omitUndefined({
-        show: modalState?.showRFQDeleteModal,
-        enforceFocus: modalState?.showRFQDeleteModal,
-      })}
-      aria-labelledby='modal-delete-rfq'
-      tabIndex={-1}
-      backdrop='static'
-      keyboard={false}
-      aria-live='assertive'
-      aria-atomic='false'
-      data-testid='prompt-rfqdelete-modal'
-      onHide={handleClose}
+      testId='prompt-rfqdelete-modal'
+      closeButton
+      footer={
+        <div className='d-inline'>
+          <RFQDeleteButtons
+            left={() => closeButton()}
+            right={() => saveButton()}
+          />
+        </div>
+      }
     >
-      <Modal.Header closeButton>
-        <Modal.Title id='modal-delete-rfq' as='h3'>
-          {'Confirm deletion'}
-        </Modal.Title>
-      </Modal.Header>
-      <Modal.Body aria-live='assertive'>
+      <div aria-live='assertive'>
         <p>
           {'Are you sure you want to delete this Request Ref ID '}
           <strong>{modalState?.rfqId}</strong>
           {'? Deleting this request cannot be undone.'}
         </p>
-      </Modal.Body>
-      <Modal.Footer className='d-inline'>
-        <RFQDeleteButtons
-          left={() => closeButton()}
-          right={() => saveButton()}
-        />
-      </Modal.Footer>
-    </Modal>
+      </div>
+    </AriaModal>
   );
 };
 

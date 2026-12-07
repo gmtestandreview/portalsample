@@ -1,4 +1,4 @@
-import { Col, Row, Alert, Table } from 'react-bootstrap';
+import { AlertInfo } from '../../components/Alert';
 import { Link } from 'react-router';
 import type {
   InstrumentArtefactDto,
@@ -17,9 +17,12 @@ const formattedDate = (dateToFormat: Date | string | undefined) =>
       })
     : '';
 
+/** Lists measurement reports with status and pagination controls. */
 const ReportList = (
   props: Readonly<{
+    /** Current page of instrument reports and pagination metadata. */
     pagedListArtefactData: PagedListOfInstrumentArtefactDto;
+    /** Updates the selected report-list page after pagination. */
     setCurrentPage: (page: number) => void;
   }>,
 ) => {
@@ -27,20 +30,14 @@ const ReportList = (
 
   return (
     <>
-      <Row className='mb-3'>
-        <Col>
+      <div className='row mb-3'>
+        <div className='col'>
           <h2 className='h2 my-3'>Measurement reports</h2>
-        </Col>
-      </Row>
-      <Row className='mb-3'>
-        <Col>
-          <Alert
-            variant='info'
-            data-testid='info-summary'
-            role='status'
-            aria-live='polite'
-            className='d-flex mb-4'
-          >
+        </div>
+      </div>
+      <div className='row mb-3'>
+        <div className='col'>
+          <AlertInfo testId='info-summary' className='d-flex mb-4'>
             <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
               <div className='bgCircle mb-3 me-3'>
                 <i className='icon-info' aria-hidden='true' />
@@ -54,16 +51,15 @@ const ReportList = (
                 examination.
               </p>
             </div>
-          </Alert>
-        </Col>
-      </Row>
-      <Row className='mb-3'>
-        <Col md={12}>
+          </AlertInfo>
+        </div>
+      </div>
+      <div className='row mb-3'>
+        <div className='col col-md-12'>
           <h3 className='h5'>Measurement reports</h3>
-          <Table
+          <table
             id='instReports-table'
             data-testid='instReports-table'
-            striped
             className='table-sm table-hover table-striped table-responsive-stack small mb-4'
             aria-live='off'
           >
@@ -137,7 +133,7 @@ const ReportList = (
                 ),
               )}
             </tbody>
-          </Table>
+          </table>
           {pagedListArtefactData.currentPage !== undefined &&
             pagedListArtefactData.totalPages !== undefined && (
               <CustomPagination
@@ -149,8 +145,8 @@ const ReportList = (
                 containerClassName='d-flex justify-content-center'
               />
             )}
-        </Col>
-      </Row>
+        </div>
+      </div>
     </>
   );
 };

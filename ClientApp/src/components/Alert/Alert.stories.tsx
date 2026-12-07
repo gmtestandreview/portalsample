@@ -1,6 +1,39 @@
 import preview from '../../../../.storybook/preview';
+import { useState } from 'react';
 import { expect } from 'storybook/test';
-import { AlertError, AlertInfo, AlertSuccess, AlertWarning } from './index';
+import {
+  AlertBasic,
+  AlertError,
+  AlertInfo,
+  AlertSuccess,
+  AlertWarning,
+} from './index';
+
+const AlertContentChangeExample = () => {
+  const [message, setMessage] = useState('Original alert content.');
+
+  return (
+    <>
+      <button
+        type='button'
+        onClick={() => {
+          setMessage('Alternate alert content.');
+        }}
+      >
+        Use alternate alert
+      </button>
+      <button
+        type='button'
+        onClick={() => {
+          setMessage('Original alert content.');
+        }}
+      >
+        Restore original alert
+      </button>
+      <AlertInfo canClose>{message}</AlertInfo>
+    </>
+  );
+};
 
 /**
  * Alert Component Storybook Configuration
@@ -26,6 +59,19 @@ export const Info = meta.story({
     await expect(
       canvas.getByText('This is informational guidance for users.'),
     ).toBeVisible();
+  },
+});
+
+export const Basic = meta.story({
+  render: (args) => <AlertBasic {...args} />,
+  args: {
+    children: 'Static information for users.',
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('status')).toHaveAttribute(
+      'aria-live',
+      'off',
+    );
   },
 });
 
@@ -61,5 +107,38 @@ export const ErrorDismissible = meta.story({
     await expect(
       canvas.getByRole('button', { name: 'Close alert' }),
     ).toBeVisible();
+  },
+});
+
+export const PreviouslyDismissedContentStaysHidden = meta.story({
+  render: () => <AlertContentChangeExample />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Close alert' }));
+    await expect(canvas.queryByRole('status')).not.toBeInTheDocument();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Use alternate alert' }),
+    );
+    await expect(
+      await canvas.findByText('Alternate alert content.'),
+    ).toBeVisible();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Restore original alert' }),
+    );
+    await expect(canvas.queryByRole('status')).not.toBeInTheDocument();
+  },
+});
+
+export const UndefinedLiveSettingUsesPoliteDefault = meta.story({
+  args: {
+    children: 'Polite live announcement default.',
+    ariaLive: undefined,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('status')).toHaveAttribute(
+      'aria-live',
+      'polite',
+    );
   },
 });

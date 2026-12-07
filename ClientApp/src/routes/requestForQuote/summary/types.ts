@@ -12,6 +12,7 @@ export type RfqSummaryValues = Pick<
 >;
 
 export interface RfqSummarySectionProps {
+  /** Request-for-quote values rendered by this summary section. */
   values: RfqSummaryValues;
   /** The page's hiding rules, keyed like the values (see `requestForQuoteSummaryProps`). */
   hidden: Hideable<Partial<RfqSummaryValues>, Partial<RfqSummaryValues>>;

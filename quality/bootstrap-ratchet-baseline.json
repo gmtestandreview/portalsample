@@ -1,0 +1,6702 @@
+{
+  "version": 1,
+  "imports": [
+    {
+      "file": "ClientApp/src/components/Header/AuthenticatedNavbarItems.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Dropdown"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/NavbarBrand.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Navbar"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/NavbarMessage.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Container"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/UnauthenticatedNavbarItems.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Nav"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/index.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Container", "Nav", "Navbar"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAuthorisedAgent/index.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfChoiceGroupLayout/index.tsx",
+      "specifier": "react-bootstrap/Col",
+      "form": "static-import",
+      "importedNames": ["default"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfChoiceGroupLayout/index.tsx",
+      "specifier": "react-bootstrap/Form",
+      "form": "static-import",
+      "importedNames": ["default"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfChoiceGroupLayout/index.tsx",
+      "specifier": "react-bootstrap/Row",
+      "form": "static-import",
+      "importedNames": ["default"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfNumberInput/index.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["InputGroup"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/renderRhfFieldLayout.tsx",
+      "specifier": "react-bootstrap/Form",
+      "form": "static-import",
+      "importedNames": ["default"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/DateColumn.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/RequestDetailsContent.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Card", "Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/noRequests.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Card", "Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Card", "Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/TypeApproval/paSearchFilter.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Container", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/index.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Container", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Container", "Form", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/ModalAwareLoadingRegion.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/contactDetails.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/deliveryInstructions.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/mailingLabel.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Card", "Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/CommonForms/RhfContactDetails/index.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Form", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/FormBanner/index.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Container", "Nav", "Navbar"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/WizardForm/RhfWizardRoutedStep.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Container", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/WizardForm/WizardForm.stories.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Container", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/SavingBranchSelectorError.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/branchSelectorHelpers.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Row", "Table"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/deliveryAndReturn.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/deliveryAndReturnFormFields.tsx",
+      "specifier": "react-bootstrap/Row",
+      "form": "static-import",
+      "importedNames": ["default"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/paymentDetailsFormFields.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Form", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/quotationSummary.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/quotationSummary.tsx",
+      "specifier": "react-bootstrap/Row",
+      "form": "static-import",
+      "importedNames": ["default"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/reportRecipientFormFields.tsx",
+      "specifier": "react-bootstrap/Row",
+      "form": "static-import",
+      "importedNames": ["default"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summary/DeliveryAndReturnSummary.tsx",
+      "specifier": "react-bootstrap/Row",
+      "form": "static-import",
+      "importedNames": ["default"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summary/PaymentDetailsSummary.tsx",
+      "specifier": "react-bootstrap/Row",
+      "form": "static-import",
+      "importedNames": ["default"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summary/ReportRecipientSummary.tsx",
+      "specifier": "react-bootstrap/Row",
+      "form": "static-import",
+      "importedNames": ["default"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/account/OrganisationDetailsFields.tsx",
+      "specifier": "react-bootstrap/Row",
+      "form": "static-import",
+      "importedNames": ["default"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/NMIContactDetails.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/RequestDetailRow.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/contact/contactDetails.tsx",
+      "specifier": "react-bootstrap/Row",
+      "form": "static-import",
+      "importedNames": ["default"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Nav", "Row", "Tab"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard.sections.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Container", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboardShared.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Container", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Nav", "Row", "Tab"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/faqs.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Container", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/how-to-setup-access.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Container", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/index.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Container", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/index.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Container", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/indexList.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Container", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportDetails.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/index.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Container", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/instrumentAndRequest.tsx",
+      "specifier": "react-bootstrap/Row",
+      "form": "static-import",
+      "importedNames": ["default"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/organisationAndContact.tsx",
+      "specifier": "react-bootstrap/Row",
+      "form": "static-import",
+      "importedNames": ["default"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/requestForQuoteSummary.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/summary/RfqInstrumentSummary.tsx",
+      "specifier": "react-bootstrap/Row",
+      "form": "static-import",
+      "importedNames": ["default"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/summary/RfqOrganisationSummary.tsx",
+      "specifier": "react-bootstrap/Row",
+      "form": "static-import",
+      "importedNames": ["default"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Card", "Col", "Container", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/sign-out-helper/index.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Container", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Card", "Col", "Container"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "specifier": "react-bootstrap/Row",
+      "form": "static-import",
+      "importedNames": ["default"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Container", "Nav", "Row", "Tab"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDocuments.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Card", "Col", "Form", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appTimeline.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/organisationAndContact.tsx",
+      "specifier": "react-bootstrap/Row",
+      "form": "static-import",
+      "importedNames": ["default"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Container", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/rhfSupportingDocuments.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Col", "Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summary/ApplicationSummary.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Container"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summary/ApplicationSummary.tsx",
+      "specifier": "react-bootstrap/Row",
+      "form": "static-import",
+      "importedNames": ["default"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summary/OrganisationSummary.tsx",
+      "specifier": "react-bootstrap/Row",
+      "form": "static-import",
+      "importedNames": ["default"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summaryAndSubmit.tsx",
+      "specifier": "react-bootstrap",
+      "form": "static-import",
+      "importedNames": ["Row"],
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/styles/_bootstrap-import.scss",
+      "specifier": "bootstrap/scss/bootstrap",
+      "form": "sass-import",
+      "importedNames": [],
+      "count": 1
+    },
+    {
+      "file": "package.json",
+      "specifier": "bootstrap",
+      "form": "package-dependency",
+      "importedNames": [],
+      "count": 1
+    },
+    {
+      "file": "package.json",
+      "specifier": "react-bootstrap",
+      "form": "package-dependency",
+      "importedNames": [],
+      "count": 1
+    },
+    {
+      "file": "tests/unit/helpers/typedPartialMockTypes.d.ts",
+      "specifier": "react-bootstrap",
+      "form": "import-type-query",
+      "importedNames": [],
+      "count": 1
+    },
+    {
+      "file": "tests/unit/helpers/typedPartialMockTypes.d.ts",
+      "specifier": "react-bootstrap/Modal",
+      "form": "import-type-query",
+      "importedNames": [],
+      "count": 1
+    },
+    {
+      "file": "tests/unit/routes/ta/appDetails.test.tsx",
+      "specifier": "react-bootstrap",
+      "form": "dynamic-import",
+      "importedNames": [],
+      "count": 1
+    },
+    {
+      "file": "tests/unit/routes/ta/appDetails.test.tsx",
+      "specifier": "react-bootstrap",
+      "form": "type-import",
+      "importedNames": ["*"],
+      "count": 1
+    }
+  ],
+  "classes": [
+    {
+      "file": "ClientApp/src/components/Accordion/index.tsx",
+      "token": "fw-normal",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Accordion/index.tsx",
+      "token": "lh-lg",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Accordion/index.tsx",
+      "token": "me-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Accordion/index.tsx",
+      "token": "ms-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Accordion/index.tsx",
+      "token": "text-truncate",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Accordion/index.tsx",
+      "token": "w-100",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Actions/index.tsx",
+      "token": "visually-hidden",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/Alert/NotificationMessage.tsx",
+      "token": "d-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Alert/NotificationMessage.tsx",
+      "token": "justify-content-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Alert/NotificationMessage.tsx",
+      "token": "justify-content-md-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Alert/NotificationMessage.tsx",
+      "token": "mb-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Alert/NotificationMessage.tsx",
+      "token": "mb-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Alert/NotificationMessage.tsx",
+      "token": "mb-sm-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Alert/NotificationMessage.tsx",
+      "token": "me-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/BlockUISpinner/BlockUISpinner.stories.tsx",
+      "token": "p-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/BlockUISpinner/index.tsx",
+      "token": "h-100",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/BlockUISpinner/index.tsx",
+      "token": "mx-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/BlockUISpinner/index.tsx",
+      "token": "text-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/BlockUISpinner/index.tsx",
+      "token": "vh-100",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/BlockUISpinner/index.tsx",
+      "token": "w-100",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Breadcrumb/index.tsx",
+      "token": "active",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Breadcrumb/index.tsx",
+      "token": "breadcrumb",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Breadcrumb/index.tsx",
+      "token": "breadcrumb-item",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Breadcrumb/index.tsx",
+      "token": "py-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Buttons/BackToDashboardButton/index.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Buttons/BackToDashboardButton/index.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Buttons/BackToDashboardButton/index.tsx",
+      "token": "d-md-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Buttons/BackToDashboardButton/index.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Buttons/ButtonBreadth.stories.tsx",
+      "token": "btn",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Buttons/ButtonBreadth.stories.tsx",
+      "token": "btn-secondary",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Buttons/ButtonGroup/index.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Buttons/ButtonGroup/index.tsx",
+      "token": "d-md-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Buttons/ButtonGroup/index.tsx",
+      "token": "gap-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Buttons/ButtonGroup/index.tsx",
+      "token": "justify-content-md-between",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Buttons/ButtonGroup/index.tsx",
+      "token": "w-100",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Buttons/DigitalIdentityButton/index.tsx",
+      "token": "align-self-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Buttons/DigitalIdentityButton/index.tsx",
+      "token": "me-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Buttons/EditButton/index.tsx",
+      "token": "d-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Buttons/EditButton/index.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Buttons/EditButton/index.tsx",
+      "token": "gap-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Buttons/EditButton/index.tsx",
+      "token": "justify-content-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Buttons/EditButton/index.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Buttons/EditButton/index.tsx",
+      "token": "mt-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/ErrorBoundary/ErrorBoundary.stories.tsx",
+      "token": "mb-3",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/ErrorBoundary/ErrorBoundary.stories.tsx",
+      "token": "me-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/ErrorBoundary/ErrorDisplay.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Footer/index.tsx",
+      "token": "btn-link",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/Footer/index.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Footer/index.tsx",
+      "token": "my-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Footer/index.tsx",
+      "token": "py-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Footer/index.tsx",
+      "token": "text-white",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/Footer/index.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Footer/privacy.tsx",
+      "token": "border-0",
+      "count": 9
+    },
+    {
+      "file": "ClientApp/src/components/Footer/privacy.tsx",
+      "token": "mb-3",
+      "count": 9
+    },
+    {
+      "file": "ClientApp/src/components/Footer/termsOfUse.tsx",
+      "token": "border-0",
+      "count": 13
+    },
+    {
+      "file": "ClientApp/src/components/Footer/termsOfUse.tsx",
+      "token": "mb-3",
+      "count": 13
+    },
+    {
+      "file": "ClientApp/src/components/Footer/termsOfUse.tsx",
+      "token": "ms-4",
+      "count": 12
+    },
+    {
+      "file": "ClientApp/src/components/Header/AuthenticatedNavbarItems.tsx",
+      "token": "d-block",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/components/Header/AuthenticatedNavbarItems.tsx",
+      "token": "d-md-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/AuthenticatedNavbarItems.tsx",
+      "token": "d-md-none",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/AuthenticatedNavbarItems.tsx",
+      "token": "d-none",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/AuthenticatedNavbarItems.tsx",
+      "token": "fw-bold",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/AuthenticatedNavbarItems.tsx",
+      "token": "me-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/AuthenticatedNavbarItems.tsx",
+      "token": "text-break",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/Header/AuthenticatedNavbarItems.tsx",
+      "token": "text-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/AuthenticatedNavbarItems.tsx",
+      "token": "text-white",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/AuthenticatedNavbarItems.tsx",
+      "token": "visually-hidden",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/Header/NavbarBrand.tsx",
+      "token": "align-self-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/NavbarBrand.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/NavbarMessage.tsx",
+      "token": "badge",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/NavbarMessage.tsx",
+      "token": "bg-info",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/NavbarMessage.tsx",
+      "token": "mb-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/NavbarMessage.tsx",
+      "token": "me-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/NavbarMessage.tsx",
+      "token": "p-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/NavbarMessage.tsx",
+      "token": "rounded-pill",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/NavbarMessage.tsx",
+      "token": "small",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Header/NavbarMessage.tsx",
+      "token": "text-black",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Header/NavbarMessage.tsx",
+      "token": "text-white",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/NavbarMessage.tsx",
+      "token": "visually-hidden",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/Header/UnauthenticatedNavbarItems.tsx",
+      "token": "align-self-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/UnauthenticatedNavbarItems.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/UnauthenticatedNavbarItems.tsx",
+      "token": "d-md-inline-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/UnauthenticatedNavbarItems.tsx",
+      "token": "d-none",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Header/UnauthenticatedNavbarItems.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/UnauthenticatedNavbarItems.tsx",
+      "token": "text-nowrap",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/index.tsx",
+      "token": "align-items-stretch",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/index.tsx",
+      "token": "container-lg",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Header/index.tsx",
+      "token": "p-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Icons/Icons.stories.tsx",
+      "token": "align-items-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Icons/Icons.stories.tsx",
+      "token": "d-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Icons/Icons.stories.tsx",
+      "token": "fs-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Icons/Icons.stories.tsx",
+      "token": "gap-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/InTextLink/index.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAddressLookup/index.tsx",
+      "token": "btn-sm",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAddressLookup/index.tsx",
+      "token": "d-block",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAddressLookup/index.tsx",
+      "token": "me-1",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAddressLookup/index.tsx",
+      "token": "visually-hidden",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/RhfAttachmentItem.tsx",
+      "token": "align-items-center",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/RhfAttachmentItem.tsx",
+      "token": "align-self-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/RhfAttachmentItem.tsx",
+      "token": "d-flex",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/RhfAttachmentItem.tsx",
+      "token": "flex-fill",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/RhfAttachmentItem.tsx",
+      "token": "form-select-sm",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/RhfAttachmentItem.tsx",
+      "token": "fs-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/RhfAttachmentItem.tsx",
+      "token": "fw-normal",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/RhfAttachmentItem.tsx",
+      "token": "is-invalid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/RhfAttachmentItem.tsx",
+      "token": "mb-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/RhfAttachmentItem.tsx",
+      "token": "me-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/RhfAttachmentItem.tsx",
+      "token": "ms-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/RhfAttachmentItem.tsx",
+      "token": "p-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/RhfAttachmentItem.tsx",
+      "token": "p-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/RhfAttachmentItem.tsx",
+      "token": "p-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/RhfAttachmentItem.tsx",
+      "token": "pt-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/RhfAttachmentItem.tsx",
+      "token": "text-body",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/RhfAttachmentItem.tsx",
+      "token": "text-break",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/RhfAttachmentItem.tsx",
+      "token": "text-danger",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/RhfAttachmentItem.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "align-items-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "d-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "d-flex",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "d-md-inline-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "flex-grow-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "form-text",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "fs-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "gap-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "h4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "h6",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "justify-content-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "mb-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "mb-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "mb-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "mb-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "ms-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "ms-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "mt-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "mx-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "my-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "p-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "position-relative",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "small",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "spinner-border",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "spinner-border-sm",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "text-center",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "text-muted",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAttachment/index.tsx",
+      "token": "text-primary",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAuthorisedAgent/index.tsx",
+      "token": "mb-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAuthorisedAgent/index.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAutoSuggest/RhfAutoSuggestContainer.tsx",
+      "token": "form-label",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAutoSuggest/RhfAutoSuggestContainer.tsx",
+      "token": "invalid-feedback",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAutoSuggest/RhfAutoSuggestContainer.tsx",
+      "token": "mb-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAutoSuggest/RhfAutoSuggestContainer.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAutoSuggest/renderRhfAutoSuggestField.tsx",
+      "token": "d-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfAutoSuggest/renderRhfAutoSuggestField.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfCheckbox/index.tsx",
+      "token": "d-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfCheckbox/index.tsx",
+      "token": "d-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfCheckbox/index.tsx",
+      "token": "flex-column",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfCheckbox/index.tsx",
+      "token": "fw-normal",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfCheckbox/index.tsx",
+      "token": "mt-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfCheckbox/index.tsx",
+      "token": "text-body",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfCheckboxGroup/index.tsx",
+      "token": "d-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfCheckboxGroup/index.tsx",
+      "token": "flex-column",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfDatePicker/DatePickerField.tsx",
+      "token": "form-control",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfDatePicker/DatePickerField.tsx",
+      "token": "form-label",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfDatePicker/DatePickerField.tsx",
+      "token": "input-group",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfDatePicker/DatePickerField.tsx",
+      "token": "invalid-feedback",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfDatePicker/DatePickerField.tsx",
+      "token": "is-invalid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfSelectInput/index.tsx",
+      "token": "form-select",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfTextAreaInput/index.tsx",
+      "token": "small",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfTextAreaInput/index.tsx",
+      "token": "text-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfTextAreaInput/index.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfTextReadOnly/index.tsx",
+      "token": "pb-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Inputs/RhfTextReadOnly/index.tsx",
+      "token": "text-muted",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Layout/index.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Pagination/Pagination.stories.tsx",
+      "token": "py-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Pagination/index.tsx",
+      "token": "small",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Pagination/index.tsx",
+      "token": "text-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/PaginationHeader/index.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Pill/Pill.stories.tsx",
+      "token": "d-flex",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Pill/Pill.stories.tsx",
+      "token": "flex-wrap",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Pill/Pill.stories.tsx",
+      "token": "gap-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressBar.tsx",
+      "token": "d-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressBar.tsx",
+      "token": "h5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressBar.tsx",
+      "token": "justify-content-between",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressBar.tsx",
+      "token": "mb-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressBar.tsx",
+      "token": "mt-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressBar.tsx",
+      "token": "w-100",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "bg-white",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "d-flex",
+      "count": 6
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "flex-column",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "fs-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "fw-normal",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "justify-content-between",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "mb-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "mb-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "me-2",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "ms-1",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "ms-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "ms-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "mt-1",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "mt-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "p-0",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "p-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "pt-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "rounded-pill",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "shadow",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "small",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "text-body",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "text-break",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "text-danger",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "text-muted",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "visually-hidden",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Progress/ProgressFileList.tsx",
+      "token": "w-100",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/DateColumn.tsx",
+      "token": "small",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/RequestDetailsContent.tsx",
+      "token": "fw-bold",
+      "count": 8
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/RequestDetailsContent.tsx",
+      "token": "h6",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/RequestDetailsContent.tsx",
+      "token": "mb-0",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/RequestDetailsContent.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/RequestDetailsContent.tsx",
+      "token": "small",
+      "count": 11
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/RequestDetailsContent.tsx",
+      "token": "text-nowrap",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/RequestDetailsContent.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/index.tsx",
+      "token": "list-unstyled",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "border-top-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "col-md-2",
+      "count": 8
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "col-md-4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "d-block",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "d-inline-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "flex-nowrap",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "fw-bold",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "mb-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "mb-2",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "mb-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "mb-4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "ms-md-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "overflow-x-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "p-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "pe-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "px-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "py-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "py-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "shadow",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "small",
+      "count": 10
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "table-active",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "table-sm",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "table-striped",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "text-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "text-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "text-nowrap",
+      "count": 10
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/instrumentItem.tsx",
+      "token": "visually-hidden",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/noRequests.tsx",
+      "token": "mb-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/noRequests.tsx",
+      "token": "me-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/noRequests.tsx",
+      "token": "p-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/noRequests.tsx",
+      "token": "text-muted",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "align-items-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "badge",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "d-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "d-inline",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "d-md-inline-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "d-none",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "fade",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "fw-bold",
+      "count": 6
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "justify-content-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "lh-sm",
+      "count": 7
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "mb-0",
+      "count": 6
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "mb-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "mb-4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "ms-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "ms-md-auto",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "p-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "pb-0",
+      "count": 6
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "py-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "rounded-pill",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "shadow",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "show",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "small",
+      "count": 13
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "text-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "text-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "text-truncate",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "text-white",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/paRequestItem.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "d-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "d-inline-block",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "flex-nowrap",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "fw-bold",
+      "count": 18
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "h6",
+      "count": 5
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "icon-link",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "mb-0",
+      "count": 5
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "mb-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "mb-2",
+      "count": 7
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "mb-3",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "ms-1",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "ms-md-auto",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "overflow-x-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "p-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "px-3",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "py-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "py-2",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "shadow",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "small",
+      "count": 29
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "text-center",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "text-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "text-nowrap",
+      "count": 5
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "text-primary",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "text-truncate",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RequestList/requestItem.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RouteLeavingGuard/index.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RouteLeavingGuard/index.tsx",
+      "token": "d-md-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RouteLeavingGuard/index.tsx",
+      "token": "gap-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RouteLeavingGuard/index.tsx",
+      "token": "justify-content-md-between",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RouteLeavingGuard/index.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RouteLeavingGuard/index.tsx",
+      "token": "me-md-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RouteLeavingGuard/index.tsx",
+      "token": "ms-md-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RouteLeavingGuard/index.tsx",
+      "token": "mt-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RouteLeavingGuard/index.tsx",
+      "token": "order-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RouteLeavingGuard/index.tsx",
+      "token": "order-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/RouteLeavingGuard/index.tsx",
+      "token": "w-100",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/SearchFilter.stories.tsx",
+      "token": "mb-0",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/SearchFilter.stories.tsx",
+      "token": "mt-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/SearchFilter.stories.tsx",
+      "token": "py-4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/SearchFilter.stories.tsx",
+      "token": "small",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/TypeApproval/paSearchFilter.tsx",
+      "token": "d-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/TypeApproval/paSearchFilter.tsx",
+      "token": "justify-content-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/index.tsx",
+      "token": "align-items-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/index.tsx",
+      "token": "d-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/index.tsx",
+      "token": "justify-content-between",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/index.tsx",
+      "token": "text-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "badge",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "bg-transparent",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "btn-secondary",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "d-grid",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "d-inline",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "d-md-flex",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "d-md-inline-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "d-none",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "fade",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "g-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "gap-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "gap-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "justify-content-md-between",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "mb-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "me-1",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "me-md-2",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "me-md-auto",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "ms-md-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "ms-md-auto",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "order-2",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "order-md-0",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "pt-2",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "rounded-pill",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "shadow",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "show",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "text-dark",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "text-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "text-white",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "visually-hidden",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/renderFilterMenu.tsx",
+      "token": "w-100",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/searchBox.tsx",
+      "token": "active",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/searchBox.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/searchBox.tsx",
+      "token": "ms-md-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SearchFilter/searchBox.tsx",
+      "token": "text-primary",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "align-items-center",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "bg-light",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "border",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "border-bottom-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "border-top-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "btn-light",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "btn-sm",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "d-flex",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "form-control",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "h-100",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "justify-content-between",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "justify-content-center",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "mb-0",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "me-2",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "ms-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "mt-1",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "p-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "px-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "py-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "small",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "text-danger",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "text-end",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "text-muted",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "text-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SlateEditor/SlateEditor.tsx",
+      "token": "w-100",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SteppedNavigation/index.tsx",
+      "token": "visually-hidden",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/SummaryDisplay/index.tsx",
+      "token": "form-label",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SummaryDisplay/index.tsx",
+      "token": "mb-0",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/SummaryDisplay/index.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/SummaryDisplay/index.tsx",
+      "token": "text-break",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/components/SummaryDisplay/index.tsx",
+      "token": "visually-hidden",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/ContactLink.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/ContactLink.tsx",
+      "token": "btn-primary",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/ContactLink.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/ContactLink.tsx",
+      "token": "d-md-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/ContactLink.tsx",
+      "token": "gap-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/ContactLink.tsx",
+      "token": "mb-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/ContactLink.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/HashLink.stories.tsx",
+      "token": "accordion-button",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/HashLink.stories.tsx",
+      "token": "accordion-collapse",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/HashLink.stories.tsx",
+      "token": "accordion-item",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/HashLink.stories.tsx",
+      "token": "collapse",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/HashLink.stories.tsx",
+      "token": "collapsed",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/ModalAwareLoadingRegion.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/Utilities.stories.tsx",
+      "token": "pt-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/ViewPDFLink.tsx",
+      "token": "ms-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/ViewPDFLink.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/ViewPdfButton.tsx",
+      "token": "d-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/ViewPdfButton.tsx",
+      "token": "mb-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/ViewPdfButton.tsx",
+      "token": "ms-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/ViewPdfButton.tsx",
+      "token": "ms-md-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/ViewPdfButton.tsx",
+      "token": "small",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/ViewPdfButton.tsx",
+      "token": "text-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/ViewPdfQuoteTerms.tsx",
+      "token": "ms-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/ViewPdfQuoteTerms.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/backToTopButton.tsx",
+      "token": "bottom-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/backToTopButton.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/backToTopButton.tsx",
+      "token": "d-md-inline-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/backToTopButton.tsx",
+      "token": "d-none",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/backToTopButton.tsx",
+      "token": "end-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/backToTopButton.tsx",
+      "token": "fade",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/backToTopButton.tsx",
+      "token": "mb-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/backToTopButton.tsx",
+      "token": "me-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/backToTopButton.tsx",
+      "token": "ms-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/backToTopButton.tsx",
+      "token": "position-fixed",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/backToTopButton.tsx",
+      "token": "show",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/contactDetails.tsx",
+      "token": "fw-bold",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/contactDetails.tsx",
+      "token": "h6",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/contactDetails.tsx",
+      "token": "mb-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/contactDetails.tsx",
+      "token": "small",
+      "count": 8
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/contactDetails.tsx",
+      "token": "text-break",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/deliveryInstructions.tsx",
+      "token": "bg-light",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/deliveryInstructions.tsx",
+      "token": "d-print-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/deliveryInstructions.tsx",
+      "token": "h5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/deliveryInstructions.tsx",
+      "token": "mb-0",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/deliveryInstructions.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/deliveryInstructions.tsx",
+      "token": "p-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/deliveryInstructions.tsx",
+      "token": "text-break",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/mailingLabel.tsx",
+      "token": "d-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/mailingLabel.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/mailingLabel.tsx",
+      "token": "d-print-none",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/mailingLabel.tsx",
+      "token": "flex-md-column",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/mailingLabel.tsx",
+      "token": "fs-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/mailingLabel.tsx",
+      "token": "gap-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/mailingLabel.tsx",
+      "token": "justify-content-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/mailingLabel.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/mailingLabel.tsx",
+      "token": "me-1",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/mailingLabel.tsx",
+      "token": "order-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/mailingLabel.tsx",
+      "token": "order-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/mailingLabel.tsx",
+      "token": "p-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/mailingLabel.tsx",
+      "token": "text-nowrap",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/mailingLabel.tsx",
+      "token": "visually-hidden",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/routeAccessibleNavigation.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/skipLinks.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/skipLinks.tsx",
+      "token": "d-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/skipLinks.tsx",
+      "token": "d-none",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/skipLinks.tsx",
+      "token": "justify-content-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/skipLinks.tsx",
+      "token": "mx-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/skipLinks.tsx",
+      "token": "position-absolute",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/skipLinks.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/Utilities/skipLinks.tsx",
+      "token": "visually-hidden-focusable",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/Details/index.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/ErrorSummary/index.tsx",
+      "token": "fw-bold",
+      "count": 8
+    },
+    {
+      "file": "ClientApp/src/components/forms/ErrorSummary/index.tsx",
+      "token": "fw-normal",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/ErrorSummary/index.tsx",
+      "token": "h5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/ErrorSummary/index.tsx",
+      "token": "justify-content-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/ErrorSummary/index.tsx",
+      "token": "justify-content-md-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/ErrorSummary/index.tsx",
+      "token": "mb-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/ErrorSummary/index.tsx",
+      "token": "mb-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/ErrorSummary/index.tsx",
+      "token": "mb-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/ErrorSummary/index.tsx",
+      "token": "me-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/ErrorSummary/index.tsx",
+      "token": "text-danger",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/forms/FormBanner/index.tsx",
+      "token": "align-items-stretch",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/FormBanner/index.tsx",
+      "token": "container-lg",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/FormBanner/index.tsx",
+      "token": "d-block",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/forms/FormBanner/index.tsx",
+      "token": "d-grid",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/forms/FormBanner/index.tsx",
+      "token": "d-lg-block",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/forms/FormBanner/index.tsx",
+      "token": "d-sm-inline",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/FormBanner/index.tsx",
+      "token": "gap-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/forms/FormBanner/index.tsx",
+      "token": "me-0",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/forms/FormBanner/index.tsx",
+      "token": "me-1",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/forms/FormBanner/index.tsx",
+      "token": "ms-auto",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/forms/FormBanner/index.tsx",
+      "token": "ms-sm-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/FormBanner/index.tsx",
+      "token": "p-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/FormBanner/index.tsx",
+      "token": "p-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/forms/FormBanner/index.tsx",
+      "token": "p-4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/forms/FormBanner/index.tsx",
+      "token": "p-lg-0",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/forms/FormBanner/index.tsx",
+      "token": "text-nowrap",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/forms/FormBanner/index.tsx",
+      "token": "visually-hidden",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/forms/Forms.stories.tsx",
+      "token": "h4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/Forms.stories.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/SaveAndExitButton/index.tsx",
+      "token": "me-md-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/SubmitFormButton/index.tsx",
+      "token": "me-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/WizardForm/PreviousStepButton.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/WizardForm/PreviousStepButton.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/WizardForm/RhfNextStepButton.tsx",
+      "token": "ms-md-auto",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/forms/WizardForm/RhfWizardRoutedStep.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/WizardForm/RhfWizardRoutedStep.tsx",
+      "token": "d-md-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/WizardForm/RhfWizardRoutedStep.tsx",
+      "token": "gap-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/WizardForm/RhfWizardRoutedStep.tsx",
+      "token": "justify-content-md-between",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/WizardForm/RhfWizardRoutedStep.tsx",
+      "token": "mb-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/WizardForm/RhfWizardRoutedStep.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/WizardForm/RhfWizardRoutedStep.tsx",
+      "token": "me-md-auto",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/forms/WizardForm/RhfWizardRoutedStep.tsx",
+      "token": "mt-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/WizardForm/RhfWizardRoutedStep.tsx",
+      "token": "mx-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/WizardForm/RhfWizardRoutedStep.tsx",
+      "token": "order-2",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/forms/WizardForm/RhfWizardRoutedStep.tsx",
+      "token": "order-md-0",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/forms/WizardForm/RhfWizardRoutedStep.tsx",
+      "token": "px-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/WizardForm/RhfWizardRoutedStep.tsx",
+      "token": "py-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/WizardForm/RhfWizardRoutedStep.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/forms/WizardForm/RhfWizardRoutedStep.tsx",
+      "token": "w-100",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/get-started/get-started.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/BranchSelectorButtons.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/BranchSelectorButtons.tsx",
+      "token": "d-md-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/BranchSelectorButtons.tsx",
+      "token": "gap-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/BranchSelectorButtons.tsx",
+      "token": "justify-content-md-between",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/BranchSelectorButtons.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/BranchSelectorButtons.tsx",
+      "token": "me-md-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/BranchSelectorButtons.tsx",
+      "token": "ms-md-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/BranchSelectorButtons.tsx",
+      "token": "order-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/BranchSelectorButtons.tsx",
+      "token": "order-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/BranchSelectorButtons.tsx",
+      "token": "w-100",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/BranchTableBody.tsx",
+      "token": "flex-column",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/BranchTableBody.tsx",
+      "token": "mb-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/BranchTableBody.tsx",
+      "token": "pe-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/BranchTableBody.tsx",
+      "token": "text-break",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/SavingBranchSelectorError.tsx",
+      "token": "d-flex",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/SavingBranchSelectorError.tsx",
+      "token": "justify-content-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/SavingBranchSelectorError.tsx",
+      "token": "justify-content-md-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/SavingBranchSelectorError.tsx",
+      "token": "mb-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/SavingBranchSelectorError.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/SavingBranchSelectorError.tsx",
+      "token": "mb-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/SavingBranchSelectorError.tsx",
+      "token": "me-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/branchSelectorHelpers.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "align-middle",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "fs-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "fs-6",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "fw-bold",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "h4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "mb-0",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "mb-4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "me-2",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "ms-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "p-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "px-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "small",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "table-active",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "table-sm",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "text-muted",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "text-nowrap",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "text-primary",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "visually-hidden",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "w-100",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/BranchSelectorModal/index.tsx",
+      "token": "w-50",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/modals/ConfirmationModal/index.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/ConfirmationModal/index.tsx",
+      "token": "d-md-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/ConfirmationModal/index.tsx",
+      "token": "gap-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/ConfirmationModal/index.tsx",
+      "token": "justify-content-md-between",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/ConfirmationModal/index.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/ConfirmationModal/index.tsx",
+      "token": "me-md-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/ConfirmationModal/index.tsx",
+      "token": "ms-md-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/ConfirmationModal/index.tsx",
+      "token": "mt-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/ConfirmationModal/index.tsx",
+      "token": "order-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/ConfirmationModal/index.tsx",
+      "token": "order-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/ConfirmationModal/index.tsx",
+      "token": "w-100",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/RFQDeleteModal/index.tsx",
+      "token": "d-inline",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/RFQDeleteModal/index.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/RFQDeleteModal/index.tsx",
+      "token": "me-md-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/RFQDeleteModal/index.tsx",
+      "token": "ms-md-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/RFQDeleteModal/index.tsx",
+      "token": "order-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/RFQDeleteModal/index.tsx",
+      "token": "order-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/TermsAndCondition/index.tsx",
+      "token": "d-flex",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/modals/TermsAndCondition/index.tsx",
+      "token": "justify-content-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/TermsAndCondition/index.tsx",
+      "token": "justify-content-md-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/TermsAndCondition/index.tsx",
+      "token": "mb-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/components/modals/TermsAndCondition/index.tsx",
+      "token": "mb-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/TermsAndCondition/index.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/TermsAndCondition/index.tsx",
+      "token": "me-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/TermsAndCondition/index.tsx",
+      "token": "me-md-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/TermsAndCondition/index.tsx",
+      "token": "ms-md-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/TermsAndCondition/index.tsx",
+      "token": "order-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/TermsAndCondition/index.tsx",
+      "token": "order-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/modals/TermsAndCondition/index.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/components/tiles/StandardPathway/index.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/AcceptQuoteStepInfo.tsx",
+      "token": "d-flex",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/AcceptQuoteStepInfo.tsx",
+      "token": "justify-content-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/AcceptQuoteStepInfo.tsx",
+      "token": "justify-content-md-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/AcceptQuoteStepInfo.tsx",
+      "token": "mb-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/AcceptQuoteStepInfo.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/AcceptQuoteStepInfo.tsx",
+      "token": "mb-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/AcceptQuoteStepInfo.tsx",
+      "token": "me-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/deliveryAndReturn.tsx",
+      "token": "h3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/deliveryAndReturn.tsx",
+      "token": "h4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/deliveryAndReturn.tsx",
+      "token": "mb-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/deliveryAndReturn.tsx",
+      "token": "mb-4",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/deliveryAndReturn.tsx",
+      "token": "my-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/deliveryAndReturnFormFields.tsx",
+      "token": "d-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/deliveryAndReturnFormFields.tsx",
+      "token": "h4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/deliveryAndReturnFormFields.tsx",
+      "token": "mb-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/deliveryAndReturnFormFields.tsx",
+      "token": "mb-4",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/deliveryAndReturnFormFields.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/deliveryAndReturnFormFields.tsx",
+      "token": "my-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/deliveryAndReturnFormFields.tsx",
+      "token": "pt-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/deliveryAndReturnFormFields.tsx",
+      "token": "px-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/paymentDetails.tsx",
+      "token": "mb-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/paymentDetailsFormFields.tsx",
+      "token": "d-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/paymentDetailsFormFields.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/paymentDetailsFormFields.tsx",
+      "token": "form-select",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/paymentDetailsFormFields.tsx",
+      "token": "gap-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/paymentDetailsFormFields.tsx",
+      "token": "mb-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/paymentDetailsFormFields.tsx",
+      "token": "mb-4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/paymentDetailsFormFields.tsx",
+      "token": "pt-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/quotationSummary.tsx",
+      "token": "mb-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/quotationSummary.tsx",
+      "token": "text-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/reportRecipientFormFields.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/reportRecipientFormFields.tsx",
+      "token": "px-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/submittedSuccess.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/submittedSuccess.tsx",
+      "token": "btn-primary",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/submittedSuccess.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/submittedSuccess.tsx",
+      "token": "d-md-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summary/DeliveryAndReturnSummary.tsx",
+      "token": "form-label",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summary/DeliveryAndReturnSummary.tsx",
+      "token": "h3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summary/DeliveryAndReturnSummary.tsx",
+      "token": "h4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summary/DeliveryAndReturnSummary.tsx",
+      "token": "h5",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summary/DeliveryAndReturnSummary.tsx",
+      "token": "mb-0",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summary/DeliveryAndReturnSummary.tsx",
+      "token": "mb-4",
+      "count": 5
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summary/DeliveryAndReturnSummary.tsx",
+      "token": "my-3",
+      "count": 5
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summary/PaymentDetailsSummary.tsx",
+      "token": "h4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summary/PaymentDetailsSummary.tsx",
+      "token": "mb-4",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summary/PaymentDetailsSummary.tsx",
+      "token": "my-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summary/ReportRecipientSummary.tsx",
+      "token": "form-label",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summary/ReportRecipientSummary.tsx",
+      "token": "h3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summary/ReportRecipientSummary.tsx",
+      "token": "mb-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summary/ReportRecipientSummary.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summary/ReportRecipientSummary.tsx",
+      "token": "my-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx",
+      "token": "d-md-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx",
+      "token": "mb-0",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx",
+      "token": "mb-4",
+      "count": 8
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx",
+      "token": "ms-2",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx",
+      "token": "ms-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx",
+      "token": "ms-lg-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx",
+      "token": "mt-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx",
+      "token": "mt-lg-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx",
+      "token": "p-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx",
+      "token": "py-2",
+      "count": 5
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx",
+      "token": "text-break",
+      "count": 21
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx",
+      "token": "text-nowrap",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx",
+      "token": "visually-hidden",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summaryAndAccept.tsx",
+      "token": "w-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summaryAndAcceptFormFields.tsx",
+      "token": "d-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/acceptQuote/summaryAndAcceptFormFields.tsx",
+      "token": "pt-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/account/AbnLookupPrototype.tsx",
+      "token": "form-control",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/account/AbnLookupPrototype.tsx",
+      "token": "form-label",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/account/AbnLookupPrototype.tsx",
+      "token": "mb-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/account/AbnLookupPrototype.tsx",
+      "token": "mb-3",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/account/AbnLookupPrototype.tsx",
+      "token": "me-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/account/AbnLookupPrototype.tsx",
+      "token": "mt-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/account/OrganisationDetailsFields.tsx",
+      "token": "mb-2",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/account/OrganisationDetailsFields.tsx",
+      "token": "mb-4",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/routes/account/created/index.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/account/created/index.tsx",
+      "token": "btn-primary",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/account/created/index.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/account/created/index.tsx",
+      "token": "d-md-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/ContactInfoAlert.stories.tsx",
+      "token": "mb-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/ContactInfoAlert.tsx",
+      "token": "d-flex",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/common/ContactInfoAlert.tsx",
+      "token": "justify-content-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/ContactInfoAlert.tsx",
+      "token": "justify-content-md-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/ContactInfoAlert.tsx",
+      "token": "mb-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/common/ContactInfoAlert.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/ContactInfoAlert.tsx",
+      "token": "mb-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/ContactInfoAlert.tsx",
+      "token": "me-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/FormattedAbn.tsx",
+      "token": "d-inline-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/FormattedAbn.tsx",
+      "token": "fs-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/FormattedAbn.tsx",
+      "token": "fw-normal",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/FormattedAbn.tsx",
+      "token": "me-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/NMIContactDetails.tsx",
+      "token": "bg-light",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/NMIContactDetails.tsx",
+      "token": "h5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/NMIContactDetails.tsx",
+      "token": "mb-0",
+      "count": 7
+    },
+    {
+      "file": "ClientApp/src/routes/common/NMIContactDetails.tsx",
+      "token": "mb-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/NMIContactDetails.tsx",
+      "token": "p-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/NMIContactDetails.tsx",
+      "token": "text-break",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/common/NMIContactDetails.tsx",
+      "token": "text-nowrap",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/NoDeliveryInfoPanel.tsx",
+      "token": "d-flex",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/common/NoDeliveryInfoPanel.tsx",
+      "token": "justify-content-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/NoDeliveryInfoPanel.tsx",
+      "token": "justify-content-md-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/NoDeliveryInfoPanel.tsx",
+      "token": "mb-0",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/common/NoDeliveryInfoPanel.tsx",
+      "token": "mb-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/common/NoDeliveryInfoPanel.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/NoDeliveryInfoPanel.tsx",
+      "token": "mb-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/NoDeliveryInfoPanel.tsx",
+      "token": "me-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/NoDeliveryInfoPanel.tsx",
+      "token": "text-primary",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/NoDeliveryInfoPanel.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/PrincipalContactSelection.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/RequestDetailRow.tsx",
+      "token": "mb-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/common/RequestDetailRow.tsx",
+      "token": "text-break",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/contact/contactDetails.tsx",
+      "token": "h3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/contact/contactDetails.tsx",
+      "token": "mb-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/contact/contactDetails.tsx",
+      "token": "mb-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/contact/contactDetails.tsx",
+      "token": "mb-4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "align-items-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "align-items-md-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "btn-primary",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "d-block",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "d-flex",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "d-inline-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "d-md-inline-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "d-none",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "flex-nowrap",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "fs-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "fs-6",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "fw-normal",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "h1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "justify-content-between",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "justify-content-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "lh-sm",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "list-unstyled",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "mb-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "mb-1",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "mb-2",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "mb-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "mb-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "mb-md-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "mb-md-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "me-3",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "me-md-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "ms-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "ms-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "overflow-x-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "p-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "ps-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "px-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "small",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "text-body",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "text-break",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "text-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "text-nowrap",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "text-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard-ta.sections.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard.sections.tsx",
+      "token": "mb-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard.sections.tsx",
+      "token": "mb-5",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/dashboard.sections.tsx",
+      "token": "pt-md-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "align-items-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "align-items-md-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "btn-primary",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "d-block",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "d-flex",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "d-inline-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "d-md-inline-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "d-none",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "flex-nowrap",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "fs-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "fw-normal",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "h1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "justify-content-between",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "justify-content-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "list-unstyled",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "mb-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "mb-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "mb-2",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "mb-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "mb-5",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "mb-md-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "mb-md-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "me-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "me-md-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "ms-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "overflow-x-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "p-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "ps-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "px-3",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "small",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "text-body",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "text-break",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "text-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "text-nowrap",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/dashboard/index.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/faqs.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/faqs.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/faqs.tsx",
+      "token": "d-md-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/faqs.tsx",
+      "token": "gap-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/faqs.tsx",
+      "token": "h4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/faqs.tsx",
+      "token": "h5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/faqs.tsx",
+      "token": "justify-content-md-between",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/faqs.tsx",
+      "token": "list-unstyled",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/faqs.tsx",
+      "token": "mb-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/faqs.tsx",
+      "token": "mb-2",
+      "count": 27
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/faqs.tsx",
+      "token": "mb-3",
+      "count": 5
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/faqs.tsx",
+      "token": "mb-4",
+      "count": 46
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/faqs.tsx",
+      "token": "mb-5",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/faqs.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/faqs.tsx",
+      "token": "mt-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/faqs.tsx",
+      "token": "sticky-top",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/faqs.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/faqs.tsx",
+      "token": "w-100",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/how-to-setup-access.tsx",
+      "token": "btn",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/how-to-setup-access.tsx",
+      "token": "btn-secondary",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/how-to-setup-access.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/how-to-setup-access.tsx",
+      "token": "d-md-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/how-to-setup-access.tsx",
+      "token": "gap-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/how-to-setup-access.tsx",
+      "token": "h4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/how-to-setup-access.tsx",
+      "token": "h5",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/how-to-setup-access.tsx",
+      "token": "justify-content-md-between",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/how-to-setup-access.tsx",
+      "token": "mb-0",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/how-to-setup-access.tsx",
+      "token": "mb-2",
+      "count": 6
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/how-to-setup-access.tsx",
+      "token": "mb-4",
+      "count": 10
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/how-to-setup-access.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/how-to-setup-access.tsx",
+      "token": "mt-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/how-to-setup-access.tsx",
+      "token": "sticky-top",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/how-to-setup-access.tsx",
+      "token": "text-nowrap",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/how-to-setup-access.tsx",
+      "token": "w-100",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/index.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/index.tsx",
+      "token": "mb-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/index.tsx",
+      "token": "mb-4",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/index.tsx",
+      "token": "mb-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/index.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/index.tsx",
+      "token": "mt-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/help-guide/index.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/index.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/index.tsx",
+      "token": "d-grid",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/index.tsx",
+      "token": "d-md-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/index.tsx",
+      "token": "d-md-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/index.tsx",
+      "token": "flex-column",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/index.tsx",
+      "token": "gap-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/index.tsx",
+      "token": "justify-content-md-between",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/index.tsx",
+      "token": "mb-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/index.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/index.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/index.tsx",
+      "token": "text-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/index.tsx",
+      "token": "w-100",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/indexList.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/indexList.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/indexList.tsx",
+      "token": "d-md-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/indexList.tsx",
+      "token": "gap-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/indexList.tsx",
+      "token": "justify-content-md-between",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/indexList.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/indexList.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/indexList.tsx",
+      "token": "mt-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/indexList.tsx",
+      "token": "order-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/indexList.tsx",
+      "token": "order-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/indexList.tsx",
+      "token": "w-100",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportDetails.tsx",
+      "token": "d-flex",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportDetails.tsx",
+      "token": "form-label",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportDetails.tsx",
+      "token": "h2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportDetails.tsx",
+      "token": "h5",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportDetails.tsx",
+      "token": "justify-content-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportDetails.tsx",
+      "token": "justify-content-md-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportDetails.tsx",
+      "token": "mb-0",
+      "count": 36
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportDetails.tsx",
+      "token": "mb-3",
+      "count": 15
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportDetails.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportDetails.tsx",
+      "token": "mb-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportDetails.tsx",
+      "token": "me-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportDetails.tsx",
+      "token": "ms-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportDetails.tsx",
+      "token": "my-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportDetails.tsx",
+      "token": "text-break",
+      "count": 17
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportDetails.tsx",
+      "token": "text-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportDetails.tsx",
+      "token": "text-nowrap",
+      "count": 8
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportDetails.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "col-md-2",
+      "count": 10
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "col-md-4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "d-block",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "d-flex",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "h2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "h5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "justify-content-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "justify-content-md-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "mb-2",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "mb-3",
+      "count": 5
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "mb-4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "mb-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "me-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "my-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "pe-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "small",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "table-active",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "table-hover",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "table-sm",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "table-striped",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "text-nowrap",
+      "count": 7
+    },
+    {
+      "file": "ClientApp/src/routes/measurementReport/reportList.tsx",
+      "token": "visually-hidden",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/preConditions/PreConditions.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/index.tsx",
+      "token": "btn",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/index.tsx",
+      "token": "btn-primary",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/index.tsx",
+      "token": "d-grid",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/index.tsx",
+      "token": "d-md-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/index.tsx",
+      "token": "d-md-flex",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/index.tsx",
+      "token": "flex-column",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/index.tsx",
+      "token": "gap-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/index.tsx",
+      "token": "gap-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/index.tsx",
+      "token": "justify-content-md-between",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/index.tsx",
+      "token": "mb-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/index.tsx",
+      "token": "mb-4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/index.tsx",
+      "token": "me-1",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/index.tsx",
+      "token": "ms-md-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/index.tsx",
+      "token": "mt-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/index.tsx",
+      "token": "order-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/index.tsx",
+      "token": "order-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/index.tsx",
+      "token": "text-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/index.tsx",
+      "token": "w-100",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "token": "d-flex",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "token": "form-label",
+      "count": 5
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "token": "h5",
+      "count": 5
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "token": "justify-content-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "token": "justify-content-md-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "token": "mb-0",
+      "count": 25
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "token": "mb-3",
+      "count": 11
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "token": "mb-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "token": "me-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "token": "ms-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "token": "mt-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "token": "mt-lg-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "token": "py-2",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "token": "small",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "token": "text-break",
+      "count": 11
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "token": "text-end",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "token": "text-lg-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "token": "text-nowrap",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/quotation/quoteDetails.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/created/index.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/created/index.tsx",
+      "token": "btn-primary",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/created/index.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/created/index.tsx",
+      "token": "d-md-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/instrumentAndRequest.tsx",
+      "token": "d-block",
+      "count": 7
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/instrumentAndRequest.tsx",
+      "token": "mb-0",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/instrumentAndRequest.tsx",
+      "token": "mb-4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/instrumentAndRequest.tsx",
+      "token": "pt-1",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/instrumentAndRequest.tsx",
+      "token": "pt-2",
+      "count": 5
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/organisationAndContact.tsx",
+      "token": "btn-link",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/organisationAndContact.tsx",
+      "token": "d-block",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/organisationAndContact.tsx",
+      "token": "fs-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/organisationAndContact.tsx",
+      "token": "fw-normal",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/organisationAndContact.tsx",
+      "token": "h2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/organisationAndContact.tsx",
+      "token": "mb-0",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/organisationAndContact.tsx",
+      "token": "mb-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/organisationAndContact.tsx",
+      "token": "mb-4",
+      "count": 5
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/organisationAndContact.tsx",
+      "token": "ms-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/organisationAndContact.tsx",
+      "token": "px-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/organisationAndContact.tsx",
+      "token": "text-body",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/organisationAndContact.tsx",
+      "token": "text-break",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/organisationAndContact.tsx",
+      "token": "visually-hidden",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/requestForQuoteSummary.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/requestForQuoteSummary.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/requestForQuoteSummary.tsx",
+      "token": "d-md-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/requestForQuoteSummary.tsx",
+      "token": "mb-4",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/requestForQuoteSummary.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/requestForQuoteSummary.tsx",
+      "token": "py-2",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/requestForQuoteSummary.tsx",
+      "token": "text-nowrap",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/summary/RfqInstrumentSummary.tsx",
+      "token": "h3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/summary/RfqInstrumentSummary.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/summary/RfqInstrumentSummary.tsx",
+      "token": "my-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/summary/RfqOrganisationSummary.tsx",
+      "token": "d-block",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/summary/RfqOrganisationSummary.tsx",
+      "token": "h3",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/summary/RfqOrganisationSummary.tsx",
+      "token": "mb-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/summary/RfqOrganisationSummary.tsx",
+      "token": "mb-4",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/summary/RfqOrganisationSummary.tsx",
+      "token": "my-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/summary/RfqOrganisationSummary.tsx",
+      "token": "text-break",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/requestForQuote/summary/RfqOrganisationSummary.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "align-items-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "border",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "border-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "border-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "border-light",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "col-9",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "d-flex",
+      "count": 5
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "d-md-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "d-md-inline-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "d-none",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "flex-column",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "fs-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "fs-6",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "fw-bold",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "fw-normal",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "gap-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "h3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "h5",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "justify-content-between",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "justify-content-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "justify-content-md-between",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "justify-content-md-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "justify-content-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "lh-sm",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "mb-0",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "mb-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "mb-2",
+      "count": 5
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "mb-3",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "mb-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "mb-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "me-1",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "me-2",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "me-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "ms-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "ms-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "ms-md-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "mt-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "mx-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "p-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "p-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "p-4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "pt-1",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "pt-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "px-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "small",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "text-nowrap",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/services-we-offer/index.tsx",
+      "token": "w-100",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/sign-out-helper/index.tsx",
+      "token": "col-12",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/sign-out-helper/index.tsx",
+      "token": "col-lg-9",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/sign-out-helper/index.tsx",
+      "token": "mb-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/sign-out-helper/index.tsx",
+      "token": "mb-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/sign-out-helper/index.tsx",
+      "token": "ms-md-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/sign-out-helper/index.tsx",
+      "token": "mt-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "align-items-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "border",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "border-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "border-white",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "collapse",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "d-flex",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "fade",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "flex-column",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "h4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "h5",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "justify-content-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "justify-content-md-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "mb-0",
+      "count": 7
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "mb-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "mb-2",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "mb-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "mb-4",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "mb-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "mb-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "me-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "ms-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "my-3",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "p-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "px-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "show",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "visually-hidden",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/applicationAndInstrument.tsx",
+      "token": "w-100",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/created/index.tsx",
+      "token": "d-flex",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/created/index.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/created/index.tsx",
+      "token": "d-md-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/created/index.tsx",
+      "token": "h4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/created/index.tsx",
+      "token": "justify-content-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/created/index.tsx",
+      "token": "justify-content-md-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/created/index.tsx",
+      "token": "mb-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/created/index.tsx",
+      "token": "mb-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/created/index.tsx",
+      "token": "mb-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/created/index.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/created/index.tsx",
+      "token": "mb-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/created/index.tsx",
+      "token": "me-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/instrumentInfoPanel.tsx",
+      "token": "bg-white",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/instrumentInfoPanel.tsx",
+      "token": "d-flex",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/instrumentInfoPanel.tsx",
+      "token": "justify-content-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/instrumentInfoPanel.tsx",
+      "token": "justify-content-md-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/instrumentInfoPanel.tsx",
+      "token": "mb-0",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/routes/ta/instrumentInfoPanel.tsx",
+      "token": "mb-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/instrumentInfoPanel.tsx",
+      "token": "mb-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/instrumentInfoPanel.tsx",
+      "token": "me-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/instrumentInfoPanel.tsx",
+      "token": "px-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/instrumentInfoPanel.tsx",
+      "token": "py-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/instrumentInfoPanel.tsx",
+      "token": "visually-hidden",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/ta/instrumentInfoPanel.tsx",
+      "token": "w-100",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "align-items-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "badge",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "btn-link",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "d-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "d-inline",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "d-md-inline-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "d-none",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "fade",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "flex-nowrap",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "fw-bold",
+      "count": 5
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "h2",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "mb-0",
+      "count": 6
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "mb-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "mb-3",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "mb-4",
+      "count": 7
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "mb-5",
+      "count": 6
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "overflow-x-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "pb-0",
+      "count": 5
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "px-0",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "px-3",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "py-2",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "py-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "rounded-pill",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "show",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "small",
+      "count": 10
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "text-nowrap",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "text-white",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDetails.tsx",
+      "token": "visually-hidden",
+      "count": 6
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDocuments.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDocuments.tsx",
+      "token": "mb-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDocuments.tsx",
+      "token": "text-end",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appDocuments.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "align-items-center",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "bg-primary",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "border-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "border-bottom",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "d-flex",
+      "count": 5
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "flex-column",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "flex-grow-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "flex-md-row",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "flex-row",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "form-select",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "fs-6",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "justify-content-center",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "justify-content-md-between",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "justify-content-md-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "list-unstyled",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "mb-0",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "mb-1",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "mb-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "mb-3",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "mb-4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "mb-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "mb-sm-0",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "me-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "mt-2",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "my-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "p-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "rounded-circle",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "shadow-sm",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "small",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "text-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "text-end",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "text-muted",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "text-white",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appMessages.tsx",
+      "token": "w-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appTimeline.tsx",
+      "token": "align-items-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appTimeline.tsx",
+      "token": "d-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appTimeline.tsx",
+      "token": "mb-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appTimeline.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appTimeline.tsx",
+      "token": "me-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appTimeline.tsx",
+      "token": "ms-5",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appTimeline.tsx",
+      "token": "p-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/manage/appTimeline.tsx",
+      "token": "py-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/organisationAndContact.tsx",
+      "token": "h3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/organisationAndContact.tsx",
+      "token": "mb-4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/organisationAndContact.tsx",
+      "token": "my-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "bg-white",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "d-flex",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "d-md-flex",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "gap-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "h3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "justify-content-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "justify-content-md-between",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "justify-content-md-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "mb-0",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "mb-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "mb-3",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "mb-4",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "mb-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "me-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "me-md-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "ms-md-auto",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "mt-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "order-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "order-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "px-4",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "py-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "visually-hidden",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/preApplication.tsx",
+      "token": "w-100",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/rhfSupportingDocuments.tsx",
+      "token": "d-flex",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/rhfSupportingDocuments.tsx",
+      "token": "fw-bold",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/rhfSupportingDocuments.tsx",
+      "token": "h4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/rhfSupportingDocuments.tsx",
+      "token": "justify-content-center",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/rhfSupportingDocuments.tsx",
+      "token": "justify-content-md-start",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/rhfSupportingDocuments.tsx",
+      "token": "mb-0",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/rhfSupportingDocuments.tsx",
+      "token": "mb-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/rhfSupportingDocuments.tsx",
+      "token": "mb-4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/rhfSupportingDocuments.tsx",
+      "token": "mb-md-0",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/rhfSupportingDocuments.tsx",
+      "token": "me-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/rhfSupportingDocuments.tsx",
+      "token": "my-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/rhfSupportingDocuments.tsx",
+      "token": "text-danger",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summary/ApplicationSummary.tsx",
+      "token": "h5",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summary/ApplicationSummary.tsx",
+      "token": "mb-0",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summary/ApplicationSummary.tsx",
+      "token": "my-3",
+      "count": 3
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summary/OrganisationSummary.tsx",
+      "token": "h3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summary/OrganisationSummary.tsx",
+      "token": "mb-2",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summary/OrganisationSummary.tsx",
+      "token": "mb-4",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summary/OrganisationSummary.tsx",
+      "token": "my-3",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summaryAndSubmit.tsx",
+      "token": "btn",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summaryAndSubmit.tsx",
+      "token": "d-grid",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summaryAndSubmit.tsx",
+      "token": "d-inline-block",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summaryAndSubmit.tsx",
+      "token": "d-md-block",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summaryAndSubmit.tsx",
+      "token": "mb-3",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summaryAndSubmit.tsx",
+      "token": "mb-4",
+      "count": 7
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summaryAndSubmit.tsx",
+      "token": "me-1",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summaryAndSubmit.tsx",
+      "token": "ms-5",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summaryAndSubmit.tsx",
+      "token": "px-1",
+      "count": 2
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summaryAndSubmit.tsx",
+      "token": "py-2",
+      "count": 4
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summaryAndSubmit.tsx",
+      "token": "text-nowrap",
+      "count": 1
+    },
+    {
+      "file": "ClientApp/src/routes/ta/summaryAndSubmit.tsx",
+      "token": "w-auto",
+      "count": 2
+    },
+    {
+      "file": "tests/unit/components/Buttons/DigitalIdentityButton/index.test.tsx",
+      "token": "fw-bold",
+      "count": 1
+    },
+    {
+      "file": "tests/unit/components/headerFooterChrome.test.tsx",
+      "token": "mb-4",
+      "count": 1
+    },
+    {
+      "file": "tests/unit/components/headerFooterChrome.test.tsx",
+      "token": "ms-1",
+      "count": 1
+    },
+    {
+      "file": "tests/unit/components/headerFooterChrome.test.tsx",
+      "token": "text-muted",
+      "count": 1
+    },
+    {
+      "file": "tests/unit/components/inputs/RhfSelectInput.test.tsx",
+      "token": "form-select-sm",
+      "count": 1
+    },
+    {
+      "file": "tests/unit/components/utilities.test.tsx",
+      "token": "mt-2",
+      "count": 1
+    }
+  ]
+}

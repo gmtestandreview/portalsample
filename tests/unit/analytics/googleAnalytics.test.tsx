@@ -1,5 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { MemoryRouter, useNavigate } from 'react-router';
+import type { ReactNode } from 'react';
 import type * as ReactGaModule from 'react-ga4';
 import { env } from '../../../ClientApp/src/env';
 
@@ -52,19 +54,56 @@ describe('googleAnalytics', () => {
     document.body.innerHTML = '';
   };
 
+  const NavigateButton = () => {
+    const navigate = useNavigate();
+
+    return (
+      <button onClick={() => void navigate('/requests?status=open#list')}>
+        Navigate
+      </button>
+    );
+  };
+
+  const renderGoogleAnalytics = async ({
+    children = null,
+    initialEntry = '/',
+    anonymizeIp = false,
+    testMode = false,
+    sendPageView,
+  }: {
+    children?: ReactNode;
+    initialEntry?: string;
+    anonymizeIp?: boolean;
+    testMode?: boolean;
+    sendPageView: boolean;
+  }) => {
+    const { default: GoogleAnalytics } =
+      await import('../../../ClientApp/src/analytics/GoogleAnalyticsTracker');
+
+    return render(
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <GoogleAnalytics
+          anonymizeIp={anonymizeIp}
+          testMode={testMode}
+          sendPageView={sendPageView}
+        >
+          {children}
+        </GoogleAnalytics>
+      </MemoryRouter>,
+    );
+  };
+
   it('initializes ReactGA with configured tracking options and renders children', async () => {
     expect.hasAssertions();
 
     resetAnalyticsState();
 
-    const { default: GoogleAnalytics } =
-      await import('../../../ClientApp/src/analytics/GoogleAnalyticsTracker');
-
-    render(
-      <GoogleAnalytics anonymiseIp testMode>
-        <span>Analytics child</span>
-      </GoogleAnalytics>,
-    );
+    await renderGoogleAnalytics({
+      children: <span>Analytics child</span>,
+      anonymizeIp: true,
+      testMode: true,
+      sendPageView: false,
+    });
 
     expect(screen.getByText('Analytics child')).toBeInTheDocument();
     expect(reactGaMock.initialize).toHaveBeenCalledWith([
@@ -84,10 +123,7 @@ describe('googleAnalytics', () => {
     resetAnalyticsState();
 
     reactGaMock.isInitialized = true;
-    const { default: GoogleAnalytics } =
-      await import('../../../ClientApp/src/analytics/GoogleAnalyticsTracker');
-
-    render(<GoogleAnalytics />);
+    await renderGoogleAnalytics({ sendPageView: false });
 
     expect(reactGaMock.initialize).not.toHaveBeenCalled();
   });
@@ -99,16 +135,68 @@ describe('googleAnalytics', () => {
 
     const originalTrackingId = env.VITE_GA_TRACKINGID;
     env.VITE_GA_TRACKINGID = '';
-    const { default: GoogleAnalytics } =
-      await import('../../../ClientApp/src/analytics/GoogleAnalyticsTracker');
-
     try {
-      render(<GoogleAnalytics />);
+      await renderGoogleAnalytics({ sendPageView: false });
 
       expect(reactGaMock.initialize).not.toHaveBeenCalled();
     } finally {
       env.VITE_GA_TRACKINGID = originalTrackingId;
     }
+  });
+
+  it('tracks the initial page view with the current path, query, and hash', async () => {
+    expect.hasAssertions();
+
+    resetAnalyticsState();
+    reactGaMock.isInitialized = true;
+    await renderGoogleAnalytics({
+      initialEntry: '/dashboard?tab=active#reports',
+      sendPageView: true,
+    });
+
+    expect(reactGaMock.send).toHaveBeenCalledWith({
+      hitType: 'pageview',
+      page: '/dashboard?tab=active#reports',
+    });
+  });
+
+  it('tracks page views when the router location changes', async () => {
+    expect.hasAssertions();
+
+    resetAnalyticsState();
+    reactGaMock.isInitialized = true;
+    await renderGoogleAnalytics({
+      children: <NavigateButton />,
+      initialEntry: '/dashboard',
+      sendPageView: true,
+    });
+
+    expect(reactGaMock.send).toHaveBeenCalledTimes(1);
+    expect(reactGaMock.send).toHaveBeenNthCalledWith(1, {
+      hitType: 'pageview',
+      page: '/dashboard',
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Navigate' }));
+
+    expect(reactGaMock.send).toHaveBeenCalledTimes(2);
+    expect(reactGaMock.send).toHaveBeenNthCalledWith(2, {
+      hitType: 'pageview',
+      page: '/requests?status=open#list',
+    });
+  });
+
+  it('does not track page views when disabled', async () => {
+    expect.hasAssertions();
+
+    resetAnalyticsState();
+    reactGaMock.isInitialized = true;
+    await renderGoogleAnalytics({
+      initialEntry: '/dashboard',
+      sendPageView: false,
+    });
+
+    expect(reactGaMock.send).not.toHaveBeenCalled();
   });
 
   it('tracks click events with the default dashboard category', async () => {

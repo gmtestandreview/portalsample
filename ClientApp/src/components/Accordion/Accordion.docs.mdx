@@ -4,7 +4,6 @@ import {
   Subtitle,
   Primary,
   Controls,
-  ArgTypes,
   Stories,
 } from '@storybook/addon-docs/blocks';
 import * as AccordionStories from './Accordion.stories';
@@ -14,202 +13,57 @@ import * as AccordionStories from './Accordion.stories';
 <Title />
 
 <Subtitle>
-  Collapsible content sections for organizing information hierarchically
+  Expandable sections for grouping related content in a page or workflow.
 </Subtitle>
 
-## Accordion Components
+## Components
 
-The Accordion system provides expandable/collapsible sections for organizing
-complex information. It consists of two key components: `CustomAccordion` (the
-container) and `CustomAccordionBody` (individual items).
-
-### Use Cases
-
-- **Multi-step wizards** — Accordion-based form workflows
-- **FAQ sections** — Frequently asked questions
-- **Settings panels** — Grouped configuration options
-- **Product specifications** — Detailed information organization
-- **Disclosure hierarchies** — Progressive information revelation
-
-### Key Features
-
-- **Keyboard Navigation** — Native Bootstrap accordion button interaction
-- **ARIA Semantics** — Button expansion state and panel relationships from React
-  Bootstrap
-- **Multi-line Headers** — Support for complex header layouts
-- **Bootstrap Integration** — NMI design system styling
-- **Default first section** — The wrapper opens the first item by default
+`CustomAccordion` groups React Aria disclosures with the `wizard-accordion`
+style prefix. `CustomAccordionBody` is the item component for its headers and
+content. The wrapper opens the item whose `eventKey` is `'0'` on first render
+and allows one section to be expanded at a time.
 
 <Primary />
 
-## Accordion Variations
+## Stories
+
+Use the stories to compare single-line, multi-line, and right-side header
+content.
 
 <Stories />
 
-## Props
+## CustomAccordion props
 
 <Controls />
 
-## Static API Reference
+## CustomAccordionBody props
 
-<ArgTypes of={AccordionStories} />
+These props are not part of the generated table above because the Storybook meta
+uses `CustomAccordion` as its component. The table below follows
+`CustomAccordionBodyProps` in `types.ts`.
 
-## Implementation Guide
+| Prop                     | Type        | Required | Description                                            |
+| ------------------------ | ----------- | -------- | ------------------------------------------------------ |
+| `eventKey`               | `string`    | Yes      | Key used by the parent accordion to track this item.   |
+| `name`                   | `string`    | Yes      | Primary text shown in the accordion header.            |
+| `namePartTwo`            | `ReactNode` | No       | Optional second line in the header.                    |
+| `namePartTwoClassName`   | `string`    | No       | CSS classes applied to the second header line.         |
+| `namePartThree`          | `ReactNode` | No       | Optional third line in the header.                     |
+| `namePartThreeClassName` | `string`    | No       | CSS classes applied to the third header line.          |
+| `nameRHS`                | `ReactNode` | No       | Optional content displayed at the right of the header. |
+| `nameRHSClassName`       | `string`    | No       | CSS classes applied to the right-side content.         |
+| `id`                     | `string`    | No       | ID applied to the accordion header.                    |
+| `className`              | `string`    | No       | CSS classes applied to the expanded body.              |
+| `children`               | `ReactNode` | No       | Content displayed while this item is expanded.         |
 
-### Basic Accordion Setup
+## Interaction and accessibility
 
-```tsx
-import { CustomAccordion, CustomAccordionBody } from '@/components/Accordion';
+React Aria renders each header as a button inside a heading and manages expanded
+state and its relationship to the content panel. Use a descriptive `name` so the
+header identifies the section. The stories show the supported header layouts,
+keyboard toggling, and the initially expanded item.
 
-export function BasicAccordion() {
-  return (
-    <CustomAccordion>
-      <CustomAccordionBody eventKey='0' name='Section One'>
-        Content for section one
-      </CustomAccordionBody>
-      <CustomAccordionBody eventKey='1' name='Section Two'>
-        Content for section two
-      </CustomAccordionBody>
-    </CustomAccordion>
-  );
-}
-```
+## Related documentation
 
-### Multi-Line Header Example
-
-```tsx
-import { CustomAccordion, CustomAccordionBody } from '@/components/Accordion';
-
-export function MultiLineAccordion() {
-  return (
-    <CustomAccordion>
-      <CustomAccordionBody
-        eventKey='0'
-        name='Organization Name'
-        namePartTwo='ABN: 12 345 678 901'
-        namePartThree='Type: Educational Institution'
-      >
-        Detailed organization information goes here...
-      </CustomAccordionBody>
-    </CustomAccordion>
-  );
-}
-```
-
-The generated Controls and ArgTypes above are the source of truth for
-`CustomAccordion` props. `CustomAccordionBody` is demonstrated through the
-stories on this page; keep its prop names and descriptions in TypeScript and
-JSDoc rather than duplicating a hand-maintained MDX API table.
-
-## Multi-Line Header Structure
-
-The header supports three levels of information:
-
-```tsx
-<CustomAccordionBody
-  eventKey='0'
-  name='Main Title'
-  namePartTwo='Secondary Information'
-  namePartThree='Tertiary Information'
->
-  Content here
-</CustomAccordionBody>
-```
-
-CSS classes for styling:
-
-- `accordion-body-name` — Primary header (bold/large)
-- `accordion-body-name-part-two` — Secondary info (smaller text)
-- `accordion-body-name-part-three` — Tertiary info (smallest)
-
-## Accessibility Features
-
-### Keyboard Navigation
-
-- `Tab` — Navigate between accordion headers
-- `Enter` / `Space` — Toggle section expand/collapse
-
-### Screen Reader Support
-
-- Proper `role="button"` attributes on headers
-- `aria-expanded` indicates open/closed state
-- `aria-controls` links header to content panel
-- Descriptive labels for each section
-
-### Focus Management
-
-- Visible focus indicators on all interactive elements
-- Logical tab order through accordion items
-- Focus remains on clicked header after toggle
-
-## Common Patterns
-
-### FAQ Section
-
-```tsx
-<CustomAccordion>
-  <CustomAccordionBody eventKey='0' name='What is this service?'>
-    Service description...
-  </CustomAccordionBody>
-  <CustomAccordionBody eventKey='1' name='How do I sign up?'>
-    Sign-up instructions...
-  </CustomAccordionBody>
-  <CustomAccordionBody eventKey='2' name='What are the fees?'>
-    Pricing information...
-  </CustomAccordionBody>
-</CustomAccordion>
-```
-
-### Multi-Step Wizard
-
-```tsx
-<CustomAccordion id='request-steps'>
-  <CustomAccordionBody eventKey='0' name='Step 1: Personal Details'>
-    {/* Step 1 form fields */}
-  </CustomAccordionBody>
-  <CustomAccordionBody eventKey='1' name='Step 2: Organization'>
-    {/* Step 2 form fields */}
-  </CustomAccordionBody>
-  <CustomAccordionBody eventKey='2' name='Step 3: Review & Submit'>
-    {/* Step 3 summary and submit */}
-  </CustomAccordionBody>
-</CustomAccordion>
-```
-
-## Styling with NMI Design System
-
-The accordion uses Bootstrap classes with NMI customizations:
-
-- `wizard-accordion` — NMI-specific accordion styling
-- SCSS variables for colors and spacing
-- Responsive design for mobile and desktop
-
-## Best Practices
-
-✅ Use meaningful, descriptive headers  
-✅ Keep content organized and scannable  
-✅ Use multi-line headers for complex information  
-✅ Ensure keyboard navigation works smoothly  
-✅ Test with screen readers  
-✅ Provide clear visual indication of expanded state
-
-❌ Don't hide critical information in collapsed sections  
-❌ Don't use for simple on/off toggles (use Switch instead)  
-❌ Don't nest accordions too deeply (2-3 levels maximum)  
-❌ Don't make all items expanded by default  
-❌ Don't use ambiguous headers
-
-## Bootstrap Reference
-
-Built on
-[React Bootstrap Accordion](https://react-bootstrap.github.io/components/accordion/)
-with NMI-specific customizations applied via CSS classes and SCSS variables.
-
-## Related Documentation
-
-- [Forms & Validation](/docs/migration-validation--documentation) — Validation
-  schema and form contracts
-- [Accessibility Guidelines](/docs/documentation-style-guide--documentation) —
-  Accessibility and interaction standards
-- [Design Tokens](/docs/documentation-style-guide--documentation) — Colors and
-  spacing
+- [Style Guide](/docs/documentation-style-guide--documentation)
+- [Forms and validation](/docs/migration-validation--documentation)

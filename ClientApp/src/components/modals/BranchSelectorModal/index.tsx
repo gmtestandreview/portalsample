@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Button, Modal, Row, Col, Table } from 'react-bootstrap';
+import { Row, Col } from 'react-bootstrap';
 import { useAccountState } from '../../../authentication/hooks';
 import { useModalState, useModalDispatch } from '../ModalContext';
 import BlockUISpinner from '../../BlockUISpinner';
 import { clearBranchModalNotification } from '../../../storage/notification';
 import { BranchSelectionModalMode } from './enums';
-import { omitUndefined } from '../../../utils/omitUndefined';
 import BranchSelectorButtons from './BranchSelectorButtons';
+import SecondaryButton from '../../Buttons/SecondaryButton';
 import BranchTableBody from './BranchTableBody';
 import SavingBranchSelectorError from './SavingBranchSelectorError';
 import { useBranchSelection } from './useBranchSelection';
@@ -18,6 +18,17 @@ import {
   showBranchModalMessage,
 } from './branchSelectorHelpers';
 import type { SortableBranchKey } from './branchSelectorHelpers';
+import AriaModal from '../AriaModal';
+
+const getModalTitle = (mode?: string) => {
+  if (mode === BranchSelectionModalMode.SelectAndEditOrg) {
+    return 'Manage your branch or location';
+  }
+  if (mode === BranchSelectionModalMode.RFQSelectOrg) {
+    return 'Change branch/location';
+  }
+  return 'Select branch or location';
+};
 
 const BranchSelectorModal = () => {
   const [savingBranchSelectorError, setSavingBranchSelectorError] =
@@ -56,6 +67,7 @@ const BranchSelectorModal = () => {
     accountState?.details?.defaultOrganisationId,
   );
   const branchSelectionModalMode = modalState?.branchSelectionModalMode;
+  const title = getModalTitle(branchSelectionModalMode);
 
   const handleClose = () => {
     modalDispatch?.setShowBranchSelector(false);
@@ -78,35 +90,23 @@ const BranchSelectorModal = () => {
   };
 
   return (
-    <Modal
+    <AriaModal
+      isOpen={modalState?.showBranchSelector ?? false}
+      onClose={handleClose}
+      title={title}
       size='lg'
-      {...omitUndefined({
-        show: modalState?.showBranchSelector,
-        enforceFocus: modalState?.showBranchSelector,
-      })}
-      aria-labelledby='modal-select-branch'
-      aria-live='assertive'
-      // aria-atomic='true'
-      tabIndex={-1}
-      backdrop='static'
-      keyboard={false}
-      data-testid='prompt-branchselector-modal'
-      onHide={handleClose}
+      testId='prompt-branchselector-modal'
+      closeButton={defaultOrganisationIdSet}
+      footerClassName='d-inline'
+      footer={
+        <BranchSelectorButtons
+          showCloseButton={defaultOrganisationIdSet}
+          onClose={handleClose}
+          onSave={() => void onContinueBranchSelectorModal()}
+        />
+      }
     >
-      <Modal.Header closeButton={defaultOrganisationIdSet}>
-        {branchSelectionModalMode ===
-          BranchSelectionModalMode.SelectAndEditOrg && (
-          <Modal.Title id='modal-select-branch' as='h3'>
-            {'Manage your branch or location '}
-          </Modal.Title>
-        )}
-        {branchSelectionModalMode === BranchSelectionModalMode.RFQSelectOrg && (
-          <Modal.Title id='modal-select-branch' as='h3'>
-            {'Change branch/location '}
-          </Modal.Title>
-        )}
-      </Modal.Header>
-      <Modal.Body>
+      <div>
         {branchSelectionModalMode ===
           BranchSelectionModalMode.SelectAndEditOrg && (
           <Row>
@@ -166,7 +166,7 @@ const BranchSelectorModal = () => {
                   {'Entity name: '}
                   <strong>{selectedOrganisation}</strong>
                 </p>
-                <Table
+                <table
                   id='select-org-table'
                   data-testid='select-org-table'
                   className='table-sm table-responsive-stack small mb-0'
@@ -194,13 +194,13 @@ const BranchSelectorModal = () => {
                         <span className='visually-hidden text-nowrap'>
                           Set as default
                         </span>
-                        <Button
-                          variant='flat'
+                        <SecondaryButton
+                          type='button'
                           data-column-index='0'
                           onClick={() => {
                             sortData('businessListName');
                           }}
-                          className='ms-2 p-0 px-2 body-text fs-6 fw-bold'
+                          className='btn-flat ms-2 p-0 px-2 body-text fs-6 fw-bold'
                           title='Change sort order'
                         >
                           <span className='me-2'>Branch/location name</span>
@@ -208,7 +208,7 @@ const BranchSelectorModal = () => {
                           <span className='sort-arrow' aria-hidden='true'>
                             {getArrow('businessListName')}
                           </span>
-                        </Button>
+                        </SecondaryButton>
                       </th>
                       <th scope='col' className='w-50 align-middle text-nowrap'>
                         Location
@@ -232,7 +232,7 @@ const BranchSelectorModal = () => {
                     onChange={handleChange}
                     onClose={handleClose}
                   />
-                </Table>
+                </table>
               </fieldset>
             </div>
           </Col>
@@ -259,15 +259,8 @@ const BranchSelectorModal = () => {
             <p>Saving...</p>
           </BlockUISpinner>
         )}
-      </Modal.Body>
-      <Modal.Footer className='d-inline'>
-        <BranchSelectorButtons
-          showCloseButton={defaultOrganisationIdSet}
-          onClose={handleClose}
-          onSave={() => void onContinueBranchSelectorModal()}
-        />
-      </Modal.Footer>
-    </Modal>
+      </div>
+    </AriaModal>
   );
 };
 

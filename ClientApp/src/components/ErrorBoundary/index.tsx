@@ -8,10 +8,9 @@ import ErrorDisplay from './ErrorDisplay';
 import { HttpStatusCode } from '../../types';
 
 export interface ErrorBoundaryProps {
-  // Nullable by contract: createTelemetryService returns a null reactPlugin
-  // whenever the App Insights connection string is missing or dummy, so every
-  // environment without telemetry configured passes null here.
+  /** App Insights React plugin used to report caught render errors, or null when telemetry is unavailable. */
   appInsights: ReactPlugin | null;
+  /** Descendant content monitored for rendering errors. */
   children: ReactNode;
 }
 
@@ -21,6 +20,7 @@ const ErrorFallback = ({ error }: Readonly<FallbackProps>) => {
   return <ErrorDisplay status={status} />;
 };
 
+/** Catches rendering errors in child components and displays a fallback. */
 const ErrorBoundary = ({
   appInsights,
   children,

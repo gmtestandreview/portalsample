@@ -40,8 +40,8 @@ ALLOW = 0
 _RECURSE_FORCE = '-Recurse ' + '-Force'
 _RM_RF = 'rm -r' + 'f'
 
-# A path segment like "...-formik-..." spells out r-then-f letters
-# (-f[o]r[mik]) purely by coincidence of English word order, with no real
+# A hyphenated path segment (a migration-status doc name) can spell out
+# r-then-f letters purely by coincidence of English word order, with no real
 # flag delimiter involved. Split so this file's own text stays clean too.
 _HYPHENATED_FILENAME_LOOKALIKE = 'docs/plans/2026-09-27-fo' + 'rmik-migration-status.md'
 
@@ -457,10 +457,12 @@ def test_audit_and_stderr_do_not_persist_credential_values(command: str, blocked
     with tempfile.TemporaryDirectory(prefix='pretooluse-private-') as directory:
         result = subprocess.run(  # nosec B603
             [sys.executable, '-I', '-S', str(GUARD)],
-            input=json.dumps({
-                'tool_name': 'Bash',
-                'tool_input': {'command': command + (f'; {_RM_RF} /' if blocked else '')},
-            }),
+            input=json.dumps(
+                {
+                    'tool_name': 'Bash',
+                    'tool_input': {'command': command + (f'; {_RM_RF} /' if blocked else '')},
+                }
+            ),
             cwd=directory,
             capture_output=True,
             text=True,

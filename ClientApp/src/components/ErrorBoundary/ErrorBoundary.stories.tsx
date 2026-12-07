@@ -1,14 +1,16 @@
 import preview from '../../../../.storybook/preview';
 import { expect, within } from 'storybook/test';
-import { Button, Alert } from 'react-bootstrap';
 import { useState } from 'react';
 import ErrorBoundary from './index';
+import ErrorDisplay from './ErrorDisplay';
 import { ai } from '../../instrumentation/AppInsightsService';
+import SecondaryButton from '../Buttons/SecondaryButton';
+import { AlertInfo, AlertSuccess } from '../Alert';
 
 const WorkingComponent = () => (
-  <Alert variant='success'>
+  <AlertSuccess>
     <strong>All good!</strong> This component rendered without errors.
-  </Alert>
+  </AlertSuccess>
 );
 
 const ThrowingComponent = ({ shouldThrow }: { shouldThrow: boolean }) => {
@@ -18,10 +20,10 @@ const ThrowingComponent = ({ shouldThrow }: { shouldThrow: boolean }) => {
     );
   }
   return (
-    <Alert variant='info'>
+    <AlertInfo>
       This component has not thrown yet. Click the button above to simulate an
       error.
-    </Alert>
+    </AlertInfo>
   );
 };
 
@@ -33,15 +35,15 @@ const ResetableErrorBoundaryWrapper = ({
   const [key, setKey] = useState(0);
   return (
     <div>
-      <Button
-        variant='warning'
+      <SecondaryButton
+        type='button'
         className='mb-3'
         onClick={() => {
           setKey((k) => k + 1);
         }}
       >
         Reset ErrorBoundary
-      </Button>
+      </SecondaryButton>
       <ErrorBoundary key={key} appInsights={ai.reactPlugin}>
         {children}
       </ErrorBoundary>
@@ -51,6 +53,7 @@ const ResetableErrorBoundaryWrapper = ({
 
 const meta = preview.meta({
   title: 'Components/ErrorBoundary',
+  component: ErrorBoundary,
   parameters: { layout: 'padded' },
 });
 
@@ -86,15 +89,15 @@ export const RecoveredAfterReset = meta.story({
       const [shouldThrow, setShouldThrow] = useState(false);
       return (
         <div>
-          <Button
-            variant='danger'
+          <SecondaryButton
+            type='button'
             className='mb-3 me-2'
             onClick={() => {
               setShouldThrow(true);
             }}
           >
             Simulate render error
-          </Button>
+          </SecondaryButton>
           <ResetableErrorBoundaryWrapper>
             <ThrowingComponent shouldThrow={shouldThrow} />
           </ResetableErrorBoundaryWrapper>
@@ -112,14 +115,23 @@ export const NestedBoundaries = meta.story({
     };
     return (
       <ErrorBoundary appInsights={ai.reactPlugin}>
-        <Alert variant='success' className='mb-3'>
+        <AlertSuccess className='mb-3'>
           <strong>Outer content</strong> — this renders fine because the inner
           boundary catches the error below.
-        </Alert>
+        </AlertSuccess>
         <ErrorBoundary appInsights={ai.reactPlugin}>
           <BrokenChild />
         </ErrorBoundary>
       </ErrorBoundary>
     );
+  },
+});
+
+export const UnknownStatusUsesServerErrorFallback = meta.story({
+  render: () => <ErrorDisplay status={418} />,
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('heading', { name: /unexpected error has occurred/i }),
+    ).toBeVisible();
   },
 });

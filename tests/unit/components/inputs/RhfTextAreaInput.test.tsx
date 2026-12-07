@@ -43,10 +43,7 @@ const expectTextAreaOptionalAttributes = (input: HTMLElement) => {
 
 const expectTextAreaSubmittedErrorState = (input: HTMLElement) => {
   expect(input).toHaveAttribute('aria-invalid', 'true');
-  expect(input).toHaveAttribute(
-    'aria-describedby',
-    'help-notes notes-validation-msg',
-  );
+  expect(input).toHaveAccessibleDescription('Be brief Enter notes');
   expect(input).toHaveFocus();
 };
 
@@ -249,11 +246,7 @@ describe('rhf text area input behavior', () => {
       </Harness>,
     );
 
-    expect(screen.getByText('Be brief')).toHaveAttribute('id', 'help-notes');
-    expect(screen.getByRole('textbox')).toHaveAttribute(
-      'aria-describedby',
-      'help-notes',
-    );
+    expect(screen.getByRole('textbox')).toHaveAccessibleDescription('Be brief');
   });
 
   it('hides the error until submit, then shows it with accessibility wiring', async () => {
@@ -272,11 +265,9 @@ describe('rhf text area input behavior', () => {
 
     await form.submit();
 
-    expect(screen.getByText('Enter notes')).toHaveAttribute(
-      'id',
-      'notes-validation-msg',
+    expect(screen.getByText('Enter notes')).toHaveClass(
+      'form-validation-message',
     );
-    expect(input).toHaveClass('is-invalid');
 
     expectTextAreaSubmittedErrorState(input);
   });

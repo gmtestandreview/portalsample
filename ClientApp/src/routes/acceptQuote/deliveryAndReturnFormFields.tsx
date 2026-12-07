@@ -1,4 +1,3 @@
-import Row from 'react-bootstrap/Row';
 import type {
   AddressDetailsDto,
   DeliveryAndReturnStep,
@@ -10,14 +9,15 @@ import RhfTextAreaInput from '../../components/Inputs/RhfTextAreaInput';
 import RhfTextInput from '../../components/Inputs/RhfTextInput';
 import RhfContactDetails from '../../components/forms/CommonForms/RhfContactDetails';
 import RhfHidableField from '../../components/forms/RhfHidableField';
-import type { BridgedValues } from '../../components/forms/useFormikRhfBridge';
 import { getFormattedAddress } from '../common/helperFunctions';
 import {
   RETURN_CONTACT_TYPE_OPTIONS,
   RETURN_METHOD_OPTIONS,
 } from './deliveryAndReturnOptions';
 
-export type DeliveryAndReturnFormValues = DeliveryAndReturnStep & BridgedValues;
+export type DeliveryAndReturnFormValues = DeliveryAndReturnStep & {
+  saveAndExit?: boolean;
+};
 
 const MAX_NOTES_CHARACTERS = 300;
 const NOTES_ROWS = 3;
@@ -47,7 +47,7 @@ const SHIPMENT_PRIORITY_OPTIONS = [
 
 const ReturnContactFields = () => (
   <>
-    <Row className='mb-4'>
+    <div className='row mb-4'>
       <h2>Instrument/artefact return</h2>
       <h3>Return contact person</h3>
       <RhfRadioButtonGroup<string>
@@ -56,12 +56,12 @@ const ReturnContactFields = () => (
         id='q-returnContactType'
         options={RETURN_CONTACT_TYPE_OPTIONS}
       />
-    </Row>
+    </div>
     <RhfHidableField name='contactHide'>
-      <Row className='mb-4'>
+      <div className='row mb-4'>
         <h4>Return contact person details</h4>
         <RhfContactDetails key='contact' name='contact' />
-      </Row>
+      </div>
     </RhfHidableField>
   </>
 );
@@ -75,7 +75,7 @@ const ReturnAddressFields = ({
   streetAddress,
   postalAddress,
 }: Readonly<ReturnAddressFieldsProps>) => (
-  <Row className='mb-2'>
+  <div className='row mb-2'>
     <h3>Return organisation and address label</h3>
     <RhfTextInput
       label='Return organisation name (optional)'
@@ -132,7 +132,7 @@ const ReturnAddressFields = ({
         />
       </div>
     </RhfHidableField>
-  </Row>
+  </div>
 );
 
 const CharacterLimitHelp = () => (
@@ -218,7 +218,7 @@ const CarrierFields = () => (
 );
 
 const ReturnMethodFields = () => (
-  <Row className='mb-4'>
+  <div className='row mb-4'>
     <h3>Return method</h3>
     <RhfRadioButtonGroup<string>
       legend='Choose your return method for the instrument/artefact'
@@ -227,7 +227,7 @@ const ReturnMethodFields = () => (
       options={RETURN_METHOD_OPTIONS}
     />
     <CarrierFields />
-  </Row>
+  </div>
 );
 
 const DeliveryAndReturnFormFields = (

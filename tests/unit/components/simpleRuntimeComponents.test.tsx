@@ -4,6 +4,7 @@ import { MemoryRouter, useLocation } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { CustomAccordion, CustomAccordionBody } from '@/components/Accordion';
 import {
+  AlertBasic,
   AlertError,
   AlertInfo,
   AlertSuccess,
@@ -40,6 +41,11 @@ vi.mock(
 
 const renderWithRouter = (ui: React.ReactNode) =>
   render(<MemoryRouter>{ui}</MemoryRouter>);
+
+const LocationDisplay = () => {
+  const location = useLocation();
+  return <p>{location.pathname}</p>;
+};
 
 const resetSimpleRuntimeMocks = () => {
   vi.mocked(useAccountState).mockReturnValue(null);
@@ -97,6 +103,30 @@ describe('simple reusable runtime components', () => {
     ).toHaveClass('quote-body');
   });
 
+  it('renders right-side header content with its custom class', () => {
+    expect.hasAssertions();
+
+    resetSimpleRuntimeMocks();
+
+    render(
+      <CustomAccordion>
+        <CustomAccordionBody
+          eventKey='0'
+          name='Application status'
+          nameRHS={<span>Under review</span>}
+          nameRHSClassName='status-pill'
+        >
+          Application status details
+        </CustomAccordionBody>
+      </CustomAccordion>,
+    );
+
+    expect(screen.getByText('Under review')).toBeVisible();
+    expect(screen.getByText('Under review').parentElement).toHaveClass(
+      'status-pill',
+    );
+  });
+
   it('renders accordion content without optional header parts or wrapper classes', () => {
     expect.hasAssertions();
 
@@ -118,6 +148,41 @@ describe('simple reusable runtime components', () => {
       screen.getByRole('button', { name: 'Simple section' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Simple content')).toBeInTheDocument();
+  });
+
+  it('keeps one accordion section expanded and lets the open section collapse', async () => {
+    expect.assertions(5);
+
+    resetSimpleRuntimeMocks();
+
+    const user = userEvent.setup();
+    render(
+      <CustomAccordion>
+        <CustomAccordionBody eventKey='0' name='First section'>
+          First content
+        </CustomAccordionBody>
+        <CustomAccordionBody eventKey='1' name='Second section'>
+          Second content
+        </CustomAccordionBody>
+      </CustomAccordion>,
+    );
+
+    const firstSection = screen.getByRole('button', { name: 'First section' });
+    const secondSection = screen.getByRole('button', {
+      name: 'Second section',
+    });
+
+    expect(firstSection).toHaveAttribute('aria-expanded', 'true');
+    expect(secondSection).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(secondSection);
+
+    expect(firstSection).toHaveAttribute('aria-expanded', 'false');
+    expect(secondSection).toHaveAttribute('aria-expanded', 'true');
+
+    await user.click(secondSection);
+
+    expect(secondSection).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('dismisses closeable alerts and invokes the close callback', async () => {
@@ -158,6 +223,7 @@ describe('simple reusable runtime components', () => {
     [AlertInfo, 'Information', 'polite', 'alert-info'],
     [AlertWarning, 'Warning', 'polite', 'alert-warning'],
     [AlertError, 'Failed', 'assertive', 'alert-danger'],
+    [AlertBasic, 'Important', 'off', 'alert-basic'],
   ])(
     'renders the %s alert variant with live-region behavior',
     (Component, message, ariaLive, className) => {
@@ -355,11 +421,6 @@ describe('simple reusable runtime components', () => {
     resetSimpleRuntimeMocks();
 
     const user = userEvent.setup();
-    const LocationDisplay = () => {
-      const location = useLocation();
-      return <p>{location.pathname}</p>;
-    };
-
     renderWithRouter(
       <>
         <EditButton link='/profile/edit' />
@@ -377,11 +438,6 @@ describe('simple reusable runtime components', () => {
     resetSimpleRuntimeMocks();
 
     const user = userEvent.setup();
-    const LocationDisplay = () => {
-      const location = useLocation();
-      return <p>{location.pathname}</p>;
-    };
-
     renderWithRouter(
       <>
         <EditButton />

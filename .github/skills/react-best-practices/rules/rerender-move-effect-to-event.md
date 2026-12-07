@@ -16,7 +16,7 @@ makes effects re-run on unrelated changes and can duplicate the action.
 ```tsx
 function Form() {
   const [submitted, setSubmitted] = useState(false);
-  const theme = useContext(ThemeContext);
+  const theme = use(ThemeContext);
 
   useEffect(() => {
     if (submitted) {
@@ -33,7 +33,7 @@ function Form() {
 
 ```tsx
 function Form() {
-  const theme = useContext(ThemeContext);
+  const theme = use(ThemeContext);
 
   function handleSubmit() {
     post('/api/register');

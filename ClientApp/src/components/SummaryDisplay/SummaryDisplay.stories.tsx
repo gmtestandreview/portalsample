@@ -110,3 +110,55 @@ export const CustomBody = meta.story({
     await expect(canvas.getByTestId('custom-body')).toBeVisible();
   },
 });
+
+export const PhoneParagraph = meta.story({
+  args: {
+    label: 'Telephone',
+    value: '02 6213 6800',
+    as: 'p',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByText('Telephone')).toBeVisible();
+    await expect(canvas.getByText('0 2 6 2 1 3 6 8 0 0')).toBeInTheDocument();
+  },
+});
+
+export const NumberWithoutPattern = meta.story({
+  args: {
+    label: 'Quantity',
+    value: '42',
+    as: 'number',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByText('42')).toBeInTheDocument();
+    await expect(canvas.getByText('4 2')).toBeInTheDocument();
+  },
+});
+
+export const ReactNodeLabel = meta.story({
+  args: {
+    label: <span>Supplementary details</span>,
+    value: 'Additional information',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByText('Supplementary details')).toBeVisible();
+    await expect(canvas.getByText('Additional information')).toBeVisible();
+  },
+});
+
+export const WithoutLabel = meta.story({
+  args: {
+    value: 'Unlabelled summary value',
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByText('Unlabelled summary value'),
+    ).toBeVisible();
+  },
+});

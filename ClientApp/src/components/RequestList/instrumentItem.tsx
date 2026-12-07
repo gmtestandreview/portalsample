@@ -1,144 +1,20 @@
 import { orIfEmpty } from '../../utils/orIfEmpty';
-import { useMemo } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import type { NavigateFunction } from 'react-router';
-import { Row, Col, Tab, Card, Button, Table } from 'react-bootstrap';
-import Nav from 'react-bootstrap/Nav';
+import { Row, Col, Card } from 'react-bootstrap';
+import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'react-aria-components';
 import type {
   InstrumentArtefactDto,
   DashboardItemDto,
-  RequestForQuoteDto,
 } from '../../api/web-api-client';
 import Actions from '../Actions';
+import SecondaryButton from '../Buttons/SecondaryButton';
 import type { DropdownActionItem } from '../Actions';
-import { useModalDispatch } from '../modals/ModalContext';
 import { DashboardItemStatus, ReportStatus } from '../../routes/common/enums';
-import { viewArtefactHeadingStatus } from '../../routes/common/quoteStatus';
-import ContactDetails from '../Utilities/contactDetails';
 import { trackGAEvent } from '../../analytics/GoogleAnalytics';
-import { formatFullName } from '../../utils';
-import {
-  toDashboardItemStatus,
-  toReportStatus,
-} from '../../routes/common/helperFunctions';
-
-// TS Move this to a common location
-const formattedDate = (dateToFormat: Date | string | undefined) =>
-  dateToFormat
-    ? new Date(dateToFormat).toLocaleDateString('en-AU', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      })
-    : '';
-
-const DateColumn = (props: Readonly<{ date: Date | string | undefined }>) => {
-  const { date } = props;
-  return <Col className='small'>{formattedDate(date)}</Col>;
-};
-
-const renderRequestContent = (
-  requestForQuote: RequestForQuoteDto,
-  sourceReferenceId: string | undefined,
-) => {
-  const {
-    serialNumber,
-    manufacturer,
-    model,
-    description,
-    measurementCategory,
-    artefactType,
-    requestSubmitted,
-    contactDetails,
-  } = requestForQuote;
-
-  // Request tab content placeholder (1 col pairs)
-  return (
-    <Row>
-      <Col lg={4} md={6}>
-        {/*  Column 1 */}
-        <Row>
-          <Col>
-            <h4 className='h6 mb-0'>Instrument/artefact</h4>
-          </Col>
-        </Row>
-        {!!serialNumber && (
-          <Row>
-            <Col className='fw-bold small'>Serial:</Col>
-            <Col className='small'>{serialNumber}</Col>
-          </Row>
-        )}
-        <Row>
-          <Col className='fw-bold small'>Manufacturer:</Col>
-          <Col className='small'>{manufacturer}</Col>
-        </Row>
-        <Row>
-          <Col className='fw-bold small'>Model:</Col>
-          <Col className='small'>{model}</Col>
-        </Row>
-        {!!description && (
-          <Row>
-            <Col className='fw-bold small'>Description:</Col>
-            <Col className='small'>{description}</Col>
-          </Row>
-        )}
-      </Col>
-      <Col lg={4} md={6}>
-        {/*  Column 2 */}
-        <Row>
-          <Col>
-            <h4 className='h6 mb-0'>
-              <span className='visually-hidden'>Measurement type</span>
-              <br />
-            </h4>
-          </Col>
-        </Row>
-        <Row>
-          <Col className='fw-bold small'>Measurement category:</Col>
-          <Col className='small'>{measurementCategory}</Col>
-        </Row>
-        <Row>
-          <Col className='fw-bold small'>Instrument/artefact type:</Col>
-          <Col className='small'>{artefactType}</Col>
-        </Row>
-        {!!requestSubmitted && (
-          <Row>
-            <Col className='fw-bold small'>Request submitted:</Col>
-            <DateColumn date={requestSubmitted} />
-          </Row>
-        )}
-      </Col>
-      <Col lg={4} md={6}>
-        {/*  Column 3 */}
-        {!!sourceReferenceId && (
-          <Row>
-            <Col xs={6} md={5} lg={5} className='fw-bold small'>
-              <span className='text-nowrap'>
-                <i
-                  className='icon-info bgCircle me-1'
-                  aria-label='Info note: This is the previous request Ref ID'
-                  title='Info note: This is the previous request Ref ID'
-                />
-                {' Previous'}
-              </span>{' '}
-              <span className='text-nowrap'>Ref ID:</span>
-            </Col>
-            <Col xs={6} md={7} lg={7} className='small text-nowrap'>
-              {sourceReferenceId}
-            </Col>
-          </Row>
-        )}
-        <ContactDetails
-          label='Request main contact'
-          name={formatFullName(contactDetails)}
-          businessPhone={contactDetails?.businessPhone}
-          mobilePhone={contactDetails?.mobilePhone}
-          email={contactDetails?.email}
-        />
-      </Col>
-    </Row>
-  );
-};
+import { toReportStatus } from '../../routes/common/helperFunctions';
+import RequestDetailsContent from './RequestDetailsContent';
+import { formattedDate, useDashboardRequestItem } from './requestListUtils';
 
 const renderInstrumentReportsContent = (
   requestForQuoteId: string | undefined,
@@ -153,11 +29,10 @@ const renderInstrumentReportsContent = (
 
   return (
     <>
-      <Table
+      <table
         id='instReports-table'
         data-testid='instReports-table'
-        striped
-        className='table-sm table-striped table-responsive-stack small mb-4'
+        className='instrument-reports-table table-sm table-striped table-responsive-stack small mb-4'
         aria-live='off'
       >
         <caption id='caption-org-select-list' className='visually-hidden'>
@@ -226,13 +101,13 @@ const renderInstrumentReportsContent = (
             </td>
           </tr>
         </tbody>
-      </Table>
+      </table>
       <Row>
         <Col />
         <Col md className='text-center'>
           {canViewLatestReport && requestForQuoteId !== undefined && (
-            <Button
-              variant='secondary'
+            <SecondaryButton
+              type='button'
               data-testid={
                 artefact.tmasTcReportName === undefined
                   ? undefined
@@ -244,7 +119,7 @@ const renderInstrumentReportsContent = (
               }}
             >
               View latest report
-            </Button>
+            </SecondaryButton>
           )}
         </Col>
         <Col md>
@@ -261,47 +136,28 @@ const renderInstrumentReportsContent = (
   );
 };
 
-const InstrumentItem = (props: Readonly<{ request: DashboardItemDto }>) => {
+/** Renders an instrument request item and its measurement details in the dashboard. */
+const InstrumentItem = (
+  props: Readonly<{
+    /** Dashboard instrument request and its measurement details. */
+    request: DashboardItemDto;
+  }>,
+) => {
   const { request } = props;
 
+  const { requestedFor, requestForQuote, sourceReferenceId, artefact } =
+    request;
   const {
     referenceId,
-    status,
-    requestedFor,
-    requestForQuote,
-    sourceReferenceId,
-    artefact,
-  } = request;
-  const mappedStatus = toDashboardItemStatus(status);
-
-  const showArtefactHeading = useMemo(
-    () =>
-      mappedStatus !== undefined &&
-      viewArtefactHeadingStatus.includes(mappedStatus),
-    [mappedStatus],
-  );
-  const headingNoArtefact = requestForQuote?.manufacturer
-    ? `${requestForQuote.manufacturer} ${requestForQuote.model ?? ''}` // If Model null display empty string
-    : 'Draft Request For Quote';
-  const heading = showArtefactHeading
-    ? artefact?.tmasArtefactName
-    : headingNoArtefact;
-  const requestForQuoteId = request.quote?.quotationId;
-  const modalDispatch = useModalDispatch();
-
-  const onDelete = () => (e: React.MouseEvent<HTMLElement>) => {
-    e.preventDefault();
-    onShowRFQDeleteModalClick();
-  };
-
-  const navigate = useNavigate();
+    mappedStatus,
+    heading,
+    requestForQuoteId,
+    navigate,
+    onShowRFQDeleteModalClick,
+  } = useDashboardRequestItem(request, artefact?.tmasArtefactName);
 
   // Every route, id and test-id below is built from the reference id.
   if (referenceId === undefined) return null;
-
-  const onShowRFQDeleteModalClick = () => {
-    modalDispatch?.setShowRFQDeleteModal(true, referenceId);
-  };
 
   const getActions = (): DropdownActionItem[] => {
     const actions: DropdownActionItem[] = [];
@@ -381,8 +237,6 @@ const InstrumentItem = (props: Readonly<{ request: DashboardItemDto }>) => {
 
   // Card aria-labelledby
   const cardSummaryId = `card-instr-summary-${referenceId}`;
-  const cardTabContentId = `card-instr-tab-content-${referenceId}`;
-
   return (
     <li>
       <Card
@@ -434,39 +288,34 @@ const InstrumentItem = (props: Readonly<{ request: DashboardItemDto }>) => {
                 dropDownActions={getActions()}
                 align='start'
                 containerClassName='dash-item-actions align-self-center'
-                onItemClick={onDelete()}
               />
             </Col>
           </Row>
           <Row>
             <Col>
-              <Tab.Container
-                id={`tabs-${referenceId}`}
-                defaultActiveKey='reports'
-              >
-                <Nav
-                  as='ul'
-                  variant='underline'
+              <Tabs id={`tabs-${referenceId}`} defaultSelectedKey='reports'>
+                <TabList
+                  aria-label='Instrument request information'
                   className='flex-nowrap overflow-x-auto no-scrollbars'
                 >
-                  <Nav.Item as='li' role='presentation'>
-                    <Nav.Link eventKey='details' className='px-3'>
-                      Details
-                    </Nav.Link>
-                  </Nav.Item>
-
-                  <Nav.Item as='li' role='presentation'>
-                    <Nav.Link eventKey='reports' className='px-3'>
-                      Reports
-                    </Nav.Link>
-                  </Nav.Item>
-                </Nav>
-                <Tab.Content id={cardTabContentId}>
-                  <Tab.Pane eventKey='details'>
-                    {requestForQuote &&
-                      renderRequestContent(requestForQuote, sourceReferenceId)}
-                  </Tab.Pane>
-                  <Tab.Pane eventKey='reports'>
+                  <Tab id='details' className='px-3'>
+                    Details
+                  </Tab>
+                  <Tab id='reports' className='px-3'>
+                    Reports
+                  </Tab>
+                </TabList>
+                <TabPanels>
+                  <TabPanel id='details' shouldForceMount>
+                    {requestForQuote && (
+                      <RequestDetailsContent
+                        requestForQuote={requestForQuote}
+                        sourceReferenceId={sourceReferenceId}
+                        display='instrument'
+                      />
+                    )}
+                  </TabPanel>
+                  <TabPanel id='reports' shouldForceMount>
                     {artefact &&
                       renderInstrumentReportsContent(
                         requestForQuoteId,
@@ -474,9 +323,9 @@ const InstrumentItem = (props: Readonly<{ request: DashboardItemDto }>) => {
                         navigate,
                         referenceId,
                       )}
-                  </Tab.Pane>
-                </Tab.Content>
-              </Tab.Container>
+                  </TabPanel>
+                </TabPanels>
+              </Tabs>
             </Col>
           </Row>
         </Card.Body>

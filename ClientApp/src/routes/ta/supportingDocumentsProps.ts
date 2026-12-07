@@ -10,7 +10,6 @@ import {
 import { createAuthenticatedClient } from '../../authentication/authenticatedClient';
 import type {
   ErrorType,
-  WizardFormStepValues,
   WizardStepProps,
 } from '../../components/forms/WizardForm/types';
 import type { AccountDetails } from '../../authentication/accountContext';
@@ -21,50 +20,25 @@ import {
   supportingDocsSubmitValidation,
 } from './validation';
 import type { DiscardProps } from '../../components/forms/types';
+import { loadTaWizardStep } from './stepPropsHelpers';
 
-const loadSummary =
-  (id: string, accounts: AccountInfo[], instance: IPublicClientApplication) =>
-  async (abortSignal?: AbortSignal) => {
-    if (accounts.length > 0) {
-      try {
-        const client = await createAuthenticatedClient(
-          RequestForPatternApprovalClient,
-          accounts,
-          instance,
-        );
-        const summaryStep = await client.getSupportingDocuments(
-          id,
-          abortSignal,
-        );
-        const wizardStepValues: WizardFormStepValues<SupportingDocumentsStep> =
-          {
-            stepValues: { ...summaryStep },
-          };
-
-        return wizardStepValues;
-      } catch (error) {
-        AppLogger.error(
-          'Failed to load PA supporting documents',
-          error as Error,
-          { Id: id },
-        );
-        throw new Error(`Failed to load PA supporting documents. Id: ${id}`, {
-          cause: error,
-        });
-      }
-    } else {
-      AppLogger.verbose(
+const loadSummary = (
+  id: string,
+  accounts: AccountInfo[],
+  instance: IPublicClientApplication,
+) =>
+  loadTaWizardStep(
+    id,
+    accounts,
+    instance,
+    (client, applicationId, abortSignal) =>
+      client.getSupportingDocuments(applicationId, abortSignal),
+    {
+      failure: 'Failed to load PA supporting documents',
+      missingAccounts:
         'There are no accounts available to load PA supporting documents',
-        {
-          Id: id,
-          Accounts: accounts,
-        },
-      );
-      throw new Error(
-        `There are no accounts available to load PA supporting documents. Id: ${id}`,
-      );
-    }
-  };
+    },
+  );
 
 const saveStep =
   (

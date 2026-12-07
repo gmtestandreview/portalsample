@@ -208,21 +208,21 @@ def check_marketplace_entries(packs: list[Pack], market: MarketplaceData) -> tup
         entry = entries.get(pack['name'])
         if entry is None:
             continue
-        counts = f'{pack['skills']} skills and {pack['agents']} agents'
+        counts = f'{pack["skills"]} skills and {pack["agents"]} agents'
         checks += 3
         if entry.get('version') != pack['version']:
             errors.append(
-                f'MISMATCH marketplace.json ({pack['name']} version): '
-                f'found {entry.get('version')!r}, expected {pack['version']!r}'
+                f'MISMATCH marketplace.json ({pack["name"]} version): '
+                f'found {entry.get("version")!r}, expected {pack["version"]!r}'
             )
         if entry.get('repository') != pack['repo']:
             errors.append(
-                f'MISMATCH marketplace.json ({pack['name']} repository): '
-                f'found {entry.get('repository')!r}, expected {pack['repo']!r}'
+                f'MISMATCH marketplace.json ({pack["name"]} repository): '
+                f'found {entry.get("repository")!r}, expected {pack["repo"]!r}'
             )
         if counts not in entry.get('description', ''):
             errors.append(
-                f'MISMATCH marketplace.json ({pack['name']} description): '
+                f'MISMATCH marketplace.json ({pack["name"]} description): '
                 f'expected it to contain {counts!r}'
             )
     return errors, checks
@@ -273,16 +273,16 @@ def check_index_packs(packs: list[Pack], index: str) -> tuple[list[str], int]:
             f'packs.json {sorted(names)}'
         )
     for pack in packs:
-        counts = f'{pack['skills']} skills and {pack['agents']} agents'
+        counts = f'{pack["skills"]} skills and {pack["agents"]} agents'
         checks += 2
         if pack['pages'] not in index:
             errors.append(
-                f'MISSING  docs/index.html ({pack['name']} card): '
-                f'pages link {pack['pages']} not found'
+                f'MISSING  docs/index.html ({pack["name"]} card): '
+                f'pages link {pack["pages"]} not found'
             )
         if counts not in index:
             errors.append(
-                f'MISMATCH docs/index.html ({pack['name']} card): '
+                f'MISMATCH docs/index.html ({pack["name"]} card): '
                 f'expected {counts!r} somewhere on the page'
             )
     return errors, checks

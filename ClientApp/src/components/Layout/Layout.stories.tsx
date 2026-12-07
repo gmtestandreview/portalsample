@@ -1,5 +1,4 @@
 import preview from '../../../../.storybook/preview';
-import { Container } from 'react-bootstrap';
 import { expect, screen, waitFor } from 'storybook/test';
 import Layout from './index';
 import { withPortalProviders } from '../../storybook/storybookHarness';
@@ -19,14 +18,14 @@ export const PortalShell = meta.story({
   },
   render: () => (
     <Layout>
-      <Container className='py-5'>
-        <h1 className='mb-3'>Example content</h1>
-        <p className='mb-0'>
+      <div className='portal-story-content'>
+        <h1 className='portal-story-heading'>Example content</h1>
+        <p className='portal-story-paragraph'>
           This story exercises the full page chrome that route stories inherit:
           skip links, header, footer, analytics wrapper and accessibility
           helpers.
         </p>
-      </Container>
+      </div>
     </Layout>
   ),
   play: async () => {

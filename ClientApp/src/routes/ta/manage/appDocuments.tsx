@@ -1,7 +1,6 @@
 import { useMsal } from '@azure/msal-react';
 import { useState, useCallback, useEffect } from 'react';
 import { useParams } from 'react-router';
-import { Button, Col, Row } from 'react-bootstrap';
 import { FormProvider, useForm } from 'react-hook-form';
 import {
   type AttachmentDto,
@@ -10,6 +9,7 @@ import {
 } from '../../../api/web-api-client';
 
 import useHtmlTitle from '../../../components/Utilities/useHtmlTitle';
+import PrimaryButton from '../../../components/Buttons/PrimaryButton';
 
 import useBodyClass from '../../../components/Utilities/useBodyClass';
 import BlockUISpinner from '../../../components/BlockUISpinner';
@@ -33,6 +33,7 @@ interface AppDocumentsFormValues {
   };
 }
 
+/** Displays and manages supporting documents for a pattern approval application. */
 const ApplicationDocuments = () => {
   const { accounts, instance } = useMsal();
   const { id } = useParams();
@@ -155,7 +156,7 @@ const ApplicationDocuments = () => {
     }
   };
 
-  // `values` re-syncs the form when the saved documents change, like Formik's
+  // `values` re-syncs the form when the saved documents change, like an
   // `enableReinitialize`.
   const methods = useForm<AppDocumentsFormValues>({
     values: {
@@ -180,8 +181,8 @@ const ApplicationDocuments = () => {
   });
 
   return (
-    <Row className='mb-4' id='application-documents'>
-      <Col aria-busy={isDataLoading} aria-live='polite'>
+    <div className='row mb-4' id='application-documents'>
+      <div className='col' aria-busy={isDataLoading} aria-live='polite'>
         {isDataLoading ? (
           <BlockUISpinner>
             <p>Loading...</p>
@@ -196,7 +197,7 @@ const ApplicationDocuments = () => {
                 name='form.documents'
                 onUploadAttachment={onUploadAttachments}
                 attachment={{
-                  onUploadFiles: () => Promise.resolve([]), // Not used
+                  onUploadFiles: () => Promise.resolve([]), // Legacy callback is used above.
                 }}
                 progress={progress}
                 setProgress={setProgress}
@@ -209,26 +210,26 @@ const ApplicationDocuments = () => {
                 externalErrors={submitErrors}
                 setExternalErrors={setSubmitErrors}
               />
-              <Row>
-                <Col md={12} className='text-end'>
+              <div className='row'>
+                <div className='col col-md-12 text-end'>
                   {filesToCommit && (
-                    <Button
-                      variant='primary'
+                    <PrimaryButton
+                      type='button'
                       onClick={(e) => {
                         e.preventDefault();
                         void methods.handleSubmit(onSubmit)();
                       }}
                     >
                       Commit
-                    </Button>
+                    </PrimaryButton>
                   )}
-                </Col>
-              </Row>
+                </div>
+              </div>
             </FormProvider>
           </div>
         )}
-      </Col>
-    </Row>
+      </div>
+    </div>
   );
 };
 

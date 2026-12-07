@@ -1,4 +1,9 @@
-import Form from 'react-bootstrap/Form';
+import {
+  CheckboxButton,
+  CheckboxField,
+  FieldError,
+  Text,
+} from 'react-aria-components';
 import SummaryDisplay from '../../SummaryDisplay';
 import { useRhfFieldA11y } from '../useRhfFieldA11y';
 import type { RhfCheckboxProps } from './types';
@@ -15,6 +20,8 @@ const RhfCheckbox = (props: Readonly<RhfCheckboxProps>) => {
     id,
     descriptor,
     disabled,
+    isRequired,
+    rules,
     inlineHelp,
     supressFieldLevelMessages,
     containerClassName = '', // default props
@@ -31,11 +38,15 @@ const RhfCheckbox = (props: Readonly<RhfCheckboxProps>) => {
     onFieldChange,
     onFieldBlur,
     controlId,
-    helpId,
-    validationMessageId,
     errorMessage,
-    describedBy,
-  } = useRhfFieldA11y({ name, id, inlineHelp, supressFieldLevelMessages });
+  } = useRhfFieldA11y({
+    name,
+    id,
+    inlineHelp,
+    supressFieldLevelMessages,
+    disabled,
+    rules,
+  });
 
   if (isSummary) {
     return (
@@ -43,67 +54,64 @@ const RhfCheckbox = (props: Readonly<RhfCheckboxProps>) => {
         label={label}
         id={controlId}
         as='span'
-        value={fieldValue ? 'Yes' : 'No'}
+        value={fieldValue === true ? 'Yes' : 'No'}
       />
     );
   }
 
   return (
-    <div className={`form-field-container ${containerClassName}`}>
-      <div className={`checkbox ${className}`}>
-        <input
-          ref={fieldRef}
-          id={controlId}
-          name={fieldName}
-          type='checkbox'
-          checked={!!fieldValue}
-          disabled={disabled}
-          onChange={(event) => {
-            onFieldChange(event.target.checked);
-            onChange?.(event.target.checked);
-          }}
-          onBlur={onFieldBlur}
-          className={errorMessage ? 'is-invalid' : undefined}
-          aria-invalid={errorMessage ? true : undefined}
-          aria-describedby={describedBy}
-        />
-        {inlineHelp ? (
-          <Form.Text id={helpId} className='contextual-help'>
-            {inlineHelp}
-          </Form.Text>
-        ) : null}
-        <label htmlFor={controlId}>
+    <div
+      className={`form-field-container ${containerClassName}`}
+      tabIndex={-1}
+      onFocus={(event) => {
+        if (event.target === event.currentTarget) {
+          event.currentTarget
+            .querySelector<HTMLInputElement>('input[type="checkbox"]')
+            ?.focus();
+        }
+      }}
+    >
+      <CheckboxField
+        id={controlId}
+        inputRef={fieldRef}
+        name={fieldName}
+        isSelected={fieldValue === true}
+        isDisabled={disabled ?? false}
+        isRequired={isRequired ?? false}
+        isInvalid={!!errorMessage}
+        validationBehavior='aria'
+        onChange={(checked) => {
+          onFieldChange(checked);
+          onChange?.(checked);
+        }}
+        onBlur={onFieldBlur}
+      >
+        <CheckboxButton className={`checkbox ${className}`}>
           <i className='icon-tick' aria-hidden='true' />
           <span className='d-flex flex-column'>
             {label}
             {descriptor ? (
-              <>
-                <br />{' '}
-                <span className='d-block mt-2 fw-normal text-body'>
-                  {descriptor}
-                </span>
-              </>
+              <span className='checkbox-description d-block mt-2 fw-normal text-body'>
+                {descriptor}
+              </span>
             ) : null}
           </span>
-        </label>
-
-        {errorMessage ? (
-          <Form.Control.Feedback
-            type='invalid'
-            id={validationMessageId}
-            className='form-validation-message'
-          >
-            {errorMessage}
-          </Form.Control.Feedback>
+        </CheckboxButton>
+        {inlineHelp ? (
+          <Text slot='description' className='contextual-help'>
+            {inlineHelp}
+          </Text>
         ) : null}
-
+        <FieldError className='form-validation-message'>
+          {errorMessage}
+        </FieldError>
         {subFormField ? (
           <div className='subform-field-container'>
             <div className='checklist-line' />
             {subFormField}
           </div>
         ) : null}
-      </div>
+      </CheckboxField>
     </div>
   );
 };

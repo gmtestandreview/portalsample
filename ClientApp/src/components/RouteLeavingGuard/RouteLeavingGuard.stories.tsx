@@ -1,44 +1,27 @@
 import preview from '../../../../.storybook/preview';
 import { expect, fn, userEvent, screen, waitFor, within } from 'storybook/test';
 import { Routes, Route, Link } from 'react-router';
-import { Formik, Form } from 'formik';
 import RouteLeavingGuard from './index';
+import type { RouteLeavingGuardProps } from './types';
 
 const GuardHarness = ({
   when = false,
-  title,
-  body,
-  cancelBtn,
-  confirmBtn,
-}: {
-  when?: boolean;
-  title?: string;
-  body?: string;
-  cancelBtn?: string;
-  confirmBtn?: string;
-}) => (
+  ...guardProps
+}: Readonly<RouteLeavingGuardProps>) => (
   // No MemoryRouter here — the global Storybook decorator in preview.tsx provides
   // a RouterProvider via createMemoryRouter. Routes/Route consume that context.
   <Routes>
     <Route
       path='/form'
       element={
-        <Formik initialValues={{}} onSubmit={fn()}>
-          <Form>
-            <RouteLeavingGuard
-              when={when}
-              title={title}
-              body={body}
-              cancelBtn={cancelBtn}
-              confirmBtn={confirmBtn}
-            />
-            <p>
-              You are on the form page. Changes are{' '}
-              <strong>{when ? 'unsaved' : 'saved'}</strong>.
-            </p>
-            <Link to='/other'>Leave this page</Link>
-          </Form>
-        </Formik>
+        <form>
+          <RouteLeavingGuard when={when} {...guardProps} />
+          <p>
+            You are on the form page. Changes are{' '}
+            <strong>{when ? 'unsaved' : 'saved'}</strong>.
+          </p>
+          <Link to='/other'>Leave this page</Link>
+        </form>
       }
     />
     <Route path='/other' element={<p>You left the page.</p>} />
@@ -167,8 +150,9 @@ export const CustomCopy = meta.story({
 
 export const ProceedAfterConfirm = meta.story({
   name: 'Confirm navigation — modal clears and user proceeds',
-  render: () => <GuardHarness when={true} />,
-  play: async ({ canvas }) => {
+  args: { when: true, onProceed: fn() },
+  render: (args) => <GuardHarness {...args} />,
+  play: async ({ args, canvas }) => {
     const link = canvas.getByRole('link', { name: /leave this page/i });
     await userEvent.click(link);
     const dialog = await screen.findByRole('dialog', {
@@ -178,6 +162,7 @@ export const ProceedAfterConfirm = meta.story({
       name: /discard changes/i,
     });
     await userEvent.click(leaveButton);
+    await expect(args.onProceed).toHaveBeenCalledTimes(1);
 
     // After navigation the /other route replaces /form content in canvas
     await expect(

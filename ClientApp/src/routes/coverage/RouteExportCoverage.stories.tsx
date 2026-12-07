@@ -62,10 +62,17 @@ const manageFetch: typeof globalThis.fetch = (input) => {
 
 const meta = preview.meta({
   title: 'Routes/ExportCoverage',
+  component: SignIn,
   decorators: [withPortalProviders],
   parameters: {
     layout: 'fullscreen',
     portal: { authenticated: true },
+    docs: {
+      description: {
+        component:
+          'Mounts route exports under the portal providers and checks that each route renders its primary content.',
+      },
+    },
   },
 });
 
@@ -104,14 +111,16 @@ export const AccountCreated = meta.story({
       }),
       'route-wrapper-mounted',
     ).toBeVisible();
-    await expect(canvas.getByTestId('go-to-dashboard-button')).toBeVisible();
+    await expect(
+      canvas.getByTestId('go-to-services-we-offer-button'),
+    ).toBeVisible();
   },
 });
 
 export const ContactDetails = meta.story({
   render: () => <ContactDetailsRoute />,
   parameters: {
-    portal: { formik: { initialValues: { contact: {} } } },
+    portal: { rhf: { defaultValues: { contact: {} } } },
   },
   play: async ({ canvas }) => {
     await expect(

@@ -10,23 +10,23 @@ with a full local development, testing, and Storybook toolchain.
 
 | Layer               | Technology                                                 |
 | ------------------- | ---------------------------------------------------------- |
-| UI framework        | React 18 (functional components, hooks)                    |
-| Language            | TypeScript 5                                               |
-| Routing             | React Router v7                                            |
+| UI framework        | React 19 (functional components, hooks)                    |
+| Language            | TypeScript 6                                               |
+| Routing             | React Router 8 Framework Mode (SPA)                        |
 | Auth                | Azure AD B2C (`@azure/msal-browser` / `@azure/msal-react`) |
-| Forms               | Formik + Yup with custom string extensions                 |
+| Forms               | React Hook Form + Yup with custom string extensions        |
 | CSS                 | Bootstrap 5 (custom NMI theme) + SCSS                      |
 | API client          | Auto-generated NSwag/OpenAPI (`web-api-client.ts`)         |
 | Bundler             | Vite 8                                                     |
 | Unit tests          | Vitest + React Testing Library                             |
 | E2E tests           | Playwright BDD (`playwright-bdd`)                          |
-| Component catalogue | Storybook 10                                               |
+| Component catalogue | Storybook 11                                               |
 
 ## Prerequisites
 
 - **Node.js** >= 24.21.0 (enforced by `engines` and `devEngines` in
   `package.json`)
-- **npm** 11 (`npm@11.17.0` - declared as `packageManager`)
+- **npm** 11 (`npm@11.19.1` - declared as `packageManager`)
 
 ## Setup
 
@@ -112,6 +112,23 @@ tests/
 └── e2e/                # Playwright BDD feature files and steps
 quality/                # Regression quality suite
 ```
+
+## Codebase Onboarding
+
+Start with the concise, source-grounded
+[codebase onboarding set](docs/codebase/). It complements the detailed
+architecture, conventions, structure, and testing guides below.
+
+- [Stack](docs/codebase/STACK.md) · [Structure](docs/codebase/STRUCTURE.md) ·
+  [Architecture](docs/codebase/ARCHITECTURE.md) ·
+  [Conventions](docs/codebase/CONVENTIONS.md)
+- [Integrations](docs/codebase/INTEGRATIONS.md) ·
+  [Testing](docs/codebase/TESTING.md) · [Concerns](docs/codebase/CONCERNS.md)
+
+`docs/CODEMAPS/` is retained as a superseded historical baseline, not current
+onboarding guidance. The README follows the active package and source for React
+Router 8; `AGENTS.md` currently states v7, a discrepancy recorded in
+[`docs/codebase/CONCERNS.md`](docs/codebase/CONCERNS.md).
 
 ## Key Documentation
 

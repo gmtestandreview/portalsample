@@ -55,7 +55,7 @@ const resetAccountCreatedMocks = () => {
 };
 
 describe('account created route', () => {
-  it('renders the account holder name and dashboard action', async () => {
+  it('renders the account holder name and services action', async () => {
     expect.hasAssertions();
 
     resetAccountCreatedMocks();
@@ -81,10 +81,9 @@ describe('account created route', () => {
         name: 'Your portal account is ready, Alex',
       }),
     ).toBeInTheDocument();
-    expect(screen.getByTestId('go-to-dashboard-button')).toHaveAttribute(
-      'href',
-      '/dashboard',
-    );
+    expect(
+      screen.getByTestId('go-to-services-we-offer-button'),
+    ).toHaveAttribute('href', '/services-we-offer');
   });
 
   it('renders without a name when account details are unavailable', async () => {

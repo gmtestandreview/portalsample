@@ -3,19 +3,20 @@ import { useMsal } from '@azure/msal-react';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import type React from 'react';
-import { Alert, Button } from 'react-bootstrap';
-import Modal from 'react-bootstrap/Modal';
 import {
   useAccountState,
   useAccountDispatch,
 } from '../../../authentication/hooks';
 import PrimaryButton from '../../Buttons/PrimaryButton';
+import LinkButton from '../../Buttons/LinkButton';
 import ButtonGroup, { type ButtonGroupProps } from '../../Buttons/ButtonGroup';
 import TermsOfUse from '../../Footer/termsOfUse';
 import { UsersClient } from '../../../api/web-api-client';
 import { silentRequestFor } from '../../../authentication/silentRequest';
 import termsData from '../../../terms-config.json';
 import { joinNameParts } from '../../../utils';
+import { AlertError } from '../../Alert';
+import AriaModal from '../AriaModal';
 
 interface DefaultTermsAndConditionModalHeaderProps {
   userName?: string;
@@ -55,12 +56,7 @@ const SavingTermsAndConditionError = (
   const { showError } = props;
   if (showError) {
     return (
-      <Alert
-        variant='danger'
-        role='alert'
-        aria-live='assertive'
-        className='d-flex'
-      >
+      <AlertError className='d-flex'>
         <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
           <div className='bgCircle me-3'>
             <i className='icon-warning' aria-hidden='true' />
@@ -71,14 +67,15 @@ const SavingTermsAndConditionError = (
             Error found trying to save terms and condition. Try again later!
           </p>
         </div>
-      </Alert>
+      </AlertError>
     );
   }
   return null;
 };
 
 const AnchorLinkToNmi = (): React.JSX.Element => (
-  <Button
+  <LinkButton
+    as='a'
     data-testid='exit-portal-button'
     href='/sign-out'
     variant='tertiary'
@@ -86,7 +83,7 @@ const AnchorLinkToNmi = (): React.JSX.Element => (
   >
     <i className='icon-back me-1' aria-hidden='true' />
     {' Exit portal'}
-  </Button>
+  </LinkButton>
 );
 
 interface AgreeButtonProps {
@@ -150,23 +147,10 @@ const TermsAndConditionModal = () => {
   );
 
   return (
-    <Modal
-      size='lg'
-      show={!accountState?.details?.userAcceptedTermsOfUse}
-      enforceFocus={!accountState?.details?.userAcceptedTermsOfUse}
-      aria-live='assertive'
-      aria-atomic='false'
-      tabIndex={-1}
-      backdrop='static'
-      keyboard={false}
-      data-testid='prompt-termsandcondition-modal'
-      aria-labelledby='modal-prompt-terms'
-    >
-      <Modal.Header closeButton={false}>
-        <SavingTermsAndConditionError
-          showError={savingTermsAndConditionError}
-        />
-        <Modal.Title id='modal-prompt-terms' as='h2'>
+    <AriaModal
+      isOpen={!accountState?.details?.userAcceptedTermsOfUse}
+      title={
+        <>
           <DefaultTermsAndConditionModalHeader
             userName={joinNameParts(
               accountState?.details?.givenName,
@@ -174,18 +158,25 @@ const TermsAndConditionModal = () => {
             )}
           />
           <span className='visually-hidden'> (modal dialog)</span>
-        </Modal.Title>
-      </Modal.Header>
-      <Modal.Body>
-        <DefaultTermsAndConditionModalBody />
-      </Modal.Body>
-      <Modal.Footer className='d-inline'>
+        </>
+      }
+      size='lg'
+      testId='prompt-termsandcondition-modal'
+      titleAs='h2'
+      headerContent={
+        <SavingTermsAndConditionError
+          showError={savingTermsAndConditionError}
+        />
+      }
+      footer={
         <TermAndConditionButtons
           left={anchorLink}
           right={() => agreeButton()}
         />
-      </Modal.Footer>
-    </Modal>
+      }
+    >
+      <DefaultTermsAndConditionModalBody />
+    </AriaModal>
   );
 };
 

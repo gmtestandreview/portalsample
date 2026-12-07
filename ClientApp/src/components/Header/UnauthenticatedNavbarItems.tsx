@@ -1,9 +1,7 @@
-import { Nav } from 'react-bootstrap';
-
 const UnauthenticatedNavbarItems = () => (
   <>
     <h2 className='d-none'>Banner navigation</h2>
-    <Nav.Link
+    <a
       className='btn btn-tertiary-dark text-nowrap align-self-center'
       data-testid='back-to-nmi-org-link'
       href='https://measurement.gov.au'
@@ -12,7 +10,7 @@ const UnauthenticatedNavbarItems = () => (
       <i className='icon-back me-1' aria-hidden='true' />
       {'Exit '}
       <span className='d-none d-md-inline-block'>portal</span>
-    </Nav.Link>
+    </a>
   </>
 );
 

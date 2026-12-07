@@ -6,31 +6,8 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 Storybook documentation combines inferred component metadata with executable
 stories. Keep each kind of information in its natural source so the docs stay
-accurate as the implementation changes.
-
-## Version provenance and upstream wording
-
-The installed project line is Storybook 10.6.7. This guide records the current
-repository configuration and the evidence used to interpret its generated
-documentation; historical investigations are labelled as historical rather than
-treated as current runtime evidence.
-
-The “Storybook 9 Essential Changes for Story Writing” heading is upstream
-guidance retained for compatibility context. If Storybook 10.6.7 or its MCP
-documentation serializer reproduces that wording, the discrepancy is an upstream
-presentation issue tracked by reproduction and version, not a local wording fix.
-This guide does not claim that changing its prose repairs the tool output; it
-records the distinction so the issue is not misattributed.
-
-### RouteLeavingGuard serializer reproduction
-
-With Storybook 10.6.7, `docs-show` for `components-routeleavingguard` currently
-serializes the generated Props prose as `title?: ReactNode = Unsaved changes`,
-`body?: ReactNode = ...`, and similar unquoted assignments. The source defaults
-remain the runtime contract, while the existing Guard stories provide the
-supported type/default presentation through `argTypes`. This is a versioned
-MCP/docs serializer reproduction; the component source types are not rewritten
-to accommodate it.
+accurate as the implementation changes. The installed project line is Storybook
+11.0.1.
 
 ## Autodocs policy
 
@@ -221,11 +198,11 @@ const preview = definePreview({
 
 Storybook's CSF Next documentation says addons listed in `definePreview` provide
 addon annotations and addon-owned types to story metadata. Local package
-inspection for Storybook `10.5.10` confirmed that `@storybook/addon-a11y`
-exports preview decorators, parameters, and globals, and that
-`@storybook/addon-vitest` exports a preview addon entrypoint. The project keeps
-both addons in `main.ts` for manager and preset registration and in
-`preview.tsx` for CSF Next composition.
+inspection for Storybook `11.0.1` confirmed that `@storybook/addon-a11y` exports
+preview decorators, parameters, and globals, and that `@storybook/addon-vitest`
+exports a preview addon entrypoint. The project keeps both addons in `main.ts`
+for manager and preset registration and in `preview.tsx` for CSF Next
+composition.
 
 The project also supplies a custom MSW worker setup in `preview.tsx` so shared
 handlers and the same-origin request policy have one owner. Story-specific
@@ -286,7 +263,11 @@ parameters: {
 },
 ```
 
-The Code Panel and Source Doc Block share `parameters.docs.source`:
+The Code Panel and Source Doc Block share `parameters.docs.source`. The project
+uses `type: 'auto'`: Storybook renders current arg values dynamically when the
+story and framework support it, otherwise it falls back to static story source.
+Use `type: 'dynamic'` only when dynamic output is required and the story renders
+with args. `type: 'code'` always displays static source.
 
 ```ts
 parameters: {
@@ -515,9 +496,9 @@ npm run storybook:verify:docs
 npm run test:e2e:storybook
 ```
 
-Use the Storybook MCP `run-story-tests` tool for focused feedback while editing
-stories and for the final broad Storybook pass. Keep stable story IDs where
-possible so executable coverage does not drift.
+Use `npm run test:storybook` for focused feedback while editing stories and for
+the final broad Storybook pass. Keep stable story IDs where possible so
+executable coverage does not drift.
 
 The static documentation verifier applies strict generated-prop-metadata checks
 to Reusable components with public props and validates internal `/docs/...`
@@ -526,3 +507,14 @@ gallery stories require a named, reasoned exception; the verifier fails when an
 exception becomes stale so it can be removed. Route and page stories are
 validated as executable examples by the Storybook build, interaction tests, and
 Storybook BDD suite rather than being forced to expose a reusable component API.
+
+The following story group intentionally has no single public component API. Keep
+its story-level purpose description:
+
+| Story ID                | Documentation reason                                            |
+| ----------------------- | --------------------------------------------------------------- |
+| `routes-exportcoverage` | Exercises distinct route exports under shared portal providers. |
+
+`forms-inputs` and `modals` are multi-component galleries that each name a
+primary component in `meta.component` (`RhfTextInput` and `BranchSelectorModal`)
+so Storybook 11 can extract their props.

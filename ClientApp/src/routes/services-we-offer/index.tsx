@@ -1,15 +1,15 @@
 import { orIfEmpty } from '../../utils/orIfEmpty';
 import { useEffect, useState } from 'react';
-import { Col, Row, Container, Card, Alert, Button } from 'react-bootstrap';
+import { AlertError } from '../../components/Alert';
 import { useNavigate, useSearchParams } from 'react-router';
 
 import { useMsal } from '@azure/msal-react';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
 import useBodyClass from '../../components/Utilities/useBodyClass';
-import CustomBreadcrumb, {
-  type CustomBreadcrumbItem,
-} from '../../components/Breadcrumb';
+import type { CustomBreadcrumbItem } from '../../components/Breadcrumb';
+import PageBanner from '../../components/PageBanner';
 import PrimaryButton from '../../components/Buttons/PrimaryButton';
+import SecondaryButton from '../../components/Buttons/SecondaryButton';
 import {
   LookupClient,
   type ServiceDto,
@@ -23,6 +23,7 @@ import useAccountContext, {
 } from '../../authentication/hooks';
 import Details from '../../components/forms/Details';
 
+/** Lists the services available through the portal. */
 const ServicesWeOffer = () => {
   const { accounts, instance } = useMsal();
   const [isLoading, setIsLoading] = useState(false);
@@ -104,7 +105,7 @@ const ServicesWeOffer = () => {
               if (dbService) {
                 setCheckedServices((prev) => ({
                   ...prev,
-                  [service.serviceType ?? '']: dbService.isActive ?? false,
+                  [service.serviceType ?? '']: dbService.isActive === true,
                 }));
                 if (dbService.isDefault) {
                   setDefaultService(service.serviceType);
@@ -228,14 +229,9 @@ const ServicesWeOffer = () => {
   }
 
   const renderErrors = () => (
-    // TO DO - do we use the FormikError component instead?
-    // errors: FormikErrors<FormikValues>, disableLinkedError?: boolean) => (
-    <Alert
-      variant='danger'
-      role='alert'
-      aria-live='assertive'
+    <AlertError
       id='form-error-summary'
-      data-testid='form-error-summary'
+      testId='form-error-summary'
       className='d-flex mb-3'
       tabIndex={-1}
     >
@@ -245,9 +241,9 @@ const ServicesWeOffer = () => {
         </div>
       </div>
       <div>
-        <Alert.Heading as='h2' className='h5 fw-normal'>
+        <h2 className='h5 fw-normal'>
           The following issue(s) must be corrected before you can continue:
-        </Alert.Heading>
+        </h2>
         <ul>
           {/* {
                         map(Object.keys(errors), (key) => (
@@ -258,13 +254,13 @@ const ServicesWeOffer = () => {
           <li>You must select at least one NMI service below</li>
         </ul>
       </div>
-    </Alert>
+    </AlertError>
   );
 
   const renderServicesSelector = () => (
-    <Container>
-      <Row className='mb-2'>
-        <Col>
+    <div className='nmi-content-container'>
+      <div className='row mb-2'>
+        <div className='col'>
           <h2 className='mb-2'>
             Select the NMI services that best apply to your business
           </h2>
@@ -317,18 +313,18 @@ const ServicesWeOffer = () => {
               </>
             }
           />
-        </Col>
-      </Row>
+        </div>
+      </div>
       {isDataLoading ? (
-        <Row>
+        <div className='row'>
           <BlockUISpinner partial>
             <p>Loading data...</p>
           </BlockUISpinner>
-        </Row>
+        </div>
       ) : (
         <>
-          <Row className='mb-0'>{showSaveError && renderErrors()}</Row>
-          <Row className='mb-5'>
+          <div className='row mb-0'>{showSaveError && renderErrors()}</div>
+          <div className='row mb-5'>
             <p className='d-flex justify-content-between mb-2'>
               <span className='justify-content-start ms-4 fw-bold small'>
                 Set default view
@@ -347,16 +343,16 @@ const ServicesWeOffer = () => {
                 account
               </legend>
               {services.map((service) => (
-                <Card
+                <div
                   key={service.serviceType ?? ''}
-                  className={`mb-4 border border-3 border-light ${
+                  className={`service-selection-card mb-4 ${
                     orIfEmpty(selectedService, defaultService) ===
                     service.serviceType
                       ? 'selected-service'
                       : ''
                   }`}
                 >
-                  <Card.Body className='d-flex align-items-start p-0'>
+                  <div className='d-flex align-items-start p-0'>
                     <div
                       className='form-field-container col-9 mb-0'
                       tabIndex={-1}
@@ -423,25 +419,26 @@ const ServicesWeOffer = () => {
                         </label>
                       </div>
                     </div>
-                  </Card.Body>
-                </Card>
+                  </div>
+                </div>
               ))}
             </fieldset>
-          </Row>
-          <Row>
-            <Col md={12}>
+          </div>
+          <div className='row'>
+            <div className='col-md-12'>
               <div className='mt-5 d-grid w-100 gap-3 d-md-flex justify-content-md-between'>
-                <Button
+                <SecondaryButton
+                  type='button'
                   hidden={!originalDefaultService}
                   data-testid='go-to-dashboard-button'
-                  variant='tertiary'
+                  className='btn-tertiary'
                   onClick={() => {
                     routeToDefaultDashboard();
                   }}
                 >
                   <i className='icon-close me-1' aria-hidden='true' />
                   {'Cancel'}
-                </Button>
+                </SecondaryButton>
                 <PrimaryButton
                   data-testid='save-button'
                   onClick={() => {
@@ -452,11 +449,11 @@ const ServicesWeOffer = () => {
                   Save and continue
                 </PrimaryButton>
               </div>
-            </Col>
-          </Row>
+            </div>
+          </div>
         </>
       )}
-    </Container>
+    </div>
   );
 
   if (!isManageMode && !accountDetails?.userProfile?.services) {
@@ -473,23 +470,11 @@ const ServicesWeOffer = () => {
 
   return (
     <div aria-busy={isLoading} aria-live='off'>
-      <Container fluid className='default-banner-background mb-5'>
-        <Container>
-          <Row>
-            <Col hidden={!originalDefaultService}>
-              <CustomBreadcrumb breadcrumbs={breadcrumbs} />
-            </Col>
-          </Row>
-          <Row className='gs-wrapper'>
-            <Col md={12} lg={9}>
-              <h1 id='page-title' tabIndex={-1} className='banner-title mb-4'>
-                Services we offer
-              </h1>
-              {/* <HeaderIntroText>NMI offers a range of services, please choose your services below</HeaderIntroText> */}
-            </Col>
-          </Row>
-        </Container>
-      </Container>
+      <PageBanner
+        title='Services we offer'
+        breadcrumbs={breadcrumbs}
+        hideBreadcrumb={!originalDefaultService}
+      />
       {renderServicesSelector()}
     </div>
   );

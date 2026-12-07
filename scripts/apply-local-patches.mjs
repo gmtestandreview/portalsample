@@ -5,10 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const projectRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 
-export const localPatches = [
-  'patches/html-react-parser+6.1.9.patch',
-  'patches/storybook-addon-mcp+10.6.3.patch',
-];
+export const localPatches = ['patches/html-react-parser+6.1.9.patch'];
 
 const windowsGitDirectories = [
   String.raw`C:\Program Files\Git\cmd`,

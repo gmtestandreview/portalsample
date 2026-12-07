@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FormProvider, useForm, useFormContext } from 'react-hook-form';
 import type { ComponentProps } from 'react';
@@ -102,13 +102,26 @@ const renderItem = (
     </FormHarness>,
   );
 
+const getCategoryButton = (container: HTMLElement = document.body) =>
+  within(container).getByRole('button', { name: /Category/ });
+
+const selectCategory = async (
+  user: ReturnType<typeof userEvent.setup>,
+  category: string,
+  container: HTMLElement = document.body,
+) => {
+  await user.click(getCategoryButton(container));
+  await user.click(screen.getByRole('option', { name: category }));
+};
+
 describe('rhf attachment item behavior', () => {
   it('renders the file link, file size, category options, and validation message', async () => {
     expect.hasAssertions();
 
     const user = userEvent.setup();
     renderItem();
-    await user.click(screen.getByRole('combobox', { name: 'Category' }));
+    await user.click(getCategoryButton());
+    await user.click(screen.getByRole('option', { name: 'Select' }));
     await user.tab();
 
     const fileLink = screen.getByRole('link', { name: 'manual.pdf' });
@@ -117,9 +130,7 @@ describe('rhf attachment item behavior', () => {
       download: fileLink.getAttribute('download'),
       hrefIsBlob: fileLink.getAttribute('href')?.startsWith('blob:'),
       fileSize: screen.getByText('2 kb').textContent,
-      categoryInvalid: screen
-        .getByRole('combobox', { name: 'Category' })
-        .classList.contains('is-invalid'),
+      categoryInvalid: getCategoryButton().classList.contains('is-invalid'),
       validationMessage: screen.getByText(
         'Select a category that best describes this document.',
       ).textContent,
@@ -130,9 +141,12 @@ describe('rhf attachment item behavior', () => {
       categoryInvalid: true,
       validationMessage: 'Select a category that best describes this document.',
     });
+
+    await user.click(getCategoryButton());
+
     expect(
       screen.getByRole('option', { name: 'Photos or diagrams' }),
-    ).toHaveValue('Photos or diagrams');
+    ).toBeInTheDocument();
   });
 
   it('updates the category field and calls the persisted-category callback when a document id is present', async () => {
@@ -144,10 +158,7 @@ describe('rhf attachment item behavior', () => {
       .mockResolvedValue(undefined);
     renderItem({ onCategoryUpdate });
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Category' }),
-      'Certificate',
-    );
+    await selectCategory(user, 'Certificate');
 
     await user.tab();
 
@@ -178,10 +189,7 @@ describe('rhf attachment item behavior', () => {
       { ...attachment, attachmentCategory: 'Manuals' },
     );
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Category' }),
-      'Certificate',
-    );
+    await selectCategory(user, 'Certificate');
 
     await waitFor(() => {
       expect(onCategoryError).toHaveBeenCalledWith(
@@ -192,9 +200,7 @@ describe('rhf attachment item behavior', () => {
     expect(onCategoryError).toHaveBeenCalledTimes(1);
 
     await waitFor(() => {
-      expect(screen.getByRole('combobox', { name: 'Category' })).toHaveValue(
-        'Manuals',
-      );
+      expect(getCategoryButton()).toHaveTextContent('Manuals');
     });
 
     expect(screen.getByTestId('values')).toHaveTextContent(
@@ -215,10 +221,7 @@ describe('rhf attachment item behavior', () => {
       { ...attachment, attachmentName: undefined },
     );
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Category' }),
-      'Certificate',
-    );
+    await selectCategory(user, 'Certificate');
 
     await waitFor(() => {
       expect(onCategoryError).toHaveBeenCalledWith(
@@ -242,15 +245,10 @@ describe('rhf attachment item behavior', () => {
       .mockRejectedValue(new Error('boom'));
     renderItem({ onCategoryUpdate });
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Category' }),
-      'Certificate',
-    );
+    await selectCategory(user, 'Certificate');
 
     await waitFor(() => {
-      expect(screen.getByRole('combobox', { name: 'Category' })).toHaveValue(
-        '',
-      );
+      expect(getCategoryButton()).toHaveTextContent('Select');
     });
     await new Promise((resolve) => setTimeout(resolve, 0));
     process.off('unhandledRejection', unhandled);
@@ -263,11 +261,7 @@ describe('rhf attachment item behavior', () => {
     const pick = async (
       user: ReturnType<typeof userEvent.setup>,
       category: string,
-    ) =>
-      user.selectOptions(
-        screen.getByRole('combobox', { name: 'Category' }),
-        category,
-      );
+    ) => selectCategory(user, category);
     const settle = async (save: Deferred, outcome: 'resolve' | 'reject') => {
       await act(async () => {
         if (outcome === 'resolve') {
@@ -297,9 +291,7 @@ describe('rhf attachment item behavior', () => {
       await settle(second, 'reject');
 
       await waitFor(() => {
-        expect(screen.getByRole('combobox', { name: 'Category' })).toHaveValue(
-          'Manuals',
-        );
+        expect(getCategoryButton()).toHaveTextContent('Manuals');
       });
     });
 
@@ -327,9 +319,7 @@ describe('rhf attachment item behavior', () => {
         );
       });
 
-      expect(screen.getByRole('combobox', { name: 'Category' })).toHaveValue(
-        'Other',
-      );
+      expect(getCategoryButton()).toHaveTextContent('Other');
     });
 
     it('keeps the newest saved category when an older save succeeds late', async () => {
@@ -354,9 +344,7 @@ describe('rhf attachment item behavior', () => {
       await settle(third, 'reject');
 
       await waitFor(() => {
-        expect(screen.getByRole('combobox', { name: 'Category' })).toHaveValue(
-          'Other',
-        );
+        expect(getCategoryButton()).toHaveTextContent('Other');
       });
     });
 
@@ -378,9 +366,7 @@ describe('rhf attachment item behavior', () => {
       await settle(failing, 'reject');
 
       await waitFor(() => {
-        expect(screen.getByRole('combobox', { name: 'Category' })).toHaveValue(
-          '',
-        );
+        expect(getCategoryButton()).toHaveTextContent('Select');
       });
     });
 
@@ -445,19 +431,14 @@ describe('rhf attachment item behavior', () => {
     const onCategoryError = vi.fn<CategoryError>();
     renderItem({ onCategoryUpdate, onCategoryError });
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Category' }),
-      'Certificate',
-    );
+    await selectCategory(user, 'Certificate');
 
     await waitFor(() => {
       expect(onCategoryUpdate).toHaveBeenCalledWith('doc-1', 'Certificate');
     });
 
     expect(onCategoryError).not.toHaveBeenCalled();
-    expect(screen.getByRole('combobox', { name: 'Category' })).toHaveValue(
-      'Certificate',
-    );
+    expect(getCategoryButton()).toHaveTextContent('Certificate');
   });
 
   it('updates the category locally when no persisted document id is available', async () => {
@@ -474,10 +455,7 @@ describe('rhf attachment item behavior', () => {
     delete withoutId.id;
     renderItem({ onCategoryUpdate }, withoutId);
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Category' }),
-      'Manuals',
-    );
+    await selectCategory(user, 'Manuals');
 
     expect(onCategoryUpdate).not.toHaveBeenCalled();
     expect(screen.queryByText('2 kb')).not.toBeInTheDocument();

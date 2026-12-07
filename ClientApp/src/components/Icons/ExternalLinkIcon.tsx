@@ -1,7 +1,9 @@
-interface ClassName {
+export interface ClassName {
+  /** Additional CSS classes applied to the decorative external-link icon. */
   className?: string;
 }
 
+/** Renders the icon used to mark links that open external content. */
 const ExternalLinkIcon = ({ className }: Readonly<ClassName>) => (
   <svg
     className={className}

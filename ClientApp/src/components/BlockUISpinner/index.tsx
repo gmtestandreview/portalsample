@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { Spinner } from 'react-bootstrap';
-import './index.scss';
+import '../../styles/_blockuispinner.scss';
 
-interface BlockUISpinnerProps {
+export interface BlockUISpinnerProps {
+  /** Content shown alongside the loading indicator. */
   children: ReactNode;
+  /** Blocks only the containing section instead of the full viewport. */
   partial?: boolean;
 }
 
@@ -25,7 +26,7 @@ const BlockUISpinner = ({
 }: Readonly<BlockUISpinnerProps>) => {
   const renderSpinner = () => (
     <>
-      <Spinner animation='border' className='spinner' />
+      <span className='spinner' aria-hidden='true' />
       {children}
     </>
   );

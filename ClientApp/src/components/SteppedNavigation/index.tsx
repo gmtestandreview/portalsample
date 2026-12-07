@@ -1,7 +1,7 @@
-import { Container } from 'react-bootstrap';
 import type { SteppedNavigationProps } from './types';
 import stepIcon from '../../assets/Stepper.svg';
 
+/** Displays the current position in a sequence of steps. */
 const SteppedNavigation = (props: Readonly<SteppedNavigationProps>) => {
   const { activeStep, steps, id, interactive } = props;
 
@@ -12,7 +12,7 @@ const SteppedNavigation = (props: Readonly<SteppedNavigationProps>) => {
     // tabbed into is the aria-hidden-focus violation. Everything needed to announce it
     // well is already here - the visually-hidden heading below, aria-labelledby,
     // aria-current per step and the per-step completion text.
-    <Container data-testid={id}>
+    <div className='nmi-content-container' data-testid={id}>
       <h2 id='step-nav' className='visually-hidden'>
         Form progress
       </h2>
@@ -65,7 +65,7 @@ const SteppedNavigation = (props: Readonly<SteppedNavigationProps>) => {
           );
         })}
       </ul>
-    </Container>
+    </div>
   );
 };
 

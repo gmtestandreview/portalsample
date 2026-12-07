@@ -1,0 +1,8 @@
+// @import 'bootstrap/comments-are-not-uses';
+/* @use 'bootstrap/comments-are-not-uses'; */
+@use
+  'bootstrap/scss/bootstrap' as bootstrap;
+@forward 'bootstrap/scss/utilities';
+@import 'react-bootstrap/theme';
+@import 'theme', 'bootstrap/scss/extra';
+@use 'bootstrap-icons/font/bootstrap-icons';

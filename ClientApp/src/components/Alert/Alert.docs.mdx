@@ -4,7 +4,6 @@ import {
   Subtitle,
   Primary,
   Controls,
-  ArgTypes,
   Stories,
 } from '@storybook/addon-docs/blocks';
 import * as AlertStories from './Alert.stories';
@@ -13,168 +12,53 @@ import * as AlertStories from './Alert.stories';
 
 <Title />
 
-<Subtitle>Displays contextual messages with multiple severity levels</Subtitle>
+<Subtitle>
+  Contextual messages for status, guidance, warnings, and errors.
+</Subtitle>
 
-## Alert Components
+## Alert variants
 
-The Alert component system provides visual feedback and important information to
-users through four distinct variants: Success, Info, Warning, and Error. Each
-variant uses appropriate colors, icons, and ARIA announcements for
-accessibility.
+The four alert components share the same props and differ in their default
+variant, role, and live announcement setting.
 
-### Use Cases
+| Component      | Default role | Default `aria-live` |
+| -------------- | ------------ | ------------------- |
+| `AlertBasic`   | `status`     | `off`               |
+| `AlertSuccess` | `alert`      | `polite`            |
+| `AlertInfo`    | `status`     | `polite`            |
+| `AlertWarning` | `alert`      | `polite`            |
+| `AlertError`   | `alert`      | `assertive`         |
 
-- **Success alerts** — Confirmation of completed actions
-- **Info alerts** — General information and tips
-- **Warning alerts** — Cautionary messages requiring attention
-- **Error alerts** — Critical errors blocking user action
-
-### Accessibility Features
-
-- **ARIA Live Regions** — Automatically announce alerts to screen readers
-- **Semantic HTML** — Proper heading and paragraph structure
-- **Color + Icons** — Not reliant on color alone to convey meaning
-- **Dismissible Options** — Close button with proper focus management
+`role` and `ariaLive` can override these defaults. `AlertBasic` is a neutral
+static callout that uses `role="status"` with announcements off. Do not rely on
+color alone to communicate severity; keep the message text clear and actionable.
 
 <Primary />
 
-## All Alert Variants
+## Stories
+
+The stories cover each variant, dismissal, and the behavior when alert content
+changes after dismissal.
 
 <Stories />
 
-## Props
+## Props and controls
 
 <Controls />
 
-## Static API Reference
+`canClose` displays a close button. When it is dismissed, `onClose` runs. The
+alert stays hidden for the same content; different content is shown.
 
-<ArgTypes of={AlertStories} />
+## NotificationMessage
 
-## Implementation Examples
+`NotificationMessage` selects an alert variant and icon from the notification
+severity. Missing or unrecognized severity uses the error presentation. Its
+props and states have a separate
+[Autodocs page](/docs/components-alert-notificationmessage--documentation).
 
-### Basic Success Alert
+## Styling
 
-```tsx
-import { AlertSuccess } from '@/components/Alert';
-
-export function SuccessExample() {
-  return (
-    <AlertSuccess>Your changes have been saved successfully!</AlertSuccess>
-  );
-}
-```
-
-### Info Alert
-
-```tsx
-import { AlertInfo } from '@/components/Alert';
-
-export function InfoExample() {
-  return (
-    <AlertInfo>
-      Please note: The system will be under maintenance on Sunday.
-    </AlertInfo>
-  );
-}
-```
-
-### Warning Alert
-
-```tsx
-import { AlertWarning } from '@/components/Alert';
-
-export function WarningExample() {
-  return (
-    <AlertWarning>
-      <strong>Notice:</strong> Your session will expire in 5 minutes due to
-      inactivity. Please save your work to avoid losing data.
-    </AlertWarning>
-  );
-}
-```
-
-### Dismissible Error Alert
-
-```tsx
-import { AlertError } from '@/components/Alert';
-import { useState } from 'react';
-
-export function DismissibleErrorExample() {
-  const [show, setShow] = useState(true);
-
-  if (!show) return null;
-
-  return (
-    <AlertError canClose onClose={() => setShow(false)}>
-      An error occurred while processing your request. Please try again.
-    </AlertError>
-  );
-}
-```
-
-## Component Variants
-
-| Type    | ARIA live behaviour       | Use for              |
-| ------- | ------------------------- | -------------------- |
-| Success | Polite                    | Successful actions   |
-| Info    | Polite status messaging   | Information messages |
-| Warning | Polite alert messaging    | Cautions and tips    |
-| Error   | Assertive alert messaging | Errors and failures  |
-
-## Dismissible Alerts
-
-All alert variants support a dismissible mode by setting `canClose` and
-providing the `onClose` callback:
-
-```tsx
-<AlertSuccess canClose onClose={handleClose}>
-  Success message with close button
-</AlertSuccess>
-```
-
-`canClose` controls whether the close button appears. `onClose` receives the
-dismiss action when the close button is used.
-
-## ARIA Announcements
-
-- **Success/Info/Warning** use `aria-live="polite"` for non-urgent announcements
-- **Error** uses `aria-live="assertive"` for immediate, urgent announcements
-- All alerts include proper `role="alert"` attributes
-- Automatically announced to screen readers when content changes
-
-## Styling with NMI Design System
-
-Each alert variant uses Bootstrap alert variants and the NMI theme tokens from
+Alert colors come from the portal theme in
 `ClientApp/src/styles/_variables.scss` and `ClientApp/src/styles/_alert.scss`.
-Keep colour values in SCSS and the Style Guide swatches rather than copying hex
-values into component MDX.
-
-## Best Practices
-
-✅ Use appropriate severity level for the message  
-✅ Keep messages concise and actionable  
-✅ Use multiple lines for complex information  
-✅ Provide a close button for longer-lived alerts  
-✅ Test with screen readers to verify announcements  
-✅ Use in forms to show validation results
-
-❌ Don't rely solely on color to convey meaning  
-❌ Don't include too much text (keep under 2-3 sentences)  
-❌ Don't auto-close error alerts without user confirmation  
-❌ Don't nest alerts within other alerts  
-❌ Don't use as primary content area
-
-## Alert Props
-
-All variants accept the same props. Use the generated Controls and ArgTypes on
-this page as the source of truth instead of maintaining a duplicate API table in
-MDX.
-
-## Related Documentation
-
-- [Form Validation](/docs/migration-validation--documentation) — Using alerts in
-  validation flows
-- [Accessibility Guidelines](/docs/documentation-style-guide--documentation) —
-  Announcement and interaction standards
-- [Design Tokens](/docs/documentation-style-guide--documentation) — Colors and
-  spacing
+Use the [Style Guide](/docs/documentation-style-guide--documentation) for the
+shared color and interaction guidance.

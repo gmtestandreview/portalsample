@@ -1,14 +1,10 @@
+import {
+  acquireTokenSilentMock,
+  mockQuotationData,
+} from './viewPdfQuoteTestSetup';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { InteractionStatus, Logger } from '@azure/msal-browser';
-import type {
-  AccountInfo,
-  AuthenticationResult,
-  IPublicClientApplication,
-} from '@azure/msal-browser';
-import type { IMsalContext } from '@azure/msal-react';
-import type { RequestForQuoteDetails } from '@/api/web-api-client';
 import type {
   getFileUrlFromBase64,
   getQuotationFileDetails,
@@ -16,10 +12,11 @@ import type {
   openPdfPageInNewTab,
 } from '@/routes/common/helperFunctions';
 import type { trackGAEvent } from '@/analytics/GoogleAnalytics';
-import type AppLogger from '@/instrumentation/AppLogger';
 import { defined } from '../../helpers/defined';
+import { createMockAuthenticationResult } from '../../helpers/mockAuthenticationResult';
 import ViewPdfQuoteTerms from '@/components/Utilities/ViewPdfQuoteTerms';
 import type { ViewPdfQuoteTermsProps } from '@/components/Utilities/ViewPdfQuoteTerms';
+import ViewPDFLink from '@/components/Utilities/ViewPDFLink';
 
 const helperMocks = vi.hoisted(() => ({
   getQuotationFileDetails: vi.fn<typeof getQuotationFileDetails>(),
@@ -31,103 +28,6 @@ const helperMocks = vi.hoisted(() => ({
 }));
 
 const trackGAEventMock = vi.hoisted(() => vi.fn<typeof trackGAEvent>());
-const mockMsalState = vi.hoisted(() => {
-  const acquireTokenSilentMock =
-    vi.fn<IPublicClientApplication['acquireTokenSilent']>();
-  let msalContext: IMsalContext | undefined;
-
-  return {
-    acquireTokenSilentMock,
-    setMsalContext(context: IMsalContext) {
-      msalContext = context;
-    },
-    getMsalContext() {
-      if (!msalContext) {
-        throw new Error(
-          'MSAL context was not initialized by the mock factory.',
-        );
-      }
-      return msalContext;
-    },
-  };
-});
-
-const { acquireTokenSilentMock } = mockMsalState;
-
-const mockAppLogger = vi.hoisted(() => {
-  const MockAppLogger = {
-    info: vi.fn<typeof AppLogger.info>(),
-    warning: vi.fn<typeof AppLogger.warning>(),
-    verbose: vi.fn<typeof AppLogger.verbose>(),
-    critical: vi.fn<typeof AppLogger.critical>(),
-    trace: vi.fn<typeof AppLogger.trace>(),
-    error: vi.fn<typeof AppLogger.error>(),
-    trackEvent: vi.fn<typeof AppLogger.trackEvent>(),
-    startTrackPage: vi.fn<typeof AppLogger.startTrackPage>(),
-    stopTrackPage: vi.fn<typeof AppLogger.stopTrackPage>(),
-    startTrackEvent: vi.fn<typeof AppLogger.startTrackEvent>(),
-    stopTrackEvent: vi.fn<typeof AppLogger.stopTrackEvent>(),
-  };
-
-  return MockAppLogger;
-});
-
-vi.mock(import('@azure/msal-react'), () => {
-  const mockAccount = {
-    homeAccountId: 'test-account',
-    environment: 'login.microsoftonline.com',
-    tenantId: 'test-tenant',
-    username: 'test@example.com',
-    localAccountId: 'test-local-account',
-  } satisfies AccountInfo;
-  const msalInstance = {
-    initialize: vi.fn<IPublicClientApplication['initialize']>(),
-    acquireTokenPopup: vi.fn<IPublicClientApplication['acquireTokenPopup']>(),
-    acquireTokenRedirect:
-      vi.fn<IPublicClientApplication['acquireTokenRedirect']>(),
-    acquireTokenSilent: mockMsalState.acquireTokenSilentMock,
-    acquireTokenByCode: vi.fn<IPublicClientApplication['acquireTokenByCode']>(),
-    addEventCallback: vi.fn<IPublicClientApplication['addEventCallback']>(),
-    removeEventCallback:
-      vi.fn<IPublicClientApplication['removeEventCallback']>(),
-    addPerformanceCallback:
-      vi.fn<IPublicClientApplication['addPerformanceCallback']>(),
-    removePerformanceCallback:
-      vi.fn<IPublicClientApplication['removePerformanceCallback']>(),
-    getAccount: vi.fn<IPublicClientApplication['getAccount']>(),
-    getAllAccounts: vi.fn<IPublicClientApplication['getAllAccounts']>(),
-    handleRedirectPromise:
-      vi.fn<IPublicClientApplication['handleRedirectPromise']>(),
-    loginPopup: vi.fn<IPublicClientApplication['loginPopup']>(),
-    loginRedirect: vi.fn<IPublicClientApplication['loginRedirect']>(),
-    logoutRedirect: vi.fn<IPublicClientApplication['logoutRedirect']>(),
-    logoutPopup: vi.fn<IPublicClientApplication['logoutPopup']>(),
-    ssoSilent: vi.fn<IPublicClientApplication['ssoSilent']>(),
-    getLogger: vi.fn<IPublicClientApplication['getLogger']>(),
-    setLogger: vi.fn<IPublicClientApplication['setLogger']>(),
-    setActiveAccount: vi.fn<IPublicClientApplication['setActiveAccount']>(),
-    getActiveAccount: vi.fn<IPublicClientApplication['getActiveAccount']>(),
-    initializeWrapperLibrary:
-      vi.fn<IPublicClientApplication['initializeWrapperLibrary']>(),
-    setNavigationClient:
-      vi.fn<IPublicClientApplication['setNavigationClient']>(),
-    getConfiguration: vi.fn<IPublicClientApplication['getConfiguration']>(),
-    hydrateCache: vi.fn<IPublicClientApplication['hydrateCache']>(),
-    clearCache: vi.fn<IPublicClientApplication['clearCache']>(),
-  } satisfies IPublicClientApplication;
-
-  mockMsalState.setMsalContext({
-    accounts: [mockAccount],
-    instance: msalInstance,
-    inProgress: InteractionStatus.None,
-    logger: new Logger({ loggerCallback: () => undefined }),
-  });
-
-  return {
-    useMsal: () => mockMsalState.getMsalContext(),
-  } satisfies Partial<__TestMockModule2>;
-});
-
 vi.mock(
   import('@/routes/common/helperFunctions'),
   () => helperMocks satisfies Partial<__TestMockModule9>,
@@ -139,16 +39,6 @@ vi.mock(
     ({ trackGAEvent: trackGAEventMock }) satisfies Partial<__TestMockModule22>,
 );
 
-vi.mock(
-  import('@/instrumentation/AppLogger'),
-  () => ({ default: mockAppLogger }) satisfies Partial<__TestMockModule5>,
-);
-
-const mockQuotationData = {
-  crmQuoteRequestId: 'Q-001',
-  quoteRequestStatus: 'Offered',
-} as unknown as RequestForQuoteDetails;
-
 const defaultProps = {
   prefixText: 'Please review the ',
   suffixText: ' before accepting.',
@@ -157,28 +47,7 @@ const defaultProps = {
   setIsLoading: vi.fn<ViewPdfQuoteTermsProps['setIsLoading']>(),
 };
 
-const mockTokenResult = {
-  authority: 'https://login.microsoftonline.com/test-tenant',
-  uniqueId: 'test-unique-id',
-  tenantId: 'test-tenant',
-  scopes: ['openid'],
-  account: {
-    homeAccountId: 'test-account',
-    environment: 'login.microsoftonline.com',
-    tenantId: 'test-tenant',
-    username: 'test@example.com',
-    localAccountId: 'test-local-account',
-  },
-  idToken: 'test-id-token',
-  idTokenClaims: {},
-  accessToken: 'test-access-token',
-  fromCache: false,
-  expiresOn: new Date('2026-01-01T00:00:00.000Z'),
-  tokenType: 'Bearer',
-  correlationId: 'test-correlation-id',
-} satisfies AuthenticationResult & {
-  account: NonNullable<AuthenticationResult['account']>;
-};
+const mockTokenResult = createMockAuthenticationResult('test-access-token');
 
 // InTextLink renders <a> without href when only onClick is supplied.
 // An <a> without href has no ARIA "link" role, so queries use the element directly.
@@ -193,6 +62,27 @@ const resetViewPdfQuoteTermsMocks = () => {
     mimeType: 'application/pdf',
     filename: 'quote-terms.pdf',
   });
+};
+
+const renderTermsWithLoadingSetter = (
+  options: { quotationData?: ViewPdfQuoteTermsProps['quotationData'] } = {},
+) => {
+  resetViewPdfQuoteTermsMocks();
+  const user = userEvent.setup();
+  const setIsLoading = vi.fn<ViewPdfQuoteTermsProps['setIsLoading']>();
+  const quotationData =
+    'quotationData' in options
+      ? options.quotationData
+      : defaultProps.quotationData;
+  const { container } = render(
+    <ViewPdfQuoteTerms
+      {...defaultProps}
+      quotationData={quotationData}
+      setIsLoading={setIsLoading}
+    />,
+  );
+
+  return { container, setIsLoading, user };
 };
 
 describe('view pdf quote terms', () => {
@@ -212,13 +102,7 @@ describe('view pdf quote terms', () => {
   it('opens the PDF at the correct page and tracks a GA event on click', async () => {
     expect.hasAssertions();
 
-    resetViewPdfQuoteTermsMocks();
-
-    const user = userEvent.setup();
-    const setIsLoading = vi.fn<ViewPdfQuoteTermsProps['setIsLoading']>();
-    const { container } = render(
-      <ViewPdfQuoteTerms {...defaultProps} setIsLoading={setIsLoading} />,
-    );
+    const { container, setIsLoading, user } = renderTermsWithLoadingSetter();
 
     await user.click(getTermsAnchor(container));
 
@@ -253,6 +137,27 @@ describe('view pdf quote terms', () => {
     });
   });
 
+  it('passes only the PDF data to the file URL helper', async () => {
+    expect.hasAssertions();
+
+    resetViewPdfQuoteTermsMocks();
+
+    const user = userEvent.setup();
+    const { container } = render(<ViewPDFLink {...defaultProps} />);
+
+    await user.click(getTermsAnchor(container));
+
+    await waitFor(() => {
+      expect(helperMocks.getFileUrlFromBase64).toHaveBeenCalledWith(
+        'base64data',
+      );
+      expect(helperMocks.openPdfPageInNewTab).toHaveBeenCalledWith(
+        'blob:test-url',
+        '2',
+      );
+    });
+  });
+
   it('sets a file error and clears loading when the token request fails', async () => {
     expect.hasAssertions();
 
@@ -275,8 +180,9 @@ describe('view pdf quote terms', () => {
     await waitFor(() => {
       expect(setFileError).toHaveBeenCalledWith(true);
       expect(setIsLoading).toHaveBeenCalledWith(false);
-      expect(helperMocks.openPdfPageInNewTab).not.toHaveBeenCalled();
     });
+
+    expect(helperMocks.openPdfPageInNewTab).not.toHaveBeenCalled();
   });
 
   it('skips opening the PDF when the file response is incomplete', async () => {
@@ -291,24 +197,18 @@ describe('view pdf quote terms', () => {
     await user.click(getTermsAnchor(container));
 
     await waitFor(() => {
-      expect(helperMocks.openPdfPageInNewTab).not.toHaveBeenCalled();
+      expect(defaultProps.setIsLoading).toHaveBeenCalledWith(false);
     });
+
+    expect(helperMocks.openPdfPageInNewTab).not.toHaveBeenCalled();
   });
 
   it('returns from the handler before any work when quotationData is undefined', async () => {
     expect.hasAssertions();
 
-    resetViewPdfQuoteTermsMocks();
-
-    const user = userEvent.setup();
-    const setIsLoading = vi.fn<ViewPdfQuoteTermsProps['setIsLoading']>();
-    const { container } = render(
-      <ViewPdfQuoteTerms
-        {...defaultProps}
-        quotationData={undefined}
-        setIsLoading={setIsLoading}
-      />,
-    );
+    const { container, setIsLoading, user } = renderTermsWithLoadingSetter({
+      quotationData: undefined,
+    });
 
     // The Terms link always renders, so the click reaches the handler, which
     // hits `if (!quotationData) return;` before any loading/token/fetch work.
