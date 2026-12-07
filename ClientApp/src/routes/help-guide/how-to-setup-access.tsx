@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import HashLink from '../../components/Utilities/hashLink';
+import HelpGuideTableOfContents from './HelpGuideTableOfContents';
 import type { CustomBreadcrumbItem } from '../../components/Breadcrumb';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
 import useBodyClass from '../../components/Utilities/useBodyClass';
@@ -31,34 +31,27 @@ const HelpHowToSetupAccess = () => {
       <div className='nmi-content-container'>
         <div className='row mb-4'>
           <div className='col col-md-4 col-lg-3'>
-            <nav
-              id='navigate-page'
-              className='mb-4 sticky-top'
-              style={{ top: '90px', zIndex: 2 }}
-              aria-label='On this page'
-            >
-              <h2 className='h4'>On this page</h2>
-              <div className='menu-wrapper'>
-                <ol>
-                  <li>
-                    <HashLink to='#use-your-digital-id'>
+            <HelpGuideTableOfContents
+              items={[
+                {
+                  to: '#use-your-digital-id',
+                  label: (
+                    <>
                       {'Use myID to create your '}
                       <span className='text-nowrap'>Digital ID</span>
-                    </HashLink>
-                  </li>
-                  <li>
-                    <HashLink to='#portal-access-for-yourself-as-principal-authority'>
-                      Set up your business
-                    </HashLink>
-                  </li>
-                  <li>
-                    <HashLink to='#authorising-portal-access-for-your-staff'>
-                      Authorise others
-                    </HashLink>
-                  </li>
-                </ol>
-              </div>
-            </nav>
+                    </>
+                  ),
+                },
+                {
+                  to: '#portal-access-for-yourself-as-principal-authority',
+                  label: 'Set up your business',
+                },
+                {
+                  to: '#authorising-portal-access-for-your-staff',
+                  label: 'Authorise others',
+                },
+              ]}
+            />
           </div>
           <div className='col col-md-8 col-lg-9'>
             <h2>

@@ -17,12 +17,14 @@ import {
   AcceptanceField,
   AssociatedDisputeFields,
 } from './summaryAndAcceptFormFields';
-import { AcceptQuoteClient, DashboardClient } from '../../api/web-api-client';
-import type {
-  AcceptQuotePreInfoDto,
-  DownloadedFileResponse,
-  OrganisationDto,
-  RequestForQuote,
+import {
+  AcceptQuoteClient,
+  DashboardClient,
+  type AcceptQuotePreInfoDto,
+  type DownloadedFileResponse,
+  type OrganisationDto,
+  type RequestForQuote,
+  type SummaryAndAcceptStep,
 } from '../../api/web-api-client';
 import InTextLink from '../../components/InTextLink';
 import { useAccountState } from '../../authentication/hooks';
@@ -45,7 +47,6 @@ import {
   openPdfPageInNewTab,
 } from '../common/helperFunctions';
 import AppLogger from '../../instrumentation/AppLogger';
-import type { SummaryAndAcceptStep } from '../../api/web-api-client';
 
 const SummaryAndAccept = (props: Readonly<SummaryAndAcceptProps>) => {
   const { id } = useParams<{ id?: string }>();

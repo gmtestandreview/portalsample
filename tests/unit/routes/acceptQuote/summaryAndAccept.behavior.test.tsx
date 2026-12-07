@@ -188,7 +188,6 @@ describe('summaryAndAccept behavior', () => {
 
   it('renders the read-only summaries and the parties to the contract', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
 
@@ -216,7 +215,6 @@ describe('summaryAndAccept behavior', () => {
 
   it('hides the dispute details only once No is selected', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
 
@@ -238,7 +236,6 @@ describe('summaryAndAccept behavior', () => {
   });
 
   it('submits the typed dispute and the acceptance', async () => {
-    expect.hasAssertions();
     expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
@@ -269,7 +266,6 @@ describe('summaryAndAccept behavior', () => {
 
   it('strips the hidden dispute details when there is no dispute', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
 
@@ -298,7 +294,6 @@ describe('summaryAndAccept behavior', () => {
   });
 
   it('links the error summary to the dispute and acceptance fields', async () => {
-    expect.hasAssertions();
     expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
@@ -336,7 +331,6 @@ describe('summaryAndAccept behavior', () => {
 
   it('strips dispute details typed before switching to No', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
 
@@ -365,7 +359,6 @@ describe('summaryAndAccept behavior', () => {
   });
 
   it('requires the acceptance and the dispute details after a failed submit', async () => {
-    expect.hasAssertions();
     expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
@@ -397,7 +390,6 @@ describe('summaryAndAccept behavior', () => {
 
   it('shows the acceptance message after the checkbox is cleared', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
 
@@ -418,7 +410,6 @@ describe('summaryAndAccept behavior', () => {
 
   it('submits an untouched acceptance (the schema only rejects an explicit false)', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
 
@@ -437,7 +428,6 @@ describe('summaryAndAccept behavior', () => {
   });
 
   it('rejects dispute details longer than 300 characters', async () => {
-    expect.hasAssertions();
     expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
@@ -464,7 +454,6 @@ describe('summaryAndAccept behavior', () => {
 
   it('does not require the acceptance on save and exit', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
 
@@ -483,7 +472,6 @@ describe('summaryAndAccept behavior', () => {
   });
 
   it('still enforces the dispute length on save and exit', async () => {
-    expect.hasAssertions();
     expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();
@@ -508,7 +496,6 @@ describe('summaryAndAccept behavior', () => {
   });
 
   it('reinitializes the fields when the wizard loads new step data', async () => {
-    expect.hasAssertions();
     expect.hasAssertions();
 
     resetSummaryAndAcceptMocks();

@@ -11,7 +11,7 @@ const ApplicationTimeline = () => {
               id='recent-timeline-toggle'
               className='timeline-toggle btn-tertiary d-flex align-items-center'
             >
-              <i className='icon-chevron-right me-2 p-2' aria-hidden='true' />
+              <i className='icon-chevron-right me-2 p-2' aria-hidden='true' />{' '}
               Recent
             </Button>
           </h2>

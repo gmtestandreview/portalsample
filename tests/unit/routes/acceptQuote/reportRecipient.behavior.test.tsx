@@ -214,7 +214,6 @@ describe('reportRecipient behavior', () => {
 
   it('describes the street and postal address options from the loaded organisation', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetReportRecipientMocks();
 
@@ -228,7 +227,6 @@ describe('reportRecipient behavior', () => {
   });
 
   it('describes the postal option with the street address when they are the same', async () => {
-    expect.hasAssertions();
     expect.hasAssertions();
 
     resetReportRecipientMocks();
@@ -251,7 +249,6 @@ describe('reportRecipient behavior', () => {
 
   it('shows the address lookup only when Other is selected', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetReportRecipientMocks();
 
@@ -273,7 +270,6 @@ describe('reportRecipient behavior', () => {
   });
 
   it('submits the organisation name and strips the hidden address', async () => {
-    expect.hasAssertions();
     expect.hasAssertions();
 
     resetReportRecipientMocks();
@@ -308,7 +304,6 @@ describe('reportRecipient behavior', () => {
 
   it('rejects an organisation name longer than 400 characters', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetReportRecipientMocks();
 
@@ -327,7 +322,6 @@ describe('reportRecipient behavior', () => {
   });
 
   it('holds back the validation message until the form is submitted', async () => {
-    expect.hasAssertions();
     expect.hasAssertions();
 
     resetReportRecipientMocks();
@@ -349,7 +343,6 @@ describe('reportRecipient behavior', () => {
 
   it('hides the address lookup again for the postal address option', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetReportRecipientMocks();
 
@@ -369,7 +362,6 @@ describe('reportRecipient behavior', () => {
   });
 
   it('submits the chosen address type to the outer form', async () => {
-    expect.hasAssertions();
     expect.hasAssertions();
 
     resetReportRecipientMocks();
@@ -395,7 +387,6 @@ describe('reportRecipient behavior', () => {
 
   it('applies the soft schema to save and exit', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetReportRecipientMocks();
 
@@ -418,7 +409,6 @@ describe('reportRecipient behavior', () => {
 
   it('reinitializes the fields when the wizard loads new step data', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetReportRecipientMocks();
 
@@ -435,7 +425,6 @@ describe('reportRecipient behavior', () => {
   });
 
   it('shows validation again after reinitializing following an invalid submit', async () => {
-    expect.hasAssertions();
     expect.hasAssertions();
 
     resetReportRecipientMocks();
@@ -461,7 +450,6 @@ describe('reportRecipient behavior', () => {
 
   it('keeps rendering the form and logs when the recipient fails to load', async () => {
     expect.hasAssertions();
-    expect.hasAssertions();
 
     resetReportRecipientMocks();
 
@@ -482,7 +470,6 @@ describe('reportRecipient behavior', () => {
   });
 
   it('shows the formatted postal address read-only in summary mode', async () => {
-    expect.hasAssertions();
     expect.hasAssertions();
 
     resetReportRecipientMocks();

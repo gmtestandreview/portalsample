@@ -308,7 +308,7 @@ const PaymentDetailsFormFields = ({
           placeholder='Enter purchase order number'
           inlineHelp={
             <>
-              Purchase order can be provided at a later date.
+              Purchase order can be provided at a later date.{' '}
               <span className='d-block pt-1'>
                 Your NMI Quotation ID{quotationId && ` ${quotationId}`}
               </span>
