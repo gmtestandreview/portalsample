@@ -1,4 +1,3 @@
-import Row from 'react-bootstrap/Row';
 import SummaryDisplay from '../../../components/SummaryDisplay';
 import ContactBlockSummary from './ContactBlockSummary';
 import OptionSummary from './OptionSummary';
@@ -29,7 +28,7 @@ const PaymentDetailsSummary = (
 
   return (
     <>
-      <Row className='mb-4'>
+      <div className='mb-4'>
         <SummaryDisplay
           label='Purchase Order (PO) number (optional)'
           id='paymentDetails.purchaseOrderNo'
@@ -42,9 +41,9 @@ const PaymentDetailsSummary = (
           value={payment?.invoiceSentTo}
           options={INVOICE_SENT_TO_OPTIONS}
         />
-      </Row>
+      </div>
       {!isSummaryFieldHidden(props, 'paymentDetails.rfqHide') && (
-        <Row className='mb-4'>
+        <div className='mb-4'>
           <h2 className='h4 my-3'>Invoice contact person</h2>
           <ContactBlockSummary
             name='requestForQuote.contact'
@@ -54,10 +53,10 @@ const PaymentDetailsSummary = (
               'requestForQuote.contact.titleOther',
             )}
           />
-        </Row>
+        </div>
       )}
       {!isSummaryFieldHidden(props, 'paymentDetails.contactHide') && (
-        <Row className='mb-4'>
+        <div className='mb-4'>
           <h2 className='h4 my-3'>Invoice contact person</h2>
           <ContactBlockSummary
             name='paymentDetails.contact'
@@ -68,7 +67,7 @@ const PaymentDetailsSummary = (
             )}
             labels={OPTIONAL_CONTACT_LABELS}
           />
-        </Row>
+        </div>
       )}
     </>
   );

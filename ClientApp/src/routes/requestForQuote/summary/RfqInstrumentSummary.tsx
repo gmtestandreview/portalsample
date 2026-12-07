@@ -1,4 +1,3 @@
-import Row from 'react-bootstrap/Row';
 import BlockUISpinner from '../../../components/BlockUISpinner';
 import SummaryDisplay from '../../../components/SummaryDisplay';
 import type { SelectInputOption } from '../../../components/Inputs/RhfSelectInput/types';
@@ -113,7 +112,7 @@ interface InstrumentDetailsProps extends SectionProps {
 }
 
 const InstrumentDetails = ({ step, lookups }: InstrumentDetailsProps) => (
-  <Row className=''>
+  <div>
     <h2 className='h3 my-3'>Instrument/artefact details</h2>
     <ChoiceField
       legend='Does this instrument/artefact have a serial number available?'
@@ -159,11 +158,11 @@ const InstrumentDetails = ({ step, lookups }: InstrumentDetailsProps) => (
       value={step?.instrumentOrArtefactType}
       options={lookups.artefactTypes}
     />
-  </Row>
+  </div>
 );
 
 const RequestDetails = ({ step }: SectionProps) => (
-  <Row className='mb-4'>
+  <div className='mb-4'>
     <h2 className='h3 my-3'>Request details</h2>
     <TextField
       label='Previous NMI Quote or Report number (optional)'
@@ -190,7 +189,7 @@ const RequestDetails = ({ step }: SectionProps) => (
       value={step?.measurementReportAndCertificateRequired}
       options={REPORT_OPTIONS}
     />
-  </Row>
+  </div>
 );
 
 /**

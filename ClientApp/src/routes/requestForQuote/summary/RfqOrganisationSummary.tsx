@@ -1,4 +1,3 @@
-import Row from 'react-bootstrap/Row';
 import SummaryDisplay from '../../../components/SummaryDisplay';
 import ContactSummary from '../../ta/summary/ContactSummary';
 import { formatTradingBranchFromStrings } from '../../common/helperFunctions';
@@ -35,12 +34,12 @@ const OrganisationHeader = ({
 
   return (
     <>
-      <Row className='mb-4'>
+      <div className='mb-4'>
         <h2 id='orgDetails' className='h3 my-3'>
           Organisation
         </h2>
-      </Row>
-      <Row className='mb-4'>
+      </div>
+      <div className='mb-4'>
         <h2 className='h3 mb-0' aria-describedby='orgABN'>
           <span className='d-block text-break'>
             {formatTradingBranchFromStrings(
@@ -52,7 +51,7 @@ const OrganisationHeader = ({
           <FormattedAbn value={abn} />
           <span className='visually-hidden'>{abn?.split('').join(' ')}</span>
         </h2>
-      </Row>
+      </div>
     </>
   );
 };
@@ -134,7 +133,7 @@ const RfqOrganisationSummary = (
         organisation={org}
         branchOrLocationName={branchOrLocationName}
       />
-      <Row className='mb-4'>
+      <div className='mb-4'>
         <h2 className='h3 my-3'>Contact</h2>
         <PrincipalContactSummary
           principal={principal}
@@ -145,7 +144,7 @@ const RfqOrganisationSummary = (
           contact={org?.contact}
           hideTitleOther={hideTitleOther}
         />
-      </Row>
+      </div>
     </>
   );
 };

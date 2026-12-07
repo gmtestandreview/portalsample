@@ -1,6 +1,6 @@
 import { orIfEmpty } from '../../utils/orIfEmpty';
 import preview from '../../../../.storybook/preview';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, screen, userEvent, within } from 'storybook/test';
 import Header from './index';
 import { withPortalProviders } from '../../storybook/storybookHarness';
 
@@ -65,15 +65,17 @@ export const UserMenuActions = meta.story({
 
     await user.click(menuButton);
     await expect(
-      canvas.getAllByText('Taylor Nguyen', { selector: '.user-name' }),
+      screen.getAllByText('Taylor Nguyen', { selector: '.user-name' }),
     ).toHaveLength(2);
     await expect(
-      canvas.getByRole('link', { name: 'Manage organisation' }),
+      screen.getByRole('menuitem', { name: 'Manage organisation' }),
     ).toHaveAttribute('href', '/update-organisation/');
-    await user.click(canvas.getByRole('link', { name: 'Manage organisation' }));
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Manage organisation' }),
+    );
 
     await user.click(menuButton);
-    const branchLink = canvas.getByRole('link', {
+    const branchLink = screen.getByRole('menuitem', {
       name: 'Add or manage branch/location',
     });
     await expect(branchLink).toHaveAttribute('href', '/dashboard#0');
@@ -81,9 +83,11 @@ export const UserMenuActions = meta.story({
     await expect(setShowBranchSelector).toHaveBeenCalledWith(true);
 
     await user.click(menuButton);
-    await user.click(canvas.getByRole('link', { name: 'My contact details' }));
+    await user.click(
+      screen.getByRole('menuitem', { name: 'My contact details' }),
+    );
     await user.click(menuButton);
-    await user.click(canvas.getByRole('link', { name: 'Log out' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Log out' }));
   },
 });
 

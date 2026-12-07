@@ -52,11 +52,10 @@ export const OpensTheRequestAndShowsDeliveryNotice = meta.story({
     };
   },
   play: async ({ canvas, userEvent }) => {
-    await expect(
-      canvas.getByRole('status', {
-        name: /does not require the delivery or return/i,
-      }),
-    ).toHaveClass('alert-info');
+    const deliveryNotice = canvas
+      .getByText(/does not require the delivery or return/i)
+      .closest('[role="status"]');
+    await expect(deliveryNotice).toHaveClass('alert-info');
     await userEvent.click(canvas.getByText('View request'));
     await expect(openRequestInNewTab).toHaveBeenCalledWith(
       '/request-for-quote/RFQ%20%2F%20456/view-summary',

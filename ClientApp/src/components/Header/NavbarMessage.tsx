@@ -1,5 +1,3 @@
-import { Container } from 'react-bootstrap';
-
 const SiteLaunchMessage = () => (
   <p className='mb-0 p-2 small text-black'>
     <span className='me-2 badge rounded-pill text-white bg-info'>
@@ -21,11 +19,11 @@ const SiteLaunchMessage = () => (
 );
 
 const NavbarMessage = () => (
-  <Container fluid className='-bg-dark-gray -bg-light-blue bg-light-blue-tint'>
-    <Container>
+  <div className='container-fluid -bg-dark-gray -bg-light-blue bg-light-blue-tint'>
+    <div className='container'>
       <SiteLaunchMessage />
-    </Container>
-  </Container>
+    </div>
+  </div>
 );
 
 export default NavbarMessage;

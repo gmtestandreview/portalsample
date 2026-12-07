@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Col, Container, Row } from 'react-bootstrap';
 import Welcome from '../../components/Welcome';
 import StandardPathway from '../../components/tiles/StandardPathway';
 
@@ -33,14 +32,12 @@ export const DashboardPageLayout = ({
     </div>
     {dashboardMessage}
     {dashboardInfoMessage}
-    <Container>
-      <Row className='mb-5'>
-        <Col aria-live={isModalOpen ? undefined : 'off'}>
-          {organisationSummary}
-        </Col>
-      </Row>
+    <div className='nmi-content-container'>
+      <div className='mb-5' aria-live={isModalOpen ? undefined : 'off'}>
+        {organisationSummary}
+      </div>
       {children}
-    </Container>
+    </div>
   </>
 );
 
@@ -49,9 +46,9 @@ export const DashboardQuickLinks = ({
   servicePath = '/services-we-offer',
   feedbackTitle = 'Give us your feedback',
 }: DashboardQuickLinksProps = {}) => (
-  <Row className='mb-5'>
+  <section className='dashboard-quick-links mb-5'>
     <h2 className='pt-md-4 mb-3'>Quick links</h2>
-    <Col md>
+    <div>
       <StandardPathway
         type='internal'
         title={serviceTitle}
@@ -59,8 +56,8 @@ export const DashboardQuickLinks = ({
         bodyText='The National Measurement Institute (NMI) offers a range of service. Find out more...'
         to={servicePath}
       />
-    </Col>
-    <Col md>
+    </div>
+    <div>
       <StandardPathway
         type='internal'
         title='Help guide'
@@ -68,8 +65,8 @@ export const DashboardQuickLinks = ({
         bodyText='View help guides for common issues and troubleshooting tips'
         to='/help-guide'
       />
-    </Col>
-    <Col md>
+    </div>
+    <div>
       <StandardPathway
         type='external'
         title={feedbackTitle}
@@ -78,6 +75,6 @@ export const DashboardQuickLinks = ({
         linkHref='https://industry.au1.qualtrics.com/jfe/form/SV_9X41DIbsi8FvCQu'
         target='_blank'
       />
-    </Col>
-  </Row>
+    </div>
+  </section>
 );

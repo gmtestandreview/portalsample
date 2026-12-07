@@ -1,4 +1,3 @@
-import Row from 'react-bootstrap/Row';
 import { ReportAddressTypeValues } from '../../../api/web-api-client';
 import type { AddressDetailsDto } from '../../../api/web-api-client';
 import SummaryDisplay from '../../../components/SummaryDisplay';
@@ -38,7 +37,7 @@ const ReportRecipientSummary = ({
     values.reportRecipient ?? {};
 
   return (
-    <Row className='mb-4'>
+    <div className='mb-4'>
       <h2 className='h3 my-3'>Report recipient organisation</h2>
       <SummaryDisplay
         label='Organisation name for report'
@@ -64,7 +63,7 @@ const ReportRecipientSummary = ({
       {reportAddressType === ReportAddressTypeValues.PostalAddress && (
         <AddressRow address={postalAddress} />
       )}
-    </Row>
+    </div>
   );
 };
 

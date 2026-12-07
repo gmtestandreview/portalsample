@@ -1,6 +1,5 @@
 import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { Link } from 'react-router';
-import { Col, Row } from 'react-bootstrap';
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'react-aria-components';
 import { PatternFormat } from 'react-number-format';
 import ModalAwareLoadingRegion from '../../components/Utilities/ModalAwareLoadingRegion';
@@ -41,39 +40,37 @@ export const DashboardTaTitle = ({
   setInitialFilters,
 }: DashboardTaTitleProps) => (
   <>
-    <Row className='mb-2'>
-      <Col className='d-flex justify-content-between align-items-md-center'>
-        <h2 id='dash-type-title' className='mb-0 me-3' tabIndex={-1}>
-          Manage Pattern/type approval
-          {/* TO DO - Do we componentise this? */}
-          {services.filter((x: ServicesOffered) => x.isActive).length > 1 && (
-            <span className='text-start ms-3 me-3'>
-              <Link
-                to='/services-we-offer?mode=manage'
-                className='fw-normal fs-6'
-              >
-                Change
-              </Link>
-            </span>
-          )}
-        </h2>
+    <div className='d-flex justify-content-between align-items-md-center mb-2'>
+      <h2 id='dash-type-title' className='mb-0 me-3' tabIndex={-1}>
+        Manage Pattern/type approval
+        {/* TO DO - Do we componentise this? */}
+        {services.filter((x: ServicesOffered) => x.isActive).length > 1 && (
+          <span className='text-start ms-3 me-3'>
+            <Link
+              to='/services-we-offer?mode=manage'
+              className='fw-normal fs-6'
+            >
+              Change
+            </Link>
+          </span>
+        )}
+      </h2>
 
-        <span className='text-end'>
-          <Link
-            data-testid='new-application-button'
-            to='/ta/type-approval-create-pre'
-            className='btn btn-primary text-nowrap'
-            onClick={() => {
-              trackGAEvent('New TA application');
-            }}
-          >
-            <i className='icon-plus me-md-2' aria-hidden='true' />
-            <span className='d-none d-md-inline-block'>New application</span>
-          </Link>
-        </span>
-      </Col>
-    </Row>
-    <Row className='mb-2'>
+      <span className='text-end'>
+        <Link
+          data-testid='new-application-button'
+          to='/ta/type-approval-create-pre'
+          className='btn btn-primary text-nowrap'
+          onClick={() => {
+            trackGAEvent('New TA application');
+          }}
+        >
+          <i className='icon-plus me-md-2' aria-hidden='true' />
+          <span className='d-none d-md-inline-block'>New application</span>
+        </Link>
+      </span>
+    </div>
+    <div className='mb-2'>
       {initialFilters && (
         <PaSearchFilter
           setCurrentPage={setCurrentPage}
@@ -82,7 +79,7 @@ export const DashboardTaTitle = ({
           className='mb-md-1'
         />
       )}
-    </Row>
+    </div>
   </>
 );
 
@@ -103,49 +100,47 @@ export const DashboardTaTabs = ({
   totalCount,
   children,
 }: DashboardTaTabsProps) => (
-  <Row className='mb-3'>
-    <Col>
-      <Tabs
-        id='dashboard-type'
-        selectedKey={activeTab}
-        onSelectionChange={(key) => {
-          selectDashboardTab(key, (tab) => {
-            changeTab(tab);
-            trackGAEvent(tab);
-          });
-        }}
+  <div className='mb-3'>
+    <Tabs
+      id='dashboard-type'
+      selectedKey={activeTab}
+      onSelectionChange={(key) => {
+        selectDashboardTab(key, (tab) => {
+          changeTab(tab);
+          trackGAEvent(tab);
+        });
+      }}
+    >
+      <TabList
+        aria-label='Select your dashboard view'
+        className='nav nav-underline align-items-center overflow-x-auto no-scrollbars mb-md-3'
       >
-        <TabList
-          aria-label='Select your dashboard view'
-          className='nav nav-underline align-items-center overflow-x-auto no-scrollbars mb-md-3'
-        >
-          <Tab id={DashboardTab.Drafts} className='nav-link px-3'>
-            Drafts
-          </Tab>
-          <Tab id={DashboardTab.Requests} className='nav-link px-3'>
-            Applications
-          </Tab>
-        </TabList>
-        {!isDataLoading && (
-          <div className='d-flex justify-content-end ms-auto p-2 ps-4 small text-nowrap'>
-            <CustomPaginationHeader
-              currentPage={currentPage}
-              totalCount={totalCount}
-              pageSize={DEFAULT_DASHBOARD_PAGESIZE}
-            />
-          </div>
-        )}
-        <TabPanels className='tab-content'>
-          <TabPanel id={DashboardTab.Drafts} className='tab-pane active'>
-            {children}
-          </TabPanel>
-          <TabPanel id={DashboardTab.Requests} className='tab-pane active'>
-            {children}
-          </TabPanel>
-        </TabPanels>
-      </Tabs>
-    </Col>
-  </Row>
+        <Tab id={DashboardTab.Drafts} className='nav-link px-3'>
+          Drafts
+        </Tab>
+        <Tab id={DashboardTab.Requests} className='nav-link px-3'>
+          Applications
+        </Tab>
+      </TabList>
+      {!isDataLoading && (
+        <div className='d-flex justify-content-end ms-auto p-2 ps-4 small text-nowrap'>
+          <CustomPaginationHeader
+            currentPage={currentPage}
+            totalCount={totalCount}
+            pageSize={DEFAULT_DASHBOARD_PAGESIZE}
+          />
+        </div>
+      )}
+      <TabPanels className='tab-content'>
+        <TabPanel id={DashboardTab.Drafts} className='tab-pane active'>
+          {children}
+        </TabPanel>
+        <TabPanel id={DashboardTab.Requests} className='tab-pane active'>
+          {children}
+        </TabPanel>
+      </TabPanels>
+    </Tabs>
+  </div>
 );
 
 interface RequestTabContentProps {

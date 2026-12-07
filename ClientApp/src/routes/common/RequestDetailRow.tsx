@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Col, Row } from 'react-bootstrap';
 
 type RequestDetailRowProps = Readonly<{
   label: string;
@@ -14,14 +13,10 @@ const RequestDetailRow = ({
   labelClassName = 'mb-0',
   rowClassName,
 }: RequestDetailRowProps) => (
-  <Row className={rowClassName}>
-    <Col xs={12} md={5} lg={4} xl={3}>
-      <div className={labelClassName}>{label}</div>
-    </Col>
-    <Col xs={12} md={7} lg={8} xl={9}>
-      <p className='mb-0 text-break'>{value}</p>
-    </Col>
-  </Row>
+  <dl className={`request-detail-row ${rowClassName ?? ''}`}>
+    <dt className={labelClassName}>{label}</dt>
+    <dd className='mb-0 text-break'>{value}</dd>
+  </dl>
 );
 
 export default RequestDetailRow;

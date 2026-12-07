@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Col, Row, Container } from 'react-bootstrap';
 import { useMsal } from '@azure/msal-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import BlockUISpinner from '../../components/BlockUISpinner';
@@ -186,8 +185,8 @@ const Quotation = (props: Readonly<QuotationtProps>) => {
       />
       {quotationData?.quoteRequestStatus !== undefined &&
         quoteStatus !== QuoteStatus.QuoteExpired && (
-          <Row className='mb-3'>
-            <Col md={12}>
+          <div className='row mb-3'>
+            <div className='col col-md-12'>
               <div>
                 <ViewPdfQuoteTerms
                   quotationData={quotationData}
@@ -207,8 +206,8 @@ const Quotation = (props: Readonly<QuotationtProps>) => {
                   text='View detailed PDF quote'
                 />
               </div>
-            </Col>
-          </Row>
+            </div>
+          </div>
         )}
       <NMIContactDetails
         heading='Contact your NMI test officer if any of the details are not correct before proceeding.'
@@ -230,13 +229,13 @@ const Quotation = (props: Readonly<QuotationtProps>) => {
         <PageBanner title='Quotation' breadcrumbs={breadcrumbs} compact>
           <strong>Testing and calibration service</strong>
         </PageBanner>
-        <Container>{renderQuotationSummary()}</Container>
-        <Container>
-          <Row className='mb-4'>
-            <Col>
+        <div className='nmi-content-container'>{renderQuotationSummary()}</div>
+        <div className='nmi-content-container'>
+          <div className='row mb-4'>
+            <div className='col'>
               <div className='mt-5 d-grid w-100 gap-3 d-md-flex justify-content-md-between'>
                 {backButtonVisible ? (
-                  <Row className='mb-4'>
+                  <div className='row mb-4'>
                     <div className='d-grid d-md-block'>
                       <Link
                         data-testid='back-button'
@@ -248,7 +247,7 @@ const Quotation = (props: Readonly<QuotationtProps>) => {
                         {' Back to dashboard'}
                       </Link>
                     </div>
-                  </Row>
+                  </div>
                 ) : (
                   <>
                     <Link
@@ -277,9 +276,9 @@ const Quotation = (props: Readonly<QuotationtProps>) => {
                   </>
                 )}
               </div>
-            </Col>
-          </Row>
-        </Container>
+            </div>
+          </div>
+        </div>
       </div>
       <ConfirmationModal
         closeModal={closeDeclineQuoteModal}

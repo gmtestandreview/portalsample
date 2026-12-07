@@ -657,15 +657,17 @@ export const SummaryAndAcceptStep = meta.story({
       },
     },
   },
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas }) => {
     const heading = await canvas.findByText(
       /Before you accept and submit our offer/i,
     );
 
     await expect(heading).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole('button', { name: /Quotation terms and conditions/i }),
-    );
+    await expect(
+      canvas.getByRole('button', {
+        name: /Quotation terms and conditions/i,
+      }),
+    ).toHaveAttribute('aria-expanded', 'true');
     await expect(await canvas.findByText('Dr. Jane Smith')).toBeVisible();
     await expect(
       canvas.getByText('Storybook Organisation - Sydney Laboratory'),
@@ -729,10 +731,12 @@ export const SummaryAndAcceptSubmittedMinimalDetails = meta.story({
       },
     },
   },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(
-      canvas.getByRole('button', { name: /Quotation terms and conditions/i }),
-    );
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('button', {
+        name: /Quotation terms and conditions/i,
+      }),
+    ).toHaveAttribute('aria-expanded', 'true');
     await expect(await canvas.findByText('Alex')).toBeVisible();
     await expect(await canvas.findByText('Regional Laboratory')).toBeVisible();
     await expect(canvas.getByTestId('back-button')).toBeVisible();

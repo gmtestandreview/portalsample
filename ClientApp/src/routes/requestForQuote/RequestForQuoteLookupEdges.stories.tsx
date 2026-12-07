@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw/http';
-import { expect } from 'storybook/test';
+import { expect, screen } from 'storybook/test';
 import preview from '../../../../.storybook/preview';
 import InstrumentAndRequest from './instrumentAndRequest';
 import { withPortalProviders } from '../../storybook/storybookHarness';
@@ -43,16 +43,31 @@ export const BlankAndPopulatedCategoriesUpdateTheTypeOptions = meta.story({
         name: 'Instrument/artefact details',
       }),
     ).toBeVisible();
-    const category = canvas.getByLabelText('Measurement category');
-    const type = canvas.getByLabelText('Instrument/artefact type');
+    const category = canvas.getByRole('button', {
+      name: /Measurement category/,
+    });
 
+    await userEvent.click(category);
     await expect(
-      canvas.getByRole('option', { name: 'Electrical' }),
+      await screen.findByRole('option', { name: 'Electrical' }),
     ).toBeVisible();
-    await userEvent.selectOptions(category, '');
-    await expect(type).toHaveValue('');
-    await userEvent.selectOptions(category, 'electrical');
-    await expect(canvas.getByRole('option', { name: 'Digital' })).toBeVisible();
+    await userEvent.click(
+      await screen.findByRole('option', { name: 'Please select' }),
+    );
+    await expect(
+      canvas.getByRole('button', { name: /Instrument\/artefact type/ }),
+    ).toHaveTextContent('Please select');
+    await userEvent.click(category);
+    await userEvent.click(
+      await screen.findByRole('option', { name: 'Electrical' }),
+    );
+    await userEvent.click(
+      canvas.getByRole('button', { name: /Instrument\/artefact type/ }),
+    );
+    await expect(
+      await screen.findByRole('option', { name: 'Digital' }),
+    ).toBeVisible();
+    await userEvent.keyboard('{Escape}');
   },
 });
 

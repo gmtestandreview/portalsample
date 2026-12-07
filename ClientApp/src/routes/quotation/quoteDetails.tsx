@@ -1,4 +1,3 @@
-import { Col, Row } from 'react-bootstrap';
 import { AlertInfo } from '../../components/Alert';
 import { useMemo } from 'react';
 import InTextLink from '../../components/InTextLink';
@@ -60,15 +59,15 @@ const QuoteDetails = (
     <>
       {!isSummary && (
         <>
-          <Row className='mb-3'>
-            <Col>
+          <div className='row mb-3'>
+            <div className='col'>
               <h2>Quotation summary</h2>
-            </Col>
-          </Row>
-          <Row className='mb-3'>
+            </div>
+          </div>
+          <div className='row mb-3'>
             {fileError && showDashboardMessage(dashboardMessage)}
             {quoteStatus === QuoteStatus.QuoteAvailable && (
-              <Col>
+              <div className='col'>
                 <AlertInfo testId='info-summary' className='d-flex mb-4'>
                   <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
                     <div className='bgCircle mb-3 me-3'>
@@ -85,13 +84,13 @@ const QuoteDetails = (
                     </p>
                   </div>
                 </AlertInfo>
-              </Col>
+              </div>
             )}
-          </Row>
+          </div>
         </>
       )}
-      <Row className='mb-3'>
-        <Col xs={6}>
+      <div className='row mb-3'>
+        <div className='col col-6'>
           {/* Render field label + values
                         Use SummaryDisplay components instead (TBC)
                         */}
@@ -102,12 +101,12 @@ const QuoteDetails = (
               {!!quotationData?.quotationIdNum && quotationData.quotationIdNum}
             </p>
           </div>
-        </Col>
-        <Col xs={6} className='text-end'>
+        </div>
+        <div className='col col-6 text-end'>
           <div className='-mb-4'>
             {showStatusPill && (
               <>
-                <Col className='small'>
+                <div className='col small'>
                   {/* <Badge
                                         pill
                                         bg={getPillColour(quotationData!.quoteRequestStatus)}
@@ -118,7 +117,7 @@ const QuoteDetails = (
                   {quoteStatus !== undefined && (
                     <QuoteStatusPill status={quoteStatus} />
                   )}
-                </Col>
+                </div>
                 <p className='mb-0 text-break'>
                   {!!quotationData?.outcomeDate &&
                     formatDateToString(new Date(quotationData.outcomeDate))}
@@ -126,10 +125,10 @@ const QuoteDetails = (
               </>
             )}
           </div>
-        </Col>
-      </Row>
-      <Row className='mb-3'>
-        <Col xs={6}>
+        </div>
+      </div>
+      <div className='row mb-3'>
+        <div className='col col-6'>
           {/* Render field label + values
                         Use SummaryDisplay components instead (TBC)
                         */}
@@ -140,8 +139,8 @@ const QuoteDetails = (
                 formatDateToString(new Date(quotationData.quotationOfferDate))}
             </p>
           </div>
-        </Col>
-        <Col xs={6} className='text-end'>
+        </div>
+        <div className='col col-6 text-end'>
           <div className='-mb-4'>
             <div className='form-label mb-0'>Quotation valid until</div>
             <p className='mb-0 text-break'>
@@ -149,10 +148,10 @@ const QuoteDetails = (
                 formatDateToString(new Date(quotationData.quotationValidUntil))}
             </p>
           </div>
-        </Col>
-      </Row>
-      <Row className='mb-3'>
-        <Col lg={6}>
+        </div>
+      </div>
+      <div className='row mb-3'>
+        <div className='col col-lg-6'>
           <div className='-mb-4'>
             <div className='form-label mb-0'>
               Date instrument/artefact required at NMI
@@ -164,8 +163,8 @@ const QuoteDetails = (
                 )}
             </p>
           </div>
-        </Col>
-        <Col lg={6} className='mt-3 mt-lg-0 text-lg-end'>
+        </div>
+        <div className='col col-lg-6 mt-3 mt-lg-0 text-lg-end'>
           <div className='-mb-4'>
             <div className='form-label mb-0'>
               Target date for Measurement Report
@@ -177,44 +176,44 @@ const QuoteDetails = (
                 )}
             </p>
           </div>
-        </Col>
-      </Row>
-      <Row className='mb-3'>
-        <Col md={12}>
+        </div>
+      </div>
+      <div className='row mb-3'>
+        <div className='col col-md-12'>
           <h3 className='h5 mb-0'>Requested instrument/artefact details</h3>
           <p>
             These are the details you provided us when requesting the
             calibration
           </p>
-          <Row className='mb-3'>
-            <Col xs={4} md={2}>
+          <div className='row mb-3'>
+            <div className='col col-4 col-md-2'>
               <div className='text-nowrap mb-0'>Serial number:</div>
-            </Col>
-            <Col xs={8} md={10}>
+            </div>
+            <div className='col col-8 col-md-10'>
               <p className='mb-0 text-break'>
                 {!!quotationData?.serialNumber && quotationData.serialNumber}
               </p>
-            </Col>
-            <Col xs={4} md={2}>
+            </div>
+            <div className='col col-4 col-md-2'>
               <div className='mb-0'>Manufacturer:</div>
-            </Col>
-            <Col xs={8} md={10}>
+            </div>
+            <div className='col col-8 col-md-10'>
               <p className='mb-0 text-break'>
                 {!!quotationData?.manufacturer && quotationData.manufacturer}
               </p>
-            </Col>
-            <Col xs={4} md={2}>
+            </div>
+            <div className='col col-4 col-md-2'>
               <div className='mb-0'>Model:</div>
-            </Col>
-            <Col xs={8} md={10}>
+            </div>
+            <div className='col col-8 col-md-10'>
               <p className='mb-0 text-break'>
                 {!!quotationData?.model && quotationData.model}
               </p>
-            </Col>
-            <Col xs={4} md={2}>
+            </div>
+            <div className='col col-4 col-md-2'>
               <div className='mb-0'>Description:</div>
-            </Col>
-            <Col xs={8} md={10}>
+            </div>
+            <div className='col col-8 col-md-10'>
               <p className='text-break'>
                 {!!quotationData?.description && quotationData.description}
               </p>
@@ -229,12 +228,12 @@ const QuoteDetails = (
                   <span className='visually-hidden'> Opens in a new tab</span>
                 </InTextLink>
               </p>
-            </Col>
-          </Row>
-        </Col>
-      </Row>
-      <Row className='mb-3'>
-        <Col md={12}>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className='row mb-3'>
+        <div className='col col-md-12'>
           <h3 className='h5 mb-0'>Quoted instrument/artefact details</h3>
           <p>
             The specific details of the instrument/artefact to be calibrated may
@@ -270,21 +269,21 @@ const QuoteDetails = (
               quotationData.specialConditions
             }
           />
-        </Col>
-      </Row>
+        </div>
+      </div>
       {quotationData && (
         <>
           {quotationData.receiptandDispatchNA ? (
-            <Row>
-              <Col md={12}>
+            <div className='row'>
+              <div className='col col-md-12'>
                 <h3 className='h5 mb-0 py-2'>
                   Instrument/artefact delivery or return
                 </h3>
                 <NoDeliveryInfoPanel variant={isSummary ? 'basic' : 'info'} />
-              </Col>
-            </Row>
+              </div>
+            </div>
           ) : (
-            <Row>
+            <div className='row'>
               <h3 className='h5 mb-0 py-2'>
                 On quotation acceptance, please deliver the instrument/artefact
                 to NMI with the following label attached
@@ -295,14 +294,14 @@ const QuoteDetails = (
                   quotationData.nmiFacilityDeliveryInstructions
                 }
               />
-            </Row>
+            </div>
           )}
         </>
       )}
       {quotationData?.quoteRequestStatus !== undefined &&
         quoteStatus !== QuoteStatus.QuoteExpired && (
-          <Row className='mb-3'>
-            <Col md={12}>
+          <div className='row mb-3'>
+            <div className='col col-md-12'>
               {/* Render field label + values
                     Use SummaryDisplay components instead (TBC)
                     */}
@@ -317,9 +316,9 @@ const QuoteDetails = (
                   {' (inc. GST)'}
                 </p>
               </div>
-            </Col>
-            <Col md={6} />
-          </Row>
+            </div>
+            <div className='col col-md-6' />
+          </div>
         )}
     </>
   );

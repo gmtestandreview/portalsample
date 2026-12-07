@@ -1,5 +1,5 @@
 import preview from '../../../../.storybook/preview';
-import { expect, waitFor } from 'storybook/test';
+import { expect, screen, waitFor } from 'storybook/test';
 import { useFormContext, useWatch } from 'react-hook-form';
 import {
   PatternApprovalRequiredValueOptions,
@@ -190,17 +190,20 @@ export const EditStep = meta.story({
     await expect(
       await canvas.findByRole('heading', { name: 'Instrument details' }),
     ).toBeInTheDocument();
-    const category = canvas.getByLabelText(
-      'Select the category of your instrument',
-    );
-    const instrumentType = canvas.getByLabelText(
-      'Select the type of your instrument',
-    );
+    const category = canvas.getByRole('button', {
+      name: /Select the category of your instrument/,
+    });
+    const instrumentType = canvas.getByRole('button', {
+      name: /Select the type of your instrument/,
+    });
 
-    await expect(category).toHaveValue('mass');
-    await expect(instrumentType).toHaveValue('balance');
-    await userEvent.selectOptions(category, 'no-measurement');
-    await waitFor(() => expect(category).toHaveValue('no-measurement'));
+    await expect(category).toHaveTextContent('Mass');
+    await expect(instrumentType).toHaveTextContent('Analytical balance');
+    await userEvent.click(category);
+    await userEvent.click(
+      await screen.findByRole('option', { name: 'No measurement' }),
+    );
+    await waitFor(() => expect(category).toHaveTextContent('No measurement'));
   },
 });
 
@@ -213,16 +216,17 @@ export const NoMeasurementCategoryUsesDefaultInstrument = meta.story({
     await expect(
       await canvas.findByRole('heading', { name: 'Instrument details' }),
     ).toBeVisible();
-    const category = canvas.getByLabelText(
-      'Select the category of your instrument',
-    );
-    const instrumentType = canvas.getByLabelText(
-      'Select the type of your instrument',
-    );
-    await expect(category).toHaveValue('no-measurement');
+    const category = canvas.getByRole('button', {
+      name: /Select the category of your instrument/,
+    });
+    const instrumentType = canvas.getByRole('textbox', {
+      name: 'Select the type of your instrument',
+    });
+    await expect(category).toHaveTextContent('No measurement');
     await expect(instrumentType).toHaveValue('No instrument');
-    await userEvent.selectOptions(category, 'mass');
-    await waitFor(() => expect(category).toHaveValue('mass'));
+    await userEvent.click(category);
+    await userEvent.click(await screen.findByRole('option', { name: 'Mass' }));
+    await waitFor(() => expect(category).toHaveTextContent('Mass'));
   },
 });
 

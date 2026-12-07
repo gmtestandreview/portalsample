@@ -1,7 +1,6 @@
 import { useMsal } from '@azure/msal-react';
 import { useState, useCallback, useEffect } from 'react';
 import { useParams } from 'react-router';
-import { Col, Row } from 'react-bootstrap';
 import { FormProvider, useForm } from 'react-hook-form';
 import {
   type AttachmentDto,
@@ -182,8 +181,8 @@ const ApplicationDocuments = () => {
   });
 
   return (
-    <Row className='mb-4' id='application-documents'>
-      <Col aria-busy={isDataLoading} aria-live='polite'>
+    <div className='row mb-4' id='application-documents'>
+      <div className='col' aria-busy={isDataLoading} aria-live='polite'>
         {isDataLoading ? (
           <BlockUISpinner>
             <p>Loading...</p>
@@ -211,8 +210,8 @@ const ApplicationDocuments = () => {
                 externalErrors={submitErrors}
                 setExternalErrors={setSubmitErrors}
               />
-              <Row>
-                <Col md={12} className='text-end'>
+              <div className='row'>
+                <div className='col col-md-12 text-end'>
                   {filesToCommit && (
                     <PrimaryButton
                       type='button'
@@ -224,13 +223,13 @@ const ApplicationDocuments = () => {
                       Commit
                     </PrimaryButton>
                   )}
-                </Col>
-              </Row>
+                </div>
+              </div>
             </FormProvider>
           </div>
         )}
-      </Col>
-    </Row>
+      </div>
+    </div>
   );
 };
 

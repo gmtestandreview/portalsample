@@ -161,13 +161,13 @@ describe('header chrome', () => {
 
     expect({
       manageOrganisation: screen
-        .getByRole('link', { name: 'Manage organisation' })
+        .getByRole('menuitem', { name: 'Manage organisation' })
         .getAttribute('href'),
       contactDetails: screen
-        .getByRole('link', { name: 'My contact details' })
+        .getByRole('menuitem', { name: 'My contact details' })
         .getAttribute('href'),
       logOut: screen
-        .getByRole('link', { name: 'Log out' })
+        .getByRole('menuitem', { name: 'Log out' })
         .getAttribute('href'),
     }).toStrictEqual({
       manageOrganisation: '/update-organisation/org-123',
@@ -175,24 +175,28 @@ describe('header chrome', () => {
       logOut: '/sign-out',
     });
 
-    await user.click(screen.getByRole('link', { name: 'Manage organisation' }));
-
     await user.click(
-      screen.getByRole('button', { name: /Current user settings menu/i }),
-    );
-    await user.click(
-      screen.getByRole('link', { name: 'Add or manage branch/location' }),
+      screen.getByRole('menuitem', { name: 'Manage organisation' }),
     );
 
     await user.click(
       screen.getByRole('button', { name: /Current user settings menu/i }),
     );
-    await user.click(screen.getByRole('link', { name: 'My contact details' }));
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Add or manage branch/location' }),
+    );
 
     await user.click(
       screen.getByRole('button', { name: /Current user settings menu/i }),
     );
-    await user.click(screen.getByRole('link', { name: 'Log out' }));
+    await user.click(
+      screen.getByRole('menuitem', { name: 'My contact details' }),
+    );
+
+    await user.click(
+      screen.getByRole('button', { name: /Current user settings menu/i }),
+    );
+    await user.click(screen.getByRole('menuitem', { name: 'Log out' }));
 
     expect({
       trackEvents: vi.mocked(trackGAEvent).mock.calls,
@@ -224,7 +228,7 @@ describe('header chrome', () => {
     );
 
     expect(
-      screen.getByRole('link', { name: 'Manage organisation' }),
+      screen.getByRole('menuitem', { name: 'Manage organisation' }),
     ).toHaveAttribute('href', '/update-organisation/');
   });
 

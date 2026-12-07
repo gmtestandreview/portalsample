@@ -1,4 +1,3 @@
-import { Col, Container, Row } from 'react-bootstrap';
 import { Link } from 'react-router';
 import type { CustomBreadcrumbItem } from '../../components/Breadcrumb';
 import useHtmlTitle from '../../components/Utilities/useHtmlTitle';
@@ -25,9 +24,9 @@ const FAQs = () => {
       >
         <strong>Help guide</strong>
       </PageBanner>
-      <Container>
-        <Row className='mb-4'>
-          <Col md={4} lg={3}>
+      <div className='nmi-content-container'>
+        <div className='row mb-4'>
+          <div className='col col-md-4 col-lg-3'>
             <nav
               id='navigate-page'
               className='mb-4 sticky-top'
@@ -55,17 +54,17 @@ const FAQs = () => {
                 </ol>
               </div>
             </nav>
-          </Col>
-          <Col md={8} lg={9}>
+          </div>
+          <div className='col col-md-8 col-lg-9'>
             <h2 className='visually-hidden'>
               List of Frequently Asked Questions (FAQs) with answers
             </h2>
             {/* Portal benefits */}
-            <Row className='mb-4'>
+            <div className='row mb-4'>
               <h2 id='faqs-01' className='mb-3'>
                 Portal benefits
               </h2>
-              <Col>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-01-01' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>
@@ -90,10 +89,10 @@ const FAQs = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-01-02' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>
@@ -123,10 +122,10 @@ const FAQs = () => {
                     </ul>
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-01-03' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>
@@ -142,15 +141,15 @@ const FAQs = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
+              </div>
+            </div>
             <hr className='mb-5' />
             {/* Set up myID */}
-            <Row className='mb-4'>
+            <div className='row mb-4'>
               <h2 id='faqs-02' className='mb-3'>
                 Set up myID
               </h2>
-              <Col>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-02-01' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>
@@ -175,10 +174,10 @@ const FAQs = () => {
                     </ul>
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-02-02' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>How do I set up my myID?</h3>
@@ -199,10 +198,10 @@ const FAQs = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-02-03' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>
@@ -235,10 +234,10 @@ const FAQs = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-02-04' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>
@@ -260,10 +259,10 @@ const FAQs = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-02-05' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>
@@ -282,10 +281,10 @@ const FAQs = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-02-06' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>
@@ -316,10 +315,10 @@ const FAQs = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-02-07' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>
@@ -332,10 +331,10 @@ const FAQs = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-02-08' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>
@@ -356,15 +355,15 @@ const FAQs = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
+              </div>
+            </div>
             <hr className='mb-5' />
             {/* Set up a business */}
-            <Row className='mb-4'>
+            <div className='row mb-4'>
               <h2 id='faqs-03' className='mb-3'>
                 Set up a business
               </h2>
-              <Col>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-03-01' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>
@@ -439,10 +438,10 @@ const FAQs = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-03-02' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>
@@ -474,10 +473,10 @@ const FAQs = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-03-03' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>Who is a principal authority?</h3>
@@ -520,15 +519,15 @@ const FAQs = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
+              </div>
+            </div>
             <hr className='mb-5' />
             {/* Authorise others */}
-            <Row className='mb-4'>
+            <div className='row mb-4'>
               <h2 id='faqs-04' className='mb-3'>
                 Authorise others
               </h2>
-              <Col>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-04-01' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>
@@ -568,10 +567,10 @@ const FAQs = () => {
                     </ul>
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-04-02' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>
@@ -637,10 +636,10 @@ const FAQs = () => {
                     </ul>
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-04-03' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>
@@ -674,10 +673,10 @@ const FAQs = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-04-04' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>
@@ -713,15 +712,15 @@ const FAQs = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
+              </div>
+            </div>
             <hr className='mb-5' />
             {/* I need more help */}
-            <Row className='mb-4'>
+            <div className='row mb-4'>
               <h2 id='faqs-05' className='mb-3'>
                 I need more help
               </h2>
-              <Col>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-05-01' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>
@@ -762,10 +761,10 @@ const FAQs = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-05-02' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>
@@ -793,10 +792,10 @@ const FAQs = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div className='anchor-section' id='faqs-05-03' tabIndex={-1}>
                   <div className='body-copy reset-last mb-4' lang='en'>
                     <h3 className='mb-2'>
@@ -817,13 +816,13 @@ const FAQs = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
-          </Col>
-        </Row>
-        <Row>
-          <Col md={4} lg={3} />
-          <Col md={8} lg={9}>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className='row'>
+          <div className='col col-md-4 col-lg-3' />
+          <div className='col col-md-8 col-lg-9'>
             <div className='mt-5 d-grid w-100 gap-3 d-md-flex justify-content-md-between'>
               <Link
                 data-testid='back-to-help-guide'
@@ -835,9 +834,9 @@ const FAQs = () => {
                 {' Back to help guide'}
               </Link>
             </div>
-          </Col>
-        </Row>
-      </Container>
+          </div>
+        </div>
+      </div>
     </>
   );
 };

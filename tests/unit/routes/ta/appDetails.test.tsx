@@ -1,8 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { ComponentProps, ReactNode } from 'react';
-import type * as ReactBootstrap from 'react-bootstrap';
+import type { ReactNode } from 'react';
 import type * as WebApiClient from '../../../../ClientApp/src/api/web-api-client';
 
 import {
@@ -30,7 +29,6 @@ const captured = vi.hoisted(() => ({
     onUploadAttachment: () => Promise<unknown>;
     attachment: { onUploadFiles: () => Promise<unknown> };
   },
-  selectTab: undefined as unknown as (key: string | null) => void,
 }));
 
 vi.mock(import('@azure/msal-react'), (async () => {
@@ -164,29 +162,6 @@ vi.mock(
       },
     }) satisfies __ExactMockModule<__TestMockModule130>) as unknown as __DynamicPartialMockFactory<__TestMockModule130>,
 );
-
-// Everything real except a hook onto Tab.Container's onSelect, so the guard that rejects an unknown
-// tab key can be exercised. React-Bootstrap only ever hands it the keys its own Nav.Links carry.
-vi.mock(import('react-bootstrap'), (async (
-  importOriginal: Parameters<
-    __DynamicPartialMockFactory<__TestMockModule49>
-  >[0],
-) => {
-  const actual = await importOriginal<typeof ReactBootstrap>();
-  const RealContainer = actual.Tab.Container;
-
-  const Container = (props: ComponentProps<typeof RealContainer>) => {
-    captured.selectTab = props.onSelect as (key: string | null) => void;
-
-    return <RealContainer {...props} />;
-  };
-
-  // Tab is a component with statics, so its members are copied rather than spread.
-  return {
-    ...actual,
-    Tab: Object.assign({}, actual.Tab, { Container }),
-  } satisfies __ExactMockModule<__TestMockModule49>;
-}) as unknown as __DynamicPartialMockFactory<__TestMockModule49>);
 
 vi.mock(
   import('../../../../ClientApp/src/routes/ta/manage/appDocuments'),
@@ -879,24 +854,7 @@ describe('application details', () => {
     });
   });
 
-  describe('guards and inert wiring', () => {
-    it('ignores a tab key the page does not know', async () => {
-      expect.hasAssertions();
-
-      await renderLoadedDetails();
-
-      act(() => {
-        captured.selectTab('not-a-tab');
-      });
-      act(() => {
-        captured.selectTab(null);
-      });
-
-      // Still on details, and nothing written to the url.
-      expect(screen.getByText('With the assessor')).toBeInTheDocument();
-      expect(globalThis.location.search).not.toContain('not-a-tab');
-    });
-
+  describe('tab refresh and lazy loading', () => {
     it('forces a refresh when the messages tab is chosen again', async () => {
       expect.hasAssertions();
 

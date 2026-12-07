@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Col, Row, Container } from 'react-bootstrap';
 import { InteractionStatus } from '@azure/msal-browser';
 import { useMsal } from '@azure/msal-react';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -103,8 +102,8 @@ const MeasurementReport = () => {
   const renderMeasurementReport = () => (
     <>
       <ReportDetails reportData={measurementReportData} fileError={fileError} />
-      <Row className='mb-3'>
-        <Col md={12}>
+      <div className='mb-3'>
+        <div>
           <div className='d-grid w-100 gap-1 d-md-flex flex-column justify-content-md-between text-end'>
             <ViewMeasurementReport
               text='View report PDF'
@@ -113,8 +112,8 @@ const MeasurementReport = () => {
               setIsLoading={setIsLoading}
             />
           </div>
-        </Col>
-      </Row>
+        </div>
+      </div>
       <NMIContactDetails
         heading='Contact your NMI test officer if you have any questions about the report outcomes.'
         quotationData={measurementReportData}
@@ -135,9 +134,9 @@ const MeasurementReport = () => {
         <PageBanner title='Report' breadcrumbs={breadcrumbs} compact>
           <strong>Testing and calibration service</strong>
         </PageBanner>
-        <Container>{renderMeasurementReport()}</Container>
-        <Container>
-          <Row className='mb-4'>
+        <div className='container'>{renderMeasurementReport()}</div>
+        <div className='container'>
+          <div className='mb-4'>
             <div className='d-grid d-md-block'>
               <Link
                 data-testid='go-to-dashboard-button'
@@ -149,8 +148,8 @@ const MeasurementReport = () => {
                 dashboard
               </Link>
             </div>
-          </Row>
-        </Container>
+          </div>
+        </div>
       </div>
     </>
   );

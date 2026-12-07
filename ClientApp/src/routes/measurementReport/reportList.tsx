@@ -1,4 +1,3 @@
-import { Col, Row } from 'react-bootstrap';
 import { AlertInfo } from '../../components/Alert';
 import { Link } from 'react-router';
 import type {
@@ -31,13 +30,13 @@ const ReportList = (
 
   return (
     <>
-      <Row className='mb-3'>
-        <Col>
+      <div className='row mb-3'>
+        <div className='col'>
           <h2 className='h2 my-3'>Measurement reports</h2>
-        </Col>
-      </Row>
-      <Row className='mb-3'>
-        <Col>
+        </div>
+      </div>
+      <div className='row mb-3'>
+        <div className='col'>
           <AlertInfo testId='info-summary' className='d-flex mb-4'>
             <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
               <div className='bgCircle mb-3 me-3'>
@@ -53,10 +52,10 @@ const ReportList = (
               </p>
             </div>
           </AlertInfo>
-        </Col>
-      </Row>
-      <Row className='mb-3'>
-        <Col md={12}>
+        </div>
+      </div>
+      <div className='row mb-3'>
+        <div className='col col-md-12'>
           <h3 className='h5'>Measurement reports</h3>
           <table
             id='instReports-table'
@@ -146,8 +145,8 @@ const ReportList = (
                 containerClassName='d-flex justify-content-center'
               />
             )}
-        </Col>
-      </Row>
+        </div>
+      </div>
     </>
   );
 };

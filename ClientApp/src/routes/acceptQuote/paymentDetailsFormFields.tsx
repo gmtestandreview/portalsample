@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Col, Form, Row } from 'react-bootstrap';
 import { useController, useFormContext, useWatch } from 'react-hook-form';
 import {
   InvoiceSentToValues,
@@ -41,19 +40,22 @@ const RhfTextField = ({
     fieldState.error?.message;
 
   return (
-    <Form.Group className='form-field-container' controlId={name}>
-      <Form.Label>{label}</Form.Label>
+    <div className='form-field-container'>
+      <label className='form-label' htmlFor={name}>
+        {label}
+      </label>
       {inlineHelp ? (
-        <Form.Text as='p' id={helpId} className='contextual-help'>
+        <p id={helpId} className='form-text contextual-help'>
           {inlineHelp}
-        </Form.Text>
+        </p>
       ) : null}
-      <Form.Control
+      <input
+        id={name}
         {...field}
-        className='form-field form-text-input'
+        className={`form-control form-field form-text-input${showError ? ' is-invalid' : ''}`}
         value={field.value ?? ''}
         placeholder={placeholder}
-        isInvalid={!!showError}
+        aria-invalid={!!showError}
         aria-describedby={showError ? validationMessageId : helpId}
         onBlur={() => {
           field.onChange((field.value ?? '').trim());
@@ -61,15 +63,14 @@ const RhfTextField = ({
         }}
       />
       {showError && (
-        <Form.Control.Feedback
-          type='invalid'
+        <div
+          className='invalid-feedback form-validation-message'
           id={validationMessageId}
-          className='form-validation-message'
         >
           {fieldState.error?.message}
-        </Form.Control.Feedback>
+        </div>
       )}
-    </Form.Group>
+    </div>
   );
 };
 
@@ -98,11 +99,7 @@ const RhfInvoiceContactChoice = () => {
       <legend id='q-invoiceSentTo'>
         The invoice will be sent to the following contact
       </legend>
-      <Form.Group
-        id='invoiceSentTo'
-        className='form-field-container'
-        tabIndex={-1}
-      >
+      <div id='invoiceSentTo' className='form-field-container' tabIndex={-1}>
         {invoiceOptions.map((option) => (
           <div className='radio-button' key={option.value}>
             <input
@@ -126,7 +123,7 @@ const RhfInvoiceContactChoice = () => {
             </label>
           </div>
         ))}
-      </Form.Group>
+      </div>
     </fieldset>
   );
 };
@@ -148,15 +145,17 @@ const RhfTitleField = () => {
     fieldState.error?.message;
 
   return (
-    <Form.Group controlId='contact.title' className='form-field-container'>
-      <Form.Label>Title (optional)</Form.Label>
+    <div className='form-field-container'>
+      <label className='form-label' htmlFor='contact.title'>
+        Title (optional)
+      </label>
       <div className='d-grid gap-2'>
-        <Form.Control
+        <select
+          id='contact.title'
           {...field}
-          as='select'
           value={field.value ?? ''}
-          className='form-field form-select'
-          isInvalid={!!showError}
+          className={`form-control form-field form-select${showError ? ' is-invalid' : ''}`}
+          aria-invalid={!!showError}
           aria-describedby={showError ? validationMessageId : undefined}
         >
           <option value=''>Please select</option>
@@ -165,14 +164,17 @@ const RhfTitleField = () => {
               {option.displayText}
             </option>
           ))}
-        </Form.Control>
+        </select>
         {showError && (
-          <Form.Control.Feedback type='invalid' id={validationMessageId}>
+          <div
+            className='invalid-feedback form-validation-message'
+            id={validationMessageId}
+          >
             {fieldState.error?.message}
-          </Form.Control.Feedback>
+          </div>
         )}
       </div>
-    </Form.Group>
+    </div>
   );
 };
 
@@ -194,29 +196,30 @@ const RhfPhoneField = ({ name, label, format }: Readonly<PhoneFieldProps>) => {
   const { ref, ...fieldProps } = field;
 
   return (
-    <Form.Group className='form-field-container' controlId={name}>
-      <Form.Label>{label}</Form.Label>
+    <div className='form-field-container'>
+      <label className='form-label' htmlFor={name}>
+        {label}
+      </label>
       <PatternFormatFixed
         {...fieldProps}
+        id={name}
         getInputRef={ref}
-        customInput={Form.Control}
         type='text'
-        className='form-field form-text-input mb-0'
+        className={`form-control form-field form-text-input mb-0${showError ? ' is-invalid' : ''}`}
         value={field.value ?? ''}
         format={resolvedFormat}
-        isInvalid={!!showError}
+        aria-invalid={!!showError}
         aria-describedby={showError ? validationMessageId : undefined}
       />
       {showError && (
-        <Form.Control.Feedback
-          type='invalid'
+        <div
+          className='invalid-feedback form-validation-message'
           id={validationMessageId}
-          className='form-validation-message'
         >
           {fieldState.error?.message}
-        </Form.Control.Feedback>
+        </div>
       )}
-    </Form.Group>
+    </div>
   );
 };
 
@@ -225,12 +228,12 @@ const RhfInvoiceContact = () => {
   const selectedTitle = useWatch({ control, name: 'contact.title' });
 
   return (
-    <Form.Group>
-      <Row>
-        <Col md={6}>
+    <div>
+      <div className='row'>
+        <div className='col col-md-6'>
           <RhfTitleField />
-        </Col>
-        <Col md={6}>
+        </div>
+        <div className='col col-md-6'>
           {selectedTitle === Title.Other && (
             <RhfTextField
               name='contact.titleOther'
@@ -238,50 +241,50 @@ const RhfInvoiceContact = () => {
               placeholder='Please enter title'
             />
           )}
-        </Col>
-      </Row>
-      <Row>
-        <Col>
+        </div>
+      </div>
+      <div className='row'>
+        <div className='col'>
           <RhfTextField
             name='contact.firstName'
             label='First name (optional)'
           />
-        </Col>
-      </Row>
-      <Row>
-        <Col>
+        </div>
+      </div>
+      <div className='row'>
+        <div className='col'>
           <RhfTextField name='contact.lastName' label='Last name (optional)' />
-        </Col>
-      </Row>
-      <Row>
-        <Col>
+        </div>
+      </div>
+      <div className='row'>
+        <div className='col'>
           <RhfTextField name='contact.role' label='Role (optional)' />
-        </Col>
-      </Row>
-      <Row>
-        <Col>
+        </div>
+      </div>
+      <div className='row'>
+        <div className='col'>
           <RhfPhoneField
             name='contact.phone'
             label='Business phone (optional)'
             format={getPhoneNumberFormat}
           />
-        </Col>
-      </Row>
-      <Row>
-        <Col>
+        </div>
+      </div>
+      <div className='row'>
+        <div className='col'>
           <RhfPhoneField
             name='contact.mobile'
             label='Mobile phone (optional)'
             format='#### ### ###'
           />
-        </Col>
-      </Row>
-      <Row>
-        <Col>
+        </div>
+      </div>
+      <div className='row'>
+        <div className='col'>
           <RhfTextField name='contact.email' label='Email address' />
-        </Col>
-      </Row>
-    </Form.Group>
+        </div>
+      </div>
+    </div>
   );
 };
 
@@ -298,7 +301,7 @@ const PaymentDetailsFormFields = ({
 
   return (
     <>
-      <Row className='mb-4'>
+      <div className='row mb-4'>
         <RhfTextField
           label='Purchase Order (PO) number (optional)'
           name='purchaseOrderNo'
@@ -313,12 +316,12 @@ const PaymentDetailsFormFields = ({
           }
         />
         <RhfInvoiceContactChoice />
-      </Row>
+      </div>
       {invoiceSentTo !== InvoiceSentToValues.SamePerson && (
-        <Row className='mb-4'>
+        <div className='row mb-4'>
           <h2>Invoice contact person</h2>
           <RhfInvoiceContact />
-        </Row>
+        </div>
       )}
     </>
   );

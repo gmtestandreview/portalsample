@@ -1,4 +1,3 @@
-import Row from 'react-bootstrap/Row';
 import { useWatch } from 'react-hook-form';
 import type { TAOrganisationAndContactProps } from './types';
 import RhfContactDetails from '../../components/forms/CommonForms/RhfContactDetails';
@@ -35,7 +34,7 @@ const OrganisationAndContact = (
 
   return (
     <>
-      <Row className={isSummary ? '' : 'mb-4'}>
+      <div className={isSummary ? '' : 'mb-4'}>
         <RhfRadioButtonGroup
           legend='Organisation type'
           name={getName('isManufacturer')}
@@ -59,8 +58,8 @@ const OrganisationAndContact = (
             },
           ]}
         />
-      </Row>
-      <Row>
+      </div>
+      <div>
         <RhfHidableField name={getName('isCurrentOrganisationHide')}>
           <RhfTextInput
             label='Organisation name'
@@ -83,8 +82,8 @@ const OrganisationAndContact = (
             isSummary={isSummary}
           />
         </RhfHidableField>
-      </Row>
-      <Row className='mb-4'>
+      </div>
+      <div className='mb-4'>
         <h2 className={isSummary ? 'h3 my-3' : ''}>
           Contact
           {!isSummary ? ' information' : ''}
@@ -113,8 +112,8 @@ const OrganisationAndContact = (
             isSummary={isSummary}
           />
         </RhfHidableField>
-      </Row>
-      <Row>
+      </div>
+      <div>
         <RhfRadioButtonGroup
           legend='Invoice/Account contact person'
           name={getName('isPrincipalInvoiceContact')}
@@ -148,7 +147,7 @@ const OrganisationAndContact = (
             isSummary={isSummary}
           />
         </RhfHidableField>
-      </Row>
+      </div>
     </>
   );
 };

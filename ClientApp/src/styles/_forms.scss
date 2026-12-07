@@ -916,6 +916,11 @@ See Services We Offer page */
   }
 }
 
+.service-selection-card {
+  border: 3px solid $nmi-light-grey;
+  border-radius: 0;
+}
+
 /* Dashboard Search > Keyword filter */
 #dash-search {
   background-color: transparent;

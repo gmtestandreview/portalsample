@@ -246,17 +246,23 @@ describe(InstrumentAndRequest, () => {
     });
     await screen.findByText('Instrument/artefact details');
 
-    await userEvent.selectOptions(
-      screen.getByLabelText('Measurement category'),
-      'measurement-1',
-    );
+    const category = screen.getByRole('button', {
+      name: /Measurement category/,
+    });
+    await userEvent.click(category);
+    await userEvent.click(screen.getByRole('option', { name: 'Mass' }));
 
-    const type = screen.getByLabelText('Instrument/artefact type');
+    const type = screen.getByRole('button', {
+      name: /Instrument\/artefact type/,
+    });
     await waitFor(() => {
-      expect(type).toHaveValue('');
+      expect(type).toHaveTextContent('Please select');
     });
 
     expect(type).not.toHaveAttribute('readonly');
+
+    await userEvent.click(type);
+
     expect(screen.getByRole('option', { name: 'Balance' })).toBeInTheDocument();
   });
 
@@ -270,20 +276,23 @@ describe(InstrumentAndRequest, () => {
     });
     await screen.findByText('Instrument/artefact details');
 
-    await userEvent.selectOptions(
-      screen.getByLabelText('Measurement category'),
-      'no-measurement',
+    const category = screen.getByRole('button', {
+      name: /Measurement category/,
+    });
+    await userEvent.click(category);
+    await userEvent.click(
+      screen.getByRole('option', { name: 'No measurement' }),
     );
 
     await waitFor(() => {
-      expect(screen.getByLabelText('Instrument/artefact type')).toHaveValue(
-        'No instrument',
-      );
+      expect(
+        screen.getByRole('textbox', { name: 'Instrument/artefact type' }),
+      ).toHaveValue('No instrument');
     });
 
-    expect(screen.getByLabelText('Instrument/artefact type')).toHaveAttribute(
-      'readonly',
-    );
+    expect(
+      screen.getByRole('textbox', { name: 'Instrument/artefact type' }),
+    ).toHaveAttribute('readonly');
   });
 
   it('keeps the lookups loading when no MSAL account is available', () => {

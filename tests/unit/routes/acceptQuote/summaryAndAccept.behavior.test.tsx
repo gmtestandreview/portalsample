@@ -457,7 +457,7 @@ describe('summaryAndAccept behavior', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }));
 
     await expect(
-      screen.findByText(/300/, { selector: '.invalid-feedback' }),
+      screen.findByText(/300/, { selector: '.form-validation-message' }),
     ).resolves.toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
@@ -502,7 +502,7 @@ describe('summaryAndAccept behavior', () => {
     await user.click(screen.getByRole('button', { name: 'Save and exit' }));
 
     await expect(
-      screen.findByText(/300/, { selector: '.invalid-feedback' }),
+      screen.findByText(/300/, { selector: '.form-validation-message' }),
     ).resolves.toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });

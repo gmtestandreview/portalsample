@@ -1,4 +1,3 @@
-import Row from 'react-bootstrap/Row';
 import {
   ReportAddressTypeValues,
   type AddressDetailsDto,
@@ -23,7 +22,7 @@ const ReportRecipientFormFields = ({
   streetAddress,
   postalAddress,
 }: Readonly<ReportRecipientFormFieldsProps>) => (
-  <Row className='mb-4'>
+  <div className='row mb-4'>
     <h2>Report recipient organisation</h2>
     <RhfTextInput
       label='Organisation name for report'
@@ -64,7 +63,7 @@ const ReportRecipientFormFields = ({
         />
       </div>
     </RhfHidableField>
-  </Row>
+  </div>
 );
 
 export default ReportRecipientFormFields;

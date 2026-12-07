@@ -107,7 +107,7 @@ const MailingLabel = ({
                   <span className='visually-hidden'>
                     shipping address label
                   </span>
-                </SecondaryButton>
+                </SecondaryButton>{' '}
                 <SecondaryButton
                   type='button'
                   className='btn-tertiary'

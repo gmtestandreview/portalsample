@@ -1,4 +1,3 @@
-import { Row } from 'react-bootstrap';
 import { Link, useParams } from 'react-router';
 import { useWatch } from 'react-hook-form';
 import {
@@ -28,7 +27,7 @@ const SummaryAndSubmit = (props: Readonly<TASummaryProps>) => {
   useBodyClass('summary');
   return (
     <>
-      <Row className='mb-4'>
+      <div className='mb-4'>
         {!isSubmitted && (
           <HeaderIntroText>
             {
@@ -87,7 +86,7 @@ const SummaryAndSubmit = (props: Readonly<TASummaryProps>) => {
             eventKey='0'
             className='mb-4 py-2'
           >
-            <Row className='mb-4'>
+            <div className='mb-4'>
               <p>
                 <strong>
                   You must read and accept the NMI P 106 and the terms and
@@ -129,12 +128,12 @@ const SummaryAndSubmit = (props: Readonly<TASummaryProps>) => {
                 isSummary={false}
                 containerClassName='mb-0 pe-1 -w-auto'
               />
-            </Row>
+            </div>
           </CustomAccordionBody>
         </CustomAccordion>
-      </Row>
+      </div>
       {isSubmitted && (
-        <Row className='mb-4'>
+        <div className='mb-4'>
           <div className='d-grid d-md-block'>
             <Link
               data-testid='back-button'
@@ -146,7 +145,7 @@ const SummaryAndSubmit = (props: Readonly<TASummaryProps>) => {
               dashboard
             </Link>
           </div>
-        </Row>
+        </div>
       )}
     </>
   );

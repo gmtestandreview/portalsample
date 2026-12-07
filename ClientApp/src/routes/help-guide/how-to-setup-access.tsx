@@ -1,4 +1,3 @@
-import { Col, Container, Row } from 'react-bootstrap';
 import { Link } from 'react-router';
 import HashLink from '../../components/Utilities/hashLink';
 import type { CustomBreadcrumbItem } from '../../components/Breadcrumb';
@@ -29,9 +28,9 @@ const HelpHowToSetupAccess = () => {
       >
         <strong>Help guide</strong>
       </PageBanner>
-      <Container>
-        <Row className='mb-4'>
-          <Col md={4} lg={3}>
+      <div className='nmi-content-container'>
+        <div className='row mb-4'>
+          <div className='col col-md-4 col-lg-3'>
             <nav
               id='navigate-page'
               className='mb-4 sticky-top'
@@ -60,14 +59,14 @@ const HelpHowToSetupAccess = () => {
                 </ol>
               </div>
             </nav>
-          </Col>
-          <Col md={8} lg={9}>
+          </div>
+          <div className='col col-md-8 col-lg-9'>
             <h2>
               {'Step by step guide on setting up access to the '}
               <span className='text-nowrap'>NMI Services portal</span>
             </h2>
-            <Row className='mb-4'>
-              <Col>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div
                   className='anchor-section'
                   id='use-your-digital-id'
@@ -129,10 +128,10 @@ const HelpHowToSetupAccess = () => {
                                             </Alert> */}
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div
                   className='anchor-section'
                   id='portal-access-for-yourself-as-principal-authority'
@@ -222,10 +221,10 @@ const HelpHowToSetupAccess = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div
                   className='anchor-section '
                   id='authorising-portal-access-for-your-staff'
@@ -352,10 +351,10 @@ const HelpHowToSetupAccess = () => {
                     </p>
                   </div>
                 </div>
-              </Col>
-            </Row>
-            <Row className='mb-4'>
-              <Col>
+              </div>
+            </div>
+            <div className='row mb-4'>
+              <div className='col'>
                 <div
                   className='anchor-section '
                   id='need-more-help'
@@ -380,13 +379,13 @@ const HelpHowToSetupAccess = () => {
                     </ul>
                   </div>
                 </div>
-              </Col>
-            </Row>
-          </Col>
-        </Row>
-        <Row>
-          <Col md={4} lg={3} />
-          <Col md={8} lg={9}>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className='row'>
+          <div className='col col-md-4 col-lg-3' />
+          <div className='col col-md-8 col-lg-9'>
             <div className='mt-5 d-grid w-100 gap-3 d-md-flex justify-content-md-between'>
               <Link
                 data-testid='back-to-help-guide'
@@ -407,9 +406,9 @@ const HelpHowToSetupAccess = () => {
                 <abbr title='Frequently Asked Questions'>FAQs</abbr>
               </Link>
             </div>
-          </Col>
-        </Row>
-      </Container>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router';
-import { Col, Row } from 'react-bootstrap';
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'react-aria-components';
 import { PatternFormat } from 'react-number-format';
 import BlockUISpinner from '../../components/BlockUISpinner';
@@ -150,27 +149,25 @@ const Dashboard = () => {
 
   const renderDashTypeTitle = () => (
     <>
-      <Row className='mb-2'>
-        <Col className='d-flex justify-content-between align-items-md-center'>
-          <h2 id='dash-type-title' className='mb-0 me-3'>
-            Manage Testing and Calibration
-          </h2>
-          <span className='text-end'>
-            <Link
-              data-testid='new-request-button'
-              to='/request-for-quote-create'
-              className='btn btn-primary text-nowrap'
-              onClick={() => {
-                trackGAEvent('New request');
-              }}
-            >
-              <i className='icon-plus me-md-2' aria-hidden='true' />
-              <span className='d-none d-md-inline-block'>New request</span>
-            </Link>
-          </span>
-        </Col>
-      </Row>
-      <Row className='mb-2'>
+      <div className='d-flex justify-content-between align-items-md-center mb-2'>
+        <h2 id='dash-type-title' className='mb-0 me-3'>
+          Manage Testing and Calibration
+        </h2>
+        <span className='text-end'>
+          <Link
+            data-testid='new-request-button'
+            to='/request-for-quote-create'
+            className='btn btn-primary text-nowrap'
+            onClick={() => {
+              trackGAEvent('New request');
+            }}
+          >
+            <i className='icon-plus me-md-2' aria-hidden='true' />
+            <span className='d-none d-md-inline-block'>New request</span>
+          </Link>
+        </span>
+      </div>
+      <div className='mb-2'>
         {initialFilters && (
           <SearchFilter
             setCurrentPage={setCurrentPage}
@@ -180,7 +177,7 @@ const Dashboard = () => {
             className='mb-md-1'
           />
         )}
-      </Row>
+      </div>
     </>
   );
 
@@ -242,90 +239,87 @@ const Dashboard = () => {
   );
 
   const instrumentTabContent = (
-    <Row className='mb-4'>
-      <Col
-        inert={isModalOpen}
-        aria-busy={!isModalOpen && isDataLoading}
-        aria-live={isModalOpen ? undefined : 'polite'}
-      >
-        {!isModalOpen && isDataLoading ? (
-          <BlockUISpinner partial>
-            <p>Loading data...</p>
-          </BlockUISpinner>
-        ) : (
-          <>
-            <div className='dashboard-items mb-5'>
-              {showInstrumentList(
-                requests,
-                accountDetails?.userAcceptedTermsOfUse,
-              )}
-            </div>
-            <CustomPagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={(page: number) => {
-                changePage(page);
-                handlePaginationScroll();
-                trackGAEvent('Instrument/pagechange');
-              }}
-              containerClassName='d-flex justify-content-center'
-            />
-          </>
-        )}
-      </Col>
-    </Row>
+    <div
+      className='mb-4'
+      inert={isModalOpen}
+      aria-busy={!isModalOpen && isDataLoading}
+      aria-live={isModalOpen ? undefined : 'polite'}
+    >
+      {!isModalOpen && isDataLoading ? (
+        <BlockUISpinner partial>
+          <p>Loading data...</p>
+        </BlockUISpinner>
+      ) : (
+        <>
+          <div className='dashboard-items mb-5'>
+            {showInstrumentList(
+              requests,
+              accountDetails?.userAcceptedTermsOfUse,
+            )}
+          </div>
+          <CustomPagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={(page: number) => {
+              changePage(page);
+              handlePaginationScroll();
+              trackGAEvent('Instrument/pagechange');
+            }}
+            containerClassName='d-flex justify-content-center'
+          />
+        </>
+      )}
+    </div>
   );
 
   const renderDashTCSubView = () => (
-    <Row className='mb-3'>
-      <Col>
-        <Tabs
-          id='dashboard-type'
-          selectedKey={activeTab}
-          onSelectionChange={(key) => {
-            selectDashboardTab(key, (tab) => {
-              changeTab(tab);
-              trackGAEvent(tab);
-            });
-          }}
+    <div className='mb-3'>
+      <Tabs
+        id='dashboard-type'
+        selectedKey={activeTab}
+        onSelectionChange={(key) => {
+          selectDashboardTab(key, (tab) => {
+            changeTab(tab);
+            trackGAEvent(tab);
+          });
+        }}
+      >
+        <TabList
+          aria-label='Select your dashboard view'
+          className='nav nav-underline align-items-center overflow-x-auto no-scrollbars mb-md-3'
         >
-          <TabList
-            aria-label='Select your dashboard view'
-            className='nav nav-underline align-items-center overflow-x-auto no-scrollbars mb-md-3'
-          >
-            <Tab id={DashboardTab.Drafts} className='nav-link px-3'>
-              Drafts
-            </Tab>
-            <Tab id={DashboardTab.Requests} className='nav-link px-3'>
-              Requests
-            </Tab>
-            <Tab id={DashboardTab.Instruments} className='nav-link px-3'>
-              Instrument/artefacts
-            </Tab>
-          </TabList>
-          {!isDataLoading && (
-            <div className='d-flex justify-content-end ms-auto p-2 ps-4 small text-nowrap'>
-              <CustomPaginationHeader
-                currentPage={currentPage}
-                totalCount={totalCount}
-                pageSize={DEFAULT_DASHBOARD_PAGESIZE}
-              />
-            </div>
-          )}
-          <TabPanels className='tab-content'>
-            <TabPanel id={DashboardTab.Drafts} className='tab-pane active'>
-              {requestTabContent}
-            </TabPanel>
-            <TabPanel id={DashboardTab.Requests} className='tab-pane active'>
-              {requestTabContent}
-            </TabPanel>
-            <TabPanel id={DashboardTab.Instruments} className='tab-pane active'>
-              {instrumentTabContent}
-            </TabPanel>
-          </TabPanels>
-        </Tabs>
-      </Col>
-    </Row>
+          <Tab id={DashboardTab.Drafts} className='nav-link px-3'>
+            Drafts
+          </Tab>
+          <Tab id={DashboardTab.Requests} className='nav-link px-3'>
+            Requests
+          </Tab>
+          <Tab id={DashboardTab.Instruments} className='nav-link px-3'>
+            Instrument/artefacts
+          </Tab>
+        </TabList>
+        {!isDataLoading && (
+          <div className='d-flex justify-content-end ms-auto p-2 ps-4 small text-nowrap'>
+            <CustomPaginationHeader
+              currentPage={currentPage}
+              totalCount={totalCount}
+              pageSize={DEFAULT_DASHBOARD_PAGESIZE}
+            />
+          </div>
+        )}
+        <TabPanels className='tab-content'>
+          <TabPanel id={DashboardTab.Drafts} className='tab-pane active'>
+            {requestTabContent}
+          </TabPanel>
+          <TabPanel id={DashboardTab.Requests} className='tab-pane active'>
+            {requestTabContent}
+          </TabPanel>
+          <TabPanel id={DashboardTab.Instruments} className='tab-pane active'>
+            {instrumentTabContent}
+          </TabPanel>
+        </TabPanels>
+      </Tabs>
+    </div>
   );
 
   const organisationSummary = accountState?.details && (

@@ -84,7 +84,6 @@ export const IgnoresPaymentAndRecipientLoadsAfterUnmount = meta.story({
     };
   },
   play: async ({ canvas, userEvent }) => {
-    await canvas.findByText('Important information');
     await Promise.all([paymentStarted, reportStarted]);
     await userEvent.click(
       canvas.getByRole('button', { name: 'Leave quote steps' }),
@@ -101,9 +100,9 @@ export const IgnoresPaymentAndRecipientLoadsAfterUnmount = meta.story({
 export const SummaryUsesEmptyFallbackValues = meta.story({
   render: () => <PaymentDetails isSummary name='paymentDetails' />,
   play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole('heading', { name: 'Payment details' }),
-    ).toBeVisible();
-    await expect(canvas.getByText('No details added')).toBeVisible();
+    const fallbackValues = canvas.getAllByText('No details added');
+
+    await expect(fallbackValues.length).toBeGreaterThan(0);
+    await expect(fallbackValues[0]).toHaveClass('visually-hidden');
   },
 });

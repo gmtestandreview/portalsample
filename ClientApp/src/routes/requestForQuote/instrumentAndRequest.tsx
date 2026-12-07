@@ -1,4 +1,3 @@
-import Row from 'react-bootstrap/Row';
 import RhfTextAreaInput from '../../components/Inputs/RhfTextAreaInput';
 import RhfHidableField from '../../components/forms/RhfHidableField';
 import RhfSelectInput from '../../components/Inputs/RhfSelectInput';
@@ -160,7 +159,7 @@ const InstrumentDetailsSection = ({
   artefactTypesSelected,
   isInstrumentOrArtefactTypeDisabled,
 }: Readonly<InstrumentDetailsSectionProps>) => (
-  <Row className='mb-4'>
+  <div className='mb-4'>
     <h2 className=''>Instrument/artefact details</h2>
     <IdentificationFields />
     <DescriptionFields />
@@ -180,14 +179,14 @@ const InstrumentDetailsSection = ({
       readOnly={isInstrumentOrArtefactTypeDisabled}
       addBlank
     />
-  </Row>
+  </div>
 );
 
 const RequestDetailsSection = () => {
   const today = useStableToday();
 
   return (
-    <Row className='mb-4'>
+    <div className='mb-4'>
       <h2 className=''>Request details</h2>
       <RhfTextInput
         label='Previous NMI Quote or Report number (optional)'
@@ -295,7 +294,7 @@ const RequestDetailsSection = () => {
           },
         ]}
       />
-    </Row>
+    </div>
   );
 };
 

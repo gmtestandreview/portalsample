@@ -1,4 +1,3 @@
-import Row from 'react-bootstrap/Row';
 import RhfContactDetails from '../../components/forms/CommonForms/RhfContactDetails';
 import ContactInfoAlert from '../common/ContactInfoAlert';
 
@@ -15,7 +14,7 @@ const ContactDetails = () => {
           used for new request that you submit on this portal.
         </p>
       </ContactInfoAlert>
-      <Row className='mb-4'>
+      <div className='mb-4'>
         <h2 className='mb-2 h3'>Contact</h2>
         <p className='mb-4'>Please fill out your contact details</p>
         <RhfContactDetails
@@ -23,7 +22,7 @@ const ContactDetails = () => {
           name='contact'
           roleLabel='Role (optional)'
         />
-      </Row>
+      </div>
     </>
   );
 };

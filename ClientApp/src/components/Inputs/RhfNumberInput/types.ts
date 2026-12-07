@@ -74,6 +74,7 @@ export interface INumericFormatProps {
   customInput?: NumericFormatCustomInput;
   type?: string;
   className?: string;
+  id?: string;
   isInvalid?: boolean;
   disabled?: boolean;
   readOnly?: boolean;

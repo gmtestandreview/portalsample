@@ -1,4 +1,3 @@
-import Row from 'react-bootstrap/Row';
 import RhfTextInput from '../../components/Inputs/RhfTextInput';
 import RhfCheckbox from '../../components/Inputs/RhfCheckbox';
 import RhfAddressLookup from '../../components/Inputs/RhfAddressLookup';
@@ -18,7 +17,7 @@ const OrganisationDetailsFields = ({
   postalAddressPlaceholder,
 }: Readonly<OrganisationDetailsFieldsProps>) => (
   <>
-    <Row className='mb-4'>
+    <div className='mb-4'>
       <h2>Organisation details</h2>
       <RhfTextInput
         label='Entity name'
@@ -81,15 +80,15 @@ const OrganisationDetailsFields = ({
           />
         </RhfHidableField>
       </div>
-    </Row>
-    <Row className='mb-4'>
+    </div>
+    <div className='mb-4'>
       <h3 className='mb-2'>Business web address</h3>
       <RhfTextInput
         label='Business website address (optional)'
         name='businessWebsiteAddress'
       />
-    </Row>
-    <Row className='mb-4'>
+    </div>
+    <div className='mb-4'>
       <h3 className='mb-2'>Business street address</h3>
       <RhfAddressLookup
         name='streetAddress'
@@ -113,7 +112,7 @@ const OrganisationDetailsFields = ({
           placeholder={postalAddressPlaceholder}
         />
       </RhfHidableField>
-    </Row>
+    </div>
   </>
 );
 

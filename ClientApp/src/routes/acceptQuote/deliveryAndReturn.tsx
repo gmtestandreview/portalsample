@@ -1,5 +1,4 @@
 import { useMsal } from '@azure/msal-react';
-import { Col, Row } from 'react-bootstrap';
 import { AlertError } from '../../components/Alert';
 import { use, useEffect, useState } from 'react';
 import { AcceptQuoteClient } from '../../api/web-api-client';
@@ -149,7 +148,7 @@ const DeliveryAndReturn = (props: Readonly<DeliveryAndReturnProps>) => {
       )}
       {!loadFailed && !acceptQuotePreInfo?.receiptAndDispatchNA && (
         <>
-          <Row className='mb-4'>
+          <div className='row mb-4'>
             <h2 className={isSummary ? 'h3 my-3' : ''}>
               Instrument/artefact delivery
             </h2>
@@ -163,7 +162,7 @@ const DeliveryAndReturn = (props: Readonly<DeliveryAndReturnProps>) => {
                 acceptQuotePreInfo?.nmiFacilityDeliveryInstructions
               }
             />
-          </Row>
+          </div>
           {isSummary ? (
             <DeliveryAndReturnSummary
               values={props.summaryValues ?? {}}
@@ -181,11 +180,11 @@ const DeliveryAndReturn = (props: Readonly<DeliveryAndReturnProps>) => {
         </>
       )}
       {acceptQuotePreInfo?.receiptAndDispatchNA && isSummary && (
-        <Row className='mb-4'>
-          <Col md={12}>
+        <div className='row mb-4'>
+          <div className='col col-md-12'>
             <NoDeliveryInfoPanel variant='basic' />
-          </Col>
-        </Row>
+          </div>
+        </div>
       )}
     </>
   );

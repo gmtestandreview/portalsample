@@ -1,5 +1,5 @@
 import preview from '../../../../.storybook/preview';
-import { within, expect } from 'storybook/test';
+import { screen, within, expect } from 'storybook/test';
 import OrganisationAndContact from './organisationAndContact';
 import InstrumentAndRequest from './instrumentAndRequest';
 import { withPortalProviders } from '../../storybook/storybookHarness';
@@ -84,7 +84,7 @@ export const InstrumentAndRequestStep = meta.story({
       },
     },
   },
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, userEvent: storyUserEvent }) => {
     const canvas = within(canvasElement);
     // The component renders a BlockUISpinner until both lookup setters have run, so
     // awaiting this heading is the settled-state contract: it cannot appear before
@@ -96,12 +96,19 @@ export const InstrumentAndRequestStep = meta.story({
     await expect(heading).toBeVisible();
     // Both lookups reached the DOM: the category list, and the artefact types filtered
     // to the story's initial 'electrical' category.
+    await storyUserEvent.click(
+      canvas.getByRole('button', { name: /Measurement category/ }),
+    );
     await expect(
-      canvas.getByRole('option', { name: 'Electrical' }),
-    ).toBeInTheDocument();
+      await screen.findByRole('option', { name: 'Electrical' }),
+    ).toBeVisible();
+    await storyUserEvent.keyboard('{Escape}');
+    await storyUserEvent.click(
+      canvas.getByRole('button', { name: /Instrument\/artefact type/ }),
+    );
     await expect(
-      canvas.getByRole('option', { name: 'Digital thermometer' }),
-    ).toBeInTheDocument();
+      await screen.findByRole('option', { name: 'Digital thermometer' }),
+    ).toBeVisible();
 
     const availabilityDate = canvas.getByRole('group', {
       name: 'Preferred Instrument/artefact availability date (optional)',

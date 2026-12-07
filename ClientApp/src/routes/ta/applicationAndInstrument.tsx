@@ -1,8 +1,6 @@
 import { orIfEmpty } from '../../utils/orIfEmpty';
 import { useFormContext, useWatch } from 'react-hook-form';
-import Row from 'react-bootstrap/Row';
 import { useMemo } from 'react';
-import { Card, Col, Container } from 'react-bootstrap';
 import { AlertWarning } from '../../components/Alert';
 import RhfHidableField from '../../components/forms/RhfHidableField';
 import RhfSelectInput from '../../components/Inputs/RhfSelectInput';
@@ -126,8 +124,8 @@ const ApplicationTypeSelector = ({
 
   if (isSummary) {
     return (
-      <Container>
-        <Row className='mb-0'>
+      <div className='container'>
+        <div className='row mb-0'>
           <SummaryDisplay
             label='Application type'
             id='applicationType'
@@ -179,14 +177,14 @@ const ApplicationTypeSelector = ({
               )}
             />
           )}
-        </Row>
-      </Container>
+        </div>
+      </div>
     );
   }
 
   return (
-    <Container>
-      <Row className='mb-5'>
+    <div className='container'>
+      <div className='row mb-5'>
         <RadioGroup
           id='appl-selector'
           className='form-field-container'
@@ -205,11 +203,11 @@ const ApplicationTypeSelector = ({
             What type of application do you need?
           </AriaLabel>
           {applicationTypes.map((application) => (
-            <Card
+            <div
               key={application.key}
-              className={`mb-1 border border-3 border-white ${selectedApplication === application.value ? 'selected-application' : ''}`}
+              className={`card mb-1 border border-3 border-white ${selectedApplication === application.value ? 'selected-application' : ''}`}
             >
-              <Card.Body className='d-flex flex-column align-items-start p-0'>
+              <div className='card-body d-flex flex-column align-items-start p-0'>
                 <RadioField
                   id={`radio-${application.id}`}
                   value={`application-${applicationTypes.indexOf(application)}`}
@@ -229,12 +227,12 @@ const ApplicationTypeSelector = ({
                   getName={getName}
                   isSummary={isSummary}
                 />
-              </Card.Body>
-            </Card>
+              </div>
+            </div>
           ))}
         </RadioGroup>
-      </Row>
-    </Container>
+      </div>
+    </div>
   );
 };
 
@@ -456,7 +454,7 @@ const ApplicationAndInstrument = (
 
   return (
     <>
-      <Row>
+      <div className='row'>
         <ApplicationTypeSelector
           isSummary={isSummary}
           getName={getName}
@@ -467,10 +465,10 @@ const ApplicationAndInstrument = (
           selectedOtherSubOptions={othSubOptions}
           onApplicationTypeChange={onApplicationTypeChange}
         />
-      </Row>
+      </div>
       {/* NEW application content panel based on above Radio/Checkbox selections  */}
       <RhfHidableField name={getName('isApplNewHide')}>
-        <Row className={isSummary ? '' : 'mb-2'}>
+        <div className={isSummary ? 'row' : 'row mb-2'}>
           <h2 className={isSummary ? 'h5 my-3' : 'h4'}>Instrument details</h2>
           <RhfSelectInput
             name={getName('instrumentCategory')}
@@ -488,29 +486,29 @@ const ApplicationAndInstrument = (
             readOnly={isInstrumentTypeDisabled}
             addBlank
           />
-        </Row>
+        </div>
         {/*  TO DO - Info panel conditions */}
         {!isSummary && (
           // Inside a !isSummary guard, so the summary arm of a ternary here is dead.
-          <Row className='mb-2'>
-            <Col md={12}>
+          <div className='row mb-2'>
+            <div className='col col-md-12'>
               <InstrumentInfoPanel
                 name='InstrumentInfo'
                 selectedInstrumentCategoryId={instrumentCategory}
                 selectedInstrumentTypeId={instrumentType}
                 isNewCustomer={false}
               />
-            </Col>
-            <Col md={12}>
+            </div>
+            <div className='col col-md-12'>
               <RhfHidableField name={getName('isApplOIMLHide')}>
                 <OimlWarningPanel />
               </RhfHidableField>
-            </Col>
-          </Row>
+            </div>
+          </div>
         )}
         {/* TBC Conditional display only after 2nd drop down is selected/changed */}
         <RhfHidableField name={getName('isApplNewInstrumentHide')}>
-          <Row className={isSummary ? '' : 'mb-4'}>
+          <div className={isSummary ? 'row' : 'row mb-4'}>
             <RhfTextInput
               label='Instrument make (optional)'
               name={getName('make')}
@@ -527,12 +525,12 @@ const ApplicationAndInstrument = (
               name={getName('summary')}
               isSummary={isSummary}
             />
-          </Row>
+          </div>
         </RhfHidableField>
       </RhfHidableField>
       {/* TO DO Variation content panel based on above Radio/Checkbox selections  */}
       <RhfHidableField name={getName('isApplVariationHide')}>
-        <Row className={isSummary ? '' : 'mb-4'}>
+        <div className={isSummary ? 'row' : 'row mb-4'}>
           <h2 className={isSummary ? 'h5 my-3' : 'visually-hidden'}>
             Variation details
           </h2>
@@ -550,11 +548,11 @@ const ApplicationAndInstrument = (
             name={getName('summary')}
             isSummary={isSummary}
           />
-        </Row>
+        </div>
       </RhfHidableField>
       {/* TO DO Other content panel based on above Radio/Checkbox selections  */}
       <RhfHidableField name={getName('isApplOtherHide')}>
-        <Row className={isSummary ? '' : 'mb-4'}>
+        <div className={isSummary ? 'row' : 'row mb-4'}>
           <h2 className={isSummary ? 'h5 my-3' : 'visually-hidden'}>
             Other options detail
           </h2>
@@ -571,7 +569,7 @@ const ApplicationAndInstrument = (
             name={getName('summary')}
             isSummary={isSummary}
           />
-        </Row>
+        </div>
       </RhfHidableField>
     </>
   );

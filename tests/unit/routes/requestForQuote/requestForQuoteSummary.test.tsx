@@ -267,28 +267,46 @@ describe(RequestForQuoteSummary, () => {
     expect(screen.queryByTestId('back-button')).toBeNull();
   });
 
-  it.each([
-    [0, 'organisation-and-contact'],
-    [1, 'instrument-and-request'],
-  ])('edit button %i leads to %s while editable', async (index, step) => {
-    expect.hasAssertions();
-
+  const renderEditableSummary = async () => {
     resetRequestForQuoteSummary();
 
     await renderPage(
       fixtureValues('fully populated with the principal contact'),
     );
+  };
 
-    const editButtons = screen.getAllByRole('button', {
-      name: 'Edit this section',
-    });
+  it('organisation edit button leads to its form while editable', async () => {
+    expect.hasAssertions();
 
-    expect(editButtons).toHaveLength(2);
+    await renderEditableSummary();
 
-    fireEvent.click(defined(editButtons.at(index), `Edit button ${index}`));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit this section' }));
 
     expect(
-      screen.getByText(`/request-for-quote/${REQUEST_ID}/${step}`),
+      screen.getByText(
+        `/request-for-quote/${REQUEST_ID}/organisation-and-contact`,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('instrument edit button leads to its form while editable', async () => {
+    expect.hasAssertions();
+
+    await renderEditableSummary();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Instrument and Request' }),
+    );
+    fireEvent.click(
+      defined(
+        screen.getAllByRole('button', { name: 'Edit this section' }).at(1),
+        'instrument edit button',
+      ),
+    );
+
+    expect(
+      screen.getByText(
+        `/request-for-quote/${REQUEST_ID}/instrument-and-request`,
+      ),
     ).toBeInTheDocument();
   });
 
@@ -342,6 +360,9 @@ describe(RequestForQuoteSummary, () => {
     );
 
     await screen.findByText('Request details');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Instrument and Request' }),
+    );
 
     const editButtons = screen.getAllByRole('button', {
       name: 'Edit this section',

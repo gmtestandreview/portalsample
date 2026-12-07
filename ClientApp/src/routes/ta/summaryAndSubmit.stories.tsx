@@ -168,14 +168,23 @@ export const EmptyCertificateAndOtherTitleDetails = meta.story({
     },
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Organisation details' }),
-    );
+    const organisationDetails = canvas.getByRole('button', {
+      name: 'Organisation details',
+    });
+    if (organisationDetails.getAttribute('aria-expanded') !== 'true') {
+      await userEvent.click(organisationDetails);
+    }
+    await expect(organisationDetails).toHaveAttribute('aria-expanded', 'true');
     await expect(await canvas.findByText('Title, if "Other"')).toBeVisible();
 
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Application details' }),
-    );
+    const applicationDetails = canvas.getByRole('button', {
+      name: 'Application details',
+    });
+    if (applicationDetails.getAttribute('aria-expanded') !== 'true') {
+      await userEvent.click(applicationDetails);
+    }
+    await expect(applicationDetails).toHaveAttribute('aria-expanded', 'true');
+    await expect(await canvas.findByText('Application type')).toBeVisible();
     await expect(await canvas.findByText('Not selected')).toBeVisible();
   },
 });

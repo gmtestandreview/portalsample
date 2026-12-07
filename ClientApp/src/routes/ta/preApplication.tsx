@@ -1,4 +1,3 @@
-import { Col, Container, Row } from 'react-bootstrap';
 import { AlertInfo } from '../../components/Alert';
 import { Link, useNavigate } from 'react-router';
 import { useMsal } from '@azure/msal-react';
@@ -27,10 +26,9 @@ const PreApplication = () => {
   return (
     <div aria-live='off'>
       <PageBanner title='Pattern/type approval' breadcrumbs={breadcrumbs} />
-      <Container></Container>
-      <Container>
-        <Row className='mb-4'>
-          <Col>
+      <div className='container'>
+        <div className='row mb-4'>
+          <div className='col'>
             <h2>Application for Pattern/type approval</h2>
             <h3 className='mb-3'>What you may need</h3>
             <p className='mb-2'>
@@ -80,10 +78,10 @@ const PreApplication = () => {
                                     XLSX 79KB
                                 </li> */}
             </ul>
-          </Col>
-        </Row>
-        <Row className='mb-4'>
-          <Col>
+          </div>
+        </div>
+        <div className='row mb-4'>
+          <div className='col'>
             <AlertInfo testId='info-summary' className='d-flex mb-4'>
               <div className='d-flex justify-content-center justify-content-md-start mb-3 mb-md-0'>
                 <div className='bgCircle mb-3 me-3'>
@@ -124,10 +122,10 @@ const PreApplication = () => {
                 </div>
               </div>
             </AlertInfo>
-          </Col>
-        </Row>
-        <Row className=''>
-          <Col>
+          </div>
+        </div>
+        <div className='row'>
+          <div className='col'>
             <div className='mt-4 d-grid w-100 gap-3 d-md-flex justify-content-md-between'>
               <Link
                 data-testid='go-to-dashboard-ta'
@@ -147,9 +145,9 @@ const PreApplication = () => {
                 Start application
               </PrimaryButton>
             </div>
-          </Col>
-        </Row>
-      </Container>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

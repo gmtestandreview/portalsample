@@ -1,4 +1,3 @@
-import { Row } from 'react-bootstrap';
 import { Link, useParams } from 'react-router';
 import { useWatch } from 'react-hook-form';
 import {
@@ -36,7 +35,7 @@ const RequestForQuoteSummary = ({ isSubmitted }: Readonly<SummaryProps>) => {
   useBodyClass('summary');
   return (
     <>
-      <Row className='mb-4'>
+      <div className='mb-4'>
         {isEditable && (
           <HeaderIntroText>
             {
@@ -78,9 +77,9 @@ const RequestForQuoteSummary = ({ isSubmitted }: Readonly<SummaryProps>) => {
             ) : null}
           </CustomAccordionBody>
         </CustomAccordion>
-      </Row>
+      </div>
       {isSubmitted && (
-        <Row className='mb-4'>
+        <div className='mb-4'>
           <div className='d-grid d-md-block'>
             <Link
               data-testid='back-button'
@@ -94,7 +93,7 @@ const RequestForQuoteSummary = ({ isSubmitted }: Readonly<SummaryProps>) => {
               </span>
             </Link>
           </div>
-        </Row>
+        </div>
       )}
     </>
   );

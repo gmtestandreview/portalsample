@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw/http';
-import { expect, waitFor, within } from 'storybook/test';
+import { expect, screen, waitFor, within } from 'storybook/test';
 import preview from '../../../../.storybook/preview';
 import RequestForQuote from '.';
 import { withPortalProviders } from '../../storybook/storybookHarness';
@@ -395,23 +395,26 @@ export const InstrumentCategoryChangeResetsTypeAndLocksOnNoMeasurement =
       await canvas.findByRole('heading', {
         name: 'Instrument/artefact details',
       });
-      await waitFor(() =>
-        expect(canvas.getByLabelText('Instrument/artefact type')).toHaveValue(
-          'digital-thermometer',
-        ),
-      );
+      const category = canvas.getByRole('button', {
+        name: /Measurement category/,
+      });
+      await expect(
+        canvas.getByRole('button', { name: /Instrument\/artefact type/ }),
+      ).toHaveTextContent('Digital thermometer');
 
-      await userEvent.selectOptions(
-        canvas.getByLabelText('Measurement category'),
-        'mass',
+      await userEvent.click(category);
+      await userEvent.click(
+        await screen.findByRole('option', { name: 'Mass' }),
       );
       await expect(
-        canvas.getByLabelText('Instrument/artefact type'),
-      ).toHaveValue('');
+        canvas.getByRole('button', { name: /Instrument\/artefact type/ }),
+      ).toHaveTextContent('Please select');
 
-      await userEvent.selectOptions(
-        canvas.getByLabelText('Measurement category'),
-        'no-measurement',
+      await userEvent.click(category);
+      await userEvent.click(
+        await screen.findByRole('option', {
+          name: 'No measurement category available',
+        }),
       );
       const readOnlyType = await canvas.findByRole('textbox', {
         name: 'Instrument/artefact type',
@@ -442,11 +445,8 @@ export const InstrumentCategoryChangeResetsTypeAndLocksOnNoMeasurement =
     },
   });
 
-/**
- * Changing the category clears the type and untouches it, so a message shown for
- * the touched, empty type goes away until the field is touched again.
- */
-export const CategoryChangeUntouchesInstrumentType = meta.story({
+/** Changing the category clears the type while keeping its contextual help. */
+export const CategoryChangeClearsInstrumentTypeAndKeepsHelp = meta.story({
   parameters: {
     portal: { initialEntries: [`${BASE}/instrument-and-request`] },
   },
@@ -456,39 +456,34 @@ export const CategoryChangeUntouchesInstrumentType = meta.story({
   },
   play: async ({ canvas, userEvent }) => {
     await canvas.findByRole('heading', { name: 'Instrument/artefact details' });
-    await waitFor(() =>
-      expect(canvas.getByLabelText('Instrument/artefact type')).toHaveValue(
-        'digital-thermometer',
-      ),
-    );
+    const category = canvas.getByRole('button', {
+      name: /Measurement category/,
+    });
+    const type = canvas.getByRole('button', {
+      name: /Instrument\/artefact type/,
+    });
+    await expect(type).toHaveTextContent('Digital thermometer');
 
-    await userEvent.selectOptions(
-      canvas.getByLabelText('Measurement category'),
-      'mass',
-    );
-    await userEvent.click(canvas.getByLabelText('Instrument/artefact type'));
-    await userEvent.tab();
-    const typeSelect = canvas.getByLabelText('Instrument/artefact type');
+    await userEvent.click(category);
+    await userEvent.click(await screen.findByRole('option', { name: 'Mass' }));
 
     await waitFor(() =>
-      expect(typeSelect).toHaveAccessibleDescription(
-        /Instrument or artefact type/,
-      ),
+      expect(type).toHaveAccessibleDescription(/Digital Thermometer/),
     );
 
-    await userEvent.selectOptions(
-      canvas.getByLabelText('Measurement category'),
-      'electrical',
+    await userEvent.click(category);
+    await userEvent.click(
+      await screen.findByRole('option', { name: 'Electrical' }),
     );
 
     await waitFor(() =>
       expect(
-        canvas.getByLabelText('Instrument/artefact type'),
-      ).not.toHaveAccessibleDescription(/Instrument or artefact type/),
+        canvas.getByRole('button', { name: /Instrument\/artefact type/ }),
+      ).toHaveAccessibleDescription(/Digital Thermometer/),
     );
-    await expect(canvas.getByLabelText('Instrument/artefact type')).toHaveValue(
-      '',
-    );
+    await expect(
+      canvas.getByRole('button', { name: /Instrument\/artefact type/ }),
+    ).toHaveTextContent('Please select');
   },
 });
 

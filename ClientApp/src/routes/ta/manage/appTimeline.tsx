@@ -1,10 +1,9 @@
-import { Col, Row } from 'react-bootstrap';
 import { Button, Disclosure, DisclosurePanel } from 'react-aria-components';
 
 const ApplicationTimeline = () => {
   return (
-    <Row id='application-timeline-recent' className='timeline-items mb-4'>
-      <Col>
+    <div className='row timeline-items mb-4' id='application-timeline-recent'>
+      <div className='col'>
         <Disclosure defaultExpanded className='recent-details'>
           <h2 className='mb-3'>
             <Button
@@ -29,8 +28,8 @@ const ApplicationTimeline = () => {
             </div>
           </DisclosurePanel>
         </Disclosure>
-      </Col>
-    </Row>
+      </div>
+    </div>
   );
 };
 

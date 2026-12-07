@@ -1,5 +1,5 @@
 import { orIfEmpty } from '../../../utils/orIfEmpty';
-import { Col, Container, Nav, Row, Tab } from 'react-bootstrap';
+import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'react-aria-components';
 import { useParams } from 'react-router';
 import {
   lazy,
@@ -226,8 +226,8 @@ const ApplicationDetails = () => {
     } = details.applicationDetails ?? {};
     const mappedStatus = toPaDashboardItemStatus(status);
     return (
-      <Row className='mb-4'>
-        <Col aria-busy={isDataLoading} aria-live='polite'>
+      <div className='row mb-4'>
+        <div className='col' aria-busy={isDataLoading} aria-live='polite'>
           {isDataLoading ? (
             <BlockUISpinner partial>
               <p>Loading data...</p>
@@ -235,8 +235,8 @@ const ApplicationDetails = () => {
           ) : (
             <div className='appl-items mb-5'>
               <h2 className='visually-hidden'>Details</h2>
-              <Row className='mb-5'>
-                <Col>
+              <div className='row mb-5'>
+                <div className='col'>
                   <h3 id='applStatus' className='h2 mb-3'>
                     Application status
                   </h3>
@@ -255,34 +255,34 @@ const ApplicationDetails = () => {
                       }
                     >
                       {/* Application Status content body */}
-                      <Row>
-                        <Col md={12}>
+                      <div className='row'>
+                        <div className='col col-md-12'>
                           <p className='fw-bold small pb-0 mb-0'>
                             Reference ID
                           </p>
                           <p className='small'>{referenceId}</p>
-                        </Col>
-                        <Col md={12}>
+                        </div>
+                        <div className='col col-md-12'>
                           <p className='fw-bold small pb-0 mb-0'>
                             Last Updated
                           </p>
                           <p className='small'>{formattedDate(lastUpdated)}</p>
-                        </Col>
-                        <Col md={12}>
+                        </div>
+                        <div className='col col-md-12'>
                           <p className='fw-bold small pb-0 mb-0'>
                             Application submitted
                           </p>
                           <p className='small'>
                             {formattedDate(submittedDate)}
                           </p>
-                        </Col>
-                        <Col md={12}>
+                        </div>
+                        <div className='col col-md-12'>
                           <p className='fw-bold small pb-0 mb-0'>
                             Assessed by NMI as
                           </p>
                           <p className='small'>{assessedAs}</p>
-                        </Col>
-                        <Col md={12}>
+                        </div>
+                        <div className='col col-md-12'>
                           <p className='fw-bold small pb-0 mb-0'>
                             Status detail
                           </p>
@@ -295,10 +295,10 @@ const ApplicationDetails = () => {
                             />
                             {statusDetail}
                           </p>
-                        </Col>
-                      </Row>
-                      <Row>
-                        <Col md={12}>
+                        </div>
+                      </div>
+                      <div className='row'>
+                        <div className='col col-md-12'>
                           <SecondaryButton
                             type='button'
                             onClick={() => {
@@ -329,19 +329,19 @@ const ApplicationDetails = () => {
                               )}
                             </span>
                           </SecondaryButton>
-                        </Col>
-                      </Row>
-                      <Row>
-                        <Col md={12}>
+                        </div>
+                      </div>
+                      <div className='row'>
+                        <div className='col col-md-12'>
                           {/* <Button variant='link'>Withdraw application</Button> */}
-                        </Col>
-                      </Row>
+                        </div>
+                      </div>
                     </CustomAccordionBody>
                   </CustomAccordion>
-                </Col>
-              </Row>
-              <Row className='mb-5'>
-                <Col>
+                </div>
+              </div>
+              <div className='row mb-5'>
+                <div className='col'>
                   <h3 id='recordOfSubmittedAppl' className='h2 mb-3'>
                     Record of application submitted
                   </h3>
@@ -403,18 +403,18 @@ const ApplicationDetails = () => {
                       {/*  {!isSubmitted ? <EditButton link={`/ta/${id}/supporting-documents`} /> : null} */}
                     </CustomAccordionBody>
                   </CustomAccordion>
-                </Col>
-              </Row>
+                </div>
+              </div>
             </div>
           )}
-        </Col>
-      </Row>
+        </div>
+      </div>
     );
   };
 
   const timelineTabContent = (
-    <Row className='mb-4'>
-      <Col aria-busy={isDataLoading} aria-live='polite'>
+    <div className='row mb-4'>
+      <div className='col' aria-busy={isDataLoading} aria-live='polite'>
         {isDataLoading ? (
           <BlockUISpinner partial>
             <p>Loading data...</p>
@@ -425,90 +425,50 @@ const ApplicationDetails = () => {
             <h3 className='mb-2'>Timeline tab content</h3>
           </div>
         )}
-      </Col>
-    </Row>
+      </div>
+    </div>
   );
 
   const renderTabSubView = (data: RequestForPatternApprovalAppDetails) => (
-    <Row className='mb-0'>
-      <Col className='px-0'>
-        <Tab.Container
+    <div className='row mb-0'>
+      <div className='col px-0'>
+        <Tabs
           id='appl-manage-tabs'
-          activeKey={activeTab}
-          onSelect={handleTabSelect}
+          selectedKey={activeTab}
+          onSelectionChange={(key) => {
+            handleTabSelect(String(key));
+          }}
         >
-          <Nav
-            as='ul'
-            variant='underline'
-            className='align-items-center overflow-x-auto no-scrollbars -mb-md-3'
+          <TabList
             aria-label='Select your dashboard view'
+            className='nav nav-underline align-items-center overflow-x-auto no-scrollbars -mb-md-3'
           >
-            <span className='d-flex flex-nowrap'>
-              <Nav.Item as='li' role='presentation'>
-                <Nav.Link
-                  id='details-tab'
-                  eventKey='details'
-                  className='px-3'
-                  // onClick={() => {
-                  //     changeTab(DashboardTab.Drafts);
-                  //     trackGAEvent(DashboardTab.Drafts);
-                  // }}
-                >
-                  Details
-                </Nav.Link>
-              </Nav.Item>
-              <Nav.Item as='li' role='presentation'>
-                <Nav.Link
-                  id='messages-tab'
-                  eventKey='messages'
-                  className='px-3'
-                  onClick={() => {
-                    // when already on Messages, force another refresh
-                    if (activeTab === 'messages') {
-                      refreshMessagesTab();
-                    }
-                  }}
-                >
-                  Messages
-                </Nav.Link>
-              </Nav.Item>
-              <Nav.Item as='li' role='presentation'>
-                <Nav.Link
-                  id='documents-tab'
-                  eventKey='documents'
-                  className='px-3'
-                  // onClick={() => {
-                  //     changeTab(DashboardTab.Requests);
-                  //     trackGAEvent(DashboardTab.Requests);
-                  // }}
-                >
-                  Documents
-                </Nav.Link>
-              </Nav.Item>
-              {/* Temp hide Timeline tab
-                            <Nav.Item
-                                as='li'
-                                role='presentation'
-                            >
-                                <Nav.Link
-                                    id='timeline-tab'
-                                    eventKey='timeline'
-                                    className='px-3'
-                                    // onClick={() => {
-                                    //     changeTab(DashboardTab.Requests);
-                                    //     trackGAEvent(DashboardTab.Requests);
-                                    // }}
-                                >
-                                    Timeline
-                                </Nav.Link>
-                            </Nav.Item> */}
-            </span>
-          </Nav>
-          <Tab.Content className='tab-content-border -bg-white py-3'>
-            <Tab.Pane eventKey='details' tabIndex={0}>
+            <Tab id='details' className='nav-link px-3'>
+              Details
+            </Tab>
+            <Tab
+              id='messages'
+              className='nav-link px-3'
+              onClick={() => {
+                if (activeTab === 'messages') {
+                  refreshMessagesTab();
+                }
+              }}
+            >
+              Messages
+            </Tab>
+            <Tab id='documents' className='nav-link px-3'>
+              Documents
+            </Tab>
+            <Tab id='timeline' className='d-none'>
+              Timeline
+            </Tab>
+          </TabList>
+          <TabPanels className='tab-content tab-content-border -bg-white py-3'>
+            <TabPanel id='details' className='tab-pane active'>
               {detailsTabContent(data)}
-            </Tab.Pane>
-            <Tab.Pane eventKey='messages' tabIndex={0}>
+            </TabPanel>
+            <TabPanel id='messages' className='tab-pane active'>
               {loadMessagesTab ? (
                 <Suspense
                   fallback={
@@ -520,28 +480,28 @@ const ApplicationDetails = () => {
                   <ApplicationMessages key={messagesRefreshKey} />
                 </Suspense>
               ) : null}
-            </Tab.Pane>
-            <Tab.Pane eventKey='documents' tabIndex={0}>
+            </TabPanel>
+            <TabPanel id='documents' className='tab-pane active'>
               <ApplicationDocuments />
-            </Tab.Pane>
-            <Tab.Pane eventKey='timeline' tabIndex={0}>
+            </TabPanel>
+            <TabPanel id='timeline' className='tab-pane active'>
               {timelineTabContent}
-            </Tab.Pane>
-          </Tab.Content>
-        </Tab.Container>
-      </Col>
-    </Row>
+            </TabPanel>
+          </TabPanels>
+        </Tabs>
+      </div>
+    </div>
   );
 
   const renderTitle = (data: RequestForPatternApprovalAppDetails) => (
     <>
-      <Row>
-        <Col>
+      <div className='row'>
+        <div className='col'>
           <CustomBreadcrumb breadcrumbs={breadcrumbs} />
-        </Col>
-      </Row>
-      <Row className='gs-wrapper-sm -mb-5'>
-        <Col md={12} lg={9}>
+        </div>
+      </div>
+      <div className='row gs-wrapper-sm -mb-5'>
+        <div className='col col-md-12 col-lg-9'>
           <h1 id='page-title' tabIndex={-1} className='h2 banner-title mb-5'>
             <span className='visually-hidden'>Pattern/type approval: </span>
             {orIfEmpty(data.applicationDetails?.title, 'Application details')}
@@ -552,8 +512,8 @@ const ApplicationDetails = () => {
                                         Pattern/type approval
                                     </strong>
                                 </HeaderIntroText> */}
-        </Col>
-      </Row>
+        </div>
+      </div>
     </>
   );
 
@@ -565,15 +525,18 @@ const ApplicationDetails = () => {
         </BlockUISpinner>
       )}
       <div aria-busy={isDataLoading} aria-live='off'>
-        <Container fluid className='default-banner-background mb-5'>
-          <Container>{renderTitle(appDetails)}</Container>
-        </Container>
-        <Container style={{ marginTop: '-6.2rem', position: 'relative' }}>
-          <Container>{renderTabSubView(appDetails)}</Container>
-        </Container>
+        <div className='container-fluid default-banner-background mb-5'>
+          <div className='container'>{renderTitle(appDetails)}</div>
+        </div>
+        <div
+          className='container'
+          style={{ marginTop: '-6.2rem', position: 'relative' }}
+        >
+          <div className='container'>{renderTabSubView(appDetails)}</div>
+        </div>
       </div>
-      <Container>
-        <Row className='mb-4'>
+      <div className='container'>
+        <div className='row mb-4'>
           {/* <div className='d-grid d-md-block'>
                         <Link
                             data-testid='go-to-dashboard-button'
@@ -586,8 +549,8 @@ const ApplicationDetails = () => {
                         </Link>
                     </div> */}
           <BackToDashboardButton />
-        </Row>
-      </Container>
+        </div>
+      </div>
     </FormProvider>
   );
 };

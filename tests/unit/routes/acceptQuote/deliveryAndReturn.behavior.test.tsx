@@ -592,7 +592,10 @@ describe('deliveryAndReturn behavior: submit, validation and reload', () => {
       screen.findByText('Carrier name is required'),
     ).resolves.toBeInTheDocument();
     expect(screen.getByText('First name is required')).toBeInTheDocument();
-    expect(screen.getByLabelText('Carrier name')).toHaveClass('is-invalid');
+    expect(screen.getByLabelText('Carrier name')).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -621,7 +624,7 @@ describe('deliveryAndReturn behavior: submit, validation and reload', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }));
 
     await expect(
-      screen.findByText(/300/, { selector: '.invalid-feedback' }),
+      screen.findByText(/300/, { selector: '.form-validation-message' }),
     ).resolves.toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
@@ -647,7 +650,7 @@ describe('deliveryAndReturn behavior: submit, validation and reload', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }));
 
     await expect(
-      screen.findByText(/phone/i, { selector: '.invalid-feedback' }),
+      screen.findByText(/phone/i, { selector: '.form-validation-message' }),
     ).resolves.toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
@@ -697,7 +700,7 @@ describe('deliveryAndReturn behavior: submit, validation and reload', () => {
     await user.click(screen.getByRole('button', { name: 'Save and exit' }));
 
     await expect(
-      screen.findByText(/300/, { selector: '.invalid-feedback' }),
+      screen.findByText(/300/, { selector: '.form-validation-message' }),
     ).resolves.toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });

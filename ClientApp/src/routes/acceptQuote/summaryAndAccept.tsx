@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useMsal } from '@azure/msal-react';
-import { Col, Row } from 'react-bootstrap';
 import { Link, useParams } from 'react-router';
 import {
   CustomAccordion,
@@ -162,7 +161,7 @@ const SummaryAndAccept = (props: Readonly<SummaryAndAcceptProps>) => {
         </BlockUISpinner>
       )}
       {showDashboardMessage(dashboardMessage)}
-      <Row className='mb-4'>
+      <div className='row mb-4'>
         {!isSubmitted && (
           <HeaderIntroText>
             {
@@ -245,7 +244,7 @@ const SummaryAndAccept = (props: Readonly<SummaryAndAcceptProps>) => {
             eventKey='0'
             className='mb-4 py-2'
           >
-            <Row className='mb-4'>
+            <div className='row mb-4'>
               <AssociatedDisputeFields />
               <p>
                 <strong>By accepting this Quotation and the</strong>{' '}
@@ -259,7 +258,7 @@ const SummaryAndAccept = (props: Readonly<SummaryAndAcceptProps>) => {
                   (&apos;Contract&apos;).
                 </strong>
               </p>
-              <Col md={6}>
+              <div className='col col-md-6'>
                 <p>
                   <strong>Accepting for Client</strong>
                   <br />
@@ -355,8 +354,8 @@ const SummaryAndAccept = (props: Readonly<SummaryAndAcceptProps>) => {
                     </span>
                   </p>
                 )}
-              </Col>
-              <Col md={6}>
+              </div>
+              <div className='col col-md-6'>
                 <p>
                   <strong>
                     Accepting for the National Measurement Institute (NMI)
@@ -407,7 +406,7 @@ const SummaryAndAccept = (props: Readonly<SummaryAndAcceptProps>) => {
                   <br />
                   <span className='text-break'>Australia</span>
                 </p>
-              </Col>
+              </div>
               <p>
                 <strong>Note:</strong> This quotation for services, together
                 with any written quotation price adjustment, upon payment, is a
@@ -422,12 +421,12 @@ const SummaryAndAccept = (props: Readonly<SummaryAndAcceptProps>) => {
                 <ExternalLinkIcon className='ms-2' />
                 <span className='visually-hidden'> Opens in a new tab</span>
               </InTextLink>
-            </Row>
+            </div>
           </CustomAccordionBody>
         </CustomAccordion>
-      </Row>
+      </div>
       {isSubmitted && id !== undefined && (
-        <Row className='mb-4'>
+        <div className='row mb-4'>
           <div className='d-grid d-md-block'>
             <Link
               data-testid='back-button'
@@ -439,7 +438,7 @@ const SummaryAndAccept = (props: Readonly<SummaryAndAcceptProps>) => {
               accept
             </Link>
           </div>
-        </Row>
+        </div>
       )}
     </>
   );

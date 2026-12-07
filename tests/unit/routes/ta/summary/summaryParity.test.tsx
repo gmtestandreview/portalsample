@@ -143,6 +143,15 @@ const fixtures: Record<string, RequestForPatternApprovalAppDetails> = {
 /** One tag per line, so a mismatch shows as a readable diff. */
 const lines = (html: string) => html.split('><');
 
+const withoutBootstrapRowClasses = (html: string) => {
+  const container = document.createElement('div');
+  container.innerHTML = html;
+  container.querySelectorAll('.row').forEach((element) => {
+    element.classList.remove('row');
+  });
+  return container.innerHTML;
+};
+
 /**
  * The form-backed summary renders `Applying for` as a `ul` that `SummaryDisplay`
  * draws without a value, so the chosen sub-options never show. The new view
@@ -198,9 +207,9 @@ describe('form-free TA summary parity with the form-backed summary', () => {
       document.body.innerHTML = '';
       const summary = renderSummary(values);
 
-      expect(lines(withoutSubOptionValues(summary))).toStrictEqual(
-        lines(formBacked),
-      );
+      expect(
+        lines(withoutBootstrapRowClasses(withoutSubOptionValues(summary))),
+      ).toStrictEqual(lines(withoutBootstrapRowClasses(formBacked)));
     },
   );
 

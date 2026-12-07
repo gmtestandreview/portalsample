@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Row, Container } from 'react-bootstrap';
 import { InteractionStatus } from '@azure/msal-browser';
 import { useMsal } from '@azure/msal-react';
 import { Link, useParams } from 'react-router';
@@ -114,9 +113,9 @@ const InstrMeasurementReport = () => {
         <PageBanner title={id} breadcrumbs={breadcrumbs} compact>
           <strong>Testing and calibration service</strong>
         </PageBanner>
-        <Container>{renderInstrMeasurementReport()}</Container>
-        <Container>
-          <Row className='mb-4'>
+        <div className='container'>{renderInstrMeasurementReport()}</div>
+        <div className='container'>
+          <div className='mb-4'>
             <div className='mt-5 d-grid w-100 gap-3 d-md-flex justify-content-md-between'>
               <Link
                 data-testid='go-to-dashboard-button'
@@ -135,8 +134,8 @@ const InstrMeasurementReport = () => {
                                 Request recalibration
                             </Link> */}
             </div>
-          </Row>
-        </Container>
+          </div>
+        </div>
       </div>
     </>
   );

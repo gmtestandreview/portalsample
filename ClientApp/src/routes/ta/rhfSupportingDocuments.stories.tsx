@@ -582,9 +582,11 @@ export const SavesCategoryForSavedDocument = meta.story({
     const canvas = within(canvasElement);
     apiRequest.mockClear();
 
-    await storyUserEvent.selectOptions(
-      canvas.getByRole('combobox', { name: 'Category' }),
-      'Other',
+    await storyUserEvent.click(
+      canvas.getByRole('button', { name: 'Certificate Category' }),
+    );
+    await storyUserEvent.click(
+      await screen.findByRole('option', { name: 'Other' }),
     );
     await expect(
       observedLocations.some(({ params }) => params['id'] === 'PA-1'),
@@ -606,9 +608,11 @@ export const IgnoresEmptyCategoryForSavedDocument = meta.story({
   play: async ({ canvasElement, userEvent: storyUserEvent }) => {
     const canvas = within(canvasElement);
     apiRequest.mockClear();
-    await storyUserEvent.selectOptions(
-      canvas.getByRole('combobox', { name: 'Category' }),
-      '',
+    await storyUserEvent.click(
+      canvas.getByRole('button', { name: 'Certificate Category' }),
+    );
+    await storyUserEvent.click(
+      await screen.findByRole('option', { name: 'Select' }),
     );
     await expect(apiRequest).not.toHaveBeenCalled();
   },

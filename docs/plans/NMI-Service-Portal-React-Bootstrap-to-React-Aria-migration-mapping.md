@@ -1678,12 +1678,36 @@ and analytics, selected-panel loading, filter application and dismissal, and
 request deletion through the real Actions menu. Dashboard tabs are exercised
 with React Aria's Tabs tester; assertions target the mounted selected panel.
 
-#### W6 — Application routes (0/4)
+#### W6 — Application routes (4/4)
 
-- [ ] Header and navigation verified
-- [ ] Account, RFQ and quotation verified
-- [ ] Type approval and measurement reports verified
-- [ ] Dashboard and public routes verified
+- [x] Header and navigation verified
+- [x] Account, RFQ and quotation verified
+- [x] Type approval and measurement reports verified
+- [x] Dashboard and public routes verified
+
+W6.08–W6.10 migration removed React Bootstrap imports from measurement-report,
+dashboard, help-guide and Services We Offer routes. Services We Offer now uses
+native layout elements and a project-owned selection-card style. Validation:
+measurement-report stories (9), dashboard unit tests (77) and stories (17), the
+static-page unit suite (7, covering help and sign-out) and help-guide stories
+(4), Services We Offer unit tests (26) and stories (16), scoped ESLint, and
+`npm run type-check` passed. Storybook reported no accessibility violations in
+these route groups. W6.03–W6.07 route migrations and their regression checks are
+now complete. The combined impacted unit run passed 668 tests across 52 files.
+The selected route Storybook run passed 88 stories and the Header run passed 4;
+Storybook reported two RFQ heading-order warnings and no component-test
+failures. The focused Type Approval story run (71 stories) also passed with one
+DetailsTab list-content accessibility warning. These findings remain visible for
+W8 accessibility assessment; they did not fail the migration regression runs.
+
+W6.05–W6.06 route imports are also migrated. Quotation and acceptance pages
+replace React Bootstrap layout and form components with native elements; the
+payment form retains RHF bindings, blur trimming, descriptions, and validation
+messages. The full impacted unit run now passes (668 tests across 52 files),
+including Accept Quote validation and summary characterization tests. The
+selected Storybook run passed 88 route stories and 4 Header stories with no
+component-test failures. Two RFQ heading-order warnings remain and are recorded
+above; W8 independent accessibility assessment remains open.
 
 #### W7 — Dependency retirement (0/4)
 

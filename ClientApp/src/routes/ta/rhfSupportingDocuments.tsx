@@ -1,4 +1,3 @@
-import { Col, Row } from 'react-bootstrap';
 import { AlertError } from '../../components/Alert';
 import { useEffect, useState, useRef } from 'react';
 import { useMsal } from '@azure/msal-react';
@@ -267,8 +266,8 @@ const RhfSupportingDocuments = (
           renderInstrumentInfoPanel()
         : null}
 
-      <Row className='mb-4'>
-        <Col>
+      <div className='row mb-4'>
+        <div className='col'>
           {!suppressDocChanges ? (
             <p>
               After your application has been submitted and assigned to a
@@ -282,17 +281,17 @@ const RhfSupportingDocuments = (
               committed.
             </p>
           )}
-        </Col>
-      </Row>
+        </div>
+      </div>
 
-      <Row className='mb-4'>
+      <div className='row mb-4'>
         <h2 className={isSummary ? 'h4 my-3' : 'h4 mb-0'}>
           {!isSummary ? 'Upload one or more' : 'Uploaded'}
           {' supporting documents'}
         </h2>
-      </Row>
-      <Row>
-        <Col>
+      </div>
+      <div className='row'>
+        <div className='col'>
           <RhfAttachment
             name={name}
             label='Drag and drop files here or'
@@ -314,8 +313,8 @@ const RhfSupportingDocuments = (
               disableUpload,
             })}
           />
-        </Col>
-      </Row>
+        </div>
+      </div>
     </>
   );
 };

@@ -1,4 +1,3 @@
-import Row from 'react-bootstrap/Row';
 import { ReturnAddressTypeValues } from '../../../api/web-api-client';
 import type {
   AddressDetailsDto,
@@ -94,7 +93,7 @@ const DeliveryAndReturnSummary = (
 
   return (
     <>
-      <Row className='mb-4'>
+      <div className='mb-4'>
         <h2 className='h3 my-3'>Instrument/artefact return</h2>
         <h3 className='h4 my-3'>Return contact person</h3>
         <OptionSummary
@@ -103,9 +102,9 @@ const DeliveryAndReturnSummary = (
           value={returnSection?.returnContactType}
           options={RETURN_CONTACT_TYPE_OPTIONS}
         />
-      </Row>
+      </div>
       {!isSummaryFieldHidden(props, 'deliveryAndReturn.rfqHide') && (
-        <Row className='mb-4'>
+        <div className='mb-4'>
           <h4 className='h5 my-3'>{CONTACT_HEADING}</h4>
           <ContactBlockSummary
             name='requestForQuote.contact'
@@ -115,10 +114,10 @@ const DeliveryAndReturnSummary = (
               'requestForQuote.contact.titleOther',
             )}
           />
-        </Row>
+        </div>
       )}
       {!isSummaryFieldHidden(props, 'deliveryAndReturn.contactHide') && (
-        <Row className='mb-4'>
+        <div className='mb-4'>
           <h4 className='h5 my-3'>{CONTACT_HEADING}</h4>
           <ContactBlockSummary
             name='deliveryAndReturn.contact'
@@ -128,7 +127,7 @@ const DeliveryAndReturnSummary = (
               'deliveryAndReturn.contact.titleOther',
             )}
           />
-        </Row>
+        </div>
       )}
       {deliveryAndReturnStep && (
         <ReturnAddressSummary
@@ -137,7 +136,7 @@ const DeliveryAndReturnSummary = (
           postalAddress={postalAddress}
         />
       )}
-      <Row className='mb-4'>
+      <div className='mb-4'>
         <h3 className='h4 my-3'>Return method</h3>
         <OptionSummary
           legend='Choose your return method for the instrument/artefact'
@@ -145,7 +144,7 @@ const DeliveryAndReturnSummary = (
           value={returnSection?.returnMethod}
           options={RETURN_METHOD_OPTIONS}
         />
-      </Row>
+      </div>
     </>
   );
 };

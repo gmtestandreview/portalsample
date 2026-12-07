@@ -1,4 +1,3 @@
-import Row from 'react-bootstrap/Row';
 import { useLocation, useParams } from 'react-router';
 import { useWatch } from 'react-hook-form';
 import RhfContactDetails from '../../components/forms/CommonForms/RhfContactDetails';
@@ -73,12 +72,12 @@ const OrganisationAndContact = () => {
         )}
       </ContactInfoAlert>
 
-      <Row className='mb-4'>
+      <div className='mb-4'>
         <h2 id='orgDetails' className='mb-0'>
           Organisation details
         </h2>
-      </Row>
-      <Row className='mb-4'>
+      </div>
+      <div className='mb-4'>
         <h2 className='h2 text-body mb-0' aria-describedby='orgABN'>
           <span className='d-block mb-1 fs-5 fw-normal'>
             {'Currently managing '}
@@ -93,9 +92,9 @@ const OrganisationAndContact = () => {
           <FormattedAbn value={abn} />
           <span className='visually-hidden'>{abn?.split('').join(' ')}</span>
         </h2>
-      </Row>
+      </div>
       {Number.parseInt(String(organisationCount ?? ''), 10) > 1 && (
-        <Row className='mb-4'>
+        <div className='mb-4'>
           <RhfRadioButtonGroup
             legend='Are you creating this request for the correct branch or location above?'
             name='isCorrectBranchOrLocation'
@@ -134,9 +133,9 @@ const OrganisationAndContact = () => {
               Change branch/location
             </SecondaryButton>
           </div>
-        </Row>
+        </div>
       )}
-      <Row className='mb-4'>
+      <div className='mb-4'>
         <h2 className=''>Contact information</h2>
         <PrincipalContactSelection
           legend='Who is the main contact person for this request?'
@@ -156,7 +155,7 @@ const OrganisationAndContact = () => {
         <RhfHidableField name='principalContactHide'>
           <RhfContactDetails key='contact' name='contact' />
         </RhfHidableField>
-      </Row>
+      </div>
     </>
   );
 };

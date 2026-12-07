@@ -1,4 +1,3 @@
-import { Col, Row, Container } from 'react-bootstrap';
 import {
   getDashboardNotification,
   clearDashboardNotification,
@@ -11,15 +10,7 @@ import NotificationMessage from '../../components/Alert/NotificationMessage';
 export const DEFAULT_DASHBOARD_PAGESIZE = 10;
 
 export const showDashboardMessage = (message: React.JSX.Element | null) => (
-  <>
-    {message && (
-      <Container>
-        <Row>
-          <Col>{message}</Col>
-        </Row>
-      </Container>
-    )}
-  </>
+  <>{message && <div className='nmi-content-container'>{message}</div>}</>
 );
 
 export const setNotification = () => {

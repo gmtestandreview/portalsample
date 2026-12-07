@@ -1,4 +1,3 @@
-import Row from 'react-bootstrap/Row';
 import type { AddressDetailsDto } from '../../../api/web-api-client';
 import SummaryDisplay from '../../../components/SummaryDisplay';
 import { getFormattedAddress } from '../../common/helperFunctions';
@@ -35,13 +34,11 @@ const OptionSummary = ({
   id,
   value,
   options,
-  containerClassName,
 }: Readonly<{
   legend: string;
   id: string;
   value: string | undefined;
   options: Option[];
-  containerClassName?: string;
 }>) => {
   if (!value) return null;
   return (
@@ -49,7 +46,6 @@ const OptionSummary = ({
       label={legend}
       id={id}
       as='span'
-      {...(containerClassName ? { containerClassName } : {})}
       value={
         options.find((option) => option.value === value)?.label ??
         'No details added'
@@ -86,16 +82,15 @@ const OrganisationSummary = (props: Readonly<TaSummarySectionProps>) => {
 
   return (
     <>
-      <Row>
+      <div className=''>
         <OptionSummary
           legend='Organisation type'
           id='q-isManufacturer'
-          containerClassName='mb-1'
           value={org?.isManufacturer}
           options={MANUFACTURER_OPTIONS}
         />
-      </Row>
-      <Row>
+      </div>
+      <div>
         {!hidden('isCurrentOrganisationHide') && (
           <>
             <SummaryDisplay
@@ -112,7 +107,7 @@ const OrganisationSummary = (props: Readonly<TaSummarySectionProps>) => {
           </>
         )}
         {!hidden('isManufacturerHide') && (
-          <Row className='mb-4'>
+          <div className='mb-4'>
             <SummaryDisplay
               label='Manufacturer name'
               id={`${ROOT}.authorisedAgent.manufacturerName`}
@@ -131,10 +126,10 @@ const OrganisationSummary = (props: Readonly<TaSummarySectionProps>) => {
               id={`${ROOT}.authorisedAgent.streetAddress`}
               address={org?.authorisedAgent?.streetAddress}
             />
-          </Row>
+          </div>
         )}
-      </Row>
-      <Row className='mb-4'>
+      </div>
+      <div className='mb-4'>
         <h2 className='h3 my-3'>Contact</h2>
         <OptionSummary
           legend='Who is the main contact person for this application?'
@@ -145,8 +140,8 @@ const OrganisationSummary = (props: Readonly<TaSummarySectionProps>) => {
         {!hidden('principalContactHide') && (
           <ContactSummary name={`${ROOT}.contact`} contact={org?.contact} />
         )}
-      </Row>
-      <Row>
+      </div>
+      <div>
         <OptionSummary
           legend='Invoice/Account contact person'
           id='q-isPrincipalInvoiceContact'
@@ -159,7 +154,7 @@ const OrganisationSummary = (props: Readonly<TaSummarySectionProps>) => {
             contact={org?.invoiceContact}
           />
         )}
-      </Row>
+      </div>
     </>
   );
 };

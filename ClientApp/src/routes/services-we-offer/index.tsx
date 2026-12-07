@@ -1,6 +1,5 @@
 import { orIfEmpty } from '../../utils/orIfEmpty';
 import { useEffect, useState } from 'react';
-import { Col, Row, Container, Card } from 'react-bootstrap';
 import { AlertError } from '../../components/Alert';
 import { useNavigate, useSearchParams } from 'react-router';
 
@@ -259,9 +258,9 @@ const ServicesWeOffer = () => {
   );
 
   const renderServicesSelector = () => (
-    <Container>
-      <Row className='mb-2'>
-        <Col>
+    <div className='nmi-content-container'>
+      <div className='row mb-2'>
+        <div className='col'>
           <h2 className='mb-2'>
             Select the NMI services that best apply to your business
           </h2>
@@ -314,18 +313,18 @@ const ServicesWeOffer = () => {
               </>
             }
           />
-        </Col>
-      </Row>
+        </div>
+      </div>
       {isDataLoading ? (
-        <Row>
+        <div className='row'>
           <BlockUISpinner partial>
             <p>Loading data...</p>
           </BlockUISpinner>
-        </Row>
+        </div>
       ) : (
         <>
-          <Row className='mb-0'>{showSaveError && renderErrors()}</Row>
-          <Row className='mb-5'>
+          <div className='row mb-0'>{showSaveError && renderErrors()}</div>
+          <div className='row mb-5'>
             <p className='d-flex justify-content-between mb-2'>
               <span className='justify-content-start ms-4 fw-bold small'>
                 Set default view
@@ -344,16 +343,16 @@ const ServicesWeOffer = () => {
                 account
               </legend>
               {services.map((service) => (
-                <Card
+                <div
                   key={service.serviceType ?? ''}
-                  className={`mb-4 border border-3 border-light ${
+                  className={`service-selection-card mb-4 ${
                     orIfEmpty(selectedService, defaultService) ===
                     service.serviceType
                       ? 'selected-service'
                       : ''
                   }`}
                 >
-                  <Card.Body className='d-flex align-items-start p-0'>
+                  <div className='d-flex align-items-start p-0'>
                     <div
                       className='form-field-container col-9 mb-0'
                       tabIndex={-1}
@@ -420,13 +419,13 @@ const ServicesWeOffer = () => {
                         </label>
                       </div>
                     </div>
-                  </Card.Body>
-                </Card>
+                  </div>
+                </div>
               ))}
             </fieldset>
-          </Row>
-          <Row>
-            <Col md={12}>
+          </div>
+          <div className='row'>
+            <div className='col-md-12'>
               <div className='mt-5 d-grid w-100 gap-3 d-md-flex justify-content-md-between'>
                 <SecondaryButton
                   type='button'
@@ -450,11 +449,11 @@ const ServicesWeOffer = () => {
                   Save and continue
                 </PrimaryButton>
               </div>
-            </Col>
-          </Row>
+            </div>
+          </div>
         </>
       )}
-    </Container>
+    </div>
   );
 
   if (!isManageMode && !accountDetails?.userProfile?.services) {
